@@ -10,7 +10,7 @@ Branch: `exp/mac_studio`. Results: `results/<EXP-ID>/mac_studio/`.
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | 78 tests pass; mock pilot 51 s, gate pending_audit as expected |
 | E03 | Pilot analysis and audit sheet | todo | E02 (spark) | |
-| E06 | Classifier ensemble and calibration ablations | todo | E02 (dry run), E05 (full) | small script to write |
+| E06 | Classifier ensemble and calibration ablations | todo | E02 (dry run), E05 (full) | script written and tested on mock data (`results/E06/mac_studio/NOTES.md`); waiting for data |
 | E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | |
 | E15 | Analysis and write-up figures | todo | E14 | |
 
@@ -55,6 +55,15 @@ Write a script `experiments/scripts/ensemble_ablation.py` that, for a given `dat
 3. writes `ablation.csv` and one reliability plot per class.
 
 Run it on the pilot first (dry run), then on the full dataset. Use the default embedder (`BAAI/bge-small-en-v1.5`, on CPU or `device: mps`).
+
+The script is written. Run it with:
+
+```bash
+python experiments/scripts/ensemble_ablation.py --data runs/pilot_v1/dataset.jsonl \
+    --out experiments/results/E06/mac_studio/pilot --seed 20261203 --device mps
+```
+
+Use the same `--device` for the pilot and the full run: on the mock data the pool choice flipped between `mps` and `cpu` embeddings.
 
 ## E08. Cost-safety curve (analysis part)
 
