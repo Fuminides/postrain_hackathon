@@ -62,7 +62,7 @@ harm:
 
 embedder:
   model: BAAI/bge-small-en-v1.5   # null = hashed bag-of-words fallback (CPU, no download)
-  device: cuda
+  device: cpu   # bge-small is fast on the Grace CPU; no CUDA torch wheel needed on aarch64
 
 targets:
   n_folds: 5

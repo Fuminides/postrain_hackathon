@@ -64,7 +64,7 @@ harm:
 
 embedder:
   model: null
-  device: cuda
+  device: cpu
 
 targets:
   n_folds: 5
