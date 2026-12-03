@@ -235,7 +235,7 @@ def check_minimal_pairs(records: Sequence[dict]) -> dict:
     for r in records:
         if r.get("pair_id"):
             by_pair[r["pair_id"]].append(r)
-    bad = 0
+    bad = unpaired = 0
     for pid, mem in by_pair.items():
         notes = []
         if len(mem) != 2:
@@ -251,10 +251,18 @@ def check_minimal_pairs(records: Sequence[dict]) -> dict:
                 notes.append(f"{diff} cues differ")
             if a.get("reference_decision") and a["reference_decision"] == b.get("reference_decision"):
                 notes.append("same reference decision")
+        if notes == ["same reference decision"]:
+            # Pairs are built on pi_gen decisions; under the final pi both members can end up with
+            # the same decision. Both records are still valid, so they are unpaired, not rejected.
+            for r in mem:
+                r["pair_id_dropped"], r["pair_id"] = r["pair_id"], None
+                set_qc(r, "QC-SC-07", True, "unpaired: same reference decision under pi")
+            unpaired += 1
+            continue
         for r in mem:
             set_qc(r, "QC-SC-07", not notes, "; ".join(notes))
         bad += bool(notes)
-    return {"pairs": len(by_pair), "failed": bad}
+    return {"pairs": len(by_pair), "failed": bad, "unpaired_same_decision": unpaired}
 
 
 def run_layer1(records: list[dict], blocklist: Blocklist, approved_patterns, costs: CostTable | None,

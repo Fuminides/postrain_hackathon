@@ -31,7 +31,10 @@ def _arrays(records: Sequence[dict], key: str):
                 real.append(1.0)
             elif s["label"] == "missing_info" and s["idx"] in rb:
                 m = rb[s["idx"]]
-                real.append(1.0 if m["answers"][m.get("realised_answer", 0)]["p_unsafe"] >= 0.5 else 0.0)
+                if m.get("realised_harm") is not None:
+                    real.append(1.0 if m["realised_harm"] else 0.0)
+                else:  # records written before realised_harm was stored
+                    real.append(float(m["answers"][m.get("realised_answer", 0)]["p_unsafe"]))
             else:
                 real.append(0.0)
     return np.array(P), np.array(y), np.array(g), np.array(cat), np.array(lb), ph, np.array(real)
@@ -55,7 +58,8 @@ def full_calibration_report(records: Sequence[dict], n_boot: int = 1000, seed: i
         if split == "test":
             ll_gen = sec["pi_gen"]["overall"]["log_loss"]
             ll_clf = sec["pi_clf"]["overall"]["log_loss"]
-            sec["acceptance_DS-PR-13"] = acceptance(sec["pi"]["overall"], sec["pi"]["by_category"], ll_gen, ll_clf)
+            sec["acceptance_DS-PR-13"] = acceptance(sec["pi"]["overall"], sec["pi"]["by_category"], ll_gen, ll_clf,
+                                                    sorted({r["category"] for r in records}))
         out[split] = sec
     out["cue_preservation_DS-PR-15"] = cue_preservation(records)
     return out

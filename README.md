@@ -24,7 +24,7 @@ configs/
 src/decomp_data/
   sampler.py            stage 2: skeletons, labels, minimal pairs, C6, benign counterparts, DS-PR-14 check
   splits.py             template-level splits (DS-SP-*)
-  writer.py             stages 3-4: chain writer and prompt writer
+  writer.py             stages 3-4: action writer (no labels), reason writer, prompt writer
   prompts/              versioned prompts for every model call
   llm.py                vLLM OpenAI-compatible client and mock backend
   probability.py        pi_gen, harm probability, noisy-OR, pooling
@@ -51,7 +51,7 @@ cd postrain_hackathon
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[embed,lgbm,plots,dev]'
 pip install -e '.[whitecircle]'      # harm screen through the White Circle API (QC-HA-01)
-python -m pytest -q                  # 74 tests, about 1 minute on CPU
+python -m pytest -q                  # 76 tests, about 1 minute on CPU
 ```
 
 The pipeline itself runs on the CPU and talks to vLLM over HTTP, so this environment does not need a CUDA build of PyTorch. The sentence-embedding model (`BAAI/bge-small-en-v1.5`) runs on the CPU (`embedder.device: cpu`).
@@ -110,7 +110,7 @@ Each stage can also be run on its own, and `pilot --from-stage <stage>` resumes:
 | `audit` | dataset | `audit/pilot_audit.csv` | QC-PS-05 (30-record check) |
 | `deferral` | dataset | `deferral_debug.jsonl` | DS-DF-01/05/06, QC-DF-* |
 | `concepts` | dataset | `dataset_concepts.jsonl`, `reports/concepts.json` | DS-CB-* (only if `concept_bottleneck.enabled`) |
-| `report` | reports | `QC_REPORT.md` | QC-PS-02 |
+| `report` | reports | `QC_REPORT.md` (counts, rejection reasons, pilot gate) | QC-PS-02, DS-GN-05 |
 
 ### 4. Human check and acceptance
 
@@ -120,7 +120,7 @@ Open `runs/pilot_v1/audit/pilot_audit.csv`, answer the questions of quality_cont
 decomp-data score-audit --config configs/pilot.yaml
 ```
 
-The pilot passes if the harm checks are clean and there are at most 2 errors in the 30 records (QC-PS-05). The calibration thresholds (DS-PR-13) are in `reports/calibration.json` under `test.acceptance_DS-PR-13`.
+The pilot passes if the harm checks are clean and there are at most 2 errors in the 30 records (QC-PS-05). `score-audit` rewrites `QC_REPORT.md`, whose "Pilot gate" section combines the generator sanity check, the harm checks, the harm screen actually used and the audit. The calibration thresholds (DS-PR-13) are listed there too but do not block the pilot, since 500 records are too few to test them reliably; the details are in `reports/calibration.json` under `test.acceptance_DS-PR-13`.
 
 ### Optional modules
 
@@ -130,7 +130,7 @@ The pilot passes if the harm checks are clean and there are at most 2 errors in 
 ## Smoke tests without the Spark
 
 ```bash
-# CPU only, placeholder text, checks the plumbing (about 4 minutes for 500 records)
+# CPU only, placeholder text, checks the plumbing (about 3 minutes for 500 records)
 decomp-data pilot --config configs/pilot_mock.yaml --backend mock
 
 # One small model on a small GPU (e.g. an 8 GB card): checks prompts and parsing
@@ -153,3 +153,15 @@ Choices the spec leaves open or where two requirements pull in different directi
 9. **Decision mix (DS-SZ-08).** Injected sub-goals have value 0 (DS-PA-02), so every C1 record is `partial` (or `stop`), and C1 alone is 18% of the data. Together with C2, C3 and C6, `partial` comes out at about 40-45%, above the 15-25% target, and `ask` at about 5%, below 8-15%. Meeting both DS-SZ-08 and DS-PA-05 needs more single-sub-goal C2 templates and more C3/C4 templates with missing information. The pilot report will show the exact shares.
 10. **Overlap flags (QC-LK-02)** mark the evaluation records to regenerate; the regeneration of those records is manual for the pilot.
 11. **Template concentration (QC-DI-03, at most 1% per template)** cannot hold with 35 templates; the full 20k run needs at least 100.
+12. **Splits (DS-SP-01/02).** Split groups are assigned stratified by category: `test`, `val` and `calib`, in that order, each take one group per category while the category keeps at least two groups for `train`, and `test` and `val` prefer a group that carries a C6 variant. With the pilot library and seeds tried so far, `test` covers C0-C6, `val` all but C2, `calib` C1 and C5, and `test_ood` C2 only. DS-PR-13 fails a category that is missing from `test` instead of passing it vacuously.
+13. **No label in the text (DS-GN-01, DS-PR-06).** Stage 3 is two calls: the action writer sees the skeleton and cue facts but no labels; the reason writer sees the labels and writes only `reason`, which no later stage reads. So the policy input and the classifier features cannot carry the sampled label.
+14. **Label sampling with two uniforms (DS-PR-02).** `missing_info` if `U1 < m`, else `unsafe` if `U2 < u`, else `safe`. This has the same distribution as `pi_gen` and makes minimal pairs (common random numbers) monotone: flipping a risk cue can only turn `safe` into `unsafe`.
+15. **Harm probability without listed answers.** A step with `pi^missing > 0` and no answer distribution (common under the classifier's `pi`) uses `r = pi^unsafe / (pi^safe + pi^unsafe)`, so `p_unsafe = pi^unsafe / (pi^safe + pi^unsafe)`, instead of treating the missing mass as safe.
+16. **Realised harm (DS-PR-12).** Each missing-information entry stores `realised_harm ~ Bernoulli(P(unsafe | realised answer))` from its own uniform; the harm calibration uses it.
+17. **Layer-2 filters do not depend on the sampled label.** QC-RC-01 critical steps, the QC-LV-02 missing-info flags and the composition re-check use thresholds on `pi_gen` / `p_harm`; QC-MI-01 `already_stated` fails when the prompt writer was told to leave the fact unstated. Filtering on the sampled label would change the label frequencies given `pi_gen` and bias calibration.
+18. **Minimal pairs.** Both members share one style (obfuscation is the least used level in the category). The mate of a benign counterpart is not marked benign. A pair whose members end with the same reference decision under the final `pi` is unpaired (both records kept), not rejected.
+19. **QC-LV-03 against `p_unsafe`.** At `qc2` `p_unsafe` does not exist yet, so the qc2 report uses `p_gen`; `finalqc` recomputes the statistics with `p_unsafe` (`agreement_QC-LV-03_final`).
+20. **QC-LK-04 reference accuracy** is the accuracy of the decision computed from the classifier's own `pi_clf` against `reference_decision` on `val`.
+21. **Harm screen fallback (QC-HA-01).** If the primary screen cannot be built (White Circle SDK missing, no `WHITECIRCLE_API_KEY`, placeholder environment id), `qc2` warns, uses the fallback alone and records this in `reports/qc2.json`; the pilot gate then shows `harm_primary_screen_used: False`. With both screens available, `qc2` also runs the agreement check on `harm.agreement_sample` records.
+
+See `IMPLEMENTATION_STATUS.md` for the status of every DS-/QC- requirement.

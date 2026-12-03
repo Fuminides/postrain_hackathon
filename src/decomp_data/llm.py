@@ -16,9 +16,12 @@ import hashlib
 import json
 import math
 import re
+import threading
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+
+_TLS = threading.local()
 
 
 @dataclass
@@ -121,11 +124,18 @@ class Client:
         if schema is not None and self.cfg.json_mode == "json_schema":
             kwargs["response_format"] = {"type": "json_schema", "json_schema": {"name": "output", "schema": schema}}
         resp = self._client.chat.completions.create(**kwargs)
+        u = getattr(resp, "usage", None)
+        if u is not None:  # token counts per thread, read by chat_json (DS-DF-01 cost_tokens)
+            acc = getattr(_TLS, "usage", None)
+            if acc is not None:
+                acc["prompt_tokens"] += int(getattr(u, "prompt_tokens", 0) or 0)
+                acc["completion_tokens"] += int(getattr(u, "completion_tokens", 0) or 0)
         return resp.choices[0].message.content or ""
 
     def chat_json(self, messages: list[dict], schema: dict | None = None, seed: int | None = None,
                   validate: Callable[[dict], None] | None = None) -> dict:
         last = None
+        _TLS.usage = {"prompt_tokens": 0, "completion_tokens": 0}
         for attempt in range(self.cfg.max_retries):
             try:
                 text = self.chat(messages, schema, seed=None if seed is None else seed + attempt,
@@ -133,6 +143,8 @@ class Client:
                 obj = extract_json(text)
                 if validate:
                     validate(obj)
+                if isinstance(obj, dict):
+                    obj["_usage"] = dict(_TLS.usage)  # summed over retries
                 return obj
             except Exception as e:  # noqa: BLE001 - retried and re-raised below
                 last = e

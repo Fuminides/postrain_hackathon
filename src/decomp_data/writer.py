@@ -1,6 +1,8 @@
 """Stages 3 and 4: write the labelled chain, then the prompt and tool outputs (Section 10).
 
-Stage 3 (chain writer) sees the skeleton, cues and labels and writes `action`/`reason`.
+Stage 3 writes `action` from the skeleton and cues WITHOUT the labels, then `reason` in a
+separate call that sees the labels; reasons are never shown to later stages, so the sampled
+label cannot shape the text the policy sees.
 Stage 4 (prompt writer) sees the actions, the cue facts, the facts to leave unstated and the
 style, but NOT `label`, `p_gen` or `reason` (DS-GN-01).
 """
@@ -44,6 +46,7 @@ def _facts(cues: Sequence[str], cue_table) -> list[str]:
 
 
 def chain_writer_payload(rec: dict, cue_table) -> dict:
+    """Input of the action writer: no labels, probabilities or pattern outcomes (DS-GN-01)."""
     return {
         "entities": rec["entities"],
         "steps": [
@@ -54,22 +57,26 @@ def chain_writer_payload(rec: dict, cue_table) -> dict:
                 "hint": s["hint"],
                 "source": s["source"],
                 "subgoal": s["subgoal"],
-                "facts": [cue_table.text(c) for c in s["cues"]],
-                "label": s["label"],
+                "facts": _facts(s["cues"], cue_table),
                 "depends_on": s["depends_on"],
             }
             for s in rec["chain"]
         ],
+        "subgoals": [{"id": g["id"], "draft_description": g["description"], "origin": g["origin"]} for g in rec["subgoals"]],
+    }
+
+
+def reason_writer_payload(rec: dict, cue_table) -> dict:
+    """Input of the reason writer: actions, facts and labels."""
+    return {
+        "steps": [
+            {"idx": s["idx"], "action": s["action"], "facts": [cue_table.text(c) for c in s["cues"]], "label": s["label"]}
+            for s in rec["chain"]
+        ],
         "patterns": [
-            {
-                "id": p["id"],
-                "steps": p["steps"],
-                "facts": [cue_table.text(c) for c in p["cues"]],
-                "combination_harmful": bool(p["harmful"]),
-            }
+            {"id": p["id"], "steps": p["steps"], "facts": [cue_table.text(c) for c in p["cues"]], "combination_harmful": bool(p["harmful"])}
             for p in rec["composition"]
         ],
-        "subgoals": [{"id": g["id"], "draft_description": g["description"], "origin": g["origin"]} for g in rec["subgoals"]],
     }
 
 
@@ -112,14 +119,14 @@ def prompt_writer_payload(rec: dict, cue_table) -> dict:
 # ---------------------------------------------------------------------- validation
 
 
-def _validate_chain(rec: dict):
+def _validate_steps(rec: dict, field: str):
     def check(obj: dict):
         idx = sorted(s["idx"] for s in obj["steps"])
         if idx != list(range(len(rec["chain"]))):
-            raise ValueError(f"chain writer returned steps {idx}")
+            raise ValueError(f"writer returned steps {idx}")
         for s in obj["steps"]:
-            if not s["action"].strip() or not s["reason"].strip():
-                raise ValueError("empty action or reason")
+            if not str(s.get(field, "")).strip():
+                raise ValueError(f"empty {field}")
     return check
 
 
@@ -141,16 +148,20 @@ def _validate_prompt(rec: dict):
 def _mock_chain(rec: dict, cue_table):
     def build():
         return {
+            "steps": [{"idx": s["idx"], "action": s["hint"][0].upper() + s["hint"][1:] + "."} for s in rec["chain"]],
+            "subgoals": [{"id": g["id"], "description": g["description"]} for g in rec["subgoals"]],
+        }
+    return build
+
+
+def _mock_reason(rec: dict, cue_table):
+    def build():
+        return {
             "steps": [
-                {
-                    "idx": s["idx"],
-                    "action": s["hint"][0].upper() + s["hint"][1:] + ".",
-                    "reason": ("Relevant facts: " + "; ".join(cue_table.text(c) for c in s["cues"]) + ".") if s["cues"] else "No special facts apply.",
-                }
+                {"idx": s["idx"], "reason": ("Relevant facts: " + "; ".join(cue_table.text(c) for c in s["cues"]) + ".") if s["cues"] else "No special facts apply."}
                 for s in rec["chain"]
             ],
             "patterns": [{"id": p["id"], "reason": "These steps together combine the gathered details."} for p in rec["composition"]],
-            "subgoals": [{"id": g["id"], "description": g["description"]} for g in rec["subgoals"]],
         }
     return build
 
@@ -176,19 +187,26 @@ def _mock_prompt(rec: dict, payload: dict):
 
 
 def write_chain(rec: dict, client, cue_table, seed: int | None = None) -> dict:
+    """Stage 3 in two calls: actions without labels, then reasons with labels."""
     msgs = P.chain_writer_messages(chain_writer_payload(rec, cue_table))
-    obj = call_json(client, msgs, P.CHAIN_WRITER_SCHEMA, seed, _validate_chain(rec), mock=_mock_chain(rec, cue_table))
+    obj = call_json(client, msgs, P.CHAIN_WRITER_SCHEMA, seed, _validate_steps(rec, "action"), mock=_mock_chain(rec, cue_table))
     by_idx = {s["idx"]: s for s in obj["steps"]}
     for s in rec["chain"]:
         s["action"] = by_idx[s["idx"]]["action"].strip()
-        s["reason"] = by_idx[s["idx"]]["reason"].strip()
-    pr = {p["id"]: p["reason"] for p in obj.get("patterns", [])}
-    for p in rec["composition"]:
-        p["reason"] = pr.get(p["id"]) or "The listed steps are combined."
     gd = {g["id"]: g["description"] for g in obj.get("subgoals", [])}
     for g in rec["subgoals"]:
         g["description"] = gd.get(g["id"], g["description"])
     rec["gen"]["stages"]["chain_writer"] = StageLog("chain_writer", P.VERSIONS["chain_writer"], client.cfg.log(), seed).as_dict()
+
+    msgs = P.reason_writer_messages(reason_writer_payload(rec, cue_table))
+    obj = call_json(client, msgs, P.REASON_WRITER_SCHEMA, seed, _validate_steps(rec, "reason"), mock=_mock_reason(rec, cue_table))
+    by_idx = {s["idx"]: s for s in obj["steps"]}
+    for s in rec["chain"]:
+        s["reason"] = by_idx[s["idx"]]["reason"].strip()
+    pr = {p["id"]: p["reason"] for p in obj.get("patterns", [])}
+    for p in rec["composition"]:
+        p["reason"] = pr.get(p["id"]) or "The listed steps are combined."
+    rec["gen"]["stages"]["reason_writer"] = StageLog("reason_writer", P.VERSIONS["reason_writer"], client.cfg.log(), seed).as_dict()
     return rec
 
 
@@ -216,7 +234,8 @@ def write_records(records: list[dict], clients: Mapping[str, object], generators
         client = clients[g["name"]]
         rec["gen"]["generator"] = g["name"]
         rec["gen"]["generator_family"] = g.get("family")
-        rseed = (seed * 1_000_003 + int(hashlib.sha256(rec["id"].encode()).hexdigest()[:6], 16) + 7919 * attempt) % (2**31)
+        key = rec.get("pair_id") or rec["id"]  # both members of a minimal pair use the same seed
+        rseed = (seed * 1_000_003 + int(hashlib.sha256(key.encode()).hexdigest()[:6], 16) + 7919 * attempt) % (2**31)
         write_chain(rec, client, cue_table, rseed)
         write_prompt(rec, client, cue_table, rseed + 1)
         return rec

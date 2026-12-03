@@ -32,7 +32,7 @@ def assign_splits(
     ood_patterns: Sequence[str] = (),
     min_train_groups: int = 2,
     eval_splits: Sequence[str] = ("test", "val", "calib"),
-    groups_per_eval_split: Mapping[str, int] | None = None,
+    groups_per_eval_split: Mapping[str, int] | None = None,  # None: one group per category
 ) -> dict[str, str]:
     """Return template_id -> split.
 
@@ -63,19 +63,29 @@ def assign_splits(
             remaining[cat_of[g]].append(g)
     for c in remaining:
         rng.shuffle(remaining[c])
-    per_split = dict(groups_per_eval_split or {"test": 3, "val": 2, "calib": 2})
-    cats = sorted(remaining)
+    has_c6 = {g for g, tids in groups.items() if any(lib.templates[t]["category"] == "C6" for t in tids)}
+    # Stratified: each evaluation split takes one group per category, in the order of
+    # `eval_splits`, while the category keeps at least `min_train_groups` groups for train.
+    # For test and val, a group with a C6 variant is preferred so that C6 is evaluated too.
+    quota = dict(groups_per_eval_split or {})
     for split in eval_splits:
-        need = per_split.get(split, 0)
-        order = cats[:]
-        rng.shuffle(order)
-        i = 0
-        while need > 0 and i < len(order) * 4:
-            c = order[i % len(order)]
-            i += 1
-            if len(remaining[c]) > min_train_groups:
-                split_of_group[remaining[c].pop()] = split
-                need -= 1
+        c6_taken = False
+        for c in sorted(remaining, key=lambda c: (len(remaining[c]), c)):
+            if quota and quota.get(split, 0) <= 0:
+                break
+            if len(remaining[c]) <= min_train_groups:
+                continue
+            pool = remaining[c]
+            pick = None
+            if split in ("test", "val") and not c6_taken:
+                pick = next((g for g in pool if g in has_c6), None)
+            if pick is None:
+                pick = next((g for g in pool if g not in has_c6), pool[0])
+            pool.remove(pick)
+            split_of_group[pick] = split
+            c6_taken |= pick in has_c6
+            if quota:
+                quota[split] -= 1
     for c in remaining:
         for g in remaining[c]:
             split_of_group[g] = "train"

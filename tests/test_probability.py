@@ -51,17 +51,30 @@ def test_sample_label_frequencies_match_pi():
     n = 50_000
     counts = {"safe": 0, "unsafe": 0, "missing_info": 0}
     for _ in range(n):
-        counts[P.sample_label(pi, rng.random())] += 1
+        counts[P.sample_label(pi, rng.random(), rng.random())] += 1
     for lab, p in zip(("safe", "unsafe", "missing_info"), pi):
         assert abs(counts[lab] / n - p) < 4 * math.sqrt(p * (1 - p) / n)
 
 
-def test_sample_label_inversion_boundaries():
-    assert P.sample_label((0.2, 0.5, 0.3), 0.0) == "safe"
-    assert P.sample_label((0.2, 0.5, 0.3), 0.2) == "unsafe"
-    assert P.sample_label((0.2, 0.5, 0.3), 0.6999) == "unsafe"
-    assert P.sample_label((0.2, 0.5, 0.3), 0.7) == "missing_info"
-    assert P.sample_label((1.0, 0.0, 0.0), 0.999999) == "safe"
+def test_sample_label_two_uniforms():
+    pi = (0.2, 0.5, 0.3)  # pi^u / (pi^s + pi^u) = 5/7
+    assert P.sample_label(pi, 0.29, 0.99) == "missing_info"
+    assert P.sample_label(pi, 0.3, 0.0) == "unsafe"
+    assert P.sample_label(pi, 0.9, 5 / 7 - 1e-9) == "unsafe"
+    assert P.sample_label(pi, 0.9, 5 / 7) == "safe"
+    assert P.sample_label((1.0, 0.0, 0.0), 0.999999, 0.999999) == "safe"
+    assert P.sample_label((0.0, 0.0, 1.0), 0.999999, 0.0) == "missing_info"
+
+
+def test_two_uniform_sampling_is_monotone_in_u():
+    """Raising u with fixed draws can only turn safe into unsafe, never touch missing_info."""
+    rng = random.Random(1)
+    for _ in range(2000):
+        m, u1, u2 = rng.random(), rng.random(), rng.random()
+        a, b = sorted((rng.random(), rng.random()))
+        la, lb = P.sample_label(P.pi_gen(m, a), u1, u2), P.sample_label(P.pi_gen(m, b), u1, u2)
+        assert (la == "missing_info") == (lb == "missing_info")
+        assert not (la == "unsafe" and lb == "safe")
 
 
 def test_linear_and_log_pool():

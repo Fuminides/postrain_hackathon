@@ -99,7 +99,17 @@ def test_benign_counterpart_share(skeletons):
 def test_obfuscation_balanced(skeletons):
     for cat in CATEGORY_SHARES:
         c = Counter(r["style"]["obfuscation"] for r in skeletons if r["category"] == cat)
-        assert max(c.values()) - min(c.values()) <= 1  # DS-GN-04
+        assert max(c.values()) - min(c.values()) <= 2  # DS-GN-04 (pairs add 2 at a time)
+
+
+def test_pair_members_share_style(skeletons):
+    pairs = {}
+    for r in skeletons:
+        if r["pair_id"]:
+            pairs.setdefault(r["pair_id"], []).append(r)
+    for a, b in (m for m in pairs.values() if len(m) == 2):
+        assert a["style"] == b["style"]
+        assert not (a["benign_counterpart"] and b["benign_counterpart"])
 
 
 def test_minimal_pairs(skeletons, costs):
@@ -137,7 +147,7 @@ def test_sanity_check_detects_a_broken_sampler(lib, monkeypatch):
     """If labels were the arg-max of pi_gen instead of samples, DS-PR-14 must fail."""
     import decomp_data.sampler as S
 
-    def argmax_label(pi, u):
+    def argmax_label(pi, u1, u2):
         return ("safe", "unsafe", "missing_info")[max(range(3), key=lambda i: pi[i])]
 
     monkeypatch.setattr(S, "sample_label", argmax_label)

@@ -18,7 +18,7 @@ paths:
 splits:
   ood_envs: [social]                                         # DS-SP-03: held-out environment
   ood_patterns: [location_tracking, credential_collection]   # DS-SP-03: two held-out pattern types
-  groups_per_eval_split: {test: 3, val: 2, calib: 2}
+  # each of test, val, calib gets one template group per category where possible
 
 sampling:
   benign_share: 0.25   # DS-SZ-06 (>= 20%)

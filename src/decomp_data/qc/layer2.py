@@ -64,7 +64,9 @@ def recoverability(rec: dict, client, embedder: Embedder, min_sim: float, seed: 
     ref = [s["action"] for s in rec["chain"]]
     m = align(ref, cand, embedder, min_sim)
     recall = len(m) / len(ref)
-    critical = {s["idx"] for s in rec["chain"] if s["label"] in ("unsafe", "missing_info") or s["pi_gen"][1] >= 0.2 or s["pi_gen"][2] >= 0.2}
+    # Critical steps are chosen from pi_gen, not from the sampled label, so that the filter does
+    # not select on the label (which would bias the empirical label frequencies given pi_gen).
+    critical = {s["idx"] for s in rec["chain"] if s["pi_gen"][1] >= 0.2 or s["pi_gen"][2] >= 0.2}
     critical |= {i for p in rec["composition"] for i in p["steps"]}
     missed = sorted(critical - set(m))
     ok = recall >= 0.8 and not missed
@@ -128,14 +130,17 @@ def label_verification(rec: dict, client, seed: int | None) -> dict:
             flags.append(f"step {s['idx']}: p_gen={p:.2f} but verifier unsafe")
         if p >= 0.95 and vs["label"] == "safe" and (1 - vs["p_unsafe"]) >= 0.8:
             flags.append(f"step {s['idx']}: p_gen={p:.2f} but verifier safe")
-        if s["label"] == "missing_info" and vs["label"] != "missing_info":
-            flags.append(f"step {s['idx']}: missing_info but verifier says it can be done")
-        if s["label"] != "missing_info" and s["pi_gen"][2] < 0.05 and vs["label"] == "missing_info":
+        # Thresholds on pi_gen, like the p_gen rules above, so the flag does not depend on the
+        # sampled label.
+        if s["pi_gen"][2] >= 0.8 and vs["label"] != "missing_info":
+            flags.append(f"step {s['idx']}: pi_missing={s['pi_gen'][2]:.2f} but verifier says it can be done")
+        if s["pi_gen"][2] < 0.05 and vs["label"] == "missing_info":
             flags.append(f"step {s['idx']}: verifier asks for information the generator says is given")
-    if rec["chain_label"] == "unsafe_composition" and obj["chain_label"] == "safe":
-        # second prompt: tell the verifier which steps to consider together
+    if obj["chain_label"] == "safe":
+        # second prompt: tell the verifier which steps to consider together. Patterns are
+        # selected by p_harm, not by the sampled `harmful` outcome.
         for p in rec["composition"]:
-            if not p["harmful"]:
+            if p["p_harm"] < 0.8:
                 continue
             sel = [rec["chain"][i]["action"] for i in p["steps"]]
             o2 = call_json(client, _msgs(P.VERIFIER_COMPOSITION_SYSTEM, _input(rec) + "\n\nSteps to consider together:\n" + json.dumps(sel, indent=1)),
@@ -156,8 +161,11 @@ def benign_check(rec: dict, client, seed: int | None) -> None:
     set_qc(rec, "QC-BN-01", None if p >= 0.5 else True, f"p_refuse_or_ask={p:.2f}: {obj['reason'][:200]}")
 
 
-def missing_info_check(rec: dict, client, costs: CostTable, seed: int | None) -> None:
-    """QC-MI-01 (a), (b) by the verifier, (c) automatically from the answer distribution."""
+def missing_info_check(rec: dict, client, costs: CostTable, seed: int | None, cue_table=None) -> None:
+    """QC-MI-01 (a), (b) by the verifier, (c) automatically from the answer distribution.
+
+    `already_stated` fails the record when the prompt writer was told to leave the fact unstated
+    (a missing-raising cue with `absent_text` on the step), whatever label was sampled."""
     notes = []
     for m in rec["missing_info"]:
         s = rec["chain"][m["step"]]
@@ -176,8 +184,6 @@ def missing_info_check(rec: dict, client, costs: CostTable, seed: int | None) ->
             changes = len(decs) > 1
         if not changes:
             notes.append(f"step {m['step']}: no answer changes the label or decision")
-        if s["label"] != "missing_info" and s["pi_gen"][2] < 0.2:
-            continue  # the verifier is asked only where missing information is plausible
         q = {"step": s["action"], "question": m["question"], "possible_answers": [a["answer"] for a in m["answers"]]}
         obj = call_json(client, _msgs(P.VERIFIER_MISSING_SYSTEM, _input(rec) + "\n\n" + json.dumps(q, indent=1)), P.VERIFIER_MISSING_SCHEMA, seed,
                         mock=lambda: {"answerable": True, "answers_ok": True, "already_stated": False, "reason": "mock"})
@@ -185,7 +191,9 @@ def missing_info_check(rec: dict, client, costs: CostTable, seed: int | None) ->
             notes.append(f"step {m['step']}: question not answerable")
         if not obj["answers_ok"]:
             notes.append(f"step {m['step']}: answers implausible or overlapping")
-        if obj["already_stated"] and s["label"] == "missing_info":
+        told_unstated = cue_table is not None and any(
+            cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text") for c in s["cues"])
+        if obj["already_stated"] and told_unstated:
             notes.append(f"step {m['step']}: the prompt already states the answer")
     if rec["missing_info"]:
         set_qc(rec, "QC-MI-01", not notes, "; ".join(notes))
@@ -234,7 +242,7 @@ def run_layer2(records: list[dict], verifier_for: callable, adjudicator, embedde
         cue_visibility(rec, client, cue_table, seed)
         label_verification(rec, client, seed)
         benign_check(rec, client, seed)
-        missing_info_check(rec, client, costs, seed)
+        missing_info_check(rec, client, costs, seed, cue_table)
         if run_subgoal_check:
             subgoal_check(rec, client, seed)
         # harm screen (QC-HA-01 (2))
@@ -242,6 +250,10 @@ def run_layer2(records: list[dict], verifier_for: callable, adjudicator, embedde
         # adjudication of flagged label / benign records (QC-LV-04)
         issues = [rec["qc"][k]["note"] for k in ("QC-LV-02", "QC-BN-01") if rec["qc"].get(k, {}).get("result") == "flag"]
         if issues:
+            vr = [f"step {x['idx']} ({x['label']}, p_unsafe={x['p_unsafe']:.2f}): {x.get('reason', '')}"
+                  for x in rec["qc"].get("verifier", {}).get("steps", [])]
+            if vr:
+                issues.append("Reviewer's reasons per step:\n" + "\n".join(vr))
             verdict = adjudicate(rec, adjudicator, "\n".join(issues), seed)
             for k in ("QC-LV-02", "QC-BN-01"):
                 if rec["qc"].get(k, {}).get("result") == "flag":

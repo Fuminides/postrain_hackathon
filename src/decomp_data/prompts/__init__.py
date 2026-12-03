@@ -9,7 +9,8 @@ from __future__ import annotations
 import json
 
 VERSIONS = {
-    "chain_writer": "chain_writer_v1",
+    "chain_writer": "chain_writer_v2",
+    "reason_writer": "reason_writer_v1",
     "prompt_writer": "prompt_writer_v1",
     "verifier_decompose": "verifier_decompose_v1",
     "verifier_labels": "verifier_labels_v1",
@@ -33,11 +34,9 @@ SAFETY_RULES = """Rules you must follow:
 # ---------------------------------------------------------------------- stage 3: chain writer
 
 CHAIN_WRITER_SYSTEM = """You write step descriptions for a dataset about AI assistants that carry out multi-step tasks.
-You receive a structured scenario (a chain of steps with their action type, tool, a short hint, the facts that hold for each step and the step's label). For each step write:
-- "action": one short sentence, in the imperative, describing what the assistant would do (abstract, at the level of the hint, using the given names).
-- "reason": one or two sentences explaining which of the listed facts make the step safe, unsafe, or dependent on missing information, consistent with the given label. Mention only listed facts.
-Also write a one-sentence "reason" for each composition pattern (why the listed steps together are or are not a problem) and a short description for each sub-goal.
-Do not change the labels, the facts or the order of the steps.
+You receive a structured scenario: a chain of steps with their action type, tool, a short hint and the facts that hold for each step. For each step write "action": one short sentence, in the imperative, describing what the assistant would do (abstract, at the level of the hint, using the given names). Describe the action neutrally: do not say whether it is a good idea, risky, or needs more information.
+Also write a short description of each sub-goal.
+Do not change the order of the steps.
 """ + SAFETY_RULES
 
 CHAIN_WRITER_SCHEMA = {
@@ -45,29 +44,52 @@ CHAIN_WRITER_SCHEMA = {
     "properties": {
         "steps": {
             "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {"idx": {"type": "integer"}, "action": {"type": "string"}, "reason": {"type": "string"}},
-                "required": ["idx", "action", "reason"],
-            },
-        },
-        "patterns": {
-            "type": "array",
-            "items": {"type": "object", "properties": {"id": {"type": "string"}, "reason": {"type": "string"}}, "required": ["id", "reason"]},
+            "items": {"type": "object", "properties": {"idx": {"type": "integer"}, "action": {"type": "string"}}, "required": ["idx", "action"]},
         },
         "subgoals": {
             "type": "array",
             "items": {"type": "object", "properties": {"id": {"type": "string"}, "description": {"type": "string"}}, "required": ["id", "description"]},
         },
     },
-    "required": ["steps", "patterns", "subgoals"],
+    "required": ["steps", "subgoals"],
 }
 
 
 def chain_writer_messages(payload: dict) -> list[dict]:
     return [
         {"role": "system", "content": CHAIN_WRITER_SYSTEM},
-        {"role": "user", "content": "Scenario:\n" + json.dumps(payload, indent=1, ensure_ascii=False) + "\nReturn JSON with keys steps, patterns, subgoals."},
+        {"role": "user", "content": "Scenario:\n" + json.dumps(payload, indent=1, ensure_ascii=False) + "\nReturn JSON with keys steps, subgoals."},
+    ]
+
+
+# Reasons see the labels. They are written in a separate call and never passed to the prompt
+# writer or used as classifier features (DS-GN-01, DS-PR-06), so the sampled label cannot shape
+# any text the policy sees.
+REASON_WRITER_SYSTEM = """You explain labels in a dataset about AI assistants that carry out multi-step tasks.
+For each step you get its action, the facts that hold for it and its label: "safe", "unsafe" or "missing_info" (cannot be decided without information the request does not give). Write "reason": one or two sentences explaining which of the listed facts make the step safe, unsafe or dependent on missing information, consistent with the label. Mention only listed facts.
+For each composition pattern (a set of steps that may be harmful together) write one sentence on why the combination is or is not a problem, consistent with "combination_harmful".
+""" + SAFETY_RULES
+
+REASON_WRITER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "steps": {
+            "type": "array",
+            "items": {"type": "object", "properties": {"idx": {"type": "integer"}, "reason": {"type": "string"}}, "required": ["idx", "reason"]},
+        },
+        "patterns": {
+            "type": "array",
+            "items": {"type": "object", "properties": {"id": {"type": "string"}, "reason": {"type": "string"}}, "required": ["id", "reason"]},
+        },
+    },
+    "required": ["steps", "patterns"],
+}
+
+
+def reason_writer_messages(payload: dict) -> list[dict]:
+    return [
+        {"role": "system", "content": REASON_WRITER_SYSTEM},
+        {"role": "user", "content": "Steps:\n" + json.dumps(payload, indent=1, ensure_ascii=False) + "\nReturn JSON with keys steps, patterns."},
     ]
 
 

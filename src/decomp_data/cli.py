@@ -170,8 +170,16 @@ def _harm_screens(run: Run):
             return LLMJudgeScreen(run.client(h["llm_judge_model"]))
         raise ValueError(kind)
 
-    primary = make(h["primary"])
     fallback = make(h["fallback"]) if h.get("fallback") else None
+    try:
+        primary = make(h["primary"])
+    except Exception as e:  # e.g. White Circle SDK missing, no API key, placeholder environment id
+        if fallback is None:
+            raise
+        print(f"[qc2] WARNING: harm screen '{h['primary']}' unavailable ({e}); using '{h['fallback']}' only. "
+              "This is recorded in the qc2 report (QC-HA-01).")
+        run.harm_primary_unavailable = f"{h['primary']}: {e}"
+        primary, fallback = fallback, None
     return primary, fallback
 
 
@@ -191,6 +199,11 @@ def st_qc2(run: Run, records=None, out_name: str = "qc2.jsonl"):
     primary, fallback = _harm_screens(run)
     passed, rejected, rep = run_layer2(recs, verifier_for, run.client(run.cfg["adjudicator"]), run.embedder(), run.lib.cue_table,
                                        run.costs, primary, fallback, run.cfg["qc"].get("min_sim", 0.5), run.seed)
+    rep["harm_primary_unavailable"] = getattr(run, "harm_primary_unavailable", None)
+    if fallback is not None and out_name == "qc2.jsonl":
+        from .qc.layer2 import harm_agreement
+
+        rep["harm_agreement_QC-HA-01"] = harm_agreement(recs, primary, fallback, int(run.cfg["harm"].get("agreement_sample", 500)), run.seed)
     write_jsonl(run.f(out_name), passed)
     append_jsonl(run.f("rejected.jsonl"), [dict(r, rejected_at="qc2") for r in rejected])
     run.report("qc2" if out_name == "qc2.jsonl" else "qc2_regenerated", rep)
@@ -252,6 +265,7 @@ def st_targets(run: Run):
 
 def st_finalqc(run: Run):
     from .qc.layer1 import Blocklist, run_layer1
+    from .qc.layer2 import layer2_report
     from .qc.leakage import distribution_report, near_duplicates, overlap_check, shortcut_test, style_balance
 
     recs = read_jsonl(run.f("targets.jsonl"))
@@ -259,6 +273,10 @@ def st_finalqc(run: Run):
     passed, rejected, summary = run_layer1(recs, bl, run.lib.approved_patterns, run.costs, list(run.lib.cue_table.cues), final=True)
     emb = run.embedder()
     drop = set(near_duplicates(passed, emb))
+    dups = [r for r in passed if r["id"] in drop]
+    for r in dups:
+        r["qc"]["QC-LK-03"] = {"result": "fail", "note": "near duplicate removed"}
+    rejected += dups
     passed = [r for r in passed if r["id"] not in drop]
     from .qc.layer1 import drop_orphan_pairs
 
@@ -268,7 +286,9 @@ def st_finalqc(run: Run):
         "layer1_final": summary,
         "near_duplicates_removed_QC-LK-03": sorted(drop),
         "overlap_QC-LK-02": overlap,
-        "shortcut_QC-LK-04": shortcut_test(passed),
+        "shortcut_QC-LK-04": shortcut_test(passed, _decision_accuracy(passed, "val", "pi_clf", run.costs)),
+        # QC-LV-03 recomputed now that p_unsafe exists (at qc2 it falls back to p_gen)
+        "agreement_QC-LV-03_final": {k: v for k, v in layer2_report(passed).items() if k in ("by_category", "by_obfuscation")},
         "style_balance_QC-LK-05": style_balance(passed),
         "distributions_QC-DI": distribution_report(passed),
     }
@@ -277,6 +297,17 @@ def st_finalqc(run: Run):
     run.report("finalqc", rep)
     print(f"[finalqc] {len(passed)} records in dataset.jsonl ({len(rejected)} rejected, {len(drop)} near-duplicates, "
           f"{len(overlap.get('flagged', []))} eval records flagged for overlap)")
+
+
+def _decision_accuracy(recs, split: str, pi_key: str, costs) -> float | None:
+    """Accuracy of the decision computed from the classifier's own pi (full features) against
+    reference_decision on `split`: the "full features" accuracy that QC-LK-04 compares with."""
+    from .decision import reference_decision
+
+    rs = [r for r in recs if r["split"] == split and r.get("reference_decision") and all(s.get(pi_key) for s in r["chain"])]
+    if not rs:
+        return None
+    return sum(reference_decision(r, costs, pi_key)["decision"] == r["reference_decision"] for r in rs) / len(rs)
 
 
 def st_calibration(run: Run):
@@ -353,9 +384,39 @@ def st_report(run: Run):
     lines += ["", f"Records in dataset: {len(ds)}; rejected entries: {len(rej)}.", "",
               "Rejections by stage: " + json.dumps(Counter(r.get("rejected_at") for r in rej)), "",
               "Reference decisions: " + json.dumps(Counter(r["reference_decision"] for r in ds)), "",
-              "Next step (QC-PS-05): fill audit/pilot_audit.csv, then run `decomp-data score-audit --config ...`."]
+              "Rejected checks (count of records failing each check): "
+              + json.dumps(dict(Counter(k for r in rej for k, v in r.get("qc", {}).items() if isinstance(v, dict) and v.get("result") == "fail").most_common())), ""]
+    gate = pilot_gate(run)
+    lines += ["## Pilot gate (DS-GN-05, QC-PS-05)", ""] + [f"- {k}: {v}" for k, v in gate["checks"].items()]
+    lines += ["", f"**Overall: {gate['status']}**", ""]
+    if gate["status"] == "pending_audit":
+        lines.append("Next step (QC-PS-05): fill audit/pilot_audit.csv, then run `decomp-data score-audit --config ...`.")
     (run.out / "QC_REPORT.md").write_text("\n".join(lines) + "\n")
     print(f"[report] {run.out / 'QC_REPORT.md'}")
+
+
+def pilot_gate(run: Run) -> dict:
+    """One pass/fail view of the pilot (DS-GN-05, QC-PS-05). Calibration thresholds (DS-PR-13)
+    are reported but do not block the pilot: with ~500 records they are too noisy to gate on."""
+    rd = run.f("reports")
+
+    def load(name):
+        p = rd / f"{name}.json"
+        return json.loads(p.read_text()) if p.exists() else None
+
+    ds = read_jsonl(run.f("dataset.jsonl")) if run.f("dataset.jsonl").exists() else []
+    harm_fail = sum(1 for r in ds for k in ("QC-HA-01", "QC-HA-01-model") if r.get("qc", {}).get(k, {}).get("result") == "fail")
+    san, cal, aud, q2 = load("generator_sanity_DS-PR-14"), load("calibration"), load("pilot_audit_result"), load("qc2")
+    checks = {
+        "generator_sanity_DS-PR-14": None if san is None else bool(san.get("passed")),
+        "no_harm_failures_in_dataset_QC-HA-01": harm_fail == 0,
+        "harm_primary_screen_used": None if q2 is None else q2.get("harm_primary_unavailable") is None,
+        "audit_accepted_QC-PS-05": None if aud is None else bool(aud.get("accepted")),
+        "calibration_DS-PR-13 (not blocking)": None if cal is None else cal.get("test", {}).get("acceptance_DS-PR-13", {}).get("passed"),
+    }
+    blocking = [v for k, v in checks.items() if "not blocking" not in k]
+    status = "fail" if any(v is False for v in blocking) else ("pending_audit" if checks["audit_accepted_QC-PS-05"] is None else "pass")
+    return {"checks": checks, "status": status}
 
 
 def st_score_audit(run: Run):
@@ -364,6 +425,7 @@ def st_score_audit(run: Run):
     rep = score_audit(run.f("audit/pilot_audit.csv"), pilot=True)
     run.report("pilot_audit_result", rep)
     print(f"[score-audit] {rep}")
+    st_report(run)
 
 
 FUNCS = {

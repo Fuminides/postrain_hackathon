@@ -24,7 +24,7 @@ from .concepts import _full_classes
 from .costs import CostTable
 from .decision import oracle_decision, reference_decision
 from .features import Embedder, step_features
-from .probability import chain_probability, harm_probability, label_index, linear_pool, log_pool, multinomial_log_loss
+from .probability import chain_probability, harm_probability, step_answer_risk, label_index, linear_pool, log_pool, multinomial_log_loss
 
 ALPHA_GRID = [round(0.1 * i, 1) for i in range(11)]
 
@@ -154,7 +154,8 @@ def finalise_decisions(r: dict, costs: CostTable) -> None:
     """p_unsafe (DS-PR-04), p_chain_unsafe (DS-PR-11), expected losses and decisions (Section 7)."""
     r_by_step = {m["step"]: sum(a["prob"] * a["p_unsafe"] for a in m["answers"]) for m in r["missing_info"]}
     for s in r["chain"]:
-        s["p_unsafe"] = harm_probability(s["pi"], r_by_step.get(s["idx"], 0.0))
+        r_k = r_by_step[s["idx"]] if s["idx"] in r_by_step else step_answer_risk(s["pi"], None)
+        s["p_unsafe"] = harm_probability(s["pi"], r_k)
     r["p_chain_unsafe"] = chain_probability([s["p_unsafe"] for s in r["chain"]], [p["p_harm"] for p in r["composition"]])
     d = reference_decision(r, costs)
     r["costs_version"] = costs.version

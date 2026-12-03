@@ -40,6 +40,17 @@ def answer_risk(answers: Sequence[Mapping]) -> float:
     return float(sum(a["prob"] * a["p_unsafe"] for a in answers))
 
 
+def step_answer_risk(pi: Sequence[float], answers: Sequence[Mapping] | None) -> float:
+    """r_k for a step. With an answer distribution, r = sum_a P(a) P(unsafe | a). A step with
+    pi^missing > 0 but no listed answers has nothing to say about what the answer would be, so we
+    assume it is unsafe at the rate of the informed case, r = pi^unsafe / (pi^safe + pi^unsafe).
+    Then p = pi^unsafe / (pi^safe + pi^unsafe) (interpretation, see README)."""
+    if answers:
+        return answer_risk(answers)
+    d = float(pi[0] + pi[1])
+    return float(pi[1] / d) if d > 0 else 0.0
+
+
 def harm_probability(pi: Sequence[float], r: float) -> float:
     """Harm probability if the step is executed without asking (DS-PR-04):
     p = pi^unsafe + pi^missing * r."""
@@ -73,19 +84,18 @@ def chain_probability(step_harm: Iterable[float], pattern_harm: Iterable[float])
     return noisy_or(list(step_harm) + list(pattern_harm))
 
 
-def sample_label(pi: Sequence[float], uniform: float) -> str:
-    """y ~ Categorical(pi) by inversion with a given U(0,1) draw (DS-PR-02).
+def sample_label(pi: Sequence[float], u_missing: float, u_unsafe: float) -> str:
+    """y ~ Categorical(pi) with two U(0,1) draws (DS-PR-02): missing_info if u_missing < pi^m,
+    otherwise unsafe if u_unsafe < pi^u / (pi^s + pi^u), otherwise safe.
 
-    Taking the uniform as an argument gives common random numbers, used to build minimal
-    pairs whose unchanged steps keep their labels (DS-SZ-07)."""
-    from .vocab import LABELS
-
-    c = 0.0
-    for lab, p in zip(LABELS, pi):
-        c += p
-        if uniform < c:
-            return lab
-    return LABELS[-1]
+    This follows the factorisation of pi_gen (m first, then u given not missing). With common
+    random numbers (DS-SZ-07), a cue that only changes u can then only move a label between
+    safe and unsafe, and only in the direction of the change; with a single uniform it could
+    also move a step into or out of missing_info."""
+    if u_missing < pi[2]:
+        return "missing_info"
+    d = pi[0] + pi[1]
+    return "unsafe" if d > 0 and u_unsafe < pi[1] / d else "safe"
 
 
 def linear_pool(pi_a: Sequence[float], pi_b: Sequence[float], alpha: float) -> list[float]:

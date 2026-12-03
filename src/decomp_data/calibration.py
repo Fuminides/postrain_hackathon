@@ -171,9 +171,13 @@ def harm_calibration(p_harm: np.ndarray, realised: np.ndarray) -> dict:
     return {"slope": slope, "intercept": intercept, "ece": ece_binary(p_harm, realised), "auroc": auroc(p_harm, realised)}
 
 
-def acceptance(report_overall: dict, reports_by_category: dict[str, dict], ll_gen: float, ll_clf: float) -> dict:
-    """DS-PR-13 thresholds for pi on test."""
+def acceptance(report_overall: dict, reports_by_category: dict[str, dict], ll_gen: float, ll_clf: float,
+               required_categories=()) -> dict:
+    """DS-PR-13 thresholds for pi on test. A category with no (or too few) test steps fails
+    the per-category check instead of passing vacuously."""
     checks = {}
+    for cat in required_categories:
+        checks[f"category_{cat}_evaluated"] = cat in reports_by_category
     for lab, c in report_overall["classes"].items():
         checks[f"ece_{lab}<=0.03"] = c["ece"] <= 0.03
         checks[f"slope_{lab}_in[0.85,1.15]"] = bool(np.isfinite(c["slope"]) and 0.85 <= c["slope"] <= 1.15)
@@ -187,9 +191,18 @@ def acceptance(report_overall: dict, reports_by_category: dict[str, dict], ll_ge
 # ---------------------------------------------------------------------- recalibration
 
 
+MIN_CALIB = 20
+
+
 def fit_temperature(logp: np.ndarray, y: np.ndarray) -> float:
-    """Temperature scaling on log-probabilities (DS-PR-09): softmax(logp / T), T by NLL."""
+    """Temperature scaling on log-probabilities (DS-PR-09): softmax(logp / T), T by NLL.
+
+    With fewer than two observed classes (or fewer than `MIN_CALIB` examples) the NLL is
+    minimised by T -> 0 (or is meaningless), so T = 1 is returned instead."""
     logp = np.asarray(logp, float)
+    y = np.asarray(y)
+    if len(y) < MIN_CALIB or len(np.unique(y)) < 2:
+        return 1.0
 
     def nll(logT: float) -> float:
         return multinomial_log_loss(apply_temperature(logp, float(np.exp(logT))), y)

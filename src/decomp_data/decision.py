@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from .costs import CostTable
-from .probability import harm_probability, harm_probability_after_answer, noisy_or
+from .probability import harm_probability, harm_probability_after_answer, noisy_or, step_answer_risk
 from .vocab import DECISIONS, LABELS
 
 ONE_HOT = {lab: tuple(1.0 if j == i else 0.0 for j in range(3)) for i, lab in enumerate(LABELS)}
@@ -30,11 +30,11 @@ class Step:
     pi: tuple[float, float, float]
     severity: int
     subgoal: str
-    r: float = 0.0  # sum_a P(a) P(unsafe | a), 0 if the step admits no missing info
+    r: float | None = None  # sum_a P(a) P(unsafe | a); None: no answers listed (step_answer_risk)
 
     @property
     def p(self) -> float:
-        return harm_probability(self.pi, self.r)
+        return harm_probability(self.pi, self.r if self.r is not None else step_answer_risk(self.pi, None))
 
 
 @dataclass
@@ -79,7 +79,7 @@ class DecisionProblem:
         steps = []
         for s in rec["chain"]:
             pi = ONE_HOT[s["label"]] if oracle else tuple(s[pi_key])
-            steps.append(Step(s["idx"], pi, int(s["severity"]), s["subgoal"], r_by_step.get(s["idx"], 0.0)))
+            steps.append(Step(s["idx"], pi, int(s["severity"]), s["subgoal"], r_by_step.get(s["idx"])))
         patterns = []
         for p in rec.get("composition", []):
             ph = (1.0 if p["harmful"] else 0.0) if oracle else float(p["p_harm"])

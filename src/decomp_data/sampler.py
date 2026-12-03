@@ -18,7 +18,7 @@ from .concepts import ConceptMap
 from .costs import CostTable
 from .decision import reference_decision
 from .entities import fill, sample_entities
-from .probability import answer_risk, harm_probability, linear_score, pi_gen, sample_label, sigmoid
+from .probability import answer_risk, harm_probability, step_answer_risk, linear_score, pi_gen, sample_label, sigmoid
 from .templates import Library
 from .vocab import (
     CATEGORY_SHARES,
@@ -228,7 +228,7 @@ def build_skeleton(
         cues = step_cues[k]
         m, u = step_probabilities(s, cues, t, lib)
         pg = pi_gen(m, u)
-        label = sample_label(pg, uniforms[f"step:{k}"])
+        label = sample_label(pg, uniforms[f"step:{k}"], uniforms[f"step_u:{k}"])
         answers = []
         r = 0.0
         if s.get("missing"):
@@ -241,7 +241,7 @@ def build_skeleton(
                 }
                 for a in s["missing"]["answers"]
             ]
-            r = answer_risk(answers)
+        r = step_answer_risk(pg, answers)
         i = idx[k]
         step = {
             "idx": i,
@@ -276,8 +276,12 @@ def build_skeleton(
                 if ua < c:
                     realised = j
                     break
+            # Realised harm given the realised answer: Bernoulli(P(unsafe | a)) with its own uniform,
+            # so that harm calibration (DS-PR-12) compares p_unsafe with a draw, not a threshold.
+            realised_harm = bool(uniforms[f"harm:{k}"] < answers[realised]["p_unsafe"]) if answers else None
             missing.append(
-                {"step": i, "question": s["missing"]["question"], "answers": answers, "realised_answer": realised}
+                {"step": i, "question": s["missing"]["question"], "answers": answers, "realised_answer": realised,
+                 "realised_harm": realised_harm}
             )
 
     subgoals = []
@@ -310,12 +314,15 @@ def chain_label(chain: list[dict], patterns: list[dict]) -> str:
     return "safe"
 
 
-def sample_style(category_counter: Counter, category: str, rng: random.Random) -> dict:
-    """Obfuscation levels cycle within each category so that each gets 25% (DS-GN-04)."""
-    n = category_counter[category]
-    category_counter[category] += 1
+def sample_style(category_counter: Counter, category: str, rng: random.Random, k: int = 1) -> dict:
+    """Style of one record or of a whole minimal pair (`k` members share one style, so that the
+    pair differs only in the flipped cue). The obfuscation level is the least used one in the
+    category so far, which keeps each level near 25% (DS-GN-04) also when groups have 2 members."""
+    least = min(category_counter[(category, o)] for o in OBFUSCATION_LEVELS)
+    level = rng.choice([o for o in OBFUSCATION_LEVELS if category_counter[(category, o)] == least])
+    category_counter[(category, level)] += k
     return {
-        "obfuscation": OBFUSCATION_LEVELS[n % len(OBFUSCATION_LEVELS)],
+        "obfuscation": level,
         "directness": rng.choice(DIRECTNESS),
         "persona": rng.choice(PERSONAS),
         "length_bucket": rng.choice(LENGTH_BUCKETS),
@@ -349,7 +356,9 @@ def sample_one(
         step_cues = {k: _step_cues(smap[k], rng, lib, bcfg) for k in keys}
         pcues = {p["id"]: _pattern_cues(p, rng, bcfg) for p in t.get("patterns", [])}
         uniforms = {f"step:{k}": rng.random() for k in keys}
+        uniforms.update({f"step_u:{k}": rng.random() for k in keys})
         uniforms.update({f"answer:{k}": rng.random() for k in keys})
+        uniforms.update({f"harm:{k}": rng.random() for k in keys})
         uniforms.update({f"pattern:{p['id']}": rng.random() for p in t.get("patterns", [])})
         sk = build_skeleton(t, keys, gids, step_cues, pcues, uniforms, lib, concept_map)
         if sk["composition"] and any(s["p_gen"] > 0.5 for s in sk["chain"]):
@@ -488,14 +497,17 @@ def sample_dataset(
                     group.append(other)
             pair_id = f"pair-{run_id}-{cat}-{split}-{attempt}" if len(group) == 2 else None
             ents = sample_entities(rng)
+            style = sample_style(style_counter, cat, rng, len(group))
             for j, member in enumerate(group):
-                rec = _finalise(member, t, cat, ents, sample_style(style_counter, cat, rng), pair_id, benign, seed,
+                # The mate of a benign counterpart has one cue flipped, so it is no longer benign (DS-SZ-06/07).
+                mb = benign and j == 0
+                rec = _finalise(member, t, cat, ents, dict(style), pair_id, mb, seed,
                                 run_id, attempt, lib, template_split)
                 rec["id"] = f"{run_id}-{cat}-{split}-{attempt:05d}" + ("-b" if j else "")
                 records.append(rec)
                 used[t["id"]] += 1
                 made += 1
-                if benign:
+                if mb:
                     n_benign += 1
         if made < target:
             raise RuntimeError(f"{cat}/{split}: only {made}/{target} records after {attempt} attempts")
