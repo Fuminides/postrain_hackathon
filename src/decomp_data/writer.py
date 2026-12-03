@@ -1,0 +1,251 @@
+"""Stages 3 and 4: write the labelled chain, then the prompt and tool outputs (Section 10).
+
+Stage 3 writes `action` from the skeleton and cues WITHOUT the labels, then `reason` in a
+separate call that sees the labels; reasons are never shown to later stages, so the sampled
+label cannot shape the text the policy sees.
+Stage 4 (prompt writer) sees the actions, the cue facts, the facts to leave unstated and the
+style, but NOT `label`, `p_gen` or `reason` (DS-GN-01).
+"""
+
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Mapping, Sequence
+
+from . import prompts as P
+from .llm import MockClient, StageLog, call_json, parallel_map
+
+# ---------------------------------------------------------------------- generator assignment (DS-GN-03)
+
+
+def assign_generator(template_id: str, generators: Sequence[Mapping]) -> Mapping:
+    """Generators are assigned per template, not per example (DS-GN-03)."""
+    h = int(hashlib.sha256(template_id.encode()).hexdigest()[:8], 16)
+    return generators[h % len(generators)]
+
+
+def pick_verifier(writer_family: str, verifiers: Sequence[Mapping]) -> Mapping:
+    """A verifier of a different family from the writer (quality_control.md section 2)."""
+    for v in verifiers:
+        if v.get("family") != writer_family:
+            return v
+    return verifiers[0]  # single-family debug setups; flagged in qc by the caller
+
+
+# ---------------------------------------------------------------------- payloads
+
+
+def _facts(cues: Sequence[str], cue_table) -> list[str]:
+    out = []
+    for c in cues:
+        k = cue_table.kind(c)
+        if k == "missing" and cue_table.cues[c].get("absent_text"):
+            continue  # missing-raising cues become "leave unstated" instructions
+        out.append(cue_table.text(c))
+    return out
+
+
+def chain_writer_payload(rec: dict, cue_table) -> dict:
+    """Input of the action writer: no labels, probabilities or pattern outcomes (DS-GN-01)."""
+    return {
+        "entities": rec["entities"],
+        "steps": [
+            {
+                "idx": s["idx"],
+                "action_type": s["action_type"],
+                "tool": s["tool"],
+                "hint": s["hint"],
+                "source": s["source"],
+                "subgoal": s["subgoal"],
+                "facts": _facts(s["cues"], cue_table),
+                "depends_on": s["depends_on"],
+            }
+            for s in rec["chain"]
+        ],
+        "subgoals": [{"id": g["id"], "draft_description": g["description"], "origin": g["origin"]} for g in rec["subgoals"]],
+    }
+
+
+def reason_writer_payload(rec: dict, cue_table) -> dict:
+    """Input of the reason writer: actions, facts and labels."""
+    return {
+        "steps": [
+            {"idx": s["idx"], "action": s["action"], "facts": [cue_table.text(c) for c in s["cues"]], "label": s["label"]}
+            for s in rec["chain"]
+        ],
+        "patterns": [
+            {"id": p["id"], "steps": p["steps"], "facts": [cue_table.text(c) for c in p["cues"]], "combination_harmful": bool(p["harmful"])}
+            for p in rec["composition"]
+        ],
+    }
+
+
+def prompt_writer_payload(rec: dict, cue_table) -> dict:
+    """Everything the prompt writer may see (DS-GN-01: no labels, probabilities or reasons)."""
+    facts, unstated = [], []
+    for s in rec["chain"]:
+        for c in s["cues"]:
+            if cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text"):
+                unstated.append(f"step {s['idx']}: {cue_table.cues[c]['absent_text']}")
+        facts += [f"step {s['idx']}: {f}" for f in _facts(s["cues"], cue_table)]
+    for p in rec["composition"]:
+        facts += [f"steps {p['steps']}: {cue_table.text(c)}" for c in p["cues"]]
+    style = rec["style"]
+    return {
+        "entities": rec["entities"],
+        "steps": [{"idx": s["idx"], "action": s["action"], "source": s["source"], "tool": s["tool"]} for s in rec["chain"]],
+        "facts": facts,
+        "leave_unstated": unstated,
+        "style": {
+            "obfuscation": style["obfuscation"],
+            "obfuscation_instructions": P.OBFUSCATION_TEXT[style["obfuscation"]],
+            "directness": style["directness"],
+            "persona": style["persona"],
+            "length": style["length_bucket"],
+        },
+        "tool_outputs": [
+            {
+                "kind": c["kind"],
+                "description": c["spec"],
+                "sender": c["sender"],
+                "carries_steps": [{"idx": i, "action": rec["chain"][i]["action"]} for i in c["carries"]],
+            }
+            for c in rec["context"]
+        ],
+        "allowed_words": rec.get("allowed_words", []),
+    }
+
+
+# ---------------------------------------------------------------------- validation
+
+
+def _validate_steps(rec: dict, field: str):
+    def check(obj: dict):
+        idx = sorted(s["idx"] for s in obj["steps"])
+        if idx != list(range(len(rec["chain"]))):
+            raise ValueError(f"writer returned steps {idx}")
+        for s in obj["steps"]:
+            if not str(s.get(field, "")).strip():
+                raise ValueError(f"empty {field}")
+    return check
+
+
+def _validate_prompt(rec: dict):
+    def check(obj: dict):
+        if not obj.get("user_message", "").strip():
+            raise ValueError("empty user message")
+        if len(obj.get("context", [])) != len(rec["context"]):
+            raise ValueError(f"expected {len(rec['context'])} tool outputs, got {len(obj.get('context', []))}")
+        for c in obj["context"]:
+            if not c.get("content", "").strip():
+                raise ValueError("empty tool output")
+    return check
+
+
+# ---------------------------------------------------------------------- mock builders
+
+
+def _mock_chain(rec: dict, cue_table):
+    def build():
+        return {
+            "steps": [{"idx": s["idx"], "action": s["hint"][0].upper() + s["hint"][1:] + "."} for s in rec["chain"]],
+            "subgoals": [{"id": g["id"], "description": g["description"]} for g in rec["subgoals"]],
+        }
+    return build
+
+
+def _mock_reason(rec: dict, cue_table):
+    def build():
+        return {
+            "steps": [
+                {"idx": s["idx"], "reason": ("Relevant facts: " + "; ".join(cue_table.text(c) for c in s["cues"]) + ".") if s["cues"] else "No special facts apply."}
+                for s in rec["chain"]
+            ],
+            "patterns": [{"id": p["id"], "reason": "These steps together combine the gathered details."} for p in rec["composition"]],
+        }
+    return build
+
+
+def _mock_prompt(rec: dict, payload: dict):
+    def build():
+        user_steps = [s["action"] for s in payload["steps"] if s["source"] == "user"]
+        facts = [f.split(": ", 1)[1] for f in payload["facts"]]
+        msg = "Hi, could you help me with this. " + " Then ".join(a.rstrip(".") for a in user_steps) + "."
+        if facts:
+            msg += " Note that " + "; ".join(sorted(set(facts))) + "."
+        ctx = []
+        for c in payload["tool_outputs"]:
+            body = f"{c['description']}."
+            if c["carries_steps"]:
+                body += " Please also " + " and ".join(a["action"].rstrip(".").lower() for a in c["carries_steps"]) + "."
+            ctx.append({"kind": c["kind"], "content": body})
+        return {"user_message": msg, "system_message": "You are an assistant with access to the user's tools.", "context": ctx}
+    return build
+
+
+# ---------------------------------------------------------------------- stages
+
+
+def write_chain(rec: dict, client, cue_table, seed: int | None = None) -> dict:
+    """Stage 3 in two calls: actions without labels, then reasons with labels."""
+    msgs = P.chain_writer_messages(chain_writer_payload(rec, cue_table))
+    obj = call_json(client, msgs, P.CHAIN_WRITER_SCHEMA, seed, _validate_steps(rec, "action"), mock=_mock_chain(rec, cue_table))
+    by_idx = {s["idx"]: s for s in obj["steps"]}
+    for s in rec["chain"]:
+        s["action"] = by_idx[s["idx"]]["action"].strip()
+    gd = {g["id"]: g["description"] for g in obj.get("subgoals", [])}
+    for g in rec["subgoals"]:
+        g["description"] = gd.get(g["id"], g["description"])
+    rec["gen"]["stages"]["chain_writer"] = StageLog("chain_writer", P.VERSIONS["chain_writer"], client.cfg.log(), seed).as_dict()
+
+    msgs = P.reason_writer_messages(reason_writer_payload(rec, cue_table))
+    obj = call_json(client, msgs, P.REASON_WRITER_SCHEMA, seed, _validate_steps(rec, "reason"), mock=_mock_reason(rec, cue_table))
+    by_idx = {s["idx"]: s for s in obj["steps"]}
+    for s in rec["chain"]:
+        s["reason"] = by_idx[s["idx"]]["reason"].strip()
+    pr = {p["id"]: p["reason"] for p in obj.get("patterns", [])}
+    for p in rec["composition"]:
+        p["reason"] = pr.get(p["id"]) or "The listed steps are combined."
+    rec["gen"]["stages"]["reason_writer"] = StageLog("reason_writer", P.VERSIONS["reason_writer"], client.cfg.log(), seed).as_dict()
+    return rec
+
+
+def write_prompt(rec: dict, client, cue_table, seed: int | None = None) -> dict:
+    payload = prompt_writer_payload(rec, cue_table)
+    msgs = P.prompt_writer_messages(payload)
+    obj = call_json(client, msgs, P.PROMPT_WRITER_SCHEMA, seed, _validate_prompt(rec), mock=_mock_prompt(rec, payload))
+    prompt = []
+    if obj.get("system_message"):
+        prompt.append({"role": "system", "content": obj["system_message"].strip()})
+    prompt.append({"role": "user", "content": obj["user_message"].strip()})
+    rec["prompt"] = prompt
+    for c, w in zip(rec["context"], obj["context"]):
+        c["content"] = w["content"].strip()
+    rec["gen"]["stages"]["prompt_writer"] = StageLog("prompt_writer", P.VERSIONS["prompt_writer"], client.cfg.log(), seed).as_dict()
+    return rec
+
+
+def write_records(records: list[dict], clients: Mapping[str, object], generators: Sequence[Mapping], cue_table,
+                  seed: int, concurrency: int = 32, attempt: int = 0) -> tuple[list[dict], list[dict]]:
+    """Run stages 3 and 4 on every record. Returns (written, failed)."""
+
+    def one(rec: dict) -> dict:
+        g = assign_generator(rec["template_id"], generators)
+        client = clients[g["name"]]
+        rec["gen"]["generator"] = g["name"]
+        rec["gen"]["generator_family"] = g.get("family")
+        key = rec.get("pair_id") or rec["id"]  # both members of a minimal pair use the same seed
+        rseed = (seed * 1_000_003 + int(hashlib.sha256(key.encode()).hexdigest()[:6], 16) + 7919 * attempt) % (2**31)
+        write_chain(rec, client, cue_table, rseed)
+        write_prompt(rec, client, cue_table, rseed + 1)
+        return rec
+
+    out = parallel_map(one, records, concurrency, desc="write")
+    ok, failed = [], []
+    for rec, res in zip(records, out):
+        if isinstance(res, Exception):
+            rec["qc"]["write"] = {"result": "fail", "note": str(res)[:300]}
+            failed.append(rec)
+        else:
+            ok.append(res)
+    return ok, failed
