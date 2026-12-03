@@ -43,6 +43,10 @@ src/decomp_data/
 tests/                  unit tests (CPU only) and an end-to-end mock run
 ```
 
+## Experiments
+
+`experiments/` lists every experiment and assigns it to a machine (DGX Spark, burrita, Mac Studio, cloud GPUs). An agent on each machine reads `experiments/AGENTS.md` and runs its own share from `experiments/machines/<machine>.md`. `configs/full_20k.yaml` is the configuration of the full run.
+
 ## Install
 
 Python 3.10 or later.

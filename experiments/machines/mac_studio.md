@@ -1,0 +1,76 @@
+# Mac Studio
+
+Apple M1 (2022), 32 GB unified memory, macOS, arm64. No CUDA: no vLLM-CUDA and no Halo. Good for everything that runs on the CPU (the pipeline's statistics, the classifier ensemble, calibration, plots), for calls to the White Circle API, and for running small models through MLX when a third model family is useful.
+
+Branch: `exp/mac_studio`. Results: `results/<EXP-ID>/mac_studio/`.
+
+## Status
+
+| ID | Experiment | Status | Needs | Notes |
+|---|---|---|---|---|
+| E00 | Install and smoke test | todo | – | |
+| E03 | Pilot analysis and audit sheet | todo | E02 (spark) | |
+| E06 | Classifier ensemble and calibration ablations | todo | E02 (dry run), E05 (full) | small script to write |
+| E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | |
+| E15 | Analysis and write-up figures | todo | E14 | |
+
+## E00. Install and smoke test
+
+```bash
+git clone https://github.com/Fuminides/postrain_hackathon.git && cd postrain_hackathon
+git checkout -b exp/mac_studio
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[embed,lgbm,plots,dev]'     # if lightgbm fails to build: `brew install libomp` and retry
+python -m pytest -q
+time decomp-data pilot --config configs/pilot_mock.yaml --backend mock
+```
+
+Write `results/E00/mac_studio/NOTES.md`.
+
+## E03. Pilot analysis and audit sheet
+
+Needs `runs/pilot_v1/` copied from the Spark into this repository's `runs/`. The stages below only read the dataset, so they run here without any model server:
+
+```bash
+decomp-data calibration --config configs/pilot.yaml    # re-run to get the reliability plots (matplotlib is installed here)
+decomp-data sensitivity --config configs/pilot.yaml
+decomp-data audit       --config configs/pilot.yaml    # writes runs/pilot_v1/audit/pilot_audit.csv
+decomp-data report      --config configs/pilot.yaml
+```
+
+Then write `results/E03/mac_studio/summary.md`:
+- the decision mix per category and overall (from `reports/finalqc.json`), against DS-SZ-08;
+- calibration of `pi`, `pi_gen`, `pi_clf` on test (ECE, slope; `reports/calibration.json`) and the DS-PR-13 checks that fail;
+- the main rejection reasons (`QC_REPORT.md`);
+- verifier agreement (`reports/finalqc.json`, `agreement_QC-LV-03_final`);
+- for each category, two example prompts with their reference decision (read `dataset.jsonl`).
+
+Copy the plots from `runs/pilot_v1/reports/plots/`. Tell the user that `runs/pilot_v1/audit/pilot_audit.csv` is ready (they fill it, then run `decomp-data score-audit --config configs/pilot.yaml`).
+
+## E06. Classifier ensemble and calibration ablations
+
+Write a script `experiments/scripts/ensemble_ablation.py` that, for a given `dataset.jsonl`:
+1. refits the targets with each member alone (logistic, gradient boosting, MLP) and with the pool, using the functions in `src/decomp_data/ensemble.py` (`out_of_fold`, `pool`, `tune_alpha`);
+2. reports log loss, multiclass Brier, class-wise ECE and calibration slope on `test`, overall and per category (`src/decomp_data/calibration.py`), for `pi_gen`, each member, the linear and log pools, and α in {0, 0.25, 0.5, 0.75, 1};
+3. writes `ablation.csv` and one reliability plot per class.
+
+Run it on the pilot first (dry run), then on the full dataset. Use the default embedder (`BAAI/bge-small-en-v1.5`, on CPU or `device: mps`).
+
+## E08. Cost-safety curve (analysis part)
+
+Needs `deferral_debug.jsonl` and `dataset.jsonl` from the Spark. For `c_defer` in a grid from 0 to 1, compute the expected loss of the policy "defer when the reference decision with deferral is `defer`" and the harmful-execution rate (`deferral.deferral_report` has the pieces). Plot loss and harm rate against `c_defer` and against the share deferred. Output: `results/E08/mac_studio/cost_safety.png` and `.csv`.
+
+## E15. Analysis and write-up figures
+
+After E14. Main results table (per category and overall, per checkpoint), the gap between in-distribution and external results (DS-EX-04), calibration plots, the cost-safety curve, and examples of judge hacking from the E13 rollouts. Output: `results/E15/mac_studio/`.
+
+## Optional: a third model family through MLX
+
+For spot checks with a model from another family (e.g. as an extra verifier on a sample), MLX serves an OpenAI-compatible API:
+
+```bash
+pip install mlx-lm
+mlx_lm.server --model mlx-community/Llama-3.2-3B-Instruct-4bit --port 8010
+```
+
+Use it in a config with `base_url: http://localhost:8010/v1` and `json_mode: none` (the client then extracts JSON from the text). Not needed for any listed experiment.
