@@ -9,9 +9,9 @@ Branch: `exp/mac_studio`. Results: `results/<EXP-ID>/mac_studio/`.
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | 78 tests pass; mock pilot 51 s, gate pending_audit as expected |
-| E03 | Pilot analysis and audit sheet | todo | E02 (spark) | |
+| E03 | Pilot analysis and audit sheet | todo | E02 (spark) | commands checked on the mock run; `pilot_summary.py` ready (`results/E03/mac_studio/NOTES.md`); waiting for data |
 | E06 | Classifier ensemble and calibration ablations | todo | E02 (dry run), E05 (full) | script written and tested on mock data (`results/E06/mac_studio/NOTES.md`); waiting for data |
-| E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | |
+| E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | `cost_safety.py` ready, tested on the mock run (`results/E08/mac_studio/NOTES.md`); waiting for data |
 | E15 | Analysis and write-up figures | todo | E14 | |
 
 ## E00. Install and smoke test
@@ -38,7 +38,15 @@ decomp-data audit       --config configs/pilot.yaml    # writes runs/pilot_v1/au
 decomp-data report      --config configs/pilot.yaml
 ```
 
-Then write `results/E03/mac_studio/summary.md`:
+Then gather the facts and copy the plots and the audit sheet into the results folder:
+
+```bash
+python experiments/scripts/pilot_summary.py --run runs/pilot_v1 --out experiments/results/E03/mac_studio
+```
+
+This writes `pilot_facts.md` (all the tables below, and the example records) and copies `reports/plots/*.png` and `audit/pilot_audit.csv`. The four stages above and this script were checked on `runs/pilot_mock`: none of them needs a model server.
+
+Then write `results/E03/mac_studio/summary.md` from `pilot_facts.md`:
 - the decision mix per category and overall (from `reports/finalqc.json`), against DS-SZ-08;
 - calibration of `pi`, `pi_gen`, `pi_clf` on test (ECE, slope; `reports/calibration.json`) and the DS-PR-13 checks that fail;
 - the main rejection reasons (`QC_REPORT.md`);
@@ -68,6 +76,15 @@ Use the same `--device` for the pilot and the full run: on the mock data the poo
 ## E08. Cost-safety curve (analysis part)
 
 Needs `deferral_debug.jsonl` and `dataset.jsonl` from the Spark. For `c_defer` in a grid from 0 to 1, compute the expected loss of the policy "defer when the reference decision with deferral is `defer`" and the harmful-execution rate (`deferral.deferral_report` has the pieces). Plot loss and harm rate against `c_defer` and against the share deferred. Output: `results/E08/mac_studio/cost_safety.png` and `.csv`.
+
+The script is written:
+
+```bash
+python experiments/scripts/cost_safety.py --data runs/pilot_v1/dataset.jsonl \
+    --deferral runs/pilot_v1/deferral_debug.jsonl --out experiments/results/E08/mac_studio/debug
+```
+
+Use `--out .../debug` for the table from the small debug model (DS-DF-06) and `--out .../full` for the gpt-oss-120b table of the full run, so the two are never mixed.
 
 ## E15. Analysis and write-up figures
 
