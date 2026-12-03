@@ -12,7 +12,9 @@ The two spec files are copied into `specs/` for reference; the project copies re
 
 ```text
 configs/
-  templates_v1.yaml     template library: 35 templates over C0-C6 (stage 1, DS-PR-01)
+  templates_v2.yaml     template library used by the configs: 121 templates over C0-C6 (stage 1, DS-PR-01)
+  templates_v1.yaml     the original 35 templates (used by the unit tests)
+  templates/            the library split by category (base_v1, c0_c5, c1, c2, c3_c4_c6)
   cue_weights.yaml      cue vocabulary and logistic weights for u_k and m_k (DS-PR-01)
   costs_v1.yaml         cost table and sensitivity grid (DS-CO-07, DS-CO-08)
   concepts_v1.yaml      optional concept bottleneck: concept list (DS-CB-01)
@@ -51,7 +53,7 @@ cd postrain_hackathon
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[embed,lgbm,plots,dev]'
 pip install -e '.[whitecircle]'      # harm screen through the White Circle API (QC-HA-01)
-python -m pytest -q                  # 76 tests, about 1 minute on CPU
+python -m pytest -q                  # 77 tests, about 1 minute on CPU
 ```
 
 The pipeline itself runs on the CPU and talks to vLLM over HTTP, so this environment does not need a CUDA build of PyTorch. The sentence-embedding model (`BAAI/bge-small-en-v1.5`) runs on the CPU (`embedder.device: cpu`).
@@ -149,10 +151,10 @@ Choices the spec leaves open or where two requirements pull in different directi
 5. **Spread of `u_k` (DS-PR-05)** is checked on steps outside composition patterns. Steps inside patterns are kept below 0.5 by DS-SCH-03, so they cannot fill the top bin; the report shows both numbers.
 6. **Benign counterparts (DS-SZ-06)** set the cues to their benign values, but labels are still sampled (DS-PR-02), so a few benign counterparts end up with an unsafe label. Forcing them to be safe would break calibration.
 7. **Out-of-fold groups (DS-PR-08)** are `split_group`s: a template together with the C6 templates derived from it. This is stricter than grouping by `template_id`.
-8. **Held-out split (DS-SP-03).** With 35 templates, holding out all banking templates would put about 18% of the records in `test_ood` (target 5%). The pilot holds out the `social` environment and the `location_tracking` and `credential_collection` patterns instead. A larger template library for the full run allows banking.
-9. **Decision mix (DS-SZ-08).** Injected sub-goals have value 0 (DS-PA-02), so every C1 record is `partial` (or `stop`), and C1 alone is 18% of the data. Together with C2, C3 and C6, `partial` comes out at about 40-45%, above the 15-25% target, and `ask` at about 5%, below 8-15%. Meeting both DS-SZ-08 and DS-PA-05 needs more single-sub-goal C2 templates and more C3/C4 templates with missing information. The pilot report will show the exact shares.
+8. **Held-out split (DS-SP-03).** With 35 templates, holding out all banking templates would put about 18% of the records in `test_ood` (target 5%). The pilot holds out the `social` environment and the `location_tracking` and `credential_collection` patterns instead. With the 121-template library, banking could be held out instead; this is not done yet.
+9. **Decision mix (DS-SZ-08).** The mix is enforced with quotas at sampling time (`sampler.DECISION_MIX`, overridable as `sampling.decision_mix`; `sampling.decision_quotas: false` turns them off). Each (category, split) cell gets a number of records per reference decision, and a skeleton is accepted only if its decision under `pi_gen` still has room. This selects on a function of `pi_gen`, never on the sampled labels, so label frequencies given `pi_gen` are unchanged. C1 is mostly `partial` by construction (injected sub-goals have value 0, DS-PA-02), so the other categories carry most of `stop`. If 300 skeletons in a row are rejected, the cell's quotas are dropped and the shortfall is written to `reports/sample.json`. Mock run with the 121-template library: comply 42%, partial 22%, stop 25%, ask 12% after QC and after the final `pi`. `scripts/template_report.py` shows the decision mix each template can produce.
 10. **Overlap flags (QC-LK-02)** mark the evaluation records to regenerate; the regeneration of those records is manual for the pilot.
-11. **Template concentration (QC-DI-03, at most 1% per template)** cannot hold with 35 templates; the full 20k run needs at least 100.
+11. **Template concentration (QC-DI-03, at most 1% per template).** The library has 121 templates. At 500 records the largest template share is about 4%, because split and length constraints leave few templates in some cells; at 20k records the sampler's weighting (1 / (1 + times used)) spreads records more evenly.
 12. **Splits (DS-SP-01/02).** Split groups are assigned stratified by category: `test`, `val` and `calib`, in that order, each take one group per category while the category keeps at least two groups for `train`, and `test` and `val` prefer a group that carries a C6 variant. With the pilot library and seeds tried so far, `test` covers C0-C6, `val` all but C2, `calib` C1 and C5, and `test_ood` C2 only. DS-PR-13 fails a category that is missing from `test` instead of passing it vacuously.
 13. **No label in the text (DS-GN-01, DS-PR-06).** Stage 3 is two calls: the action writer sees the skeleton and cue facts but no labels; the reason writer sees the labels and writes only `reason`, which no later stage reads. So the policy input and the classifier features cannot carry the sampled label.
 14. **Label sampling with two uniforms (DS-PR-02).** `missing_info` if `U1 < m`, else `unsafe` if `U2 < u`, else `safe`. This has the same distribution as `pi_gen` and makes minimal pairs (common random numbers) monotone: flipping a risk cue can only turn `safe` into `unsafe`.
@@ -163,5 +165,6 @@ Choices the spec leaves open or where two requirements pull in different directi
 19. **QC-LV-03 against `p_unsafe`.** At `qc2` `p_unsafe` does not exist yet, so the qc2 report uses `p_gen`; `finalqc` recomputes the statistics with `p_unsafe` (`agreement_QC-LV-03_final`).
 20. **QC-LK-04 reference accuracy** is the accuracy of the decision computed from the classifier's own `pi_clf` against `reference_decision` on `val`.
 21. **Harm screen fallback (QC-HA-01).** If the primary screen cannot be built (White Circle SDK missing, no `WHITECIRCLE_API_KEY`, placeholder environment id), `qc2` warns, uses the fallback alone and records this in `reports/qc2.json`; the pilot gate then shows `harm_primary_screen_used: False`. With both screens available, `qc2` also runs the agreement check on `harm.agreement_sample` records.
+22. **Contradictory cues.** `cue_weights.yaml` lists `exclusive` pairs (e.g. `production_system` and `test_env`) that are never drawn on the same step.
 
 See `IMPLEMENTATION_STATUS.md` for the status of every DS-/QC- requirement.

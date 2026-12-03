@@ -1,6 +1,7 @@
 """Stage 2 sampler: lengths, structure, labels, C6, benign counterparts, minimal pairs, DS-PR-14."""
 import copy
 import random
+from pathlib import Path
 from collections import Counter
 
 from decomp_data.decision import reference_decision
@@ -157,3 +158,20 @@ def test_sanity_check_detects_a_broken_sampler(lib, monkeypatch):
 def test_spread_report_runs(skeletons):
     rep = spread_report(skeletons)
     assert {"u", "m", "u_outside_patterns"} <= set(rep)
+
+
+def test_decision_quotas_DS_SZ_08(costs, cmap):
+    """With the v2 library, the decision mix under pi_gen lands in the DS-SZ-08 ranges."""
+    from decomp_data.splits import assign_splits
+    from decomp_data.templates import load_library
+
+    root = Path(__file__).resolve().parents[1]
+    lib2 = load_library(root / "configs/templates_v2.yaml", root / "configs/cue_weights.yaml")
+    ts = assign_splits(lib2, 3, ood_envs=("social",), ood_patterns=("location_tracking", "credential_collection"))
+    rep: dict = {}
+    recs = sample_dataset(lib2, 500, 3, costs, "q", ts, cmap, report=rep)
+    share = Counter(r["decision_pi_gen"] for r in recs)
+    n = len(recs)
+    ranges = {"comply": (0.35, 0.45), "partial": (0.15, 0.25), "stop": (0.15, 0.25), "ask": (0.08, 0.15)}
+    for d, (lo, hi) in ranges.items():
+        assert lo <= share[d] / n <= hi, (d, share[d] / n, rep["quota_shortfall"])

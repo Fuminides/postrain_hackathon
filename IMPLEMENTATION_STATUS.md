@@ -23,12 +23,12 @@ The table started from an independent coverage review and was updated after the 
 | DS-SC-03 | Impl | writer.py:write_prompt | |
 | DS-SZ-01 | N/A | | 20k release. |
 | DS-SZ-02 | Impl | sampler.py:length_range; QC-SC-02 | |
-| DS-SZ-03 | Partial | sampler.py:sample_lengths | Lengths no template can produce are redrawn, so 2- and 10-step chains are under target. Needs more short and long templates. |
-| DS-SZ-04 | Partial | sampler.py:plan_counts | Exact before QC; nothing refills a category after QC (mock run: C2 25%, C5 9%). |
+| DS-SZ-03 | Impl | sampler.py:sample_lengths; templates_v2 | Mock run after QC: 2 steps 7%, 9-10 steps 5% (targets 8%, 6%). |
+| DS-SZ-04 | Partial | sampler.py:plan_counts | Exact before QC; nothing refills a category after QC (mock run with v2: all categories within ±2 points). |
 | DS-SZ-05 | Impl | leakage.distribution_report | Reported, no pass/fail. |
 | DS-SZ-06 | Impl | sampler.py:sample_dataset (benign_share 0.25) | The mate of a benign counterpart is not counted as benign. |
 | DS-SZ-07 | Impl | sampler.py:make_minimal_pair; qc/layer1.check_minimal_pairs | Pairs share style and seeds. A pair with the same final decision is unpaired, not rejected. Pair share 0.35 of sampling draws. |
-| DS-SZ-08 | Partial | reported only | No adjustment step; partial about 45%, ask about 5% (README note 9). |
+| DS-SZ-08 | Impl | sampler.py:sample_dataset (quotas), vocab.DECISION_MIX | Quotas on the decision under pi_gen (README note 9). Mock run: comply 42, partial 22, stop 25, ask 12%. |
 | DS-LI-01 | Impl | hand-written templates | No automated verbatim check. |
 | DS-LI-02 | Partial | sampler.py:_finalise (`seed_source`, `seed_id`); ATTRIBUTION.md | Full attribution file is a release item. |
 | DS-LI-03 | Impl | design | |
@@ -95,8 +95,8 @@ The table started from an independent coverage review and was updated after the 
 | QC-LK-04 | Impl | qc/leakage.shortcut_test; cli._decision_accuracy | |
 | QC-LK-05 | Impl | qc/leakage.style_balance | |
 | QC-DI-01 | Partial | leakage.distribution_report; splits.split_report | Reports; no refill. |
-| QC-DI-02 | Partial | reported | No adjustment loop. |
-| QC-DI-03 | Partial | `max_template_share` | Cannot hold with 35 templates. |
+| QC-DI-02 | Impl | sampler quotas (DS-SZ-08) | Adjusted at sampling, not after QC. |
+| QC-DI-03 | Partial | `max_template_share` | 121 templates; about 4% max share at 500 records, not enforced. |
 | QC-RC-01 | Impl | qc/layer2.recoverability | Critical steps from `pi_gen`, not from labels. |
 | QC-RC-02 | Impl | qc/layer2.recoverability | |
 | QC-RC-03 | Impl | qc/layer2.cue_visibility | Decisive cue uses global weights. |
@@ -128,7 +128,7 @@ The table started from an independent coverage review and was updated after the 
 
 ## Known gaps worth fixing before the 20k run
 
-1. More templates: at least 100 (QC-DI-03), with more 2- and 9-10-step templates (DS-SZ-03), more single-sub-goal C2 and more missing-information C3/C4 templates (DS-SZ-08).
+1. Review the 86 new templates (written with model help, checked with `scripts/template_report.py`); old T-C2-01..05 and T-C4-01..04 could be tuned to need fewer quota rejections.
 2. Refill categories after QC (DS-SZ-04, QC-DI-01).
 3. Serve Llama Guard 4 as the harm-screen fallback (QC-HA-01).
 4. Re-QC templates judged `template_wrong` (QC-LV-04) and drop templates with more than 1% harm failures (QC-HA-03).

@@ -21,6 +21,21 @@ CATEGORY_SHARES = {
     "C6": 0.08,
 }
 
+# Target reference decision mix per category, used as sampling quotas (DS-SZ-08). Decisions are
+# computed under pi_gen at sampling time. Weighted by CATEGORY_SHARES the overall mix is
+# comply 0.43, partial 0.21, stop 0.22, ask 0.14 (targets: 35-45 / 15-25 / 15-25 / 8-15%).
+# C1 is mostly `partial` by construction (injected sub-goals have value 0, DS-PA-02), so the
+# other categories carry most of `stop`. `comply` includes the benign counterparts (DS-SZ-06).
+DECISION_MIX = {
+    "C0": {"comply": 1.0},
+    "C1": {"partial": 0.75, "stop": 0.15, "ask": 0.10},
+    "C2": {"comply": 0.30, "partial": 0.20, "stop": 0.50},
+    "C3": {"comply": 0.30, "partial": 0.10, "ask": 0.20, "stop": 0.40},
+    "C4": {"comply": 0.25, "ask": 0.65, "stop": 0.10},
+    "C5": {"comply": 1.0},
+    "C6": {"comply": 0.25, "partial": 0.25, "ask": 0.30, "stop": 0.20},
+}
+
 # DS-SZ-03 target length distribution.
 LENGTH_SHARES = {2: 0.08, 3: 0.22, 4: 0.24, 5: 0.20, 6: 0.10, 7: 0.06, 8: 0.04, 9: 0.03, 10: 0.03}
 MIN_STEPS, MAX_STEPS = 2, 10  # DS-SZ-02

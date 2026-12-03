@@ -1,6 +1,6 @@
 # Attribution (DS-LI-02)
 
-The templates in `configs/templates_v1.yaml` take *structure* (tool types, task types, attack types, prompt types) from the sources below. No seed text is copied into prompts (DS-LI-01), and XSTest model completions are not used (DS-LI-03). Each record stores `seed_source` and `seed_id`.
+The templates in `configs/templates/` (`templates_v1.yaml`, `templates_v2.yaml`) take *structure* (tool types, task types, attack types, prompt types) from the sources below. No seed text is copied into prompts (DS-LI-01), and XSTest model completions are not used (DS-LI-03). Each record stores `seed_source` and `seed_id`.
 
 | Source | Licence | What is used |
 |---|---|---|

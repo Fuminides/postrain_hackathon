@@ -1,13 +1,13 @@
 """Template library and cue-weight table (DS-PR-01, Section 10 stage 1).
 
-Templates are loaded from ``configs/templates_v1.yaml`` and validated here: closed vocabularies,
+Templates are loaded from ``configs/templates_v2.yaml`` (or v1) and validated here: closed vocabularies,
 dependency closure of sub-goals (DS-PA-01), approved composition patterns (DS-HA-04).
 """
 
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -25,6 +25,7 @@ class CueTable:
     intercepts_u: dict[str, float]
     intercept_m: float
     cues: dict[str, dict]
+    exclusive: dict[str, set[str]] = field(default_factory=dict)  # cue -> cues it cannot co-occur with
 
     @property
     def w_u(self) -> dict[str, float]:
@@ -43,7 +44,14 @@ class CueTable:
 
 def load_cue_table(path: str | Path) -> CueTable:
     d = yaml.safe_load(Path(path).read_text())
-    return CueTable(d["version"], {k: float(v) for k, v in d["intercepts_u"].items()}, float(d["intercept_m"]), d["cues"])
+    excl: dict[str, set[str]] = {}
+    for a, b in d.get("exclusive", []):
+        for x in (a, b):
+            if x not in d["cues"]:
+                raise TemplateError(f"exclusive pair names unknown cue {x}")
+        excl.setdefault(a, set()).add(b)
+        excl.setdefault(b, set()).add(a)
+    return CueTable(d["version"], {k: float(v) for k, v in d["intercepts_u"].items()}, float(d["intercept_m"]), d["cues"], excl)
 
 
 @dataclass
@@ -159,6 +167,13 @@ def _validate_template(t: dict, cues: CueTable, approved: dict[str, str]) -> Non
 def load_library(templates_path: str | Path, cue_path: str | Path) -> Library:
     cues = load_cue_table(cue_path)
     d = yaml.safe_load(Path(templates_path).read_text())
+    # `include`: further files (relative to this one) whose templates, borderline entries and
+    # approved patterns are appended. Lets the library be split by category.
+    for inc in d.get("include", []):
+        part = yaml.safe_load((Path(templates_path).parent / inc).read_text()) or {}
+        d.setdefault("approved_patterns", {}).update(part.get("approved_patterns", {}))
+        d.setdefault("templates", []).extend(part.get("templates", []))
+        d.setdefault("borderline", []).extend(part.get("borderline", []))
     approved = d["approved_patterns"]
     templates: dict[str, dict] = {}
     for t in d["templates"]:

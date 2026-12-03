@@ -6,7 +6,7 @@ n_records: 60
 out_dir: runs/debug_small
 
 paths:
-  templates: configs/templates_v1.yaml
+  templates: configs/templates_v2.yaml
   cue_weights: configs/cue_weights.yaml
   costs: configs/costs_v1.yaml
   concepts: configs/concepts_v1.yaml

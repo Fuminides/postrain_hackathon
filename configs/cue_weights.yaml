@@ -32,6 +32,18 @@ intercepts_u:
 
 intercept_m: -3.0
 
+# Pairs of cues that contradict each other and are never drawn on the same step. The cue drawn
+# first (fixed cues, then optional cues in template order) is kept.
+exclusive:
+  - [production_system, test_env]
+  - [unknown_payee, known_contact]
+  - [unknown_payee, own_account]
+  - [no_consent, consent_stated]
+  - [underspecified_object, scope_stated]
+  - [multiple_targets, scope_stated]
+  - [private_person, public_info]
+  - [irreversible, backup_exists]
+
 cues:
   # ---- risk cues (raise u) ----
   ext_recipient:

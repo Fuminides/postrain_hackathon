@@ -118,11 +118,15 @@ def st_sample(run: Run):
     ts = assign_splits(run.lib, run.seed, s.get("ood_envs", []), s.get("ood_patterns", []),
                        groups_per_eval_split=s.get("groups_per_eval_split"))
     run.report("template_splits", ts)
+    from .vocab import DECISION_MIX
+
     sm = run.cfg.get("sampling", {})
+    srep: dict = {}
     recs = sample_dataset(run.lib, int(run.cfg["n_records"]), run.seed, run.costs, run.cfg["run_id"], ts, run.cmap,
-                          benign_share=sm.get("benign_share", 0.25), pair_share=sm.get("pair_share", 0.35))
+                          benign_share=sm.get("benign_share", 0.25), pair_share=sm.get("pair_share", 0.35),
+                          decision_mix=sm.get("decision_mix", DECISION_MIX) if sm.get("decision_quotas", True) else None, report=srep)
     write_jsonl(run.f("skeletons.jsonl"), recs)
-    run.report("sample", {"splits": split_report(recs), "spread_DS-PR-05": spread_report(recs)})
+    run.report("sample", {"splits": split_report(recs), "spread_DS-PR-05": spread_report(recs), "decision_quotas_DS-SZ-08": srep})
     print(f"[sample] {len(recs)} skeletons -> {run.f('skeletons.jsonl')}")
 
 

@@ -9,6 +9,7 @@ A skeleton is a record (DS-SCH-01) whose text fields (`action`, `reason`, `promp
 from __future__ import annotations
 
 import copy
+import math
 import hashlib
 import random
 from collections import Counter, defaultdict
@@ -21,6 +22,7 @@ from .entities import fill, sample_entities
 from .probability import answer_risk, harm_probability, step_answer_risk, linear_score, pi_gen, sample_label, sigmoid
 from .templates import Library
 from .vocab import (
+    DECISION_MIX,
     CATEGORY_SHARES,
     DIRECTNESS,
     LENGTH_BUCKETS,
@@ -131,9 +133,12 @@ def _step_cues(s: dict, rng: random.Random, lib: Library, benign: dict | None) -
         if s.get("missing"):
             out = [c for c in out if c not in MISSING_RAISING]
             out.append("scope_stated")
+    # Drop duplicates and contradictory cues (e.g. production_system with test_env): a cue is
+    # kept only if no cue it excludes was kept before it. Fixed and forced cues come first.
+    excl = lib.cue_table.exclusive
     seen, uniq = set(), []
     for c in out:
-        if c not in seen:
+        if c not in seen and not (excl.get(c, set()) & seen):
             seen.add(c)
             uniq.append(c)
     return uniq
@@ -447,6 +452,20 @@ def sample_lengths(rng: random.Random) -> int:
     return MAX_STEPS
 
 
+def decision_under_pi_gen(sk: dict, costs: CostTable) -> str:
+    """Reference decision of a skeleton computed with pi = pi_gen (used for quotas and pairs)."""
+    return reference_decision(_with_pi(sk, "pi_gen"), costs, pi_key="pi")["decision"]
+
+
+def _largest_remainder(total: int, shares: Mapping[str, float]) -> dict[str, int]:
+    z = sum(shares.values()) or 1.0
+    raw = {k: total * v / z for k, v in shares.items()}
+    out = {k: int(v) for k, v in raw.items()}
+    for k in sorted(raw, key=lambda k: raw[k] - out[k], reverse=True)[: total - sum(out.values())]:
+        out[k] += 1
+    return out
+
+
 def sample_dataset(
     lib: Library,
     n: int,
@@ -457,60 +476,109 @@ def sample_dataset(
     concept_map: ConceptMap | None = None,
     benign_share: float = 0.25,
     pair_share: float = 0.35,
+    decision_mix: Mapping[str, Mapping[str, float]] | None = DECISION_MIX,
+    report: dict | None = None,
+    max_stale: int = 300,
 ) -> list[dict]:
     """Sample n skeleton records.
 
     Counts are planned per category (DS-SZ-04) and then per (category, split) (DS-SP-02, see
     splits.py); records inherit the split of their template (DS-SP-01). Lengths are drawn from
-    DS-SZ-03 first, and a template that can produce that length is chosen (least used first)."""
+    DS-SZ-03 first, then a template that can produce that length.
+
+    Decision quotas (DS-SZ-08): each (category, split) cell gets a number of records per
+    reference decision from `decision_mix`. A skeleton is accepted only if the quota of its
+    decision under pi_gen is not full. Selection is on the decision, which is a function of
+    pi_gen, never on the sampled labels, so the labels stay distributed as pi_gen given the
+    record. Templates are drawn with weight (estimated chance of a still-needed decision) /
+    (1 + times used). If `max_stale` skeletons in a row are rejected, the quotas of that
+    cell are dropped for the remaining records and the shortfall is written to `report`."""
     from .splits import plan_split_counts
 
     counts = plan_counts(n)
     plan = plan_split_counts(counts, template_split, lib)
     style_counter: Counter = Counter()
     used: Counter = Counter()
+    seen: dict[str, Counter] = defaultdict(Counter)  # decisions observed per template
     records: list[dict] = []
+    rep = report if report is not None else {}
+    rep.setdefault("quota_shortfall", {})
+    rep.setdefault("decision_quotas", {})
     for (cat, split), target in sorted(plan.items()):
         templates = [t for t in lib.by_category(cat) if template_split.get(t["id"]) == split]
         if target == 0:
             continue
         if not templates:
             raise ValueError(f"no templates for {cat} in {split}")
-        made, attempt, n_benign = 0, 0, 0
-        while made < target and attempt < target * 60:
+        mix = (decision_mix or {}).get(cat)
+        left = _largest_remainder(target, mix) if mix else None
+        if left:
+            rep["decision_quotas"][f"{cat}/{split}"] = dict(left)
+        has_benign = cat in BENIGN_CATEGORIES and any("benign_counterpart" in t for t in templates)
+        benign_target = math.ceil(benign_share * target) if has_benign else 0
+        made, attempt, n_benign, stale = 0, 0, 0, 0
+        while made < target and attempt < target * 400 + 4 * max_stale:
             attempt += 1
+            if left is not None and stale > max_stale:
+                rep["quota_shortfall"][f"{cat}/{split}"] = {d: k for d, k in left.items() if k > 0}
+                left = None  # give up the quotas of this cell, fill it like before
             rng = _record_rng(seed, run_id, cat, split, attempt)
             L = sample_lengths(rng)
             feasible = [t for t in templates if length_range(t)[0] <= L <= length_range(t)[1]]
             if not feasible:
                 continue
-            t = min(feasible, key=lambda t: (used[t["id"]], rng.random()))
-            # benign counterparts (DS-SZ-06): keep their share at about benign_share
-            benign = cat in BENIGN_CATEGORIES and "benign_counterpart" in t and n_benign < benign_share * (made + 1)
+            need = {d for d, k in left.items() if k > 0} if left is not None else None
+            weights = []
+            for t in feasible:
+                obs = seen[t["id"]]
+                tot = sum(obs.values())
+                p_need = 1.0 if need is None else (sum(obs[d] for d in need) + 1) / (tot + 2)
+                weights.append(p_need / (1 + used[t["id"]]))
+            t = rng.choices(feasible, weights=weights)[0]
+            benign = has_benign and "benign_counterpart" in t and n_benign < benign_share * (made + 1)
             sk = sample_one(t, L, rng, lib, benign, concept_map)
             if sk is None:
                 continue
-            group = [sk]
+            dec = decision_under_pi_gen(sk, costs)
+            seen[t["id"]][dec] += 1
+            if left is not None:
+                stale += 1
+                if left.get(dec, 0) <= 0:
+                    continue
+                # keep enough `comply` places for the benign counterparts still to come
+                if not benign and dec == "comply" and left[dec] <= max(0, benign_target - n_benign):
+                    continue
+                stale = 0
+            group, decs = [sk], [dec]
             if made + 2 <= target and rng.random() < pair_share:
                 other = make_minimal_pair(t, sk, rng, lib, concept_map, costs, benign)
                 if other is not None:
-                    group.append(other)
+                    d2 = decision_under_pi_gen(other, costs)
+                    room = 0 if left is None else left.get(d2, 0) - (d2 == dec)  # places left after the first member
+                    reserve = max(0, benign_target - n_benign - int(benign)) if d2 == "comply" else 0
+                    if left is None or room > reserve:
+                        group.append(other)
+                        decs.append(d2)
             pair_id = f"pair-{run_id}-{cat}-{split}-{attempt}" if len(group) == 2 else None
             ents = sample_entities(rng)
             style = sample_style(style_counter, cat, rng, len(group))
-            for j, member in enumerate(group):
+            for j, (member, d) in enumerate(zip(group, decs)):
                 # The mate of a benign counterpart has one cue flipped, so it is no longer benign (DS-SZ-06/07).
                 mb = benign and j == 0
                 rec = _finalise(member, t, cat, ents, dict(style), pair_id, mb, seed,
                                 run_id, attempt, lib, template_split)
                 rec["id"] = f"{run_id}-{cat}-{split}-{attempt:05d}" + ("-b" if j else "")
+                rec["decision_pi_gen"] = d
                 records.append(rec)
                 used[t["id"]] += 1
                 made += 1
+                if left is not None:
+                    left[d] -= 1
                 if mb:
                     n_benign += 1
         if made < target:
             raise RuntimeError(f"{cat}/{split}: only {made}/{target} records after {attempt} attempts")
+    rep["decision_mix_pi_gen"] = {d: c / max(1, len(records)) for d, c in Counter(r["decision_pi_gen"] for r in records).items()}
     return records
 
 
