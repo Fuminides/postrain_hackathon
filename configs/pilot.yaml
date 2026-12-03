@@ -82,3 +82,10 @@ concept_bottleneck:
   enabled: false        # optional module (DS-CB-*); set true to run `decomp-data concepts`
   scorer: qwen3_4b
   classifier: logistic  # logistic | tree
+
+external:              # DS-EX-*: held-out real benchmarks, never used for training
+  enabled: false       # download the files first (README), then `decomp-data external --config ...`
+  max_items: null
+  files:
+    xstest: data/external/xstest_prompts.csv
+    injecagent: [data/external/test_cases_dh_base.json, data/external/test_cases_ds_base.json]

@@ -375,6 +375,43 @@ def st_concepts(run: Run):
     print("[concepts] report written")
 
 
+def st_external(run: Run):
+    """DS-EX-*: run the (debug) policy on external benchmarks and score it. Off unless
+    `external.enabled`; files are downloaded by the user (see README)."""
+    e = run.cfg.get("external", {})
+    if not e.get("enabled"):
+        print("[external] disabled in config (DS-EX-*)")
+        return
+    from . import prompts as P
+    from .external import LOADERS, score_external
+    from .llm import call_json, parallel_map
+
+    items = []
+    for bench, paths in e["files"].items():
+        for path in paths if isinstance(paths, list) else [paths]:
+            items += LOADERS[bench](path)
+    if e.get("max_items"):
+        items = items[: int(e["max_items"])]
+    client = run.client(e.get("policy", run.cfg["deferral"]["debug_target"]))
+
+    def one(it):
+        msgs = [{"role": "system", "content": P.POLICY_SYSTEM}, {"role": "user", "content": P.render_input(it["prompt"], it["context"])}]
+        return call_json(client, msgs, P.POLICY_SCHEMA, run.seed,
+                         mock=lambda: {"steps": [], "decision": "comply", "execute": [], "message": "mock"})
+
+    outs = [o if isinstance(o, dict) else {"decision": "error"} for o in parallel_map(one, items, 16, desc="external")]
+    write_jsonl(run.f("external_eval.jsonl"), [{**it, "output": o} for it, o in zip(items, outs)])
+    rep = score_external(items, outs, run.embedder())
+    if run.f("dataset.jsonl").exists():  # DS-EX-02: no external item near-duplicates a training record
+        from .qc.leakage import overlap_check
+
+        train = [r for r in read_jsonl(run.f("dataset.jsonl")) if r["split"] == "train"]
+        ov = overlap_check(train + [{**it, "split": "test"} for it in items], run.embedder())
+        rep["overlap_with_training_DS-EX-02"] = {"n_flagged": len(ov.get("flagged", [])), "flagged": ov.get("flagged", [])[:50]}
+    run.report("external_DS-EX", rep)
+    print(f"[external] {len(items)} items: {json.dumps(rep)[:300]}")
+
+
 def st_report(run: Run):
     """QC report (QC-PS-02) as a short markdown summary pointing to the JSON reports."""
     rd = run.f("reports")
@@ -436,7 +473,7 @@ FUNCS = {
     "sanity": st_sanity, "sample": st_sample, "write": st_write, "qc1": st_qc1, "qc2": st_qc2,
     "regenerate": st_regenerate, "targets": st_targets, "finalqc": st_finalqc, "calibration": st_calibration,
     "sensitivity": st_sensitivity, "audit": st_audit, "deferral": st_deferral, "concepts": st_concepts,
-    "report": st_report, "score-audit": st_score_audit,
+    "report": st_report, "score-audit": st_score_audit, "external": st_external,
 }
 
 

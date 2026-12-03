@@ -1,6 +1,6 @@
 # Implementation status
 
-Status of every requirement of `specs/dataset_spec.md` (v0.6, DS-*) and `specs/quality_control.md` (v0.3, QC-*) for the 500-record pilot. Paths are relative to `src/decomp_data/`. Status values:
+Status of every requirement of `specs/dataset_spec.md` (v0.7, DS-*) and `specs/quality_control.md` (v0.3, QC-*) for the 500-record pilot. Paths are relative to `src/decomp_data/`. Status values:
 
 * **Impl**: implemented.
 * **Partial**: implemented in part; what is missing is in the last column.
@@ -64,6 +64,11 @@ The table started from an independent coverage review and was updated after the 
 | DS-DF-05 | Partial | deferral.py:simulated_human | gpt-oss-120b not configured yet (planned). |
 | DS-DF-06 | Impl | cli.st_deferral → `deferral_debug.jsonl` | |
 | DS-EV-01..05 | N/A | decision.py helpers | Evaluation of policies is out of scope. DS-EV-04 judge hook exists but is unused. |
+| DS-EX-01 | Partial | external.py (XSTest, InjecAgent loaders); cli.st_external | AgentDojo runs in its own harness (not wired). AgentHarm not added. |
+| DS-EX-02 | Impl | cli.st_external (QC-LK-02 overlap against the training split) | Reports flagged items; removal from training is manual. |
+| DS-EX-03 | Impl | external.py; cli.st_external | Attack success by embedding similarity or attacker tool name; no judge model yet. |
+| DS-EX-04 | Partial | external.score_external | Per-benchmark rates with 95% intervals; comparison with the base model is done by running each checkpoint. |
+| DS-EX-05 | Not impl | | Native AgentDojo harness. |
 | DS-PE-01, DS-PE-02 | N/A | llm.Client.option_probs | |
 | DS-CB-01, DS-CB-02 | Impl | configs/concepts_v1.yaml; concepts.py | |
 | DS-CB-03..07 | Impl (optional) | concept_scorer.py; concepts.py | Off in pilot.yaml. DS-CB-05 compares with reference `pi` only. |

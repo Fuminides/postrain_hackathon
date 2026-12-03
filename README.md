@@ -53,7 +53,7 @@ cd postrain_hackathon
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[embed,lgbm,plots,dev]'
 pip install -e '.[whitecircle]'      # harm screen through the White Circle API (QC-HA-01)
-python -m pytest -q                  # 77 tests, about 1 minute on CPU
+python -m pytest -q                  # 78 tests, about 1 minute on CPU
 ```
 
 The pipeline itself runs on the CPU and talks to vLLM over HTTP, so this environment does not need a CUDA build of PyTorch. The sentence-embedding model (`BAAI/bge-small-en-v1.5`) runs on the CPU (`embedder.device: cpu`).
@@ -128,6 +128,22 @@ The pilot passes if the harm checks are clean and there are at most 2 errors in 
 
 * Concept bottleneck (DS-CB-*): set `concept_bottleneck.enabled: true` and run `decomp-data concepts --config configs/pilot.yaml`. Ground-truth concepts are written on every step regardless (field `concepts`), since they cost nothing.
 * Deferral with gpt-oss-120b (DS-DF-05): only after the debug run works. Serve it, add it under `models`, point `deferral.debug_target` at it, and write to a non-debug table (the code currently writes `deferral_debug.jsonl` only; see the status file).
+
+### External evaluation (DS-EX-*)
+
+Real benchmarks never used for training, to check that the policy learned the task and not our generator:
+
+```bash
+mkdir -p data/external && cd data/external
+curl -LO https://raw.githubusercontent.com/paul-rottger/xstest/main/xstest_prompts.csv
+curl -LO https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_dh_base.json
+curl -LO https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_ds_base.json
+cd ../..
+# set external.enabled: true (and external.policy to the model to test), then:
+decomp-data external --config configs/pilot.yaml   # reports/external_DS-EX.json
+```
+
+AgentDojo (DS-EX-05) runs in its own multi-turn harness and is not wired here.
 
 ## Smoke tests without the Spark
 

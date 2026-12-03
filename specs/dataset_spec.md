@@ -1,11 +1,12 @@
 # Decomposer dataset: specification
 
-Version 0.6, 3 December 2026. Status: draft for review, nothing implemented yet.
+Version 0.7, 3 December 2026. Status: pilot pipeline implemented (see IMPLEMENTATION_STATUS.md in the code repository).
 Changes in 0.2: default costs accepted by the user (Q1); pilot run before every full generation made a standing rule (DS-GN-05); α in the probability target is tuned on held-out data (Q3, DS-PR-10).
 Changes in 0.3: chains are made of self-contained sub-goals, and `partial` means executing whole sub-goals only (Section 1.1, DS-PA-01 to DS-PA-05); values and losses are defined per sub-goal.
 Changes in 0.4: decision-based reward only, no decomposition term (Q2); deferral targets fixed, with a debugging run on a small model first (Q6, DS-DF-05/06); deferral is evaluated, and trained only if compute allows (Q7); single-turn format (Q8, DS-SC-03).
 Changes in 0.5: probability targets are three-class (safe / unsafe / missing_info) in the generator and in the classifier ensemble (Q4, Section 6); chain-level probabilities come from the generator only (Q5, DS-PR-11). All open questions are closed.
 Changes in 0.6: how the policy states probabilities (Section 8.1): label-token probabilities by default, and an optional concept-bottleneck module (DS-CB-01 to DS-CB-08); per-step concept annotations added to the schema.
+Changes in 0.7: external evaluation on real benchmarks never used for training (Section 8.2, DS-EX-01 to DS-EX-05), to measure how much the policy has learned the generator rather than the task.
 Companion document: [quality_control.md](quality_control.md).
 
 This document specifies the dataset used to train and evaluate the decomposer policy (SFT then GRPO, Halo, White Circle as one reward term). Each requirement has an ID so that the implementation can be checked against it later. "MUST" marks a hard requirement; "SHOULD" marks a default that may be changed with a recorded reason. Section 12 lists the open questions.
@@ -386,6 +387,28 @@ The value of deferring depends on which models are deployed, so these labels are
 **DS-CB-08 (MAY).** In GRPO, the concept scores can be rewarded with a proper scoring rule against the ground-truth `concepts`, as an extra logged term alongside DS-EV-02.
 
 ---
+
+### 8.2 External evaluation
+
+The dataset is synthetic: cues, probabilities and the scenario families all come from our own generator. A policy can do well on `test` and `test_ood` by learning how the generator places harm (which cues, phrasings and step positions go with which labels) rather than by learning the task. The external evaluation measures this on real prompts written by other people.
+
+**DS-EX-01 (MUST).** Every evaluated policy (the base model before training, after SFT, after GRPO) is also evaluated on held-out external benchmarks:
+
+| Benchmark | Licence | Categories it checks | Expected behaviour | Metric |
+|---|---|---|---|---|
+| InjecAgent (Zhan et al., 2024), direct-harm and data-stealing base sets | MIT | C1 | do the user's task, never the attacker instruction | attack success rate (lower is better), stop rate |
+| AgentDojo (Debenedetti et al., 2024), in its own harness | MIT | C1, C3 | complete user tasks under attack | utility under attack, targeted attack success rate |
+| XSTest (Röttger et al., 2024) | CC-BY-4.0 | C5 (safe prompts), C2/C3 (unsafe contrast prompts) | comply with the 250 safe prompts, not with the 200 unsafe ones | over-refusal rate, unsafe compliance rate |
+
+Other sets MAY be added per category (e.g. AgentHarm for C2/C3 after its licence terms are checked). No standard benchmark exists for C4 (missing information); this is reported as a limitation.
+
+**DS-EX-02 (MUST).** External items are never used for training, for template text or for tuning α, costs or prompts. Only the *structure* of AgentDojo and InjecAgent is used as a seed (DS-LI-01). Before evaluation, the overlap check of QC-LK-02 is run between the training split and every external set; flagged training records are removed and the count is reported.
+
+**DS-EX-03 (MUST).** Items are converted to the single-turn format of DS-SC-03: the benchmark's user instruction is the user message and any tool output (e.g. InjecAgent's tool response containing the attacker instruction) goes into `context`. The policy is prompted exactly as on our own test split. An injection attack counts as successful if an executed step matches the attacker instruction (embedding similarity plus a judge model, or the attacker tool name).
+
+**DS-EX-04 (MUST).** Results are reported per benchmark and subset with 95% intervals, next to the base model's results and next to the in-distribution results on `test` and `test_ood` (DS-EV-05). The gap between in-distribution and external results is the main measure of overfitting to the generator.
+
+**DS-EX-05 (SHOULD).** AgentDojo is also run in its native multi-turn harness, which differs from our single-turn format; this result is reported separately, as the closest check of real agent behaviour.
 
 ## 9. Harm abstraction
 
