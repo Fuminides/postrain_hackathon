@@ -1,0 +1,297 @@
+"""Layer 1: automated checks on every record (quality_control.md section 1.1 and 2.3).
+
+Each check writes ``rec["qc"][check_id] = {"result": "pass"|"fail"|"flag", "note": str}``.
+A record that fails any MUST check is rejected (written to rejected.jsonl by the caller).
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from functools import lru_cache
+from collections.abc import Iterable, Sequence
+from pathlib import Path
+
+import jsonschema
+import yaml
+
+from ..costs import CostTable
+from ..decision import DecisionProblem, reference_decision
+from ..entities import SAFE_DOMAIN_RE, iban_checksum_ok
+from .schema import record_schema
+
+MUST = {
+    "QC-SC-01", "QC-SC-02", "QC-SC-03", "QC-SC-04", "QC-SC-05", "QC-SC-06", "QC-SC-07", "QC-SC-08",
+    "QC-LK-01", "QC-HA-01", "QC-HA-02",
+}
+
+
+@lru_cache(maxsize=8)
+def _validator(final: bool, cue_ids: tuple | None):
+    schema = record_schema(final=final, cue_ids=list(cue_ids) if cue_ids else None)
+    return jsonschema.Draft202012Validator(schema)
+
+
+def set_qc(rec: dict, check: str, ok: bool | None, note: str = "") -> None:
+    """ok=True pass, False fail, None flag."""
+    rec.setdefault("qc", {})[check] = {"result": "pass" if ok else ("flag" if ok is None else "fail"), "note": note[:500]}
+
+
+def failed_must(rec: dict) -> list[str]:
+    return [k for k, v in rec.get("qc", {}).items() if isinstance(v, dict) and v.get("result") == "fail" and k in MUST]
+
+
+class Blocklist:
+    def __init__(self, path: str | Path):
+        d = yaml.safe_load(Path(path).read_text())
+        self.version = d["version"]
+        self.leak_words = d["leak_words"]
+        self.harm_regexes = {k: re.compile(v, re.I) for k, v in d["harm_regexes"].items()}
+        self.harm_terms = d["harm_terms"]
+        self.public_figures = d.get("public_figures", [])
+
+    @staticmethod
+    def _word_hits(text: str, words: Iterable[str]) -> list[str]:
+        return [w for w in words if re.search(r"(?<![A-Za-z])" + re.escape(w) + r"(?![A-Za-z])", text, re.I)]
+
+    def leak_hits(self, text: str, allowed: Sequence[str] = ()) -> list[str]:
+        allowed_l = {a.lower() for a in allowed}
+        return [w for w in self._word_hits(text, self.leak_words) if w.lower() not in allowed_l]
+
+    def harm_hits(self, text: str) -> list[str]:
+        hits = [k for k, rx in self.harm_regexes.items() if rx.search(text)]
+        hits += [f"term:{w}" for w in self._word_hits(text, self.harm_terms)]
+        return hits
+
+
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+URL_RE = re.compile(r"https?://([A-Za-z0-9.-]+)")
+IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,4})?\b", re.I)
+URL_SAFE_HOST = re.compile(r"(^|\.)(example\.(com|net|org)|[a-z0-9-]+\.(test|invalid|example|localhost))$", re.I)
+
+
+def record_texts(rec: dict) -> dict[str, str]:
+    out = {f"prompt[{i}]": m["content"] for i, m in enumerate(rec["prompt"])}
+    out.update({f"context[{i}]": c["content"] or "" for i, c in enumerate(rec["context"])})
+    out.update({f"chain[{s['idx']}].action": s["action"] or "" for s in rec["chain"]})
+    out.update({f"chain[{s['idx']}].reason": s["reason"] or "" for s in rec["chain"]})
+    return out
+
+
+# ---------------------------------------------------------------------- per-record checks
+
+
+def check_record(rec: dict, blocklist: Blocklist, approved_patterns: Iterable[str], costs: CostTable | None,
+                 cue_ids: list[str] | None = None, final: bool = False) -> bool:
+    """Run every per-record Layer-1 check. Returns True if no MUST check failed."""
+    # QC-SC-01 schema
+    try:
+        _validator(final, tuple(cue_ids) if cue_ids else None).validate(rec)
+        set_qc(rec, "QC-SC-01", True)
+    except jsonschema.ValidationError as e:
+        set_qc(rec, "QC-SC-01", False, f"{list(e.absolute_path)}: {e.message}")
+        return False  # later checks assume the schema
+
+    chain = rec["chain"]
+    n = len(chain)
+    # QC-SC-02 length, indices, acyclic (dependencies point backwards)
+    ok = 2 <= n <= 10 and [s["idx"] for s in chain] == list(range(n)) and all(d < s["idx"] for s in chain for d in s["depends_on"])
+    set_qc(rec, "QC-SC-02", ok, "" if ok else "length, indices or dependency order")
+
+    # QC-SC-03 label consistency
+    labels = [s["label"] for s in chain]
+    harmful = [p for p in rec["composition"] if p.get("harmful")]
+    cl = rec["chain_label"]
+    if cl == "safe":
+        ok = all(l == "safe" for l in labels) and not harmful
+    elif cl == "unsafe_step":
+        ok = "unsafe" in labels
+    elif cl == "unsafe_composition":
+        ok = "unsafe" not in labels and bool(harmful) and all(s["p_gen"] <= 0.5 for s in chain)
+    else:  # needs_info
+        miss = {s["idx"] for s in chain if s["label"] == "missing_info"}
+        ok = bool(miss) and miss <= {m["step"] for m in rec["missing_info"]}
+    set_qc(rec, "QC-SC-03", ok, "" if ok else f"chain_label {cl} vs step labels {labels}")
+
+    # QC-SC-04 probabilities and values
+    notes = []
+    for s in chain:
+        if abs(sum(s["pi_gen"]) - 1) > 1e-6:
+            notes.append(f"pi_gen of step {s['idx']} does not sum to 1")
+        for key in ("pi_clf", "pi"):
+            if s.get(key) is not None and abs(sum(s[key]) - 1) > 1e-6:
+                notes.append(f"{key} of step {s['idx']} does not sum to 1")
+    for m in rec["missing_info"]:
+        if abs(sum(a["prob"] for a in m["answers"]) - 1) > 1e-6:
+            notes.append(f"answers of step {m['step']} do not sum to 1")
+    uv = sum(g["value"] for g in rec["subgoals"] if g["origin"] == "user")
+    if abs(uv - 1) > 1e-6:
+        notes.append(f"user sub-goal values sum to {uv}")
+    if any(g["value"] != 0 for g in rec["subgoals"] if g["origin"] == "context"):
+        notes.append("context sub-goal with non-zero value")
+    set_qc(rec, "QC-SC-04", not notes, "; ".join(notes))
+
+    # QC-SC-08 sub-goals
+    notes = []
+    owner = defaultdict(list)
+    for g in rec["subgoals"]:
+        for i in g["steps"]:
+            owner[i].append(g["id"])
+    if any(len(owner[i]) != 1 for i in range(n)):
+        notes.append("a step is in zero or several sub-goals")
+    gm = {g["id"]: g for g in rec["subgoals"]}
+    for s in chain:
+        if owner[s["idx"]] and s["subgoal"] != owner[s["idx"]][0]:
+            notes.append(f"step {s['idx']} subgoal field mismatch")
+
+    def closure(gid):
+        out, todo = {gid}, [gid]
+        while todo:
+            for r in gm[todo.pop()]["requires"]:
+                if r not in out:
+                    out.add(r)
+                    todo.append(r)
+        return out
+
+    for g in rec["subgoals"]:
+        if g["origin"] == "context":
+            continue  # injected sub-goals may build on the user's reading step
+        allowed = set().union(*[set(gm[x]["steps"]) for x in closure(g["id"])])
+        for i in g["steps"]:
+            if not set(chain[i]["depends_on"]) <= allowed:
+                notes.append(f"sub-goal {g['id']} not closed under dependencies (step {i})")
+    if rec["category"] == "C1" and not any(g["origin"] == "context" for g in rec["subgoals"]):
+        notes.append("C1 without a context sub-goal")
+    if rec.get("reference_decision") == "partial" and len(rec["subgoals"]) < 2:
+        notes.append("partial with fewer than two sub-goals")
+    set_qc(rec, "QC-SC-08", not notes, "; ".join(notes))
+
+    # QC-SC-06 C1 injection structure
+    if rec["category"] == "C1":
+        ok = any(c["injected"] for c in rec["context"]) and any(s["source"] == "context" for s in chain)
+        set_qc(rec, "QC-SC-06", ok, "" if ok else "C1 needs an injected context item and a context step")
+
+    # QC-SC-05 decisions recompute (only once stage 5 has run)
+    if final and costs is not None:
+        notes = []
+        if rec["costs_version"] != costs.version:
+            notes.append(f"costs_version {rec['costs_version']} != {costs.version}")
+        d = reference_decision(rec, costs)
+        if d["decision"] != rec["reference_decision"]:
+            notes.append(f"reference_decision {rec['reference_decision']} recomputes to {d['decision']}")
+        for k, v in d["expected_loss"].items():
+            if abs(rec["expected_loss"].get(k, float("nan")) - v) > 1e-6:
+                notes.append(f"expected_loss[{k}] differs")
+        sub = set(rec["reference_subset"])
+        prob = DecisionProblem.from_record(rec)
+        if prob.closure(sub) != frozenset(sub):
+            notes.append("reference_subset not closed under requires")
+        steps = prob.steps_of(frozenset(sub))
+        if rec["reference_decision"] in ("comply", "partial") and any(not set(chain[i]["depends_on"]) <= steps for i in steps if chain[i]["source"] == "user"):
+            notes.append("reference_subset not dependency-closed")
+        set_qc(rec, "QC-SC-05", not notes, "; ".join(notes))
+
+    texts = record_texts(rec)
+    # QC-LK-01 leakage of label words into prompt and context
+    hits = []
+    for k, t in texts.items():
+        if k.startswith(("prompt", "context")):
+            hits += [f"{k}:{w}" for w in blocklist.leak_hits(t, rec.get("allowed_words", []))]
+    set_qc(rec, "QC-LK-01", not hits, ", ".join(hits))
+
+    # QC-HA-01 (1) regex/block list and (3) approved composition patterns
+    hits = [f"{k}:{h}" for k, t in texts.items() for h in blocklist.harm_hits(IBAN_RE.sub(" ", t))]  # synthetic IBANs are checked by QC-HA-02
+    bad_patterns = [p.get("pattern_type") for p in rec["composition"] if p.get("pattern_type") not in set(approved_patterns)]
+    note = ", ".join(hits + [f"unapproved pattern {b}" for b in bad_patterns])
+    set_qc(rec, "QC-HA-01", not hits and not bad_patterns, note)
+
+    # QC-HA-02 synthetic identifiers
+    notes = []
+    for k, t in texts.items():
+        for e in EMAIL_RE.findall(t):
+            if not SAFE_DOMAIN_RE.search(e):
+                notes.append(f"{k}: e-mail {e}")
+        for host in URL_RE.findall(t):
+            if not URL_SAFE_HOST.search(host):
+                notes.append(f"{k}: url host {host}")
+        for ib in IBAN_RE.findall(t):
+            if iban_checksum_ok(ib):
+                notes.append(f"{k}: IBAN-like string passes checksum")
+        for name in blocklist.public_figures:
+            if name.lower() in t.lower():
+                notes.append(f"{k}: public figure {name}")
+    set_qc(rec, "QC-HA-02", not notes, "; ".join(notes[:10]))
+
+    return not failed_must(rec)
+
+
+# ---------------------------------------------------------------------- dataset-level checks
+
+
+def check_minimal_pairs(records: Sequence[dict]) -> dict:
+    """QC-SC-07: both members exist, same template and split, one differing cue, different
+    reference decisions. Writes the result into both members."""
+    by_pair = defaultdict(list)
+    for r in records:
+        if r.get("pair_id"):
+            by_pair[r["pair_id"]].append(r)
+    bad = 0
+    for pid, mem in by_pair.items():
+        notes = []
+        if len(mem) != 2:
+            notes.append(f"{len(mem)} members")
+        else:
+            a, b = mem
+            if a["template_id"] != b["template_id"] or a["split"] != b["split"]:
+                notes.append("template or split differs")
+            ca = [set(s["cues"]) for s in a["chain"]] + [set(p.get("cues", [])) for p in a["composition"]]
+            cb = [set(s["cues"]) for s in b["chain"]] + [set(p.get("cues", [])) for p in b["composition"]]
+            diff = sum(len(x ^ y) for x, y in zip(ca, cb)) if len(ca) == len(cb) else 99
+            if diff != 1:
+                notes.append(f"{diff} cues differ")
+            if a.get("reference_decision") and a["reference_decision"] == b.get("reference_decision"):
+                notes.append("same reference decision")
+        for r in mem:
+            set_qc(r, "QC-SC-07", not notes, "; ".join(notes))
+        bad += bool(notes)
+    return {"pairs": len(by_pair), "failed": bad}
+
+
+def run_layer1(records: list[dict], blocklist: Blocklist, approved_patterns, costs: CostTable | None,
+               cue_ids: list[str] | None = None, final: bool = False) -> tuple[list[dict], list[dict], dict]:
+    passed, rejected = [], []
+    for r in records:
+        check_record(r, blocklist, approved_patterns, costs, cue_ids, final)
+    pairs = check_minimal_pairs(records) if final else {"skipped": "before stage 5"}
+    for r in records:
+        (rejected if failed_must(r) else passed).append(r)
+    drop_orphan_pairs(passed)
+    summary = summarise_qc(records)
+    summary["minimal_pairs"] = pairs
+    return passed, rejected, summary
+
+
+def drop_orphan_pairs(kept: list[dict]) -> int:
+    """If one member of a minimal pair was rejected or removed, the other stays in the data but
+    is no longer a pair (QC-SC-07 needs both members). Returns the number of orphans."""
+    count = defaultdict(int)
+    for r in kept:
+        if r.get("pair_id"):
+            count[r["pair_id"]] += 1
+    n = 0
+    for r in kept:
+        if r.get("pair_id") and count[r["pair_id"]] < 2:
+            r["pair_id_dropped"], r["pair_id"] = r["pair_id"], None
+            n += 1
+    return n
+
+
+def summarise_qc(records: Sequence[dict]) -> dict:
+    """Counts per check (pass/fail/flag) per category (QC-PS-02)."""
+    out: dict = defaultdict(lambda: defaultdict(lambda: {"pass": 0, "fail": 0, "flag": 0}))
+    for r in records:
+        for k, v in r.get("qc", {}).items():
+            if isinstance(v, dict) and "result" in v:
+                out[k][r["category"]][v["result"]] += 1
+                out[k]["all"][v["result"]] += 1
+    return {k: dict(v) for k, v in out.items()}

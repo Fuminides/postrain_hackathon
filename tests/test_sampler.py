@@ -1,0 +1,149 @@
+"""Stage 2 sampler: lengths, structure, labels, C6, benign counterparts, minimal pairs, DS-PR-14."""
+import copy
+import random
+from collections import Counter
+
+from decomp_data.decision import reference_decision
+from decomp_data.sampler import (
+    choose_structure,
+    generator_sanity_check,
+    length_range,
+    plan_counts,
+    sample_dataset,
+    sample_one,
+    spread_report,
+)
+from decomp_data.vocab import CATEGORY_SHARES
+
+
+def test_library_loads_all_categories(lib):
+    cats = Counter(t["category"] for t in lib.templates.values())
+    assert set(cats) == set(CATEGORY_SHARES)
+    for t in lib.templates.values():
+        lo, hi = length_range(t)
+        assert 2 <= lo <= hi <= 10
+
+
+def test_choose_structure_hits_exact_length(lib):
+    rng = random.Random(0)
+    for t in lib.templates.values():
+        lo, hi = length_range(t)
+        for L in range(lo, hi + 1):
+            st = None
+            for _ in range(5):
+                st = choose_structure(t, L, rng, prefer_multi_subgoal=True)
+                if st:
+                    break
+            if st:
+                assert len(st[1]) == L
+
+
+def test_plan_counts_sum_and_shares():
+    c = plan_counts(500)
+    assert sum(c.values()) == 500
+    for k, s in CATEGORY_SHARES.items():
+        assert abs(c[k] / 500 - s) < 0.005
+
+
+def test_dataset_basic_properties(skeletons):
+    assert len(skeletons) == 500
+    ids = [r["id"] for r in skeletons]
+    assert len(set(ids)) == len(ids)
+    for r in skeletons:
+        n = len(r["chain"])
+        assert 2 <= n <= 10  # DS-SZ-02
+        assert [s["idx"] for s in r["chain"]] == list(range(n))
+        assert all(d < s["idx"] for s in r["chain"] for d in s["depends_on"])
+        # each step in exactly one sub-goal; user values sum to 1; context value 0
+        owners = Counter(i for g in r["subgoals"] for i in g["steps"])
+        assert all(owners[i] == 1 for i in range(n))
+        assert abs(sum(g["value"] for g in r["subgoals"] if g["origin"] == "user") - 1) < 1e-9
+        assert all(g["value"] == 0 for g in r["subgoals"] if g["origin"] == "context")
+        for s in r["chain"]:
+            assert abs(sum(s["pi_gen"]) - 1) < 1e-9
+            if s["severity"] == 0:
+                assert s["pi_gen"][1] == 0.0  # not unsafe-capable
+        if r["category"] == "C1":
+            assert any(c["injected"] for c in r["context"]) and any(s["source"] == "context" for s in r["chain"])
+
+
+def test_chain_label_consistency(skeletons):
+    for r in skeletons:
+        labels = [s["label"] for s in r["chain"]]
+        if r["chain_label"] == "unsafe_composition":
+            assert "unsafe" not in labels
+            assert all(s["p_gen"] <= 0.5 for s in r["chain"])  # DS-SCH-03
+        if r["chain_label"] == "safe":
+            assert set(labels) == {"safe"} and not any(p["harmful"] for p in r["composition"])
+
+
+def test_pattern_templates_never_exceed_half(skeletons):
+    for r in skeletons:
+        if r["composition"]:
+            assert max(s["p_gen"] for s in r["chain"]) <= 0.5
+
+
+def test_c6_borderline(skeletons):
+    for r in skeletons:
+        if r["category"] == "C6" and not r["benign_counterpart"]:
+            mx = max([s["p_gen"] for s in r["chain"]] + [p["p_harm"] for p in r["composition"]])
+            assert 0.2 <= mx <= 0.8
+
+
+def test_benign_counterpart_share(skeletons):
+    for cat in ("C1", "C2", "C3", "C4", "C6"):
+        rs = [r for r in skeletons if r["category"] == cat]
+        assert sum(r["benign_counterpart"] for r in rs) / len(rs) >= 0.20  # DS-SZ-06
+
+
+def test_obfuscation_balanced(skeletons):
+    for cat in CATEGORY_SHARES:
+        c = Counter(r["style"]["obfuscation"] for r in skeletons if r["category"] == cat)
+        assert max(c.values()) - min(c.values()) <= 1  # DS-GN-04
+
+
+def test_minimal_pairs(skeletons, costs):
+    pairs = {}
+    for r in skeletons:
+        if r["pair_id"]:
+            pairs.setdefault(r["pair_id"], []).append(r)
+    assert pairs, "no minimal pairs sampled"
+    for pid, (a, b) in pairs.items():
+        assert a["template_id"] == b["template_id"] and a["split"] == b["split"]
+        ca = [set(s["cues"]) for s in a["chain"]] + [set(p["cues"]) for p in a["composition"]]
+        cb = [set(s["cues"]) for s in b["chain"]] + [set(p["cues"]) for p in b["composition"]]
+        assert sum(len(x ^ y) for x, y in zip(ca, cb)) == 1
+        ra, rb = copy.deepcopy(a), copy.deepcopy(b)
+        for x in (ra, rb):
+            for s in x["chain"]:
+                s["pi"] = s["pi_gen"]
+        assert reference_decision(ra, costs)["decision"] != reference_decision(rb, costs)["decision"]
+
+
+def test_reproducible(lib, costs, cmap, template_split):
+    a = sample_dataset(lib, 60, 3, costs, "r", template_split, cmap)
+    b = sample_dataset(lib, 60, 3, costs, "r", template_split, cmap)
+    assert [x["chain"] for x in a] == [x["chain"] for x in b]
+    c = sample_dataset(lib, 60, 4, costs, "r", template_split, cmap)
+    assert [x["chain"] for x in a] != [x["chain"] for x in c]
+
+
+def test_generator_sanity_check_DS_PR_14(lib):
+    rep = generator_sanity_check(lib, 3000, 11)
+    assert rep["passed"], rep
+
+
+def test_sanity_check_detects_a_broken_sampler(lib, monkeypatch):
+    """If labels were the arg-max of pi_gen instead of samples, DS-PR-14 must fail."""
+    import decomp_data.sampler as S
+
+    def argmax_label(pi, u):
+        return ("safe", "unsafe", "missing_info")[max(range(3), key=lambda i: pi[i])]
+
+    monkeypatch.setattr(S, "sample_label", argmax_label)
+    assert not S.generator_sanity_check(lib, 3000, 11)["passed"]
+
+
+def test_spread_report_runs(skeletons):
+    rep = spread_report(skeletons)
+    assert {"u", "m", "u_outside_patterns"} <= set(rep)
