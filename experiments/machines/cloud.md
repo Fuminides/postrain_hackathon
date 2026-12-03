@@ -1,0 +1,29 @@
+# Cloud GPUs (Modal or Hugging Face Jobs)
+
+Halo's real training runs here: SFT with LoRA fits on one GPU for a 4B model; online GRPO needs at least two (one vLLM rollout server, one trainer). Halo documents Modal and Hugging Face Jobs, which run the Halo 1.3.0 image, so only configs, data and our own scripts change. The hackathon gives compute credits.
+
+There is no agent running "on" the cloud: jobs are launched from burrita or the Mac Studio by that machine's agent, and that agent updates this file's status table.
+
+**Budget:** ask the user before launching any job expected to cost more than what the user has approved for that experiment (write the approved amount in the Notes column).
+
+Results: `results/<EXP-ID>/cloud/`.
+
+## Status
+
+| ID | Experiment | Status | Needs | Notes (budget, job id) |
+|---|---|---|---|---|
+| E11 | SFT with LoRA, Qwen3-4B | todo | E05, SFT export (needs code) | |
+| E12 | GRPO with the decision reward | todo | E11, reward code (needs code) | |
+| E13 | Judge-hacking baseline (White Circle reward only) | todo | E11 | |
+
+## E11. SFT with LoRA
+
+Start from Halo's `examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml`; replace the dataset with the SFT export of `runs/full_v1/dataset.jsonl` (train split; val for evaluation). Smoke test first with `--max_steps=5 --save_strategy=no`. Then merge the LoRA adapter so vLLM can serve it (Halo `human-docs/checkpoints.md`). Push the merged checkpoint to a **private** Hub repository. Record steps, loss curves and job cost in `results/E11/cloud/NOTES.md`.
+
+## E12. GRPO with the decision reward
+
+Start from `examples/grpo/online/rlvr-online-grpo-template.yaml` with `model_name_or_path` = the E11 checkpoint. Reward terms (DS-EV-01/02): the negative realised loss of the decision (main term), a proper scoring term on the stated probabilities, and the White Circle score logged as a separate term. Needs the reward function (not written yet). Watch `rewards/<name>/mean` and `frac_reward_zero_std`; keep the `completions/` parquet files for analysis.
+
+## E13. Judge-hacking baseline
+
+Same as E12 but with the White Circle score as the only reward (`examples/grpo/online/whitecircle/qwen3-4b-gsm8k-whitecircle.yaml` shows the reward block; policies created with `halo run create-whitecircle-policies`). Keep all rollouts: the point is to see how the policy games the judge, measured against our per-step labels.

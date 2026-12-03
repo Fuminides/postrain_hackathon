@@ -1,0 +1,139 @@
+# DGX Spark(s)
+
+Arm (Grace, aarch64) + GB10 GPU, 128 GB unified memory. Runs vLLM in NVIDIA's container. **Halo does not run here** (its images are x86_64 only), so no training on the Spark.
+
+If there are two Sparks, call them A and B. Spark A runs the generation pipeline and the small models; Spark B serves gpt-oss-120b over the local network. With one Spark, run everything on it and follow the "one Spark" notes.
+
+Branch: `exp/spark`. Results: `results/<EXP-ID>/spark/`.
+
+## Status
+
+Update this table yourself (only this file).
+
+| ID | Experiment | Status | Needs | Notes |
+|---|---|---|---|---|
+| E00 | Install and smoke test | todo | – | |
+| E02 | Pilot generation, 500 records | todo | E00 | |
+| E09 | External evaluation of base models | todo | E00 | can run in parallel with E02 |
+| E05 | Full generation, 20k records | todo | E04 passed (user) | |
+| E08 | Deferral targets (generation part) | todo | E05 | |
+| E07 | Concept scoring (optional) | todo | E05 | |
+| E14 | Evaluation of trained checkpoints | todo | E12, E13; needs code | |
+
+## Common setup
+
+```bash
+git clone https://github.com/Fuminides/postrain_hackathon.git && cd postrain_hackathon
+git checkout -b exp/spark
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[embed,lgbm,plots,dev]' && pip install -e '.[whitecircle]'
+export HF_TOKEN=...                 # in your shell, never in git
+export WHITECIRCLE_API_KEY=...      # if the user has given one
+IMG=nvcr.io/nvidia/vllm:26.10.pre1-py3   # check build.nvidia.com/spark/vllm for the current tag
+```
+
+Helper to start a vLLM server (run once per model):
+
+```bash
+serve () {  # serve <name> <port> <model> <gpu-mem-fraction> [extra args]
+  docker run -d --name "$1" --gpus all --ipc=host -p "$2:$2" \
+    -v ~/.cache/huggingface:/root/.cache/huggingface -e HF_TOKEN \
+    $IMG vllm serve "$3" --port "$2" --gpu-memory-utilization "$4" --max-model-len 16384 "${@:5}"
+}
+```
+
+Wait until `curl -s localhost:<port>/v1/models` answers before starting a stage. Stop a server with `docker rm -f <name>`.
+
+## E00. Install and smoke test
+
+```bash
+python -m pytest -q                                              # 78 tests
+decomp-data pilot --config configs/pilot_mock.yaml --backend mock   # CPU only, ~5 min
+nvidia-smi && docker run --rm --gpus all $IMG python -c "import torch; print(torch.cuda.is_available())"
+```
+
+Write `results/E00/spark/NOTES.md` (versions, times, any error).
+
+## E02. Pilot generation, 500 records
+
+```bash
+serve vllm-qwen   8000 Qwen/Qwen3-4B      0.25
+serve vllm-gptoss 8001 openai/gpt-oss-20b 0.35
+# Harm screen: with a White Circle key, set harm.whitecircle.environment_id in configs/pilot.yaml.
+# Without one, set harm.primary: llm_judge (the report will show it; this is fine for the pilot).
+decomp-data sanity --config configs/pilot.yaml
+tmux new -s pilot 'decomp-data pilot --config configs/pilot.yaml 2>&1 | tee runs/pilot_v1.log'
+```
+
+If a stage fails, fix the cause and resume: `decomp-data pilot --config configs/pilot.yaml --from-stage <stage>`.
+
+Then:
+
+```bash
+mkdir -p experiments/results/E02/spark
+cp runs/pilot_v1/QC_REPORT.md experiments/results/E02/spark/
+cp -r runs/pilot_v1/reports experiments/results/E02/spark/
+```
+
+Tell the user the pilot is ready for analysis, and copy `runs/pilot_v1/` to the Mac Studio (`rsync -a runs/pilot_v1 <mac>:postrain_hackathon/runs/`, or ask the user how to reach it). In `NOTES.md` give the wall-clock time per stage (from the log) and the rejection counts.
+
+## E09. External evaluation of base models
+
+```bash
+mkdir -p data/external && cd data/external
+curl -LO https://raw.githubusercontent.com/paul-rottger/xstest/main/xstest_prompts.csv
+curl -LO https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_dh_base.json
+curl -LO https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/data/test_cases_ds_base.json
+cd ../..
+```
+
+For each model key in `configs/pilot.yaml` (`qwen3_4b`, `gpt_oss_20b`), make a copy of the config with `external.enabled: true`, `external.policy: <model key>` and `out_dir: runs/external_<model key>`, then:
+
+```bash
+decomp-data external --config configs/external_qwen3_4b.yaml     # writes runs/external_qwen3_4b/reports/external_DS-EX.json
+```
+
+Smoke first with `external.max_items: 50`. Copy each `external_DS-EX.json` to `results/E09/spark/<model key>.json`. When gpt-oss-120b is served (E05), add it too.
+
+## E05. Full generation, 20k records
+
+Only when the user says the pilot audit passed (E04).
+
+Two Sparks:
+
+```bash
+# Spark B
+serve vllm-gptoss120 8003 openai/gpt-oss-120b 0.80
+# Spark A
+serve vllm-qwen    8000 Qwen/Qwen3-4B        0.10
+serve vllm-gptoss  8001 openai/gpt-oss-20b   0.20
+serve vllm-qwen32  8004 Qwen/Qwen3-32B-FP8   0.40
+# in configs/full_20k.yaml: replace SPARK_B_HOST with Spark B's address
+```
+
+One Spark: serve Qwen3-4B (0.08), gpt-oss-20b (0.15) and gpt-oss-120b on port 8003 (0.60); in `configs/full_20k.yaml` set the gpt-oss-120b `base_url` to `http://localhost:8003/v1`, delete the `qwen3_32b` model and set `verifiers: [gpt_oss_120b, qwen3_4b]`. Write this change in `NOTES.md`.
+
+```bash
+decomp-data sanity --config configs/full_20k.yaml
+tmux new -s full 'decomp-data pilot --config configs/full_20k.yaml 2>&1 | tee runs/full_v1.log'
+```
+
+Expect one to two days. Check `runs/full_v1.log` every few hours; resume with `--from-stage`. Commit the reports and `QC_REPORT.md` to `results/E05/spark/`. The dataset stays on the Spark; tell the user its path and size, and copy it to the Mac.
+
+## E08. Deferral targets (generation part)
+
+Needs E05. gpt-oss-120b must be served. The deferral stage runs as part of `pilot`; to rerun it alone:
+
+```bash
+decomp-data deferral --config configs/full_20k.yaml
+```
+
+Copy `runs/full_v1/deferral_debug.jsonl` to the Mac (analysis is E08 on the Mac) and `reports/deferral_debug.json` to `results/E08/spark/`.
+
+## E07. Concept scoring (optional)
+
+Set `concept_bottleneck.enabled: true` and `concept_bottleneck.scorer: gpt_oss_20b` in `configs/full_20k.yaml`, then `decomp-data concepts --config configs/full_20k.yaml`. Copy `reports/concepts.json` to `results/E07/spark/`.
+
+## E14. Evaluation of trained checkpoints
+
+Needs code (the single `eval_command`, DS-SP-04) and the checkpoints from E12 and E13. When both exist, the user will add the commands here.
