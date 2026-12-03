@@ -8,7 +8,7 @@ Branch: `exp/mac_studio`. Results: `results/<EXP-ID>/mac_studio/`.
 
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
-| E00 | Install and smoke test | running | – | |
+| E00 | Install and smoke test | done | – | 78 tests pass; mock pilot 51 s, gate pending_audit as expected |
 | E03 | Pilot analysis and audit sheet | todo | E02 (spark) | |
 | E06 | Classifier ensemble and calibration ablations | todo | E02 (dry run), E05 (full) | small script to write |
 | E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | |
