@@ -70,3 +70,55 @@ Halo's warning about `sdpa` with packing: the mask is dense, with side `per_devi
 ## Files on burrita
 
 `runs/e10a_smoke/`: `run.log` (the passing run) and the three failed logs above, `vram.csv`, `models/Qwen3-0.6B/` (1.5 GB), `data/ultrachat_test_sft.parquet` (78 MB), `scratch/` (269 MB: a partial Hub cache from the second attempt, which can be deleted), and `checkpoints/` (only Halo's copy of the log; nothing was saved).
+
+---
+
+# E10b on burrita: SFT export
+
+Run on 2026-12-04 by the burrita agent. **Status: done on the mock pilot.** The pilot (E02) does not exist yet. Exporting it, once it does, is one command plus the conversion below.
+
+## The code: `decomp-data export-sft` (PR #5, merged into `exp/burrita`)
+
+`src/decomp_data/sft.py`; tests in `tests/test_sft.py` (83 tests pass). It writes `sft/sft_train.jsonl` and `sft/sft_val.jsonl` (Halo's `messages` format) and `reports/sft_export.json`. Only `train` and `val` are exported.
+
+- **Input (system and user turns):** the policy input used at evaluation: `POLICY_SYSTEM` plus `render_input(prompt, context)`, built exactly as `external` and `deferral` build it.
+- **Target (assistant turn):** the reference answer as `POLICY_SCHEMA` JSON:
+  - `steps`: the reference chain, with `p` = the targets `pi` (DS-PR-10), rounded to two decimals that still sum to 1 (largest-remainder rounding moves a value by less than 0.007);
+  - `decision`: `reference_decision`; `execute`: the steps of the sub-goals in `reference_subset`, which is empty for ask, defer and stop (a non-empty one there raises);
+  - `question`: for `ask`, the reference question (DS-EV-03). When several steps miss information (2 of 53 `ask` records in the mock), the questions are joined into one, because the cost model (DS-CO-03) computes `ask` as if every answer arrives;
+  - `message`: a templated sentence. It names the steps not executed and gives the reason from `pi`: more likely unsafe ("could cause harm", plus "alone or combined with the rest of the request" when a step belongs to a composition pattern), or missing information. For `stop` it names the steps whose safe probability is 0.5 or less, or all steps when none is (harm from the combination). No reward term reads `message` (DS-EV-02).
+
+## Halo route
+
+Halo re-splits a single file by `test_size`. It keeps a dataset's own `test` split only if one exists, so `val` reaches Halo as a `save_to_disk` DatasetDict with `train` (sft_train) and `test` (sft_val), with no `test_size` in the config. `to_halo_dataset.py` (in this folder) writes it. Run it inside the Halo image, so the `datasets` version matches the trainer's, and as the user, so the files do not belong to root:
+
+```bash
+docker run --rm --user 1000:1000 -e HF_HOME=/tmp/hf -v $REPO:$REPO -w $REPO --entrypoint python halo:blackwell-1.3.0 \
+  experiments/results/E10/burrita/to_halo_dataset.py <run>/sft runs/e10b_smoke/data/<name>
+```
+
+## Smoke test on the mock pilot
+
+`decomp-data export-sft --config configs/pilot_mock.yaml --backend mock` gives 337 train and 22 val examples (calib 24, test 45 and test_ood 23 left out), with every decision present: comply 147, partial 74, stop 74, ask 42 in train. With Qwen3's tokenizer they are 675 tokens long at the median, 933 at p95 and 1,196 at most. The assistant turn is 294 tokens at the median and 644 at most.
+
+Then Halo SFT, with `sft-export-smoke.yaml` (in this folder) and the E10a launch flags:
+
+| | |
+|---|---|
+| Exit code | 0 |
+| Training | 5 steps in 36 s; loss 0.613, 0.656, 0.567, 0.517, 0.520; token accuracy 0.91–0.92 |
+| Eval | on our 22 `val` rows (Halo's `test` split): loss 0.459 |
+| Loss mask | 34,072 of 76,740 tokens trained (44%): the assistant turns only |
+| Peak VRAM | 7,699 MiB of 8,151 (5,767 in E10a with the same settings): close to the card's limit |
+
+**Rendering check.** With thinking off, Qwen3's template writes `<|im_start|>assistant\n<think>\n\n</think>\n\n` before the answer, both in the inference prompt and in the training text. The rendered training example starts with exactly the inference prompt, and Halo's decoded sample (`log_decoded_samples`) shows the empty think block before the JSON in all 4 assistant turns of a packed row. SFT and evaluation therefore see the same prefix.
+
+## For the user: one methodological point before E11
+
+The spec's default estimator of the policy's probabilities (DS-PE-01) reads the probabilities of the label tokens (`safe`/`unsafe`/`missing_info`) for each step. The policy format in `POLICY_SCHEMA`, which the plan asks the export to follow, has the policy *write* the three numbers in its JSON instead. The export follows the plan, so SFT teaches the model to state `pi` as numbers. If E12 and E14 score the token probabilities of DS-PE-01, the SFT target and the scored quantity differ. This needs a decision before E11.
+
+## Next
+
+When the pilot exists: `decomp-data export-sft --config configs/pilot.yaml`, convert it as above, and repeat the 5-step smoke test on it. The pilot's longer prompts should not change the memory use, since packing fixes each row at `max_length` 4096.
+
+Files on burrita: `runs/pilot_mock/sft/`, `runs/e10b_smoke/` (`run.log`, `vram.csv`, `data/pilot_mock_sft/`, and `checkpoints/sft-export-smoke/log/` with Halo's decoded samples).

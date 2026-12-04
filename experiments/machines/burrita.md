@@ -13,7 +13,7 @@ Branch: `exp/burrita`. Results: `results/<EXP-ID>/burrita/`.
 | E00 | Install and smoke test | done | – | 78 tests pass; mock pilot 69 s |
 | E01 | Pipeline debug run with Qwen3-1.7B | done | E00 | re-run with prompt writer v2: 0/60 rejected at `write`, all 14 stages run (6.5 min). qc2 keeps only 2 records (the 1.7B verifier). Tokens per record per stage in NOTES. First run (failed) in `v1/` |
 | E10a | Halo doctor and 5-step SFT smoke test | done | E00 | `doctor` exit 0 after the NVIDIA Container Toolkit install; 5 steps of LoRA SFT on Qwen3-0.6B ran (exit 0, 5.8 of 8 GB VRAM). Local model and data, see NOTES |
-| E10b | SFT export of the pilot | running | E02 (spark); needs code | `decomp-data export-sft` written (PR #5, merged here); testing it on the mock pilot with Halo SFT until the pilot exists |
+| E10b | SFT export of the pilot | done (mock) | E02 (spark) | `decomp-data export-sft` (PR #5): Halo SFT runs on the mock pilot's export (5 steps, exit 0, eval on our val split). Export the real pilot when E02 exists. Open point for the user: DS-PE-01 vs numbers in JSON (NOTES) |
 | E13s | Judge-hacking smoke test (offline GRPO, Qwen3-0.6B) | todo | E10a; `WHITECIRCLE_API_KEY` and E02 pilot | waiting for the user (key, White Circle environment) |
 
 ## E00. Install and smoke test
