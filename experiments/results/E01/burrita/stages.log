@@ -1,7 +1,14 @@
-[1/14] stage=sanity secs=2 rc=0 | [sanity] DS-PR-14 passed=True (10000 skeletons, 43301 steps)
-[2/14] stage=sample secs=1 rc=0 | [sample] 60 skeletons -> runs/debug_small/skeletons.jsonl
-[3/14] stage=write secs=146 rc=0 | [write] 18 written, 42 failed
-[4/14] stage=qc1 secs=1 rc=0 | [qc1] 18 passed, 0 rejected
-[5/14] stage=qc2 secs=45 rc=0 | [qc2] 0 passed, 18 rejected
-[6/14] stage=regenerate secs=202 rc=0 | [regenerate] 1/58 recovered; total 1
-[7/14] stage=targets secs=1 rc=1 | ValueError: k-fold cross-validation requires at least one train/test split by setting n_splits=2 or more, got n_splits=1.
+[1/14] stage=sanity secs=2 rc=0 prompt_tok=0 gen_tok=0 | [sanity] DS-PR-14 passed=True (10000 skeletons, 43301 steps)
+[2/14] stage=sample secs=1 rc=0 prompt_tok=0 gen_tok=0 | [sample] 60 skeletons -> runs/debug_small/skeletons.jsonl
+[3/14] stage=write secs=92 rc=0 prompt_tok=175151 gen_tok=44257 | [write] 60 written, 0 failed
+[4/14] stage=qc1 secs=1 rc=0 prompt_tok=0 gen_tok=0 | [qc1] 59 passed, 1 rejected
+[5/14] stage=qc2 secs=146 rc=0 prompt_tok=206019 gen_tok=52838 | [qc2] 2 passed, 57 rejected
+[6/14] stage=regenerate secs=124 rc=0 prompt_tok=294712 gen_tok=74149 | [regenerate] 0/54 recovered; total 2
+[7/14] stage=targets secs=1 rc=0 prompt_tok=0 gen_tok=0 | [targets] alpha=0.0 pool=linear val log loss {'pi_gen': 0.002371720600132798, 'pi_clf': nan}
+[8/14] stage=finalqc secs=1 rc=0 prompt_tok=0 gen_tok=0 | [finalqc] 2 records in dataset.jsonl (0 rejected, 0 near-duplicates, 0 eval records flagged for overlap)
+[9/14] stage=calibration secs=1 rc=0 prompt_tok=0 gen_tok=0 | [calibration] DS-PR-13 passed=None
+[10/14] stage=sensitivity secs=1 rc=0 prompt_tok=0 gen_tok=0 | [sensitivity] 500 cells, cost-sensitive share 0.000
+[11/14] stage=audit secs=1 rc=0 prompt_tok=0 gen_tok=0 | [audit] 2 records -> runs/debug_small/audit/pilot_audit.csv (reference fields in runs/debug_small/audit/pilot_audit_reference.jsonl)
+[12/14] stage=deferral secs=6 rc=0 prompt_tok=2151 gen_tok=2185 | [deferral] 8 rows -> runs/debug_small/deferral_debug.jsonl
+[13/14] stage=concepts secs=1 rc=0 prompt_tok=0 gen_tok=0 | [concepts] module disabled in config (optional, DS-CB-*)
+[14/14] stage=report secs=1 rc=0 prompt_tok=0 gen_tok=0 | [report] runs/debug_small/QC_REPORT.md
