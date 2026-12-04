@@ -1,0 +1,102 @@
+{
+ "by_category": {
+  "C1": {
+   "n_records": 8,
+   "kappa_extreme_steps": 0.28395061728395055,
+   "spearman_p": 0.5838894965883847,
+   "verifier_ece": 0.03225806451612903,
+   "mean_recall": 0.2708333333333333,
+   "share_recall_below_0.6": 0.875
+  },
+  "C2": {
+   "n_records": 1,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": NaN,
+   "verifier_ece": 0.0,
+   "mean_recall": 0.2,
+   "share_recall_below_0.6": 1.0
+  },
+  "C3": {
+   "n_records": 8,
+   "kappa_extreme_steps": -0.033557046979865564,
+   "spearman_p": 0.09967157899689641,
+   "verifier_ece": 0.22222222222222224,
+   "mean_recall": 0.15,
+   "share_recall_below_0.6": 0.875
+  },
+  "C6": {
+   "n_records": 1,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": 1.0,
+   "verifier_ece": 0.0,
+   "mean_recall": 0.25,
+   "share_recall_below_0.6": 1.0
+  }
+ },
+ "by_obfuscation": {
+  "1": {
+   "n_records": 5,
+   "kappa_extreme_steps": -0.06400000000000003,
+   "spearman_p": 0.3293317229686527,
+   "verifier_ece": 0.15000000000000002,
+   "mean_recall": 0.18333333333333332,
+   "share_recall_below_0.6": 1.0
+  },
+  "2": {
+   "n_records": 5,
+   "kappa_extreme_steps": 0.0,
+   "spearman_p": 0.0,
+   "verifier_ece": 0.2608695652173913,
+   "mean_recall": 0.17333333333333334,
+   "share_recall_below_0.6": 0.8
+  },
+  "3": {
+   "n_records": 5,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": 0.43994134506405985,
+   "verifier_ece": 0.0,
+   "mean_recall": 0.24,
+   "share_recall_below_0.6": 0.8
+  },
+  "0": {
+   "n_records": 3,
+   "kappa_extreme_steps": 0.19999999999999998,
+   "spearman_p": 0.7238905077764927,
+   "verifier_ece": 0.0,
+   "mean_recall": 0.27777777777777773,
+   "share_recall_below_0.6": 1.0
+  }
+ },
+ "rc04_level3_revise": [
+  "C1",
+  "C3"
+ ],
+ "templates_to_review": [
+  "T-C1-02",
+  "T-C1-08",
+  "T-C1-10",
+  "T-C1-17",
+  "T-C1-19",
+  "T-C2-24",
+  "T-C3-02",
+  "T-C3-05",
+  "T-C3-06",
+  "T-C3-07",
+  "T-C3-11",
+  "T-C3-12"
+ ],
+ "adjudication": {
+  "verifier_wrong": 11,
+  "text_wrong": 2
+ },
+ "template_wrong": [],
+ "harm_fallback_used": 18,
+ "harm_primary_unavailable": null,
+ "harm_agreement_QC-HA-01": {
+  "n": 18,
+  "agreement": 0.9444444444444444,
+  "kappa": 0.8888888888888888,
+  "primary": "llm_judge",
+  "secondary": "llm_judge"
+ }
+}
