@@ -236,12 +236,10 @@ def main() -> None:
             linespacing=1.1,
         )
 
-    # 2 cues: one chip per cue, the weight to its right; 3 step model: waterfall of the score
-    axw = inset(X3, ybot, X3R - X3, ytop - ybot)
-    axw.set_ylim(ybot, ytop)
-    axw.set_xlim(-6.2, 5.2)
-    axw.axvline(0, color=RULE, lw=0.6, zorder=0)
-    for b in blocks:
+    # 2 cues: one chip per cue, the weight to its right; 3 step model: waterfall of the score,
+    # one small panel per step that has cues, all on the same log-odds axis
+    last = max(i for i, b in enumerate(blocks) if b["terms"])
+    for i, b in enumerate(blocks):
         s = b["step"]
         if not b["terms"]:
             ax.text(
@@ -258,6 +256,14 @@ def main() -> None:
                 X3U, b["mid"], "$u=0$", ha="left", va="center", fontsize=FS, color=GREY
             )
             continue
+        axw = inset(X3, b["bot"], X3R - X3, b["top"] - b["bot"])
+        axw.set_ylim(b["bot"], b["top"])
+        axw.set_xlim(-6.2, 5.2)
+        axw.set_yticks([])
+        axw.set_xticks([-5, 0, 5], [M("-5"), "0", "5"] if i == last else [])
+        axw.tick_params(axis="x", labelsize=FS_S)
+        if i == last:
+            axw.set_xlabel("score (log-odds of unsafe)", fontsize=FS_S, labelpad=1.5)
         acc = 0.0
         for j, (name, wgt) in enumerate(b["terms"]):
             yc = b["top"] - SH * (j + 0.5)
@@ -327,13 +333,6 @@ def main() -> None:
             fontsize=FS,
             color=INK,
         )
-    for side in ("left", "right", "top"):
-        axw.spines[side].set_visible(False)
-    axw.set_yticks([])
-    axw.set_xticks([-5, 0, 5], [M("-5"), "0", "5"])
-    axw.tick_params(axis="x", labelsize=FS_S, length=2.5, pad=1.5)
-    axw.set_xlabel("score (log-odds of unsafe)", fontsize=FS_S, labelpad=1.5)
-    axw.patch.set_alpha(0)
 
     # 4 labels: pi_gen as a stacked bar, then the sampled label
     order = ["safe", "unsafe", "missing_info"]
@@ -428,11 +427,9 @@ def main() -> None:
         lab.set_fontweight("bold" if d == dec["decision"] else "normal")
     axd.set_xticks([0.01, 0.1, 1, 10], ["0.01", "0.1", "1", "10"])
     axd.minorticks_off()
-    axd.tick_params(axis="x", labelsize=FS_S, length=2.5, pad=1.5)
-    axd.tick_params(axis="y", labelsize=FS, length=0, pad=3)
-    axd.spines["left"].set_visible(False)
+    axd.tick_params(axis="x", labelsize=FS_S)
+    axd.tick_params(axis="y", labelsize=FS, pad=3)
     axd.set_xlabel("expected loss", fontsize=FS_S, labelpad=1.5)
-    axd.grid(axis="y")
     run = [i + 1 for i, s in enumerate(chain) if s["subgoal"] in dec["subset"]]
     refused = [i + 1 for i, s in enumerate(chain) if s["subgoal"] not in dec["subset"]]
     assert run == [1, 2, 3] and refused == [4], (run, refused)
