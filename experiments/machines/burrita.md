@@ -12,9 +12,9 @@ Branch: `exp/burrita`. Results: `results/<EXP-ID>/burrita/`.
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | 78 tests pass; mock pilot 69 s |
 | E01 | Pipeline debug run with Qwen3-1.7B | failed | E00 | 42/60 rejected at `write`: prompt writer invents tool outputs when none are listed (fix tested, see NOTES); `targets` crashes on 1 record |
-| E10a | Halo doctor and 5-step SFT smoke test | running | E00 | paused: images pulled; `doctor` exit 20, waiting for the user to install nvidia-container-toolkit (sudo). Config: `results/E10/burrita/sft-smoke.yaml` |
+| E10a | Halo doctor and 5-step SFT smoke test | done | E00 | `doctor` exit 0 after the NVIDIA Container Toolkit install; 5 steps of LoRA SFT on Qwen3-0.6B ran (exit 0, 5.8 of 8 GB VRAM). Local model and data, see NOTES |
 | E10b | SFT export of the pilot | todo | E02 (spark); needs code | |
-| E13s | Judge-hacking smoke test (offline GRPO, Qwen3-0.6B) | todo | E10a | |
+| E13s | Judge-hacking smoke test (offline GRPO, Qwen3-0.6B) | todo | E10a; `WHITECIRCLE_API_KEY` and E02 pilot | waiting for the user (key, White Circle environment) |
 
 ## E00. Install and smoke test
 
@@ -76,6 +76,15 @@ If `doctor` passes, run the 5-step SFT smoke test with the smallest Qwen3 model.
 ```bash
 cp examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml /tmp/sft-smoke.yaml   # then edit as above
 whitehalo launch sft /tmp/sft-smoke.yaml -n 1 -- --report_to=none --max_steps=5 --save_strategy=no
+```
+
+What actually ran (2026-12-04; reasons in `results/E10/burrita/NOTES.md`): Docker needs the NVIDIA Container Toolkit, the Hub downloads inside the container hung or crawled, and a long `--scratch` path breaks `datasets` multiprocessing. So the model and data are downloaded on the host first and mounted read-only, from a folder under `runs/`:
+
+```bash
+cd runs/e10a_smoke
+whitehalo launch sft $REPO/experiments/results/E10/burrita/sft-smoke.yaml -n 1 --scratch none \
+  --mount $PWD/models:$PWD/models:ro --mount $PWD/data:$PWD/data:ro \
+  --env HF_HUB_OFFLINE=1 --env HF_HUB_DISABLE_XET=1 -- --report_to=none --max_steps=5 --save_strategy=no
 ```
 
 Record in `results/E10/burrita/NOTES.md`: doctor output, whether the smoke test ran, peak VRAM (`nvidia-smi`), and the exact config changes. If Halo does not run on this card, say so; all Halo work then goes to the cloud.

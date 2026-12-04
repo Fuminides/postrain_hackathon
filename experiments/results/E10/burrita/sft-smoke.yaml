@@ -1,18 +1,22 @@
 # SFT — Qwen3-4B LoRA on UltraChat 200K (base frozen, adapters mergeable after training).
 # E10a smoke test on burrita: copied from examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml with three changes
 # (model Qwen3-0.6B, attn_implementation sdpa, batch size 1), as experiments/machines/burrita.md asks.
+# Two more changes on 2026-12-04: the model and the data are read from local copies made with curl, because the
+# in-container Hub download first hung in Xet and then ran at ~340 KiB/s (see results/E10/burrita/NOTES.md).
+# The data is UltraChat's test_sft split (23k rows, 81 MB) instead of train_sft: 5 steps need only a few rows.
+# Launch from runs/e10a_smoke with: --mount $PWD/models:$PWD/models:ro --mount $PWD/data:$PWD/data:ro
 # Peaks at 25.4 GiB allocated as written (batch 4). On a 24 GB GPU add --per_device_train_batch_size=1
 #   --gradient_accumulation_steps=16: 12.8 GiB peak, the same 16 packed rows per optimizer step.
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
 #   or: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True accelerate launch --config_file launcher-configs/accelerate/fsdp2_gradop_config.yaml scripts/training/sft.py <this config>
 
 # --- Model ---
-model_name_or_path: Qwen/Qwen3-0.6B
+model_name_or_path: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e10a_smoke/models/Qwen3-0.6B  # Qwen/Qwen3-0.6B
 attn_implementation: sdpa
 
 # --- Dataset ---
 dataset:
-- HuggingFaceH4/ultrachat_200k@train_sft
+- /home/javier/Documentos/GitHub/postrain_hackathon/runs/e10a_smoke/data/ultrachat_test_sft.parquet  # HuggingFaceH4/ultrachat_200k@test_sft
 conversation_field: messages
 assistant_message_template: "<|im_start|>assistant\n"
 test_size: 0.01
