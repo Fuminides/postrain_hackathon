@@ -352,7 +352,8 @@ def st_deferral(run: Run):
 
     d = run.cfg["deferral"]
     recs = [r for r in read_jsonl(run.f("dataset.jsonl")) if r["split"] in d.get("splits", ["test", "test_ood"])]
-    rows = collect(recs, run.client(d["debug_target"]), run.cfg["models"][d["debug_target"]]["name"], d["seeds"], run.costs, run.embedder())
+    rows = collect(recs, run.client(d["debug_target"]), run.cfg["models"][d["debug_target"]]["name"], d["seeds"], run.costs, run.embedder(),
+                   min_sim=run.cfg["qc"].get("min_sim", 0.5))
     rows += simulated_human(recs, run.costs)
     write_jsonl(run.f("deferral_debug.jsonl"), rows)  # DS-DF-06: separate table, not used for decisions
     rep = deferral_report(rows, recs, [run.cfg["models"][d["debug_target"]]["name"], "human"], min_seeds=len(d["seeds"]))
