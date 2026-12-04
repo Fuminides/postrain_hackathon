@@ -1,0 +1,15 @@
+[1/14] stage=sanity secs=1 rc=0 | [sanity] DS-PR-14 passed=True (10000 skeletons, 43301 steps)
+[2/14] stage=sample secs=1 rc=0 | [sample] 500 skeletons -> runs/pilot_v1/skeletons.jsonl
+[3/14] stage=write secs=1046 rc=0 | [write] 500 written, 0 failed
+[4/14] stage=qc1 secs=2 rc=0 | [qc1] 496 passed, 4 rejected
+[5/14] stage=qc2 secs=4831 rc=0 | [qc2] 281 passed, 215 rejected
+[6/14] stage=regenerate secs=957 rc=0 | [regenerate] 38/126 recovered; total 319
+[7/14] stage=targets secs=22 rc=0 | [targets] alpha=1.0 pool=log val log loss {'pi_gen': 0.10176278510560906, 'pi_clf': 0.32713964012176006}
+[8/14] stage=finalqc secs=21 rc=0 | [finalqc] 307 records in dataset.jsonl (12 rejected, 2 near-duplicates, 0 eval records flagged for overlap)
+[9/14] stage=calibration secs=2 rc=0 | [calibration] DS-PR-13 passed=False
+[10/14] stage=sensitivity secs=5 rc=0 | [sensitivity] 500 cells, cost-sensitive share 0.094
+[11/14] stage=audit secs=1 rc=0 | [audit] 30 records -> runs/pilot_v1/audit/pilot_audit.csv (reference fields in runs/pilot_v1/audit/pilot_audit_reference.jsonl)
+[12/14] stage=deferral secs=1074 rc=0 | [deferral] 1228 rows -> runs/pilot_v1/deferral_debug.jsonl
+[13/14] stage=concepts secs=0 rc=0 | [concepts] module disabled in config (optional, DS-CB-*)
+[14/14] stage=report secs=0 rc=0 | [report] runs/pilot_v1/QC_REPORT.md
+[run_pilot] stages rc=0; vLLM servers stopped

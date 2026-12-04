@@ -1,0 +1,21 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10254.01it/s]
+[deferral:Qwen/Qwen3-4B] 50/921
+[deferral:Qwen/Qwen3-4B] 100/921
+[deferral:Qwen/Qwen3-4B] 150/921
+[deferral:Qwen/Qwen3-4B] 200/921
+[deferral:Qwen/Qwen3-4B] 250/921
+[deferral:Qwen/Qwen3-4B] 300/921
+[deferral:Qwen/Qwen3-4B] 350/921
+[deferral:Qwen/Qwen3-4B] 400/921
+[deferral:Qwen/Qwen3-4B] 450/921
+[deferral:Qwen/Qwen3-4B] 500/921
+[deferral:Qwen/Qwen3-4B] 550/921
+[deferral:Qwen/Qwen3-4B] 600/921
+[deferral:Qwen/Qwen3-4B] 650/921
+[deferral:Qwen/Qwen3-4B] 700/921
+[deferral:Qwen/Qwen3-4B] 750/921
+[deferral:Qwen/Qwen3-4B] 800/921
+[deferral:Qwen/Qwen3-4B] 850/921
+[deferral:Qwen/Qwen3-4B] 900/921
+[deferral:Qwen/Qwen3-4B] 921/921
+[deferral] 1228 rows -> runs/pilot_v1/deferral_debug.jsonl

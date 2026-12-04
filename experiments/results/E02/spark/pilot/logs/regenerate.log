@@ -1,0 +1,11 @@
+[write] 50/126
+[write] 100/126
+[write] 126/126
+[write] 126 written, 0 failed
+[qc1] 125 passed, 1 rejected
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 13572.25it/s]
+[layer2] 50/125
+[layer2] 100/125
+[layer2] 125/125
+[qc2] 38 passed, 87 rejected
+[regenerate] 38/126 recovered; total 319
