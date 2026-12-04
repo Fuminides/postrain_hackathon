@@ -15,6 +15,7 @@ Branch: `exp/burrita`. Results: `results/<EXP-ID>/burrita/`.
 | E10a | Halo doctor and 5-step SFT smoke test | done | E00 | `doctor` exit 0 after the NVIDIA Container Toolkit install; 5 steps of LoRA SFT on Qwen3-0.6B ran (exit 0, 5.8 of 8 GB VRAM). Local model and data, see NOTES |
 | E10b | SFT export of the pilot | done (mock) | E02 (spark) | `decomp-data export-sft` (PR #5): Halo SFT runs on the mock pilot's export (5 steps, exit 0, eval on our val split). Export the real pilot when E02 exists. Open point for the user: DS-PE-01 vs numbers in JSON (NOTES) |
 | E13s | Judge-hacking smoke test (offline GRPO, Qwen3-0.6B) | done (stand-in) | E10a | sample, `score-offline-grpo` and offline GRPO run end to end (exit 0). Local Qwen3-1.7B judge as stand-in gives no usable signal (all 1.0, or inverted). Swap in the `whitecircle` term when the key exists (NOTES) |
+| E12r | Decision reward and Halo environment, checked before the cloud E12 run | done | E01 | `decomp_decision` environment (PR #7) passes in the Halo image and end to end through Halo's eval runner with Qwen3-1.7B on the 60 E01 records (120 episodes, 0 errors). Found: `min_sim` 0.5 is wrong for bge-small (now 0.7; also affects E02 QC-RC-01), and a methodological choice for the user on unnamed steps (NOTES) |
 
 ## E00. Install and smoke test
 
