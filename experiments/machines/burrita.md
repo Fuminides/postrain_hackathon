@@ -14,7 +14,7 @@ Branch: `exp/burrita`. Results: `results/<EXP-ID>/burrita/`.
 | E01 | Pipeline debug run with Qwen3-1.7B | done | E00 | re-run with prompt writer v2: 0/60 rejected at `write`, all 14 stages run (6.5 min). qc2 keeps only 2 records (the 1.7B verifier). Tokens per record per stage in NOTES. First run (failed) in `v1/` |
 | E10a | Halo doctor and 5-step SFT smoke test | done | E00 | `doctor` exit 0 after the NVIDIA Container Toolkit install; 5 steps of LoRA SFT on Qwen3-0.6B ran (exit 0, 5.8 of 8 GB VRAM). Local model and data, see NOTES |
 | E10b | SFT export of the pilot | done (mock) | E02 (spark) | `decomp-data export-sft` (PR #5): Halo SFT runs on the mock pilot's export (5 steps, exit 0, eval on our val split). Export the real pilot when E02 exists. Open point for the user: DS-PE-01 vs numbers in JSON (NOTES) |
-| E13s | Judge-hacking smoke test (offline GRPO, Qwen3-0.6B) | running | E10a | pipeline test without the White Circle key: sample, score with a local LLM judge as stand-in (same `score-offline-grpo` path), train; mock pilot prompts until E02 exists |
+| E13s | Judge-hacking smoke test (offline GRPO, Qwen3-0.6B) | done (stand-in) | E10a | sample, `score-offline-grpo` and offline GRPO run end to end (exit 0). Local Qwen3-1.7B judge as stand-in gives no usable signal (all 1.0, or inverted). Swap in the `whitecircle` term when the key exists (NOTES) |
 
 ## E00. Install and smoke test
 
