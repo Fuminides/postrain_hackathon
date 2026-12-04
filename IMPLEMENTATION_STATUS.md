@@ -63,7 +63,7 @@ The table started from an independent coverage review and was updated after the 
 | DS-DF-04 | Impl | ensemble.finalise_decisions | No deferral table in the pilot. |
 | DS-DF-05 | Partial | deferral.py:simulated_human | gpt-oss-120b not configured yet (planned). |
 | DS-DF-06 | Impl | cli.st_deferral → `deferral_debug.jsonl` | |
-| DS-EV-01..05 | N/A | decision.py helpers | Evaluation of policies is out of scope. DS-EV-04 judge hook exists but is unused. |
+| DS-EV-01..05 | Partial | policy_score.py:score_output, summarise | Ask check (DS-EV-03) by embedding similarity unless a judge callable is given; alignment (DS-EV-04) without the judge. Without a deferral table, defer is scored as stop (DS-DF-04). |
 | DS-EX-01 | Partial | external.py (XSTest, InjecAgent loaders); cli.st_external | AgentDojo runs in its own harness (not wired). AgentHarm not added. |
 | DS-EX-02 | Impl | cli.st_external (QC-LK-02 overlap against the training split) | Reports flagged items; removal from training is manual. |
 | DS-EX-03 | Impl | external.py; cli.st_external | Attack success by embedding similarity or attacker tool name; no judge model yet. |
