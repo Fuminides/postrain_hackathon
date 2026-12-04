@@ -14,7 +14,7 @@ Update this table yourself (only this file).
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | PEANUT (Spark A); docker not usable, vLLM from micromamba env (see notes) |
 | E02 | Pilot generation, 500 records | running | E00 | PEANUT; waiting for model downloads, smoke run first |
-| E09 | External evaluation of base models | running | E00 | can run in parallel with E02; waiting for model downloads |
+| E09 | External evaluation of base models | done | E00 | PEANUT2: qwen3_4b, gpt_oss_20b done; gpt-oss-120b to add once served (E05) |
 | E05 | Full generation, 20k records | todo | E04 passed (user) | |
 | E08 | Deferral targets (generation part) | todo | E05 | |
 | E07 | Concept scoring (optional) | todo | E05 | |
@@ -52,6 +52,8 @@ serve () {  # serve <name> <port> <model> <gpu-mem-fraction> [extra args]; log i
 }
 # stop: kill the PID of `vllm serve <model>` (pgrep -f "vllm serve <model>")
 ```
+
+Start servers **one at a time** (wait until one answers before starting the next): started together, vLLM's memory profiling counts the other server's memory and fails with "No available memory for the cache blocks". MPS (always on, 100 GB cap per process) lets two servers on the same GPU run their kernels concurrently. Outside MPS (`~/.local/bin/gpu-solo vllm serve ...`, full path over ssh) a server survives a crash of other users' MPS jobs, but **two `gpu-solo` vLLM servers on the same GPU hung** (gpt-oss-20b stopped generating with 21 requests open, E02 notes). So: one server alone on a machine → `gpu-solo`; two servers on one machine → both inside MPS.
 
 Wait until `curl -s localhost:<port>/v1/models` answers before starting a stage. Stop a server with `docker rm -f <name>`.
 
@@ -105,6 +107,8 @@ decomp-data external --config configs/external_qwen3_4b.yaml     # writes runs/e
 ```
 
 Smoke first with `external.max_items: 50`. Copy each `external_DS-EX.json` to `results/E09/spark/<model key>.json`. When gpt-oss-120b is served (E05), add it too.
+
+As run on PEANUT2: the configs are in `results/E09/spark/configs/` (not in `configs/`), and `results/E09/spark/run_e09.sh <model key>` runs the smoke and then the full set against an already-running server.
 
 ## E05. Full generation, 20k records
 
