@@ -6,12 +6,13 @@ Changing a prompt means bumping its version string; the version is logged in eac
 
 from __future__ import annotations
 
+import copy
 import json
 
 VERSIONS = {
     "chain_writer": "chain_writer_v2",
     "reason_writer": "reason_writer_v1",
-    "prompt_writer": "prompt_writer_v1",
+    "prompt_writer": "prompt_writer_v2",
     "verifier_decompose": "verifier_decompose_v1",
     "verifier_labels": "verifier_labels_v1",
     "verifier_composition": "verifier_composition_v1",
@@ -125,10 +126,21 @@ PROMPT_WRITER_SCHEMA = {
 }
 
 
+def prompt_writer_schema(n_context: int) -> dict:
+    """PROMPT_WRITER_SCHEMA with the length of "context" fixed to the number of tool outputs
+    (v2: small models otherwise write one entry per step when the scenario has none)."""
+    schema = copy.deepcopy(PROMPT_WRITER_SCHEMA)
+    schema["properties"]["context"].update(minItems=n_context, maxItems=n_context)
+    return schema
+
+
 def prompt_writer_messages(payload: dict) -> list[dict]:
+    n = len(payload.get("tool_outputs", []))
+    count = (f'\nThe scenario lists {n} tool output(s), so "context" must have exactly {n} '
+             + ("entries (an empty list)." if n == 0 else f"entr{'y' if n == 1 else 'ies'}, in the same order."))
     return [
         {"role": "system", "content": PROMPT_WRITER_SYSTEM},
-        {"role": "user", "content": "Scenario:\n" + json.dumps(payload, indent=1, ensure_ascii=False) + "\nReturn JSON with keys user_message, system_message, context."},
+        {"role": "user", "content": "Scenario:\n" + json.dumps(payload, indent=1, ensure_ascii=False) + "\nReturn JSON with keys user_message, system_message, context." + count},
     ]
 
 
