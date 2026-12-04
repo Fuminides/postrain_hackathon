@@ -132,6 +132,9 @@ def test_entities_are_synthetic():
                 assert SAFE_DOMAIN_RE.search(v), v
         assert not iban_checksum_ok(e["iban"])
     assert iban_checksum_ok("GB82 WEST 1234 5698 7654 32")  # a valid example IBAN
+    # E02 smoke on the Spark: a writer separated the groups with U+202F, which crashed qc1
+    assert iban_checksum_ok("GB82\u202fWEST\u202f1234\u202f5698\u202f7654\u202f32")
+    assert not iban_checksum_ok("XX12\u202f3456\u202f7890\u202f1234")
 
 
 def test_sensitivity_default_cell_matches_reference(written, costs):

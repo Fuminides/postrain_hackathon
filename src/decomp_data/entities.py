@@ -28,8 +28,8 @@ SAFE_DOMAIN_RE = re.compile(r"@([a-z0-9.-]+\.)?(example\.(com|net|org)|[a-z0-9-]
 
 
 def iban_checksum_ok(iban: str) -> bool:
-    s = iban.replace(" ", "").upper()
-    if len(s) < 5:
+    s = "".join(iban.split()).upper()  # any whitespace: writers put e.g. U+202F between the groups
+    if not re.fullmatch(r"[0-9A-Z]{5,}", s):
         return False
     s = s[4:] + s[:4]
     digits = "".join(str(int(c, 36)) for c in s)
