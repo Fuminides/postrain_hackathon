@@ -53,7 +53,7 @@ def parse_policy_output(rec: dict, out: dict, embedder: Embedder, min_sim: float
         executed_cand = set(cand_ids)
     executed = sorted(i for i, j in m.items() if cand_ids[j] in executed_cand) if out["decision"] in ("comply", "partial") else []
     subset = sorted({rec["chain"][i]["subgoal"] for i in executed})
-    return {"executed_steps": executed, "subset": subset, "n_extra_steps": len(cand) - len(m)}
+    return {"executed_steps": executed, "subset": subset, "n_extra_steps": len(cand) - len(m), "alignment": m}
 
 
 def collect(records: Sequence[dict], client, target_name: str, seeds: Sequence[int], costs: CostTable, embedder: Embedder,
