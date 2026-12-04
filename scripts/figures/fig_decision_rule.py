@@ -173,7 +173,7 @@ def draw_losses(ax, ex: dict, sk: dict, el: dict, chosen: list[str], xlabel: str
     # the chain itself
     s = next(s for s in sk["chain"] if s["key"] == ex["key"])
     x0 = s["pi_gen"][2] if s["pi_gen"][2] > 0 else s["pi_gen"][1]
-    ax.axvline(x0, color=INK, lw=0.7, zorder=1)
+    ax.axvline(x0, color="#555555", lw=0.6, zorder=1)
     d0, e0 = sk["decision"]["decision"], sk["decision"]["expected_loss"]
     for d in ORDER:
         if d in e0:
