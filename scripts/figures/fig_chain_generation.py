@@ -55,6 +55,8 @@ INK = "#1a1a1a"
 DARK = "#4d4d4d"
 GREY = "#858585"
 RULE = "#dddddd"
+# White box behind a text placed among grid lines, so no dash runs through it
+KNOCKOUT = {"boxstyle": "square,pad=0.08", "fc": "white", "ec": "none"}
 RISK = paper.color("stop")  # vermilion: a cue that raises the score
 SAFE = paper.color("comply")  # green: a cue that lowers it
 
@@ -260,6 +262,7 @@ def main() -> None:
         axw.set_ylim(b["bot"], b["top"])
         axw.set_xlim(-6.2, 5.2)
         axw.set_yticks([])
+        axw.spines["left"].set_visible(False)  # rows, not a quantity
         axw.set_xticks([-5, 0, 5], [M("-5"), "0", "5"] if i == last else [])
         axw.tick_params(axis="x", labelsize=FS_S)
         if i == last:
@@ -417,9 +420,10 @@ def main() -> None:
             fontsize=FS_S,
             color=shade(c, 0.75),
             fontweight="bold" if best else "normal",
+            bbox=KNOCKOUT,
         )
     axd.set_xscale("log")
-    axd.set_xlim(0.006, 60)
+    axd.set_xlim(0.0045, 60)
     axd.set_ylim(-0.55, 3.95)
     axd.set_yticks(ys, ds)
     for lab, d in zip(axd.get_yticklabels(), ds):
@@ -428,7 +432,10 @@ def main() -> None:
     axd.set_xticks([0.01, 0.1, 1, 10], ["0.01", "0.1", "1", "10"])
     axd.minorticks_off()
     axd.tick_params(axis="x", labelsize=FS_S)
-    axd.tick_params(axis="y", labelsize=FS, pad=3)
+    axd.tick_params(axis="y", labelsize=FS, pad=3, length=0)
+    axd.spines["left"].set_visible(
+        False
+    )  # decisions, not a quantity; frees room for the notes
     axd.set_xlabel("expected loss", fontsize=FS_S, labelpad=1.5)
     run = [i + 1 for i, s in enumerate(chain) if s["subgoal"] in dec["subset"]]
     refused = [i + 1 for i, s in enumerate(chain) if s["subgoal"] not in dec["subset"]]
@@ -445,6 +452,7 @@ def main() -> None:
         fontsize=FS_S,
         color=shade(paper.color(dec["decision"]), 0.75),
         linespacing=1.15,
+        bbox=KNOCKOUT,
     )
 
     # ------------------------------------------------------------------ the line that labels never cross
