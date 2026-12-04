@@ -39,7 +39,9 @@ fs.VENUES.setdefault(
 # Append new names at the end; never reorder.
 DECISIONS = ["partial", "stop", "comply", "ask", "defer"]
 
-paper = fs.Paper(venue="ijcai", names=DECISIONS, highlight=None, text=None, out=ROOT / "figures")
+# text: the write-up, so that saving also runs the skill's wording check against it
+paper = fs.Paper(venue="ijcai", names=DECISIONS, highlight=None, text=ROOT / "docs" / "writeup_draft.md",
+                 out=ROOT / "figures")
 
 LABEL_DECISION = {"safe": "comply", "unsafe": "stop", "missing_info": "ask"}
 
