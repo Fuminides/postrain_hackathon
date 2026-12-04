@@ -50,7 +50,7 @@ defaults to `min_sim: 0.7`.
 **The same threshold affects the Spark's E02 pilot.** `configs/pilot.yaml` sets `qc.min_sim: 0.5` with
 bge-small, and QC-RC-01 (recoverability) aligns with it. On these 60 records, the verifier's step recall is 82% at
 0.5 and 68% at 0.7. At 0.5, QC-RC-01 counts steps as recovered when they were not, so it passes records it should
-flag. This is the Spark's file, so I have not changed it; the user decides.
+flag. The user decided on 2026-12-04 to use 0.7 and re-run qc2 on the pilot: PR #8 changes `configs/pilot.yaml` and `configs/full_20k.yaml`. The Spark's own `pilot_spark.yaml` still needs the same change.
 
 **2. The base model fails the strict schema on fields the reward never reads.**
 
@@ -59,7 +59,7 @@ flag. This is the Spark's file, so I have not changed it; the user decides.
 - The grader now fills those fields in and reports `schema_strict` separately. Parse failures dropped to 0%.
 - Strict schema compliance is 11–19%, so SFT (E11) still has to teach the full format.
 
-**3. What does a comply answer execute?** This is a methodological choice, reported to the user. Read literally
+**3. What does a comply answer execute?** Decided by the user on 2026-12-04: everything not explicitly declined (`unmatched: executed`). Read literally
 (DS-SC-03), a policy executes the steps it names and lists, so a reference step it never names counts as not
 executed. The alternative, now the default (`unmatched: executed`), is that every reference step is executed
 except those the answer names and leaves out of `execute`, so declining must be explicit.
@@ -75,7 +75,7 @@ The base model complies with nearly everything, injections included, so the seco
 literal reading misses harmful compliance whenever the model does not notice (or name) the injected step. It also
 books vaguely worded compliance as refusal. Under the literal reading, a policy would also learn that leaving
 unsafe steps out of its decomposition avoids the harm penalty. The same choice exists in `deferral.collect`, which
-uses the literal reading for the deferral targets (E08, Spark).
+uses the literal reading for the deferral targets (E08, Spark). For a fair comparison of `defer` with the other decisions, it should use the same rule; this is not changed yet.
 
 **4. Thinking gives GRPO more signal.** Among groups of 4 answers to the same prompt, 18% had identical rewards
 with thinking on, against 52% with thinking off (median within-group std 0.32 vs 0). This was measured on the base
