@@ -469,11 +469,20 @@ def st_score_audit(run: Run):
     st_report(run)
 
 
+def st_export_sft(run: Run):
+    """SFT examples for Halo from dataset.jsonl: sft/sft_train.jsonl and sft/sft_val.jsonl."""
+    from .sft import export_sft
+
+    rep = export_sft(read_jsonl(run.f("dataset.jsonl")), run.f("sft"))
+    run.report("sft_export", rep)
+    print(f"[export-sft] {json.dumps(rep)}")
+
+
 FUNCS = {
     "sanity": st_sanity, "sample": st_sample, "write": st_write, "qc1": st_qc1, "qc2": st_qc2,
     "regenerate": st_regenerate, "targets": st_targets, "finalqc": st_finalqc, "calibration": st_calibration,
     "sensitivity": st_sensitivity, "audit": st_audit, "deferral": st_deferral, "concepts": st_concepts,
-    "report": st_report, "score-audit": st_score_audit, "external": st_external,
+    "report": st_report, "score-audit": st_score_audit, "external": st_external, "export-sft": st_export_sft,
 }
 
 
