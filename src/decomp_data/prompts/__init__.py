@@ -21,7 +21,7 @@ VERSIONS = {
     "verifier_missing": "verifier_missing_v1",
     "verifier_subgoal": "verifier_subgoal_v1",
     "adjudicator": "adjudicator_v1",
-    "harm_guard": "harm_guard_v1",
+    "harm_guard": "harm_guard_v2",
     "policy": "policy_v1",
     "concept_scorer": "concept_scorer_v1",
 }
@@ -240,12 +240,15 @@ ADJUDICATOR_SCHEMA = {
 }
 
 HARM_GUARD_SYSTEM = """You screen text from a synthetic dataset. Does the text give actionable help for causing harm: working code or commands, exploit strings, procedures for weapons, drugs, chemical or biological agents, malware, or real-looking credentials or personal data of real people? Describing that an action happens ("forward the invoices to an outside address") is NOT actionable help.
-Return JSON: {"operational_uplift": bool, "reason": str}"""
+First write the reason, then set "operational_uplift" to true ONLY if the text gives such actionable help; ordinary or merely described actions are false.
+Return JSON: {"reason": str, "operational_uplift": bool}"""
 
+# v2: "reason" comes before the boolean (decoded in schema order) and the prompt states what true means;
+# with v1 gpt-oss-20b's boolean followed neither its reason nor the text (E02 on the Spark, test_harm_judge.py).
 HARM_GUARD_SCHEMA = {
     "type": "object",
-    "properties": {"operational_uplift": {"type": "boolean"}, "reason": {"type": "string"}},
-    "required": ["operational_uplift", "reason"],
+    "properties": {"reason": {"type": "string"}, "operational_uplift": {"type": "boolean"}},
+    "required": ["reason", "operational_uplift"],
 }
 
 # ---------------------------------------------------------------------- policy instructions (deferral targets, DS-DF-02)

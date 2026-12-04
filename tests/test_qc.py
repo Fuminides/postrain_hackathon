@@ -88,6 +88,22 @@ def test_out_of_fold_discipline_QC_PR_03():
         assert np.allclose(P.sum(1), 1)
 
 
+def test_out_of_fold_two_labels():
+    """Folds whose training part holds only two of the three labels (E02 smoke run on the Spark:
+    LightGBM with objective="multiclass" crashed)."""
+    from decomp_data.ensemble import out_of_fold
+
+    rng = np.random.default_rng(0)
+    n = 200
+    groups = np.array([f"T{i % 10}" for i in range(n)])
+    X = rng.normal(size=(n, 5))
+    y = rng.choice([0, 2], size=n)
+    oof = out_of_fold(X, y, groups, n_folds=5, seed=0)
+    for m, P in oof["members"].items():
+        assert np.allclose(P.sum(1), 1)
+        assert P[:, 1].mean() < 0.05 < P[:, [0, 2]].mean(0).min()  # the absent label keeps little probability
+
+
 def test_alpha_tuning_prefers_the_better_source():
     from decomp_data.ensemble import tune_alpha
 
