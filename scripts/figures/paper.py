@@ -39,25 +39,15 @@ fs.VENUES.setdefault(
 # Append new names at the end; never reorder.
 DECISIONS = ["partial", "stop", "comply", "ask", "defer"]
 
-# The user's choice (4 Dec 2026): plots on a dim background with a white grid, not pure white.
-# Applied on top of the skill's style for every axes that is drawn (axes with axis("off") keep
-# a white background). Spines and tick marks go: the grid replaces them.
+# The user's choice (4 Dec 2026): white background with a dim grey dashed grid on every plot.
+# Applied on top of the skill's style by paper.use(); axes with axis("off") show no grid.
 DIM = {
-    "axes.facecolor": "#EEEEEE",
+    "axes.facecolor": "white",
     "axes.grid": True,
     "axes.grid.which": "major",
-    "grid.color": "white",
-    "grid.linewidth": 0.8,
-    "axes.spines.left": False,
-    "axes.spines.bottom": False,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "xtick.major.size": 0,
-    "ytick.major.size": 0,
-    "xtick.minor.size": 0,
-    "ytick.minor.size": 0,
-    "xtick.major.pad": 2.5,
-    "ytick.major.pad": 2.5,
+    "grid.color": "#A6A6A6",
+    "grid.linewidth": 0.5,
+    "grid.linestyle": (0, (3, 2)),
 }
 
 

@@ -6,7 +6,7 @@ Each column is one chain. Top: its steps, with the belief over safe / unsafe / m
 information under each step, grouped into sub-goals with their value. Middle: the decision with
 the lowest expected loss as that belief changes. Bottom: the expected loss of each decision as a
 function of the belief about the key step; the lower envelope (thick) is the reference decision,
-and the dashed line marks the chain itself.
+and the vertical line marks the chain itself.
 
 Every number is computed by decision.reference_decision with pi = pi_gen and the default cost
 table (configs/costs_v1.yaml); only the key step's pi is varied. `defer` is not shown: it needs a
@@ -173,7 +173,7 @@ def draw_losses(ax, ex: dict, sk: dict, el: dict, chosen: list[str], xlabel: str
     # the chain itself
     s = next(s for s in sk["chain"] if s["key"] == ex["key"])
     x0 = s["pi_gen"][2] if s["pi_gen"][2] > 0 else s["pi_gen"][1]
-    ax.axvline(x0, color=INK, lw=0.6, ls=(0, (2, 1.5)), zorder=1)
+    ax.axvline(x0, color=INK, lw=0.7, zorder=1)
     d0, e0 = sk["decision"]["decision"], sk["decision"]["expected_loss"]
     for d in ORDER:
         if d in e0:
