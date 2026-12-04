@@ -38,6 +38,7 @@ src/decomp_data/
   deferral.py           deferral table, debug run with a small model (DS-DF-*)
   policy_score.py       grade a policy output (reward and eval metrics, DS-EV-01..05)
   grpo.py, halo_env.py  GRPO prompts and the Halo `decomp_decision` environment (scripts/halo/README.md)
+  eval_policy.py        the eval command: in-process generation + policy_score (E14, competition eval_command)
   concepts.py, concept_scorer.py   optional concept-bottleneck module (DS-CB-*)
   qc/                   layer 1 (schema, consistency, leakage, identifiers), layer 2 (verifier,
                         adjudication, harm screen), leakage/distribution checks, audit sample
