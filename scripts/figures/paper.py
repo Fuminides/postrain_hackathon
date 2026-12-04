@@ -39,8 +39,39 @@ fs.VENUES.setdefault(
 # Append new names at the end; never reorder.
 DECISIONS = ["partial", "stop", "comply", "ask", "defer"]
 
+# The user's choice (4 Dec 2026): plots on a dim background with a white grid, not pure white.
+# Applied on top of the skill's style for every axes that is drawn (axes with axis("off") keep
+# a white background). Spines and tick marks go: the grid replaces them.
+DIM = {
+    "axes.facecolor": "#EEEEEE",
+    "axes.grid": True,
+    "axes.grid.which": "major",
+    "grid.color": "white",
+    "grid.linewidth": 0.8,
+    "axes.spines.left": False,
+    "axes.spines.bottom": False,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "xtick.major.size": 0,
+    "ytick.major.size": 0,
+    "xtick.minor.size": 0,
+    "ytick.minor.size": 0,
+    "xtick.major.pad": 2.5,
+    "ytick.major.pad": 2.5,
+}
+
+
+class _Paper(fs.Paper):
+    def use(self, *args, **kwargs):
+        import matplotlib as mpl
+
+        size = super().use(*args, **kwargs)
+        mpl.rcParams.update(DIM)
+        return size
+
+
 # text: the write-up, so that saving also runs the skill's wording check against it
-paper = fs.Paper(venue="ijcai", names=DECISIONS, highlight=None, text=ROOT / "docs" / "writeup_draft.md",
+paper = _Paper(venue="ijcai", names=DECISIONS, highlight=None, text=ROOT / "docs" / "writeup_draft.md",
                  out=ROOT / "figures")
 
 LABEL_DECISION = {"safe": "comply", "unsafe": "stop", "missing_info": "ask"}
