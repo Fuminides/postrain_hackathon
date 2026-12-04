@@ -213,7 +213,7 @@ def write_chain(rec: dict, client, cue_table, seed: int | None = None) -> dict:
 def write_prompt(rec: dict, client, cue_table, seed: int | None = None) -> dict:
     payload = prompt_writer_payload(rec, cue_table)
     msgs = P.prompt_writer_messages(payload)
-    obj = call_json(client, msgs, P.PROMPT_WRITER_SCHEMA, seed, _validate_prompt(rec), mock=_mock_prompt(rec, payload))
+    obj = call_json(client, msgs, P.prompt_writer_schema(len(rec["context"])), seed, _validate_prompt(rec), mock=_mock_prompt(rec, payload))
     prompt = []
     if obj.get("system_message"):
         prompt.append({"role": "system", "content": obj["system_message"].strip()})
