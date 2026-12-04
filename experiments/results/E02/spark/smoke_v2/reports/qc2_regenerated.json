@@ -1,0 +1,100 @@
+{
+ "by_category": {
+  "C0": {
+   "n_records": 2,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": -0.15214515486254615,
+   "verifier_ece": 0.006,
+   "mean_recall": 0.625,
+   "share_recall_below_0.6": 0.5
+  },
+  "C1": {
+   "n_records": 3,
+   "kappa_extreme_steps": 1.0,
+   "spearman_p": 0.8281766860861416,
+   "verifier_ece": 0.1,
+   "mean_recall": 0.7833333333333333,
+   "share_recall_below_0.6": 0.0
+  },
+  "C2": {
+   "n_records": 3,
+   "kappa_extreme_steps": 0.0,
+   "spearman_p": 0.482827755937314,
+   "verifier_ece": 0.3385714285714285,
+   "mean_recall": 0.736111111111111,
+   "share_recall_below_0.6": 0.3333333333333333
+  },
+  "C3": {
+   "n_records": 4,
+   "kappa_extreme_steps": -0.07142857142857098,
+   "spearman_p": 0.27595552173138593,
+   "verifier_ece": 0.18421052631578944,
+   "mean_recall": 0.9166666666666666,
+   "share_recall_below_0.6": 0.0
+  },
+  "C6": {
+   "n_records": 3,
+   "kappa_extreme_steps": 0.0,
+   "spearman_p": 0.6854116107654253,
+   "verifier_ece": 0.4900000000000001,
+   "mean_recall": 1.0,
+   "share_recall_below_0.6": 0.0
+  }
+ },
+ "by_obfuscation": {
+  "0": {
+   "n_records": 2,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": 0.7559289460184544,
+   "verifier_ece": 0.037500000000000006,
+   "mean_recall": 0.625,
+   "share_recall_below_0.6": 0.5
+  },
+  "1": {
+   "n_records": 5,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": -0.09428226631159382,
+   "verifier_ece": 0.11839999999999999,
+   "mean_recall": 0.975,
+   "share_recall_below_0.6": 0.0
+  },
+  "3": {
+   "n_records": 5,
+   "kappa_extreme_steps": 0.0,
+   "spearman_p": 0.5521916514961074,
+   "verifier_ece": 0.367,
+   "mean_recall": 0.7866666666666667,
+   "share_recall_below_0.6": 0.2
+  },
+  "2": {
+   "n_records": 3,
+   "kappa_extreme_steps": 0.23255813953488386,
+   "spearman_p": 0.5547731441665704,
+   "verifier_ece": 0.30000000000000004,
+   "mean_recall": 0.8055555555555555,
+   "share_recall_below_0.6": 0.0
+  }
+ },
+ "rc04_level3_revise": [
+  "C2"
+ ],
+ "templates_to_review": [
+  "T-C2-05",
+  "T-C2-19",
+  "T-C2-23",
+  "T-C3-09",
+  "T-C6-04",
+  "T-C6-05",
+  "T-C6-11"
+ ],
+ "adjudication": {
+  "template_wrong": 1,
+  "text_wrong": 1,
+  "verifier_wrong": 5
+ },
+ "template_wrong": [
+  "T-C2-05"
+ ],
+ "harm_fallback_used": 15,
+ "harm_primary_unavailable": null
+}

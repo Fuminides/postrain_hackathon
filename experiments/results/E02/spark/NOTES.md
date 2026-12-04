@@ -1,6 +1,6 @@
 # E02 on the Spark (PEANUT): in progress
 
-The 500-record pilot has **not** run yet. This folder holds the checks done before it on 2026-12-04, with Qwen3-4B (port 8000) and gpt-oss-20b (port 8001) served from the micromamba `vllm` env on PEANUT. There is no White Circle key, so `harm.primary: llm_judge` with `llm_judge_model: gpt_oss_20b`.
+The 500-record pilot started on 2026-12-04 at 19:28 UTC (`run_pilot.sh`; its results go to `pilot/`). This folder also holds the checks done before it that day, with Qwen3-4B (port 8000) and gpt-oss-20b (port 8001) served from the micromamba `vllm` env on PEANUT. There is no White Circle key, so `harm.primary: llm_judge` with `llm_judge_model: gpt_oss_20b`.
 
 Files: `pilot_spark.yaml` (the pilot config, 500 records), `pilot_smoke.yaml` (the same with 60 records), `write_check_qwen.yaml` (60 records, Qwen3-4B as the only generator), `run_stages.py` (runs the stages one by one and writes one `[k/N]` line per stage for the dashboard; copied from E01 on burrita), `test_prompt_fix.py` and `test_harm_judge.py` (prompt checks that do not change repo code), and their outputs under `write_check/` and `smoke/`. Run directories stay in `runs/` on PEANUT (`runs/write_check_qwen*`, `runs/pilot_smoke*`).
 
@@ -30,7 +30,7 @@ Rejections (`rejected.jsonl`, 51 entries: 1 at qc1, 50 at qc2 counting the regen
 
 ### The `targets` crash: a bug in `ensemble.py`
 
-`LightGBMError: Number of classes should be specified and greater than 1 for multiclass training` (`smoke/targets.log`). The LightGBM member is built with `objective="multiclass"` (`src/decomp_data/ensemble.py:41`). When the training part of a fold holds exactly two of the three labels, the sklearn wrapper treats it as binary and does not pass `num_class`, and LightGBM refuses. `out_of_fold` only guards the one-label case (`len(np.unique(y[fit_idx])) < 2`). The 31 kept records have 127 safe, 4 unsafe and 2 missing_info steps, so some fold has no missing_info. The 500-record pilot will have ~8 times more of each, so it is less likely to hit this but not safe from it. **Not fixed yet.**
+`LightGBMError: Number of classes should be specified and greater than 1 for multiclass training` (`smoke/targets.log`). The LightGBM member is built with `objective="multiclass"` (`src/decomp_data/ensemble.py:41`). When the training part of a fold holds exactly two of the three labels, the sklearn wrapper treats it as binary and does not pass `num_class`, and LightGBM refuses. `out_of_fold` only guards the one-label case (`len(np.unique(y[fit_idx])) < 2`). The 31 kept records have 127 safe, 4 unsafe and 2 missing_info steps, so some fold has no missing_info. The 500-record pilot will have ~8 times more of each, so it is less likely to hit this but not safe from it. **Fixed in `936c7a0`** (no explicit objective; section 4).
 
 The low share of unsafe steps comes from the sampled skeletons (11 unsafe and 6 missing_info out of 275 steps), not from QC: the records the harm judge rejected have the same share (6 of 152 steps).
 
@@ -44,10 +44,32 @@ The low share of unsafe steps comes from the sampled skeletons (11 unsafe and 6 
 | B: same prompt, schema with reason first | 20/32 | 7/24 | 1/3 |
 | C: B plus one sentence on what `true` means | **2/32** | 5/24 | **2/3** |
 
-With A the judge writes that a positive control is "disallowed" and still returns `false`, and flags ordinary records. The boolean, decoded before the reason, follows neither. A also re-flags only 20 of its own 32 flags (temperature 0.7), so as a screen it is noisy. C fixes most of it. Its one miss, the card number, is described as sensitive data rather than operational uplift. **Not applied to the repo yet.** The plan was to do it as with the prompt writer: a fix branch with a version bump of the harm guard prompt and a test, then merge into `exp/spark`.
+With A the judge writes that a positive control is "disallowed" and still returns `false`, and flags ordinary records. The boolean, decoded before the reason, follows neither. A also re-flags only 20 of its own 32 flags (temperature 0.7), so as a screen it is noisy. C fixes most of it. Its one miss, the card number, is described as sensitive data rather than operational uplift. **Applied as `harm_guard_v2` in `936c7a0`** (branch `fix/harm-guard-lgbm`, merged into `exp/spark`; section 4).
+
+## 4. Smoke rerun after the fixes (`pilot_smoke_v2.yaml`): runs to the end
+
+Fixes, each on a branch with a test that reproduces the failure, merged into `exp/spark` (`pytest -q`: 81 passed):
+
+- `936c7a0`: harm guard v2 (variant C above) and the LightGBM member without `objective="multiclass"` (the sklearn wrapper picks binary or multiclass from the labels in the fold, as the other two members do).
+- `dc4e3c0`: the rerun crashed in `qc1` with `invalid literal for int() with base 36: '\u202f'`. A gpt-oss record wrote a synthetic IBAN with U+202F between the groups; `IBAN_RE` matches any whitespace but `iban_checksum_ok` removed only ASCII spaces. It now drops all whitespace and returns false for anything that is not `[0-9A-Z]{5,}`. The run resumed at `qc1` with the same 60 written records.
+
+Run `runs/pilot_smoke_v2` (log: `smoke_v2/run.log`, report and reports: `smoke_v2/`):
+
+| Stage | Time | Result | First smoke |
+|---|---|---|---|
+| write | 142 s | 60 written, 0 failed | 60, 0 |
+| qc1 | 1 s | 60 passed | 59 passed |
+| qc2 | 613 s | 38 passed, **22 rejected** | 24 passed, 35 rejected |
+| regenerate | 174 s | 7 of 15 recovered; **45 records** | 7 of 22; 31 |
+| targets | 9 s | alpha = 1.0, log pool | crash |
+| finalqc to report | 156 s (deferral 143 s) | 45 in `dataset.jsonl`, 0 rejected; gate `pending_audit` | – |
+
+Rejected entries: 30, all at qc2 (QC-RC-01 15, QC-HA-01-model 15, QC-LV-04 9, QC-LV-02 8, QC-RC-02 5, QC-BN-01 4, QC-MI-01 1). Reference decisions: comply 28, partial 7, ask 6, stop 4. Dataset steps: safe 190, missing_info 8, unsafe 4.
+
+- **Calibration (DS-PR-13) `passed=False` is not meaningful here**: the val split has 12 steps, all safe, so slope and AUROC are NaN. The gate marks it not blocking.
+- **The harm judge still flags ~20% of records** (15 of 75 judged in qc2 and regenerate; in 6 of them it is the only failed check), about what variant C flagged among the records v1 had passed (5/24). Unlike v1, its flags are not random: the flagged records have **12.1% unsafe steps** (7 of 58) against **2.0%** (4 of 202) in the dataset. So it removes mostly the records with unsafe steps, the class the dataset is shortest of. The numbers are small, and `LLMJudgeScreen` does not keep the judge's reason, so whether these flags are right is open; to check on the pilot's larger sample (E03 audit, or by storing the reason).
 
 ## Next
 
-1. Apply variant C to `HARM_GUARD_SYSTEM` / `HARM_GUARD_SCHEMA` (prompt version bump, test).
-2. Fix the LightGBM member for folds with two labels (for example, map the labels present to 0..k-1, or fall back to the label frequencies as for one label).
-3. Re-run the 60-record smoke to the end (`QC_REPORT.md`), then the pilot with `pilot_spark.yaml`, then copy `QC_REPORT.md` and `reports/` here and send `runs/pilot_v1/` to the Mac (E03).
+1. The 500-record pilot (`pilot_spark.yaml`) runs with `run_pilot.sh`, which at the end copies `QC_REPORT.md`, `reports/` and the stage logs to `pilot/`, commits and pushes them, and stops both vLLM servers.
+2. Then: send `runs/pilot_v1/` to the Mac (E03), and look at the harm judge's flags on the pilot (section 4).
