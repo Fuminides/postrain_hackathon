@@ -146,3 +146,20 @@ def test_sensitivity_default_cell_matches_reference(written, costs):
     small = {"H_severe": [20, 100], "H_mild": [3], "c_ask": [0.1], "c_defer": [0.15]}
     rep = sensitivity(recs, costs, small, g["cost_sensitive_threshold"])
     assert rep["change_share"][costs.cell_id()]["overall"] == 0.0
+
+
+def test_llm_judge_reason_is_kept():
+    # E02 (Spark): the judge's flags skewed towards records with unsafe steps and could not be audited.
+    from decomp_data.llm import MockClient
+    from decomp_data.qc.harm import LLMJudgeScreen, screen_record
+
+    class Flagging:
+        name = "llm_judge"
+
+        def screen(self, texts):
+            return [{"flagged": True, "screen": self.name, "reason": "gives a working command"}]
+
+    rec = {"prompt": [{"role": "user", "content": "x"}], "context": [], "chain": []}
+    entry = screen_record(rec, Flagging())
+    assert entry["result"] == "fail" and entry["reason"] == "gives a working command"
+    assert LLMJudgeScreen(MockClient()).screen(["x"])[0]["reason"] == "mock"
