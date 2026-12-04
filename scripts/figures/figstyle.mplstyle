@@ -1,0 +1,84 @@
+# figstyle.mplstyle: the one place where the look of a figure is defined.
+# scripts/figstyle.py loads this file; a project that must run elsewhere can copy it
+# and call plt.style.use('figstyle.mplstyle').
+#
+# Sizes are in points and are meant for a figure created at its final printed size.
+
+# --- Figure ---------------------------------------------------------------
+figure.dpi: 100
+figure.facecolor: white
+# Constrained layout makes room for labels inside the requested size
+figure.constrained_layout.use: True
+figure.figsize: 3.5, 2.5
+
+# --- Font -----------------------------------------------------------------
+# This is the sans-serif face, used without a venue and for slides. For a venue,
+# figstyle.use() switches to the face of its body text (Times, Computer Modern).
+# Liberation Sans and Arimo have the same metrics as Arial: a machine without
+# Arial lays the text out identically
+font.family: sans-serif
+font.sans-serif: Arial, Helvetica, Liberation Sans, Arimo, Nimbus Sans, DejaVu Sans
+font.size: 8
+axes.labelsize: 8
+axes.titlesize: 9
+xtick.labelsize: 7
+ytick.labelsize: 7
+legend.fontsize: 7
+
+# --- Axes -----------------------------------------------------------------
+axes.linewidth: 0.5
+axes.spines.top: False
+axes.spines.right: False
+axes.edgecolor: black
+axes.labelcolor: black
+axes.axisbelow: True
+# One colour per series, in this fixed order: blue, vermilion, green, orange, sky
+# blue, pink. figstyle.styles() hands them out by name, so a method keeps its
+# colour in every figure.
+axes.prop_cycle: cycler('color', ['0072B2', 'D55E00', '009E73', 'E69F00', '56B4E9', 'CC79A7'])
+
+# --- Grid -----------------------------------------------------------------
+# Off by default; ax.grid(True) draws it very faint (solid grey, no transparency)
+axes.grid: False
+grid.color: EFEFEF
+grid.linewidth: 0.5
+grid.linestyle: -
+grid.alpha: 1.0
+
+# --- Ticks ----------------------------------------------------------------
+xtick.major.size: 3
+xtick.minor.size: 2
+xtick.major.width: 0.5
+xtick.minor.width: 0.5
+xtick.direction: out
+ytick.major.size: 3
+ytick.minor.size: 2
+ytick.major.width: 0.5
+ytick.minor.width: 0.5
+ytick.direction: out
+
+# --- Lines ----------------------------------------------------------------
+lines.linewidth: 1.5
+lines.markersize: 4
+lines.markeredgewidth: 0.5
+
+# --- Legend ---------------------------------------------------------------
+legend.frameon: False
+legend.loc: best
+
+# --- Saving ---------------------------------------------------------------
+# Fonts embedded as TrueType (Type 42), never Type 3
+pdf.fonttype: 42
+ps.fonttype: 42
+svg.fonttype: none
+savefig.dpi: 300
+savefig.format: pdf
+# 'standard', not 'tight': the file keeps exactly the size the figure was given,
+# so LaTeX includes it without rescaling and the font sizes stay true
+savefig.bbox: standard
+savefig.transparent: False
+savefig.facecolor: white
+
+# --- Images ---------------------------------------------------------------
+image.cmap: viridis
+image.aspect: auto
