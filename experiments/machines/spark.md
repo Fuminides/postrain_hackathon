@@ -12,7 +12,7 @@ Update this table yourself (only this file).
 
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
-| E00 | Install and smoke test | todo | – | |
+| E00 | Install and smoke test | running | – | PEANUT (Spark A) |
 | E02 | Pilot generation, 500 records | todo | E00 | |
 | E09 | External evaluation of base models | todo | E00 | can run in parallel with E02 |
 | E05 | Full generation, 20k records | todo | E04 passed (user) | |
