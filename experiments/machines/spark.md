@@ -12,9 +12,9 @@ Update this table yourself (only this file).
 
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
-| E00 | Install and smoke test | running | – | PEANUT (Spark A) |
-| E02 | Pilot generation, 500 records | todo | E00 | |
-| E09 | External evaluation of base models | todo | E00 | can run in parallel with E02 |
+| E00 | Install and smoke test | done | – | PEANUT (Spark A); docker not usable, vLLM from micromamba env (see notes) |
+| E02 | Pilot generation, 500 records | running | E00 | PEANUT; waiting for model downloads, smoke run first |
+| E09 | External evaluation of base models | running | E00 | can run in parallel with E02; waiting for model downloads |
 | E05 | Full generation, 20k records | todo | E04 passed (user) | |
 | E08 | Deferral targets (generation part) | todo | E05 | |
 | E07 | Concept scoring (optional) | todo | E05 | |
@@ -40,6 +40,17 @@ serve () {  # serve <name> <port> <model> <gpu-mem-fraction> [extra args]
     -v ~/.cache/huggingface:/root/.cache/huggingface -e HF_TOKEN \
     $IMG vllm serve "$3" --port "$2" --gpu-memory-utilization "$4" --max-model-len 16384 "${@:5}"
 }
+```
+
+**On PEANUT / PEANUT2 (the user's Sparks) docker is not usable** (no access to the docker socket; E00 notes). Use the micromamba env `vllm` (vLLM 0.32.0) instead. FlashInfer JIT-compiles at start-up and needs the env's `ninja` and `nvcc` on the PATH. The package itself is installed in the `gpu-lab` env (`decomp-data` is `~/micromamba/envs/gpu-lab/bin/decomp-data`), not in `.venv`.
+
+```bash
+serve () {  # serve <name> <port> <model> <gpu-mem-fraction> [extra args]; log in runs/vllm_<name>.log
+  ( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda OMP_NUM_THREADS=4
+    setsid nohup vllm serve "$3" --port "$2" --gpu-memory-utilization "$4" --max-model-len 16384 "${@:5}" \
+      > runs/vllm_$1.log 2>&1 < /dev/null & )
+}
+# stop: kill the PID of `vllm serve <model>` (pgrep -f "vllm serve <model>")
 ```
 
 Wait until `curl -s localhost:<port>/v1/models` answers before starting a stage. Stop a server with `docker rm -f <name>`.
