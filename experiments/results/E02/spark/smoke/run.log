@@ -1,0 +1,7 @@
+[1/14] stage=sanity secs=1 rc=0 | [sanity] DS-PR-14 passed=True (10000 skeletons, 43301 steps)
+[2/14] stage=sample secs=1 rc=0 | [sample] 60 skeletons -> runs/pilot_smoke/skeletons.jsonl
+[3/14] stage=write secs=151 rc=0 | [write] 60 written, 0 failed
+[4/14] stage=qc1 secs=1 rc=0 | [qc1] 59 passed, 1 rejected
+[5/14] stage=qc2 secs=556 rc=0 | [qc2] 24 passed, 35 rejected
+[6/14] stage=regenerate secs=203 rc=0 | [regenerate] 7/22 recovered; total 31
+[7/14] stage=targets secs=9 rc=1 | lightgbm.basic.LightGBMError: Number of classes should be specified and greater than 1 for multiclass training

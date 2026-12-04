@@ -13,7 +13,7 @@ Update this table yourself (only this file).
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | PEANUT (Spark A); docker not usable, vLLM from micromamba env (see notes) |
-| E02 | Pilot generation, 500 records | running | E00 | PEANUT; waiting for model downloads, smoke run first |
+| E02 | Pilot generation, 500 records | running | E00 | PEANUT; 60-record smoke stops at `targets` (LightGBM bug), harm judge prompt needs a fix; see NOTES |
 | E09 | External evaluation of base models | done | E00 | PEANUT2: qwen3_4b, gpt_oss_20b done; gpt-oss-120b to add once served (E05) |
 | E05 | Full generation, 20k records | todo | E04 passed (user) | |
 | E08 | Deferral targets (generation part) | todo | E05 | |

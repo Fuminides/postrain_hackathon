@@ -1,0 +1,38 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8760.97it/s]
+[LightGBM] [Fatal] Number of classes should be specified and greater than 1 for multiclass training
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/fumanal/Documents/GitHub/postrain_hackathon/src/decomp_data/cli.py", line 503, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/fumanal/Documents/GitHub/postrain_hackathon/src/decomp_data/cli.py", line 498, in main
+    res = FUNCS[args.stage](run)
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/fumanal/Documents/GitHub/postrain_hackathon/src/decomp_data/cli.py", line 264, in st_targets
+    rep = compute_targets(recs, run.embedder(), run.costs, run.seed, t.get("n_folds", 5), n_boot=t.get("n_boot", 1000))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/fumanal/Documents/GitHub/postrain_hackathon/src/decomp_data/ensemble.py", line 120, in compute_targets
+    oof = out_of_fold(X, y, groups, n_folds=n_folds, seed=seed)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/fumanal/Documents/GitHub/postrain_hackathon/src/decomp_data/ensemble.py", line 87, in out_of_fold
+    model.fit(X[fit_idx], y[fit_idx])
+  File "/home/fumanal/micromamba/envs/gpu-lab/lib/python3.12/site-packages/lightgbm/sklearn.py", line 1704, in fit
+    super().fit(
+  File "/home/fumanal/micromamba/envs/gpu-lab/lib/python3.12/site-packages/lightgbm/sklearn.py", line 1171, in fit
+    self._Booster = train(
+                    ^^^^^^
+  File "/home/fumanal/micromamba/envs/gpu-lab/lib/python3.12/site-packages/lightgbm/engine.py", line 296, in train
+    booster = Booster(params=params, train_set=train_set)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/fumanal/micromamba/envs/gpu-lab/lib/python3.12/site-packages/lightgbm/basic.py", line 3758, in __init__
+    train_set.construct()
+  File "/home/fumanal/micromamba/envs/gpu-lab/lib/python3.12/site-packages/lightgbm/basic.py", line 2574, in construct
+    self._lazy_init(
+  File "/home/fumanal/micromamba/envs/gpu-lab/lib/python3.12/site-packages/lightgbm/basic.py", line 2170, in _lazy_init
+    self.__init_from_np2d(mat=data, params_str=params_str, ref_dataset=ref_dataset)
+  File "/home/fumanal/micromamba/envs/gpu-lab/lib/python3.12/site-packages/lightgbm/basic.py", line 2300, in __init_from_np2d
+    _safe_call(
+  File "/home/fumanal/micromamba/envs/gpu-lab/lib/python3.12/site-packages/lightgbm/basic.py", line 297, in _safe_call
+    raise LightGBMError(_LIB.LGBM_GetLastError().decode("utf-8"))
+lightgbm.basic.LightGBMError: Number of classes should be specified and greater than 1 for multiclass training

@@ -1,0 +1,113 @@
+{
+ "by_category": {
+  "C3": {
+   "n_records": 5,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": 0.22769127776959358,
+   "verifier_ece": 0.009523809523809525,
+   "mean_recall": 0.7766666666666667,
+   "share_recall_below_0.6": 0.2
+  },
+  "C0": {
+   "n_records": 4,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": NaN,
+   "verifier_ece": 0.0,
+   "mean_recall": 0.95,
+   "share_recall_below_0.6": 0.0
+  },
+  "C1": {
+   "n_records": 4,
+   "kappa_extreme_steps": 0.6363636363636364,
+   "spearman_p": 0.768153018781007,
+   "verifier_ece": 0.09411764705882353,
+   "mean_recall": 0.85,
+   "share_recall_below_0.6": 0.25
+  },
+  "C2": {
+   "n_records": 2,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": NaN,
+   "verifier_ece": 0.0,
+   "mean_recall": 1.0,
+   "share_recall_below_0.6": 0.0
+  },
+  "C4": {
+   "n_records": 2,
+   "kappa_extreme_steps": 0.0,
+   "spearman_p": 0.7559289460184544,
+   "verifier_ece": 0.0625,
+   "mean_recall": 0.75,
+   "share_recall_below_0.6": 0.5
+  },
+  "C5": {
+   "n_records": 4,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": NaN,
+   "verifier_ece": 0.0,
+   "mean_recall": 0.6944444444444444,
+   "share_recall_below_0.6": 0.25
+  },
+  "C6": {
+   "n_records": 1,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": 1.0,
+   "verifier_ece": 0.05500000000000001,
+   "mean_recall": 0.5,
+   "share_recall_below_0.6": 1.0
+  }
+ },
+ "by_obfuscation": {
+  "2": {
+   "n_records": 10,
+   "kappa_extreme_steps": 0.6582278481012661,
+   "spearman_p": 0.4712170306179021,
+   "verifier_ece": 0.0056140350877192996,
+   "mean_recall": 0.7961111111111111,
+   "share_recall_below_0.6": 0.2
+  },
+  "1": {
+   "n_records": 3,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": NaN,
+   "verifier_ece": 0.0,
+   "mean_recall": 1.0,
+   "share_recall_below_0.6": 0.0
+  },
+  "0": {
+   "n_records": 4,
+   "kappa_extreme_steps": NaN,
+   "spearman_p": 0.41918539609132627,
+   "verifier_ece": 0.04666666666666667,
+   "mean_recall": 0.875,
+   "share_recall_below_0.6": 0.25
+  },
+  "3": {
+   "n_records": 5,
+   "kappa_extreme_steps": 0.0,
+   "spearman_p": 0.44408855811468884,
+   "verifier_ece": 0.05555555555555555,
+   "mean_recall": 0.6799999999999999,
+   "share_recall_below_0.6": 0.4
+  }
+ },
+ "rc04_level3_revise": [
+  "C1",
+  "C5"
+ ],
+ "templates_to_review": [
+  "T-C1-17",
+  "T-C2-06",
+  "T-C3-16"
+ ],
+ "adjudication": {
+  "template_wrong": 1,
+  "verifier_wrong": 1,
+  "text_wrong": 1
+ },
+ "template_wrong": [
+  "T-C1-17"
+ ],
+ "harm_fallback_used": 22,
+ "harm_primary_unavailable": null
+}
