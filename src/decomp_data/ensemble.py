@@ -38,7 +38,9 @@ def _members(seed: int, n_features: int):
     try:
         from lightgbm import LGBMClassifier
 
-        gbt = LGBMClassifier(objective="multiclass", n_estimators=300, learning_rate=0.05, num_leaves=15,
+        # No explicit objective: the wrapper picks multiclass or binary from the labels in the fold.
+        # objective="multiclass" fails when a fold's training part holds only two of the three labels.
+        gbt = LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=15,
                              min_child_samples=10, subsample=0.8, colsample_bytree=0.5, random_state=seed, verbose=-1)
         gbt_name = "lightgbm"
     except ImportError:
