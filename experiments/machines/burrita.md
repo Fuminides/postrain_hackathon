@@ -12,7 +12,7 @@ Branch: `exp/burrita`. Results: `results/<EXP-ID>/burrita/`.
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | 78 tests pass; mock pilot 69 s |
 | E01 | Pipeline debug run with Qwen3-1.7B | failed | E00 | 42/60 rejected at `write`: prompt writer invents tool outputs when none are listed (fix tested, see NOTES); `targets` crashes on 1 record |
-| E10a | Halo doctor and 5-step SFT smoke test | running | E00 | |
+| E10a | Halo doctor and 5-step SFT smoke test | running | E00 | paused: images pulled; `doctor` exit 20, waiting for the user to install nvidia-container-toolkit (sudo). Config: `results/E10/burrita/sft-smoke.yaml` |
 | E10b | SFT export of the pilot | todo | E02 (spark); needs code | |
 | E13s | Judge-hacking smoke test (offline GRPO, Qwen3-0.6B) | todo | E10a | |
 

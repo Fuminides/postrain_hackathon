@@ -72,7 +72,7 @@ Smaller: the model often writes the system message in the first person (`"I am a
 ## Files
 
 - Here: `QC_REPORT.md`, `qc1.json`, `qc2.json`, `regenerate.json`, `stages.log` (the `[k/14]` lines), `run_stages.py`, `test_prompt_fix.py`, and `examples_written.jsonl`. There is no `dataset.jsonl`, so `examples_written.jsonl` holds the first 5 records of `written.jsonl` (written, before qc2) instead.
-- On burrita: `runs/debug_small/` (all stage outputs, `rejected.jsonl` with each rejection reason), `runs/debug_small_logs/`, `runs/vllm_qwen3_1p7b.log`. The output of `test_prompt_fix.py` (all 3 × 42 writer outputs) is in `/tmp/claude-1000/-home-javier-Documentos-GitHub-postrain-hackathon/526b0cbf-ab54-4642-baee-d0e15561b9b6/scratchpad/test_prompt_fix_out.json` (scratch space, may be cleared).
+- On burrita: `runs/debug_small/` (all stage outputs, `rejected.jsonl` with each rejection reason), `runs/debug_small_logs/`, `runs/vllm_qwen3_1p7b.log`. The output of `test_prompt_fix.py` (all 3 × 42 writer outputs) is in `runs/debug_small/test_prompt_fix_out.json`.
 
 ## Next
 
