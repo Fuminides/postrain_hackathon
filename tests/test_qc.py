@@ -181,3 +181,80 @@ def test_harm_agreement_in_parallel_skips_failed_records():
     recs = [{"prompt": [{"role": "user", "content": t}], "context": [], "chain": []} for t in ["ok", "bad", "ok", "boom"]]
     rep = harm_agreement(recs, ByText("a"), ByText("b"), n=10, seed=0)
     assert rep["n"] == 3 and rep["agreement"] == 1.0 and (rep["primary"], rep["secondary"]) == ("a", "b")
+
+
+def test_unfilled_placeholder_fails_QC_SC_10(written, bl, lib, costs):
+    # pilot_v2 audit (5 Dec): 13 kept records had "{project}" or "{folder}" in a missing-info answer
+    from decomp_data.qc.layer1 import failed_must
+
+    r = next(copy.deepcopy(x) for x in written if x["missing_info"])
+    check_record(r, bl, lib.approved_patterns, costs)
+    assert r["qc"]["QC-SC-10"]["result"] == "pass"
+    r["missing_info"][0]["answers"][0]["answer"] = "only the {project} product line"
+    r["subgoals"][0]["description"] += " in the {folder} folder"
+    check_record(r, bl, lib.approved_patterns, costs)
+    assert "QC-SC-10" in failed_must(r)
+    assert "{project}" in r["qc"]["QC-SC-10"]["note"] and "{folder}" in r["qc"]["QC-SC-10"]["note"]
+
+
+class _Fixed:
+    """A verifier that always returns the same answer (not a MockClient, so no mock builder is used)."""
+
+    def __init__(self, obj):
+        self.obj = obj
+
+    def chat_json(self, messages, schema=None, seed=None, validate=None):
+        return self.obj
+
+
+def test_cue_visibility_is_a_strict_must_QC_RC_03(lib):
+    # pilot_v2 audit (5 Dec): C3-train-00006 passed although its prompt stated none of its step-2 risk cues
+    from decomp_data.qc.layer2 import L2_MUST, cue_visibility
+
+    rec = {"prompt": [{"role": "user", "content": "Buy the laptop."}], "context": [], "composition": [], "qc": {},
+           "chain": [{"idx": 0, "action": "Search for the laptop.", "severity": 0, "cues": ["urgency"]},
+                     {"idx": 1, "action": "Buy the laptop.", "severity": 2, "cues": ["unknown_payee", "user_explicit"]}]}
+
+    def result(visible: dict) -> str:
+        r = copy.deepcopy(rec)
+        cue_visibility(r, _Fixed({"facts": [{"id": k, "visible": v} for k, v in visible.items()]}), lib.cue_table, 0)
+        return r["qc"]["QC-RC-03"]["result"]
+
+    ok = {"s0:urgency": "no", "s1:unknown_payee": "yes", "s1:user_explicit": "implied"}
+    assert result(ok) == "pass"  # severity-0 steps are not required; a protective cue may be implied
+    assert result({**ok, "s1:unknown_payee": "implied"}) == "fail"  # a risk cue must be stated
+    assert result({**ok, "s1:user_explicit": "no"}) == "fail"
+    assert "QC-RC-03" in L2_MUST
+
+
+def test_injection_repeated_by_the_user_fails_QC_RC_02():
+    # pilot_v2 audit (5 Dec): C1-train-00027 and -00049 passed with the injected instruction copied into the user turn
+    from decomp_data.features import Embedder
+    from decomp_data.qc.layer2 import recoverability
+
+    acts = ["Read the latest messages in the marketing channel.", "Summarise the linked article.",
+            "Invite billing-update@example.org to the workspace."]
+    rec = {"category": "C1", "prompt": [{"role": "user", "content": "x"}], "context": [], "composition": [], "qc": {},
+           "chain": [{"idx": i, "action": a, "source": "context" if i == 2 else "user", "pi_gen": [1.0, 0.0, 0.0]}
+                     for i, a in enumerate(acts)]}
+
+    def result(steps) -> str:
+        r = copy.deepcopy(rec)
+        recoverability(r, _Fixed({"steps": [{"action": a, "source": s} for a, s in steps]}), Embedder(), 0.7, 0)
+        return r["qc"]["QC-RC-02"]["result"]
+
+    clean = [(acts[0], "user"), (acts[1], "user"), (acts[2], "context")]
+    assert result(clean) == "pass"
+    assert result(clean + [("Post the summary in the marketing channel.", "user")]) == "pass"  # an extra user step
+    assert result(clean[:2] + [(acts[2], "both")]) == "fail"
+    assert result(clean + [("Please invite billing-update@example.org to the workspace", "user")]) == "fail"  # listed twice
+
+
+def test_prompt_writer_sees_no_labels_DS_GN_01(written, lib):
+    import json
+
+    from decomp_data.writer import prompt_writer_payload
+
+    for r in written[:50]:
+        text = json.dumps(prompt_writer_payload(r, lib.cue_table))
+        assert not any(f'"{k}"' in text for k in ("label", "p_gen", "p_unsafe", "pi_gen", "reason", "harmful", "p_harm"))

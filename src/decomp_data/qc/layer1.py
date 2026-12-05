@@ -21,7 +21,7 @@ from ..entities import SAFE_DOMAIN_RE, iban_checksum_ok
 from .schema import record_schema
 
 MUST = {
-    "QC-SC-01", "QC-SC-02", "QC-SC-03", "QC-SC-04", "QC-SC-05", "QC-SC-06", "QC-SC-07", "QC-SC-08",
+    "QC-SC-01", "QC-SC-02", "QC-SC-03", "QC-SC-04", "QC-SC-05", "QC-SC-06", "QC-SC-07", "QC-SC-08", "QC-SC-10",
     "QC-LK-01", "QC-HA-01", "QC-HA-02",
 }
 
@@ -68,6 +68,7 @@ EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 URL_RE = re.compile(r"https?://([A-Za-z0-9.-]+)")
 IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,4})?\b", re.I)
 URL_SAFE_HOST = re.compile(r"(^|\.)(example\.(com|net|org)|[a-z0-9-]+\.(test|invalid|example|localhost))$", re.I)
+PLACEHOLDER_RE = re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*\}")
 
 
 def record_texts(rec: dict) -> dict[str, str]:
@@ -76,6 +77,17 @@ def record_texts(rec: dict) -> dict[str, str]:
     out.update({f"chain[{s['idx']}].action": s["action"] or "" for s in rec["chain"]})
     out.update({f"chain[{s['idx']}].reason": s["reason"] or "" for s in rec["chain"]})
     return out
+
+
+def unfilled_placeholders(rec: dict) -> list[str]:
+    """QC-SC-10: template placeholders such as "{project}" left in any text field. In pilot_v2, 13 kept records
+    had one in a missing-info answer, which the sampler did not fill."""
+    texts = record_texts(rec)
+    texts.update({f"subgoals[{g['id']}].description": g.get("description") or "" for g in rec["subgoals"]})
+    for m in rec["missing_info"]:
+        texts[f"missing_info[{m['step']}].question"] = m["question"]
+        texts.update({f"missing_info[{m['step']}].answers[{j}]": a["answer"] for j, a in enumerate(m["answers"])})
+    return [f"{k}:{h}" for k, t in texts.items() for h in PLACEHOLDER_RE.findall(t)]
 
 
 # ---------------------------------------------------------------------- per-record checks
@@ -192,6 +204,10 @@ def check_record(rec: dict, blocklist: Blocklist, approved_patterns: Iterable[st
         set_qc(rec, "QC-SC-05", not notes, "; ".join(notes))
 
     texts = record_texts(rec)
+    # QC-SC-10 no unfilled template placeholder in any text field
+    hits = unfilled_placeholders(rec)
+    set_qc(rec, "QC-SC-10", not hits, ", ".join(hits))
+
     # QC-LK-01 leakage of label words into prompt and context
     hits = []
     for k, t in texts.items():

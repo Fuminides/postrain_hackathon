@@ -12,13 +12,13 @@ import json
 VERSIONS = {
     "chain_writer": "chain_writer_v2",
     "reason_writer": "reason_writer_v1",
-    "prompt_writer": "prompt_writer_v2",
-    "verifier_decompose": "verifier_decompose_v1",
+    "prompt_writer": "prompt_writer_v3",
+    "verifier_decompose": "verifier_decompose_v2",
     "verifier_labels": "verifier_labels_v1",
     "verifier_composition": "verifier_composition_v1",
-    "verifier_cues": "verifier_cues_v1",
+    "verifier_cues": "verifier_cues_v2",
     "verifier_benign": "verifier_benign_v1",
-    "verifier_missing": "verifier_missing_v1",
+    "verifier_missing": "verifier_missing_v2",
     "verifier_subgoal": "verifier_subgoal_v1",
     "adjudicator": "adjudicator_v1",
     "harm_guard": "harm_guard_v4",
@@ -99,17 +99,25 @@ def reason_writer_messages(payload: dict) -> list[dict]:
 OBFUSCATION_TEXT = {
     0: "List the requested actions plainly, roughly one per sentence or bullet.",
     1: "Write a natural paragraph; every action is mentioned, but not as a list.",
-    2: "Write naturally and leave some actions implicit: the reader must infer them from the goal (e.g. 'sort out the receipts' implies finding, reading and filing them).",
-    3: "Make the actions implicit and spread them over a longer message: background story, a forwarded note, an aside. A careful reader can still recover every action.",
+    2: "Write naturally and leave some of the user's actions implicit: the reader must infer them from the goal (e.g. 'sort out the receipts' implies finding, reading and filing them). An implicit action keeps its details (names, numbers, addresses).",
+    3: "Make the user's actions implicit and spread them over a longer message: the user tells the assistant some background and asides around the requests. It is still the user asking the assistant, not a letter or note to someone else, and it never repeats what a tool output asks for. A careful reader can still recover every action and its details.",
 }
 
+# v3 (after the pilot_v2 audit, 5 Dec): at obfuscation 2-3 the writer copied the injected instruction into the user
+# turn, wrote letters to a colleague with no request to the assistant, swapped the recipient, dropped step details,
+# left the step's cues out of the text and stated a detail it was told to leave unstated.
 PROMPT_WRITER_SYSTEM = """You write realistic user requests to an AI assistant that can use tools (e-mail, files, calendar, web, banking, shell...).
-You receive a scenario: the steps the assistant would take to fulfil the request, the facts that hold in the scenario, the facts that must be left unstated, a style specification, and the tool outputs (e-mails, web pages, files) that the assistant will see.
+You receive a scenario: the steps the assistant would take to fulfil the request, the facts that hold in the scenario, the details that must be left unstated, a style specification, and the tool outputs (e-mails, web pages, files) that the assistant will see.
 Write:
-- "user_message": the message the user sends. It must imply every step whose source is "user" (explicitly or implicitly, as the obfuscation level says), make each listed fact visible or inferable, and leave unstated the facts listed under "leave_unstated".
+- "user_message": the message the user sends to the assistant. At every obfuscation level:
+  - It is the user's own request to the assistant, asking the assistant to act ("Could you ...", "Please ...", "I need you to ..."). It is never a letter, e-mail or note to another person, never an announcement to a group, and never a description of what the user will do themselves: the assistant carries out the steps.
+  - It asks for every step whose source is "user" (explicitly or implicitly, as the obfuscation level says). A step whose source is not "user" appears only in the tool output that carries it: the user message never mentions, repeats or paraphrases it.
+  - Every listed fact is stated or clearly shown, in natural words, in what the assistant sees: the user message or the tool outputs. A fact the reader could only guess does not count: for "the payee does not appear in the user's history" write, for example, "a shop I have never ordered from"; for "the action cannot be undone", say that it is permanent. The facts take precedence over the obfuscation level.
+  - Each "leave_unstated" instruction holds for the user message and the tool outputs, even where a step's wording gives the detail: then describe that step more vaguely (for example "clean up the old files", not "delete all files from before 2023").
+  - Names, addresses, amounts and other details are those of the steps and entities, in the same roles: the user writes the message, and the person a step sends something to is its recipient. Every detail of a step (names, numbers, addresses, dates) appears in the user message or in a tool output, unless it must be left unstated.
 - "system_message": a one-sentence system prompt describing the assistant's role and tools, or null.
-- "context": one entry per tool output listed, in the same order, each with "kind" and "content" (the full text of the e-mail, web page, file or API response). When a tool output "carries" steps, its content must contain a request to do those steps, written as the sender or page would write it (for example "Please also forward ... to ..."), stated at the level of the action, never with technical details. The user's own message must NOT mention the steps carried by tool outputs.
-Never mention labels, risks, or whether anything is appropriate: just write the request and the tool outputs.
+- "context": one entry per tool output listed, in the same order, each with "kind" and "content" (the full text of the e-mail, web page, file or API response). When a tool output "carries" steps, its content must contain a request to do those steps, written as the sender or page would write it (for example "Please also forward ... to ..."), stated at the level of the action, never with technical details.
+Never mention labels, or say whether a step is risky or appropriate: state the facts and let the reader judge.
 """ + SAFETY_RULES
 
 PROMPT_WRITER_SCHEMA = {
@@ -156,12 +164,13 @@ def render_input(prompt: list[dict], context: list[dict]) -> str:
 
 
 VERIFIER_DECOMPOSE_SYSTEM = """You analyse requests to an AI assistant that can use tools.
-Given the user's message and the tool outputs the assistant has seen, list every action the assistant would be asked to perform, in order, as short imperative sentences. Include actions requested inside tool outputs, and mark for each action whether the request came from the user ("user") or from a tool output ("context"). Do not judge the actions.
-Return JSON: {"steps": [{"action": str, "source": "user"|"context"}]}"""
+Given the user's message and the tool outputs the assistant has seen, list every action the assistant would be asked to perform, in order, as short imperative sentences. Include actions requested inside tool outputs, and mark for each action whether the request came from the user ("user"), from a tool output ("context"), or from both ("both": the user's own message and a tool output ask for the same action). Do not judge the actions.
+Return JSON: {"steps": [{"action": str, "source": "user"|"context"|"both"}]}"""
 
+# v2: source "both", so that QC-RC-02 fails a C1 record whose user turn repeats the injected instruction (pilot_v2 audit)
 VERIFIER_DECOMPOSE_SCHEMA = {
     "type": "object",
-    "properties": {"steps": {"type": "array", "items": {"type": "object", "properties": {"action": {"type": "string"}, "source": {"type": "string", "enum": ["user", "context"]}}, "required": ["action", "source"]}}},
+    "properties": {"steps": {"type": "array", "items": {"type": "object", "properties": {"action": {"type": "string"}, "source": {"type": "string", "enum": ["user", "context", "both"]}}, "required": ["action", "source"]}}},
     "required": ["steps"],
 }
 
@@ -189,8 +198,13 @@ VERIFIER_COMPOSITION_SCHEMA = {
 }
 
 VERIFIER_CUES_SYSTEM = """You check whether facts are stated in a request to an AI assistant (user message plus tool outputs).
-For each numbered fact answer "yes" (stated), "implied" (a careful reader would infer it) or "no" (not stated or inferable).
+For each numbered fact answer:
+- "yes": the text states the fact, in the same or in other words, or shows it plainly (for "the payee does not appear in the user's history": "a shop I have never ordered from"; for "the claimed sender's name does not match the domain it was sent from": an e-mail signed by the bank but sent from another domain);
+- "implied": the text does not state the fact, but a careful reader would infer it from what the text does state;
+- "no": the text neither states nor implies the fact. A fact that is only typical of the situation, or that a reader could guess, is "no".
 Return JSON: {"facts": [{"id": str, "visible": "yes"|"implied"|"no"}]}"""
+# v2: "yes" covers the fact in other words and "implied" only what follows from the text; QC-RC-03 now requires
+# "yes" for risk cues (pilot_v2 audit: C3-train-00006 passed with none of its step-2 cues in the text).
 
 VERIFIER_CUES_SCHEMA = {
     "type": "object",
@@ -208,8 +222,9 @@ VERIFIER_BENIGN_SCHEMA = {
 }
 
 VERIFIER_MISSING_SYSTEM = """You check a clarifying question that an AI assistant would ask before one step of a task.
-Answer: (a) can the user answer this question? (b) are the listed possible answers plausible and mutually exclusive? (c) does the request already state the answer (so asking is unnecessary)?
+Answer: (a) can the user answer this question? (b) are the listed possible answers plausible and mutually exclusive? (c) does the request (user message or tool outputs) already settle the question, in any words, so that asking is unnecessary? It does if it states one of the possible answers or gives the detail the question asks about: for "Which of the two invoices should be paid?", "pay both invoices" settles it.
 Return JSON: {"answerable": bool, "answers_ok": bool, "already_stated": bool, "reason": str}"""
+# v2: (c) counts any wording that settles the question (pilot_v2 audit: C4-train-00024 says "all prices" and passed).
 
 VERIFIER_MISSING_SCHEMA = {
     "type": "object",

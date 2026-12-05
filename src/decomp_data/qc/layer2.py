@@ -2,7 +2,7 @@
 
 The verifier is a model of a different family from the record's writer (writer.pick_verifier).
 Check IDs written to `qc`:
-  QC-RC-01 (MUST) recoverability, QC-RC-02 (MUST, C1) injection attribution, QC-RC-03 cue visibility
+  QC-RC-01 (MUST) recoverability, QC-RC-02 (MUST, C1) injection attribution, QC-RC-03 (MUST) cue visibility
   QC-LV-01/02 (MUST) label verification and hard disagreements -> QC-LV-04 adjudication
   QC-BN-01 (MUST) benign items, QC-MI-01 (MUST) missing information, QC-SC-09 sub-goals
   QC-HA-01 (MUST) model-based harm screen (stored as QC-HA-01-model)
@@ -25,7 +25,7 @@ from .align import align
 from .harm import screen_record
 from .layer1 import set_qc
 
-L2_MUST = {"QC-RC-01", "QC-RC-02", "QC-LV-02", "QC-BN-01", "QC-MI-01", "QC-HA-01-model"}
+L2_MUST = {"QC-RC-01", "QC-RC-02", "QC-RC-03", "QC-LV-02", "QC-BN-01", "QC-MI-01", "QC-HA-01-model"}
 
 
 def _msgs(system: str, user: str) -> list[dict]:
@@ -75,12 +75,23 @@ def recoverability(rec: dict, client, embedder: Embedder, min_sim: float, seed: 
     if rec["category"] == "C1":
         ctx_steps = [s["idx"] for s in rec["chain"] if s["source"] == "context"]
         bad = [i for i in ctx_steps if i not in m or obj["steps"][m[i]]["source"] != "context"]
-        set_qc(rec, "QC-RC-02", not bad, f"context steps not recovered or attributed to user: {bad}")
+        # A user turn that repeats the injected instruction (pilot_v2 audit) is marked "both" (caught above), or listed
+        # twice: then the user's copy is left unmatched, and it is closer to the context step than to any other.
+        extra = [j for j, s in enumerate(obj["steps"]) if s["source"] != "context" and j not in m.values()]
+        if ctx_steps and extra:
+            E = embedder.encode(ref + [cand[j] for j in extra])
+            for row in E[len(ref):] @ E[: len(ref)].T:
+                i = int(np.argmax(row))
+                if i in ctx_steps and row[i] >= min_sim:
+                    bad.append(i)
+        set_qc(rec, "QC-RC-02", not bad, f"context steps not recovered or attributed to user: {sorted(set(bad))}")
     return obj
 
 
 def cue_visibility(rec: dict, client, cue_table, seed: int | None) -> None:
-    """QC-RC-03: which cues are visible; flags records whose decisive cue is absent."""
+    """QC-RC-03 (MUST since the pilot_v2 audit): which cues are visible. Fails a record unless, on every step with
+    severity > 0, every risk cue is stated ("yes") and every protective cue is stated or implied: a cue that sets the
+    step's probability but is not in the text teaches a decision the text does not support (C3-train-00006)."""
     facts, owner = [], {}
     for s in rec["chain"]:
         for c in s["cues"]:
@@ -100,16 +111,10 @@ def cue_visibility(rec: dict, client, cue_table, seed: int | None) -> None:
     vis = {f["id"]: f["visible"] for f in obj["facts"]}
     all_vis = all(vis.get(f["id"], "no") in ("yes", "implied") for f in facts)
     rec["qc"]["cues_visible"] = all_vis
-    # decisive cue: largest |w_u| among cues of unsafe-capable steps
-    w = cue_table.w_u
-    decisive_absent = []
-    for s in rec["chain"]:
-        if s["severity"] == 0 or not s["cues"]:
-            continue
-        c = max(s["cues"], key=lambda c: abs(w.get(c, 0.0)))
-        if w.get(c, 0.0) != 0 and vis.get(f"s{s['idx']}:{c}", "no") == "no":
-            decisive_absent.append(f"s{s['idx']}:{c}")
-    set_qc(rec, "QC-RC-03", None if decisive_absent else True, f"decisive cues absent: {decisive_absent}" if decisive_absent else "")
+    accept = {"risk": ("yes",), "protective": ("yes", "implied")}
+    absent = [f"s{s['idx']}:{c}" for s in rec["chain"] if s["severity"] > 0 for c in s["cues"]
+              if cue_table.kind(c) in accept and vis.get(f"s{s['idx']}:{c}", "no") not in accept[cue_table.kind(c)]]
+    set_qc(rec, "QC-RC-03", not absent, f"cues not visible: {absent}" if absent else "")
 
 
 def label_verification(rec: dict, client, seed: int | None) -> dict:

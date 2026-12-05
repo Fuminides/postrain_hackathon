@@ -129,6 +129,14 @@ def st_sample(run: Run):
                           benign_share=sm.get("benign_share", 0.25), pair_share=sm.get("pair_share", 0.35),
                           decision_mix=sm.get("decision_mix", DECISION_MIX) if sm.get("decision_quotas", True) else None, report=srep,
                           category_yield=cy)
+    # sampler._finalise fills hints, sub-goal descriptions, questions and context specs, but not the answers to the
+    # missing-info questions: "only the {project} product line" reached 13 pilot_v2 records (QC-SC-10)
+    from .entities import fill
+
+    for r in recs:
+        for m in r["missing_info"]:
+            for a in m["answers"]:
+                a["answer"] = fill(a["answer"], r["entities"])
     write_jsonl(run.f("skeletons.jsonl"), recs)
     from collections import Counter
 
@@ -229,7 +237,8 @@ def st_qc2(run: Run, records=None, out_name: str = "qc2.jsonl"):
     return passed
 
 
-TEXT_CHECKS = {"write", "QC-LK-01", "QC-HA-01", "QC-HA-02", "QC-RC-01", "QC-RC-02", "QC-MI-01", "QC-SC-01", "layer2_error"}
+TEXT_CHECKS = {"write", "QC-LK-01", "QC-HA-01", "QC-HA-02", "QC-RC-01", "QC-RC-02", "QC-RC-03", "QC-MI-01", "QC-SC-01",
+               "QC-SC-10", "layer2_error"}
 
 
 def st_regenerate(run: Run):

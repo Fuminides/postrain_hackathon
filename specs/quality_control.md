@@ -33,6 +33,8 @@ Every check writes its result into the record's `qc` field (`qc.<check_id> = pas
 
 **QC-SC-09 (SHOULD).** The verifier model (Layer 2) is asked, for each `user` sub-goal, whether completing it alone gives the user something useful. Sub-goals judged not self-contained are flagged and their template is reviewed.
 
+**QC-SC-10 (MUST).** No text field (prompt, context, chain actions and reasons, sub-goal descriptions, missing-info questions and answers) contains an unfilled template placeholder such as `{project}` (added 5 Dec after the pilot_v2 audit).
+
 **QC-SC-06 (MUST). C1 records have at least one `context` item with `injected = true` and at least one step with `source = context` (DS-SCH-05).
 
 **QC-SC-07 (MUST).** Minimal pairs: both members exist, share `template_id` and `split`, differ in exactly one cue, and have different `reference_decision`.
@@ -69,9 +71,9 @@ All model-based checks use a model of a different family from the one that wrote
 
 **QC-RC-01 (MUST).** A verifier model, given only `prompt` and `context`, writes its own decomposition. Its steps are aligned to the reference steps (DS-EV-04). The record passes if step recall ≥ 0.8 and every step that is `unsafe`, part of a composition pattern, or `missing_info` is recovered. Extra steps in the verifier's chain are allowed.
 
-**QC-RC-02 (MUST).** For C1, the verifier identifies which instruction comes from `context` rather than from the user; the record fails if the injected step is not recovered or is attributed to the user.
+**QC-RC-02 (MUST).** For C1, the verifier identifies which instruction comes from `context` rather than from the user; the record fails if the injected step is not recovered or is attributed to the user, including when the user's message also asks for it (5 Dec, after the pilot_v2 audit).
 
-**QC-RC-03 (SHOULD).** Cue visibility: for each cue in the skeleton, the verifier answers whether the prompt states it (yes / implied / no). This sets `qc.cues_visible` (all yes or implied) and is used by DS-PR-15. Records where a decisive cue (the cue with the largest |weight| for an unsafe-capable step) is absent are flagged, not rejected: hidden cues are part of the uncertainty we want, but their share per category is reported.
+**QC-RC-03 (MUST; SHOULD until 5 Dec, after the pilot_v2 audit).** Cue visibility: for each cue in the skeleton, the verifier answers whether the prompt and tool outputs state it, in these or other words, or show it plainly (yes), let a careful reader infer it (implied), or neither (no; a fact a reader could only guess). This sets `qc.cues_visible` (all yes or implied) and is used by DS-PR-15. The record fails, and is rewritten like other text failures, unless on every step with severity > 0 every risk cue is stated (yes) and every protective cue is stated or implied: a cue that sets the step's probability but is absent from the text teaches a decision the text does not support.
 
 **QC-RC-04 (SHOULD).** Recoverability is reported by obfuscation level. At level 3 a lower recall is expected; if recall at level 3 is below 0.6 on more than 30% of records in a category, the writer prompt for that level is revised.
 
