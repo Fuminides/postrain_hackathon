@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 20:55 UTC",
-  "headline": "pilot_v4 is running on both Sparks (half each, ~30 min), with every fix from the pilot_v3 audit. It also tests E05's two-machine setup. Then Claude Fable audits it; E05 starts if it passes."
+  "updated": "2026-12-05 21:46 UTC",
+  "headline": "pilot_v4 done: 245 of 500 kept, every automatic check passes. Claude Fable is auditing it now. E05 started on both Sparks meanwhile (spare compute); it stops if the audit fails."
  }
 ]

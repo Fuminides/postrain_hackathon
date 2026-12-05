@@ -94,8 +94,8 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
 ## Stopped, and sampled again after pilot_v4 (5 Dec)
 
 - **Stopped at 19:40** when the pilot_v3 audit failed (8 errors in 30); no chunk had made a record. That sample moved to `runs/e05_pre_v4`.
-- **pilot_v4 ran on the E05 machinery** (`run_e05.sh` with `E05_CFG`, two chunks, PEANUT main and PEANUT2 worker, 20:54-21:55 UTC): claiming, the copy of PEANUT2's chunk, the merge, the final stages and the commit all worked. Per 250-record chunk: write 335-486 s, qc2 ~470 s, two regeneration rounds 760-950 s.
+- **pilot_v4 ran on the E05 machinery** (`run_e05.sh` with `E05_CFG`, two chunks, PEANUT main and PEANUT2 worker, 20:54-21:39 UTC): claiming, the copy of PEANUT2's chunk, the merge, the final stages and the commit all worked. Per 250-record chunk: write 335-486 s, qc2 ~470 s, two regeneration rounds 760-950 s.
 - **Config:** pilot_v4's (`regenerate_rounds: 2`, server memory 0.28 + 0.22 + 0.22 in run_e05.sh after PEANUT's hang at 20:37), with `category_yield` from pilot_v4 (dataset.jsonl over written): C0 0.833, C1 0.289, C2 0.400, C3 0.360, C4 0.280, C5 0.867, C6 0.475; 245 of 500 overall.
 - **Sample:** `sanity` passed; `sample` drew 72,967 skeletons (C0 4,322, C1 18,686, C2 16,500, C3 12,500, C4 10,715, C5 5,191, C6 5,053); `chunks.py split` made 46 chunks of 1,581-1,589; c00 at 192 in flight.
 - **Estimate:** the yields call for ~48.6k written, ~31 chunks, at ~6-7 s per sampled record on one Spark: about 40 h on both, more if near-duplicate removal grows. `touch runs/e05/chunks/STOP` ends with a smaller set, every chunk having the full category mix.
-- **Waits for the pilot_v4 audit** (Claude Fable, `results/E04/spark/fable_v4/`).
+- **Started at 21:43 on both Sparks** (main on PEANUT, worker on PEANUT2) while Claude Fable audits pilot_v4 (`results/E04/spark/fable_v4/`), on the user's rule that E05 may use spare compute; it is stopped if the audit fails.

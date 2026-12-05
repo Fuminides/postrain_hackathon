@@ -1,5 +1,15 @@
 [
  {
+  "time": "21:43",
+  "who": "Spark",
+  "text": "E05 started on both Sparks while Fable audits pilot_v4; stopped again if the audit fails."
+ },
+ {
+  "time": "21:39",
+  "who": "Spark",
+  "text": "pilot_v4 done: 245 of 500 kept, all automatic checks pass. The two-Spark setup for E05 worked end to end. Fable audit started."
+ },
+ {
   "time": "20:55",
   "who": "Spark",
   "text": "pilot_v4 started on both Sparks. Earlier, PEANUT's three model servers hung (memory nearly full); they were restarted along with the GPU sharing service, and now use less memory."
