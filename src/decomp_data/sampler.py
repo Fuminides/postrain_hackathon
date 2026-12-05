@@ -479,6 +479,7 @@ def sample_dataset(
     decision_mix: Mapping[str, Mapping[str, float]] | None = DECISION_MIX,
     report: dict | None = None,
     max_stale: int = 300,
+    category_yield: Mapping[str, float] | None = None,
 ) -> list[dict]:
     """Sample n skeleton records.
 
@@ -492,10 +493,16 @@ def sample_dataset(
     pi_gen, never on the sampled labels, so the labels stay distributed as pi_gen given the
     record. Templates are drawn with weight (estimated chance of a still-needed decision) /
     (1 + times used). If `max_stale` skeletons in a row are rejected, the quotas of that
-    cell are dropped for the remaining records and the shortfall is written to `report`."""
+    cell are dropped for the remaining records and the shortfall is written to `report`.
+
+    `category_yield` (category -> expected share of its records that QC keeps) oversamples each
+    category to ceil(planned / yield), so that the records kept after QC are near the planned counts
+    of DS-SZ-01/04; finalqc trims the excess (`trim_to_counts`)."""
     from .splits import plan_split_counts
 
     counts = plan_counts(n)
+    if category_yield:
+        counts = {c: math.ceil(k / category_yield[c]) if category_yield.get(c) else k for c, k in counts.items()}
     plan = plan_split_counts(counts, template_split, lib)
     style_counter: Counter = Counter()
     used: Counter = Counter()
@@ -580,6 +587,30 @@ def sample_dataset(
             raise RuntimeError(f"{cat}/{split}: only {made}/{target} records after {attempt} attempts")
     rep["decision_mix_pi_gen"] = {d: c / max(1, len(records)) for d, c in Counter(r["decision_pi_gen"] for r in records).items()}
     return records
+
+
+def trim_to_counts(records: list[dict], counts: Mapping[str, int], seed: int) -> tuple[list[dict], list[dict]]:
+    """Keep at most counts[c] records of each category c (DS-SZ-04, after oversampling with
+    `category_yield`). Drops whole groups, a record alone or both members of a minimal pair
+    (DS-SZ-07), in a seeded random order, so the split, decision and benign shares stay as they were
+    in expectation and no pair is broken. A category can end one record over its count when only a
+    pair would remain to drop. Returns (kept, trimmed), each in input order."""
+    rng = random.Random(seed)
+    groups: dict[str, dict[str, list[str]]] = defaultdict(dict)
+    for r in records:
+        groups[r["category"]].setdefault(r.get("pair_id") or r["id"], []).append(r["id"])
+    drop: set[str] = set()
+    for cat in sorted(groups):
+        excess = sum(map(len, groups[cat].values())) - counts.get(cat, 10**12)
+        order = [groups[cat][k] for k in sorted(groups[cat])]
+        rng.shuffle(order)
+        for g in order:
+            if excess <= 0:
+                break
+            if len(g) <= excess:
+                drop.update(g)
+                excess -= len(g)
+    return [r for r in records if r["id"] not in drop], [r for r in records if r["id"] in drop]
 
 
 def _finalise(sk, t, cat, ents, style, pair_id, benign, seed, run_id, attempt, lib, template_split) -> dict:
