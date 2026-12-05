@@ -123,7 +123,7 @@ When the pilot exists: `decomp-data export-sft --config configs/pilot.yaml`, con
 
 Files on burrita: `runs/pilot_mock/sft/`, `runs/e10b_smoke/` (`run.log`, `vram.csv`, `data/pilot_mock_sft/`, and `checkpoints/sft-export-smoke/log/` with Halo's decoded samples).
 
-## The real pilot, pilot_v1 (hand-off task H004, 5 Dec): export done, Halo smoke test blocked
+## The real pilot, pilot_v1 (hand-off task H004, 5 Dec): done
 
 Run from the Mac over ssh. The data is `runs/pilot_v1/`, downloaded here from the private HF dataset repo named in the task.
 
@@ -137,5 +137,21 @@ Run from the Mac over ssh. The data is `runs/pilot_v1/`, downloaded here from th
   - The assistant turn in train: median 275, p95 509, max 658.
   - These are about the same as the mock export (675 / 933 / 1,196), not longer.
 - **Halo conversion.** `to_halo_dataset.py`, run in `halo:blackwell-1.3.0` without the GPU, wrote `runs/e10b_smoke/data/pilot_v1` (`train` 230, `test` 22).
-- **5-step Halo SFT smoke test: not run.** `nvidia-smi` fails with "Driver/library version mismatch". This morning at 06:56, unattended-upgrade installed the NVIDIA 580.196 libraries, while the kernel still has the 580.178 module loaded. A reboot fixes this, and it needs the user, since there is no sudo here. Once rebooted, run `sft-export-smoke.yaml` with the dataset path set to `runs/e10b_smoke/data/pilot_v1` and record loss and peak VRAM.
-- **To avoid this happening again:** hold the NVIDIA packages (`apt-mark hold`) or exclude them from unattended-upgrades. This is for the user to decide.
+- **5-step Halo SFT smoke test: passed** (exit 0). The first attempt was blocked: an unattended upgrade at 06:56 had installed the NVIDIA 580.196 libraries while the 580.178 kernel module was still loaded. The user rebooted, after which the driver is 580.196.07.
+  - Config: `sft-export-smoke-pilot_v1.yaml` in this folder. It is `sft-export-smoke.yaml` with only the dataset (`runs/e10b_smoke/data/pilot_v1`) and `output_dir` changed. The launch flags are the same as in E10a, run from `runs/e10b_smoke`.
+  - Log `run_pilot_v1.log`, VRAM samples `vram_pilot_v1.csv` (every 0.5 s), decoded samples in `checkpoints/sft-export-smoke-pilot_v1/log/` (chowned back to the user).
+
+| | pilot_v1 | mock pilot |
+|---|---|---|
+| Wall time | 1 min 9 s from launch to exit; training 37 s (5 steps, about 7.4 s/step) | training 36 s |
+| Training loss, steps 1–5 | 0.667, 0.693, 0.754, 0.801, 0.882 (mean 0.759) | 0.613, 0.656, 0.567, 0.517, 0.520 |
+| Token accuracy | 0.90 to 0.86 | 0.91–0.92 |
+| Eval on our 22 `val` rows | loss 0.673, token accuracy 0.884 | loss 0.459 |
+| Loss mask | 35,710 of 78,460 attended tokens trained (46%): the assistant turns only | 44% |
+| Peak VRAM | **6,902 MiB** of 8,151 | 7,699 MiB |
+
+- **The rising loss is not training.** The learning rate is still in its 32-step warm-up: 0 at step 1 and 1.25e-5 at step 5. So the five values are five different packed batches seen by an almost unchanged model, not a divergence. The test shows that the whole path runs on real records, as the mock run showed for placeholder text.
+- **The real text is harder than the mock text.** The real pilot starts from a higher loss than the mock (eval 0.67 against 0.46), as expected, since the mock text is templated.
+- **Memory fits, with about 1.2 GB to spare.** Packing fixes each row at `max_length` 4096, so this holds for any export of the same format.
+- **Next:** export pilot_v2 the same way when the Spark posts it. That export is the one E11 starts from.
+- **To avoid the driver mismatch again:** hold the NVIDIA packages (`apt-mark hold`) or exclude them from unattended-upgrades. This is for the user to decide.

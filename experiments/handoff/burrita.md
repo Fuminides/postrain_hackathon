@@ -4,4 +4,4 @@ These are the tasks from the Spark's task file (`mac_tasks.md` at the repository
 
 | Task | Experiment | Status | Updated | Where | Note |
 |---|---|---|---|---|---|
-| H004 | E10 | blocked | 2026-12-05 12:25 | experiments/results/E10/burrita/NOTES.md | export and Halo conversion done; the 5-step Halo smoke test waits for a reboot (NVIDIA driver/library mismatch after this morning's unattended upgrade) |
+| H004 | E10 | done | 2026-12-05 12:20 | experiments/results/E10/burrita/NOTES.md | export, Halo conversion and 5-step SFT smoke test on pilot_v1 pass (exit 0, peak VRAM 6.9 of 8 GB); the smoke test ran after the user rebooted to fix the NVIDIA driver mismatch |

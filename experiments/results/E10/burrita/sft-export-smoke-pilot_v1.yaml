@@ -1,0 +1,59 @@
+# E10b smoke test on burrita, real pilot (pilot_v1, 230 train / 22 val; hand-off task H004). Copy of sft-export-smoke.yaml with the dataset and output_dir changed.
+# Same as sft-smoke.yaml (E10a: Qwen3-0.6B from a local copy, sdpa, batch 1, LoRA) except: the dataset is the
+# save_to_disk DatasetDict written by to_halo_dataset.py (train = sft_train.jsonl, test = sft_val.jsonl), with no
+# test_size so Halo keeps our val split as its eval set; and log_decoded_samples shows the text Halo trains on.
+# Launch from runs/e10b_smoke: see results/E10/burrita/NOTES.md.
+
+# --- Model ---
+model_name_or_path: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e10a_smoke/models/Qwen3-0.6B  # Qwen/Qwen3-0.6B
+attn_implementation: sdpa
+
+# --- Dataset ---
+dataset:
+- /home/javier/Documentos/GitHub/postrain_hackathon/runs/e10b_smoke/data/pilot_v1
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 32
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: checkpoints/sft-export-smoke-pilot_v1
+eval_strategy: steps
+eval_steps: 500
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+log_decoded_samples: true
+report_to: wandb
+
+# --- Data ---
+dataloader_num_workers: 4
