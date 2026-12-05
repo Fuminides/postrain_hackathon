@@ -1,12 +1,12 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E05 full generation (main), started before the audit",
-  "status": "running",
-  "done": 0,
-  "total": 45,
-  "eta": "about 37 h on both Sparks for 20k kept (can stop early)",
-  "next": "Stops if Fable's audit of pilot_v3 fails."
+  "job": "Waiting for the fixes (servers kept up for pilot_v4)",
+  "status": "waiting",
+  "done": null,
+  "total": null,
+  "eta": "fixes about 1 h, then pilot_v4 about 1 h",
+  "next": "pilot_v4, then Fable audits it."
  },
  {
   "machine": "PEANUT2",

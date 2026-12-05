@@ -3,10 +3,10 @@
   "id": "E02",
   "name": "Pilot generation, 500 records",
   "machine": "PEANUT, PEANUT2",
-  "status": "done",
+  "status": "running",
   "row": 0,
   "needs": "",
-  "detail": "pilot_v3 done on PEANUT: 247 of 500 kept (pilot_v2: 317). The new check that every risk fact is in the text rejects the most."
+  "detail": "pilot_v3 done (247 of 500 kept) but failed the audit. pilot_v4 runs after the fixes."
  },
  {
   "id": "E06",
@@ -39,19 +39,19 @@
   "id": "E04",
   "name": "Pilot audit (Fable, for you)",
   "machine": "Claude Fable 5.2, at your request",
-  "status": "running",
+  "status": "problem",
   "row": 2,
   "needs": "E03",
-  "detail": "Claude Fable audits pilot_v3's 30 records (blind, then reveal). Labels drawn against a sensible probability no longer count as errors (your rule)."
+  "detail": "pilot_v3 failed (8 errors in 30, 0 harmful): reassuring facts cancel the risk (5 errors), a clarification question with facts the prompt lacks, two template issues. Fixes in progress."
  },
  {
   "id": "E05",
   "name": "Full generation, 20k records kept",
   "machine": "PEANUT + PEANUT2",
-  "status": "running",
+  "status": "waiting",
   "row": 3,
   "needs": "E04",
-  "detail": "Re-sampled with pilot_v3's code and keep rates: 70,695 records in 45 chunks, run until 20k are kept. Started on PEANUT before the audit; stops if the audit fails."
+  "detail": "Stopped before its first records. Restarts after pilot_v4 passes."
  },
  {
   "id": "E08",

@@ -1,5 +1,10 @@
 [
  {
+  "time": "19:41",
+  "who": "Spark",
+  "text": "Fable failed pilot_v3: 8 errors in 30. 5 come from reassuring facts (known contact, consent, own account) wiping out the risk, even when the lure itself makes the claim. E05 stopped; fixes started."
+ },
+ {
   "time": "19:32",
   "who": "Spark",
   "text": "pilot_v3 done (247 of 500 kept). Fable audit started. E05 re-sampled (45 chunks) and started on PEANUT; it stops if the audit fails."

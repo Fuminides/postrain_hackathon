@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 19:32 UTC",
-  "headline": "pilot_v3 finished: 247 of 500 records kept (stricter checks), every automatic gate passed. Claude Fable is auditing it now. E05 started on PEANUT so the GPU is not idle; PEANUT2 joins after AgentDojo. If the audit fails, E05 stops."
+  "updated": "2026-12-05 19:41 UTC",
+  "headline": "pilot_v3 failed Fable's audit (8 errors in 30, none harmful). Main cause: reassuring facts (\"known contact\", \"she agreed\", \"your own account\") cancel the risk even inside a phishing e-mail. E05 stopped before making records. Two agents are fixing the probability model and the text; then pilot_v4 and another audit."
  }
 ]
