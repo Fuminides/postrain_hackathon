@@ -1,0 +1,2 @@
+[qc1] 300 passed, 0 rejected
+[1/1] qc2, 96 in flight: 300 records in 571 s, 1.90 s/record (pilot_v1b at 16: 9.28 with the agreement step), rc=0 | [qc2] 169 passed, 131 rejected
