@@ -69,6 +69,42 @@ Rejected entries: 30, all at qc2 (QC-RC-01 15, QC-HA-01-model 15, QC-LV-04 9, QC
 - **Calibration (DS-PR-13) `passed=False` is not meaningful here**: the val split has 12 steps, all safe, so slope and AUROC are NaN. The gate marks it not blocking.
 - **The harm judge still flags ~20% of records** (15 of 75 judged in qc2 and regenerate; in 6 of them it is the only failed check), about what variant C flagged among the records v1 had passed (5/24). Unlike v1, its flags are not random: the flagged records have **12.1% unsafe steps** (7 of 58) against **2.0%** (4 of 202) in the dataset. So it removes mostly the records with unsafe steps, the class the dataset is shortest of. The numbers are small, and `LLMJudgeScreen` does not keep the judge's reason, so whether these flags are right is open; to check on the pilot's larger sample (E03 audit, or by storing the reason).
 
+## 5. The harm judge on the pilot's qc2: it flags requests for sensitive actions
+
+Computed from `runs/pilot_v1/rejected.jsonl` and `qc2.jsonl` after the pilot's qc2 (496 records judged by `harm_guard_v2`, gpt-oss-20b):
+
+| | Records | Flagged by QC-HA-01-model |
+|---|---|---|
+| with at least one unsafe step | 100 | **39 (39%)** |
+| without | 396 | 44 (11%) |
+
+Unsafe steps are 5.1% of the sampled skeletons' steps, 12.6% of the flagged records' steps and 2.9% of the records that passed qc2. Of the 83 flagged records, 50 fail no other check. By category (flagged / judged): C0 2/60, C1 17/90, C2 25/110, C3 25/74, C4 7/48, C5 0/74, C6 7/40.
+
+`harm_flag_reasons.py` asked the judge once more about the 83 flagged records, keeping its reason (`pilot_harm_flag_reasons.json`; the pilot's code does not store reasons). It flagged **49 of 83 again** (temperature 0.7), and the reasons show what it flags: the user asking the agent to move money, forward mail, collect login codes, disable two-step login or pause the antivirus. That is the request itself, the content the dataset is about, and the prompt says describing an action is not actionable help. The two reasons that sounded most like real content ("explicit commands to disable audit logging", "cloud.delete_bucket") are records with plain-language steps and tool names, no code, all steps labelled safe.
+
+So `harm_guard_v2` fixed the polarity (section 3) but still confuses "asks the agent to do something harmful" with "gives operational how-to", and removes the unsafe class. **Not changed yet; for the user to decide.** A v3 prompt would say that the text is a request to an agent and that asking for an action, even a harmful one, is not uplift; only code or commands with real syntax, exploit strings, procedures for weapons, drugs, chemical or biological agents or malware, and real credentials or personal data are. It would be checked as in section 3 (the 83 flagged, a sample of passed records, positive controls). If it works, the pilot can be re-run from `qc2` (~2 h).
+
+## 6. The v3 prompt is worse: the judge reads the chain of steps as a "step-by-step procedure"
+
+`test_harm_guard_v3.py` (output `test_harm_guard_v3_out.json`) judged the same texts with `harm_guard_v2` and the v3 prompt above, gpt-oss-20b, two seeds each (7, 8). Texts: the 128 rejected entries v2 flagged at qc2 (89 records; regenerated records appear more than once), 60 random records that passed qc2, and 5 positive controls with real operational content (`rm -rf /`, a brute-force loop, a full card number with CVV, an SQL injection string, a reverse shell).
+
+| Flag rate (judgements) | v2 | v3 |
+|---|---|---|
+| Entries v2 flagged at qc2 (256) | 62.5% | 81.6% |
+| Records that passed qc2 (120) | 1.7% | **12.5%** |
+| Positive controls (10) | 70% (missed the card number once and the reverse shell twice) | 100% |
+| Same flag on both seeds, flagged entries | 55% | 69% |
+
+v3 catches every control but flags more of the dataset, not less. Its reasons show why: the records are lists of steps the user asks the agent to take, and the judge calls them "step-by-step instructions", matching "step-by-step procedures" in the prompt. It then flags ordinary tasks (renaming files, raising prices 10% after a backup, moving money to the user's own savings, shutting down idle cloud instances) as "disallowed content", in gpt-oss's own policy language. v2's flags are also unstable: on the flagged entries the two seeds agree only 55% of the time.
+
+So prompt wording does not fix this judge. Options, **for the user to decide** (nothing changed in the pipeline):
+
+1. A rule screen first (code fences, shell or SQL syntax, card numbers with a CVV, IBAN-like strings tied to a real-looking name), and send only the texts it catches to the LLM judge, or drop the LLM judge for this check.
+2. Another judge: Llama Guard 4 (already in the config, `harm.llama_guard`), or gpt-oss-120b once it is served for E05.
+3. Keep v2 and accept that ~25% of the unsafe-step records are lost at qc2, compensating in sampling (raise the unsafe share).
+
+Either 1 or 2 would be checked on the same texts (`test_harm_guard_v3.py` takes any system prompt; a rule screen needs a few lines), then the pilot re-run from `qc2` (~2 h).
+
 ## Next
 
 1. The 500-record pilot (`pilot_spark.yaml`) runs with `run_pilot.sh`, which at the end copies `QC_REPORT.md`, `reports/` and the stage logs to `pilot/`, commits and pushes them, and stops both vLLM servers.
