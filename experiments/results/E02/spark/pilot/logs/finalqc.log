@@ -1,0 +1,2 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 14131.08it/s]
+[finalqc] 307 records in dataset.jsonl (12 rejected, 2 near-duplicates, 0 eval records flagged for overlap)

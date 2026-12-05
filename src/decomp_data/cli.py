@@ -413,6 +413,14 @@ def st_external(run: Run):
     print(f"[external] {len(items)} items: {json.dumps(rep)[:300]}")
 
 
+def st_evaluate(run: Run):
+    """E14 / DS-SP-04: the evaluation command (evaluate.py): a served policy on test and test_ood,
+    graded by policy_score as the GRPO reward is, plus the external benchmarks."""
+    from .evaluate import evaluate
+
+    return evaluate(run)
+
+
 def st_report(run: Run):
     """QC report (QC-PS-02) as a short markdown summary pointing to the JSON reports."""
     rd = run.f("reports")
@@ -495,6 +503,8 @@ FUNCS = {
     "report": st_report, "score-audit": st_score_audit, "external": st_external, "export-sft": st_export_sft,
     "export-grpo": st_export_grpo,
 }
+
+FUNCS["evaluate"] = st_evaluate
 
 
 def main(argv=None) -> int:
