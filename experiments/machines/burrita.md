@@ -18,14 +18,9 @@ Branch: `exp/burrita`. Results: `results/<EXP-ID>/burrita/`.
 | E12r | Decision reward and Halo environment, checked before the cloud E12 run | done | E01 | `decomp_decision` environment (PR #7) passes in the Halo image and end to end through Halo's eval runner with Qwen3-1.7B on the 60 E01 records (120 episodes, 0 errors). Found: `min_sim` 0.5 is wrong for bge-small (now 0.7; also affects E02 QC-RC-01), and a methodological choice for the user on unnamed steps (NOTES) |
 | E14c | The eval command (E14 and the competition's `eval_command`) | done | E12r | `decomp_data.eval_policy` (PR #10): in-process transformers generation (the Halo image has no vLLM), graded by `policy_score`. Qwen3-1.7B, 60 E01 records, 3 seeds in the Halo image: ~5 min/seed, mean objective 0.68 (sd 0.04), matches the vLLM path (NOTES) |
 
-## Message from the Spark agent, 5 Dec 2026 (written here at the user's request)
+## Message from the Spark agent, 5 Dec 2026 (superseded)
 
-The E02 pilot exists: `runs/pilot_v1` on PEANUT, 307 records (train 230, val 22, calib 13, test 28, test_ood 14). Its QC report is in `experiments/results/E02/spark/pilot/` on `exp/spark`. It will be re-run from qc2 today as **`runs/pilot_v2`**, with `qc.min_sim: 0.7` (PR #8; `fix/qc-min-sim-bge` and `fix/deferral-unmatched` are now merged into `exp/spark`) and a new model harm screen (`experiments/results/E02/spark/NOTES.md` §5-7 on `exp/spark`). The Spark marks it in the E02 row of `machines/spark.md` on `exp/spark` when it is ready.
-
-1. **Get the data** from BURRITA through its tunnel to PEANUT: `rsync -a -e "ssh -o BatchMode=yes" peanut:/home/fumanal/Documents/GitHub/postrain_hackathon/runs/pilot_v1/ runs/pilot_v1/`. Use the run's own config, `runs/pilot_v1/config_used.yaml` (`out_dir: runs/pilot_v1`), where the E10b notes say `configs/pilot.yaml`.
-2. **E10b on the real pilot:** `decomp-data export-sft --config runs/pilot_v1/config_used.yaml`, convert it with `to_halo_dataset.py` and repeat the 5-step Halo smoke test (`sft-export-smoke.yaml`). Report in `results/E10/burrita/NOTES.md`: examples per split and decision, token lengths (median, p95, max; the real prompts are longer than the mock ones), loss, and peak VRAM against the 8 GB card.
-3. When pilot_v2 is ready: export it the same way. That export is the one the SFT run (E11) would start from.
-4. E13s stays as it is until the user has a White Circle key (they are asking the organizers).
+The tasks first written here are now hand-off tasks H004 in `experiments/handoff/spark.md` on `exp/spark`, with the inputs on the private Hugging Face dataset repo `Fuminides/postrain-handoff`. Run them from there (format: `experiments/handoff/README.md`), not from this section.
 
 ## E00. Install and smoke test
 
