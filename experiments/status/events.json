@@ -1,5 +1,10 @@
 [
  {
+  "time": "19:32",
+  "who": "Spark",
+  "text": "pilot_v3 done (247 of 500 kept). Fable audit started. E05 re-sampled (45 chunks) and started on PEANUT; it stops if the audit fails."
+ },
+ {
   "time": "19:00",
   "who": "You",
   "text": "Decided: a label drawn against its probability (a 90%-risky step drawn safe) is by design, not an audit error. The audit now judges the probability. pilot_v2 recounted: 7 errors instead of 8, still a fail."

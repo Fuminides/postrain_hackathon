@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "pilot_v3 (E02), restarted with the writer fix",
+  "job": "E05 full generation (main), started before the audit",
   "status": "running",
-  "done": null,
-  "total": null,
-  "eta": "about 1 h",
-  "next": "Then Fable audits it (about 15 min). If it passes, E05 starts on both Sparks."
+  "done": 0,
+  "total": 45,
+  "eta": "about 37 h on both Sparks for 20k kept (can stop early)",
+  "next": "Stops if Fable's audit of pilot_v3 fails."
  },
  {
   "machine": "PEANUT2",
   "job": "AgentDojo on gpt-oss-20b (E09)",
   "status": "running",
-  "done": 924,
+  "done": 1046,
   "total": 1081,
-  "eta": "about 45 min",
-  "next": "Then free for E05."
+  "eta": "a few minutes",
+  "next": "Then joins E05 as the second machine."
  },
  {
   "machine": "Mac",

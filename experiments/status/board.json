@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 18:38 UTC",
-  "headline": "pilot_v3 restarted on PEANUT after a writer fix: in its first write, Qwen3-4B copied the injected instruction into the user's own message in most prompt-injection records. Now the writer sees injected steps only inside the web page or e-mail that carries them. About 1 h, then the Fable audit; E05 starts if it passes."
+  "updated": "2026-12-05 19:32 UTC",
+  "headline": "pilot_v3 finished: 247 of 500 records kept (stricter checks), every automatic gate passed. Claude Fable is auditing it now. E05 started on PEANUT so the GPU is not idle; PEANUT2 joins after AgentDojo. If the audit fails, E05 stops."
  }
 ]

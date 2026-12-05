@@ -82,11 +82,11 @@ The first chunks will measure p. A higher concurrency than 96 may shorten all of
 
 pilot_v2 failed the audit, which Claude Fable did for the user: 8 errors in 30, none harmful (`results/E04/spark/NOTES.md`). Both launchers were stopped while they were still waiting for AgentDojo, so no E05 record had been made. `runs/e05` (sample and 32 chunks; c00 set to 192 in flight) stays on PEANUT, but it will be sampled again if the fixes change templates or cue weights. The 192-in-flight benchmark (`bench/run_bench_c192.sh`) now runs on PEANUT after AgentDojo, because the Spark is otherwise idle.
 
-## Sampled again after pilot_v3 (5 Dec, ~19:45 UTC)
+## Sampled again after pilot_v3 (5 Dec, ~19:30 UTC)
 
 The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so the earlier sample was redone. It had made no record; it was moved to `runs/e05_pre_v3`.
 
 - **Config** (`e05_spark.yaml`): pilot_v3's configuration, `regenerate_rounds: 2` as in pilot_v3, and `category_yield` from pilot_v3 (records in `dataset.jsonl` over records written): C0 0.817, C1 0.289, C2 0.427, C3 0.347, C4 0.400, C5 0.853, C6 0.375. That is 247 of 500 overall, against pilot_v2's 317. The new MUST check QC-RC-03 (every cue stated in the text) is the main cause: on the first pass it fails 225 of 496 records, and for 127 of them it is the only failing check. Of the 223 rewritten, 67 passed within the two rounds.
 - **Sample:** `sanity` passed; `sample` drew 70,695 skeletons (C0 4,407, C1 18,686, C2 15,457, C3 12,969, C4 7,500, C5 5,276, C6 6,400). `chunks.py split` made 45 chunks of 1,568-1,575. Chunk c00 is again set to 192 requests in flight for the in-run comparison.
 - **Estimate.** pilot_v3 took 5.8 s per sampled record on one Spark (write 574 s, qc2 918 s, two regeneration rounds 1,384 s, for 500). The yields alone call for ~47k records written, ~30 chunks: about 37 h on both Sparks, more if near-duplicate removal grows as feared. If that is too long for the schedule, the stop rule (`touch runs/e05/chunks/STOP`) ends with a smaller set, every chunk having the full category mix.
-- **Not launched:** E05 waits for the pilot_v3 audit (Claude Fable, `results/E04/spark/fable_v3/`).
+- **Launched before the audit (19:31 UTC, PEANUT, `run_e05.sh main`)**, on the user's go-ahead of 5 Dec ("You can start 05 if we have spare compute"): PEANUT was idle once pilot_v3 ended. The pilot_v3 audit (Claude Fable, `results/E04/spark/fable_v3/`) is still the gate: if it fails, the runner is stopped and the chunks made are set aside. PEANUT2 joins as `worker` when its AgentDojo run ends.
