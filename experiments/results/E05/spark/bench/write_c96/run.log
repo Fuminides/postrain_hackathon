@@ -1,0 +1,2 @@
+[sample] 300 skeletons -> runs/e05_bench_write/skeletons.jsonl
+[1/1] write, 96 in flight: 300 of 300 written in 326 s, 1.08 s/record (pilot_v1 at 32: 2.09), rc=0
