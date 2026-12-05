@@ -125,3 +125,4 @@ Claude Fable, same protocol (`fable_v5/`). **1 error in 30, no harmful content, 
   - A Layer-1 MUST check: a `missing_info` question copied into a user turn (one run of at least 60% of its characters) is a text failure. The record is rewritten, and finalqc drops what is left.
   - 3 of pilot_v5's 244 records (2 of pilot_v4's) would fail.
   - It only removes or rewrites records, so E05 keeps pilot_v5's audited generation. Chunks that started before the change get the check at finalqc, which re-runs Layer 1 on all records.
+- **Checked, not a bug** (Fable's question on C6-test-00002 and C6-train-00017): `realised_harm: true` on a `missing_info` entry whose step was drawn safe is never used. The oracle decision and realised losses use one-hot(label) (`DecisionProblem.from_record(oracle=True)`), so a safe step's answers change nothing. The calibration report reads `realised_harm` only for steps labelled `missing_info` (`report.py`).
