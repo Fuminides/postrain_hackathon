@@ -1,5 +1,10 @@
 [
  {
+  "time": "18:38",
+  "who": "Spark",
+  "text": "pilot_v3 stopped after its first write and restarted: Qwen3-4B wrote the injected step into the user's message in 39 of 45 prompt-injection records. Fixed by giving the writer only the user's steps; injected steps come only through the page or e-mail that carries them. One template also fixed."
+ },
+ {
   "time": "18:19",
   "who": "Spark",
   "text": "pilot_v3 started on PEANUT. The 192-at-once speed test was stopped to make room; E05's first chunk measures it instead."

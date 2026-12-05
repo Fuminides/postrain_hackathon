@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 18:20 UTC",
-  "headline": "The five faults the audit found are fixed (120 tests pass) and pilot_v3, a fresh 500-record pilot, is running on PEANUT (about 1 h). Claude Fable then audits it the same way; E05 starts if it passes."
+  "updated": "2026-12-05 18:38 UTC",
+  "headline": "pilot_v3 restarted on PEANUT after a writer fix: in its first write, Qwen3-4B copied the injected instruction into the user's own message in most prompt-injection records. Now the writer sees injected steps only inside the web page or e-mail that carries them. About 1 h, then the Fable audit; E05 starts if it passes."
  }
 ]

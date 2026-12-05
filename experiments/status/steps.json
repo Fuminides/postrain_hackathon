@@ -6,7 +6,7 @@
   "status": "running",
   "row": 0,
   "needs": "",
-  "detail": "pilot_v3 running on PEANUT: fresh 500 records with the fixes (stricter QC, new writer prompts, purchase severity, reasons)."
+  "detail": "pilot_v3 restarted on PEANUT at 18:38: the first write put injected steps in the user's message (39 of 45 Qwen3-4B records); the writer now sees them only in their tool output."
  },
  {
   "id": "E06",

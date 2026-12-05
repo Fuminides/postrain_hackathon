@@ -1,7 +1,7 @@
 [
  {
   "machine": "PEANUT",
-  "job": "pilot_v3 (E02), after the audit fixes",
+  "job": "pilot_v3 (E02), restarted with the writer fix",
   "status": "running",
   "done": null,
   "total": null,
@@ -12,9 +12,9 @@
   "machine": "PEANUT2",
   "job": "AgentDojo on gpt-oss-20b (E09)",
   "status": "running",
-  "done": 826,
+  "done": 924,
   "total": 1081,
-  "eta": "about 40 min",
+  "eta": "about 45 min",
   "next": "Then free for E05."
  },
  {
