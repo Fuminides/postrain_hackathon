@@ -17,7 +17,9 @@ get () {  # get <file> <size>: resumes from the local file's size, 256 MB per re
     have=$(stat -c %s "$1" 2>/dev/null || echo 0)
     [ "$have" -ge "$2" ] && break
     end=$((have + 268435456 - 1)); [ $end -ge $2 ] && end=$(($2 - 1))
-    curl -sfL --retry 5 --retry-delay 5 --speed-time 60 --speed-limit 1000000 -r $have-$end "$U/$1" >> "$1" || sleep 2
+    # no --retry: on a retry curl sends the whole range again, and appended to the file it duplicates the bytes
+    # already written (shard 1 failed its sha256 that way). The loop resumes from the file size instead.
+    curl -sfL --speed-time 60 --speed-limit 1000000 -r $have-$end "$U/$1" >> "$1" || sleep 2
   done
 }
 
