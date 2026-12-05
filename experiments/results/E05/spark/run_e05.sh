@@ -13,6 +13,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 ROLE=$1; REPO=$PWD; R=experiments/results/E05/spark; CFG=$R/e05_spark.yaml; OUT=runs/e05; HOST=$(hostname)
 PY=~/micromamba/envs/gpu-lab/bin/python
 export OMP_NUM_THREADS=4
+export HF_HUB_OFFLINE=1  # every model is in the local cache; PEANUT2's eduroam DNS fails at times
 case $ROLE in
   main) coord () { $PY -u $R/chunks.py "$@"; } ;;
   worker) coord () { ssh -o BatchMode=yes peanut "cd $REPO && $PY -u $R/chunks.py $*" < /dev/null; } ;;
