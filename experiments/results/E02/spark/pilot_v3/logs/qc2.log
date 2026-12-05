@@ -1,0 +1,13 @@
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 11163.72it/s]
+[layer2] 50/496
+[layer2] 100/496
+[layer2] 150/496
+[layer2] 200/496
+[layer2] 250/496
+[layer2] 300/496
+[layer2] 350/496
+[layer2] 400/496
+[layer2] 450/496
+[layer2] 496/496
+[qc2] 193 passed, 303 rejected
