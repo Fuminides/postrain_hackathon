@@ -90,3 +90,12 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
 - **Sample:** `sanity` passed; `sample` drew 70,695 skeletons (C0 4,407, C1 18,686, C2 15,457, C3 12,969, C4 7,500, C5 5,276, C6 6,400). `chunks.py split` made 45 chunks of 1,568-1,575. Chunk c00 is again set to 192 requests in flight for the in-run comparison.
 - **Estimate.** pilot_v3 took 5.8 s per sampled record on one Spark (write 574 s, qc2 918 s, two regeneration rounds 1,384 s, for 500). The yields alone call for ~47k records written, ~30 chunks: about 37 h on both Sparks, more if near-duplicate removal grows as feared. If that is too long for the schedule, the stop rule (`touch runs/e05/chunks/STOP`) ends with a smaller set, every chunk having the full category mix.
 - **Launched before the audit (19:31 UTC, PEANUT, `run_e05.sh main`)**, on the user's go-ahead of 5 Dec ("You can start 05 if we have spare compute"): PEANUT was idle once pilot_v3 ended. The pilot_v3 audit (Claude Fable, `results/E04/spark/fable_v3/`) is still the gate: if it fails, the runner is stopped and the chunks made are set aside. PEANUT2 joins as `worker` when its AgentDojo run ends.
+
+## Stopped, and sampled again after pilot_v4 (5 Dec)
+
+- **Stopped at 19:40** when the pilot_v3 audit failed (8 errors in 30); no chunk had made a record. That sample moved to `runs/e05_pre_v4`.
+- **pilot_v4 ran on the E05 machinery** (`run_e05.sh` with `E05_CFG`, two chunks, PEANUT main and PEANUT2 worker, 20:54-21:55 UTC): claiming, the copy of PEANUT2's chunk, the merge, the final stages and the commit all worked. Per 250-record chunk: write 335-486 s, qc2 ~470 s, two regeneration rounds 760-950 s.
+- **Config:** pilot_v4's (`regenerate_rounds: 2`, server memory 0.28 + 0.22 + 0.22 in run_e05.sh after PEANUT's hang at 20:37), with `category_yield` from pilot_v4 (dataset.jsonl over written): C0 0.833, C1 0.289, C2 0.400, C3 0.360, C4 0.280, C5 0.867, C6 0.475; 245 of 500 overall.
+- **Sample:** `sanity` passed; `sample` drew 72,967 skeletons (C0 4,322, C1 18,686, C2 16,500, C3 12,500, C4 10,715, C5 5,191, C6 5,053); `chunks.py split` made 46 chunks of 1,581-1,589; c00 at 192 in flight.
+- **Estimate:** the yields call for ~48.6k written, ~31 chunks, at ~6-7 s per sampled record on one Spark: about 40 h on both, more if near-duplicate removal grows. `touch runs/e05/chunks/STOP` ends with a smaller set, every chunk having the full category mix.
+- **Waits for the pilot_v4 audit** (Claude Fable, `results/E04/spark/fable_v4/`).
