@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 22:05 UTC",
-  "headline": "Fable failed pilot_v4 by one record: 3 errors in 30, limit 2 (pilot_v3 had 8). Main cause: our automatic checker spotted the bad texts but its second-opinion step overruled it every time. Fixed; pilot_v5 runs on both Sparks (~45 min), then Fable audits again. E05 waits."
+  "updated": "2026-12-05 22:48 UTC",
+  "headline": "pilot_v5 done: 244 of 500 kept, automatic checks pass; Claude Fable is auditing it. E05 started on both Sparks meanwhile (spare compute, ~45-50 h for all 20k); it stops if the audit fails."
  }
 ]

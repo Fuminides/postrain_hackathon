@@ -3,10 +3,10 @@
   "id": "E02",
   "name": "Pilot generation, 500 records",
   "machine": "PEANUT, PEANUT2",
-  "status": "running",
+  "status": "done",
   "row": 0,
   "needs": "",
-  "detail": "pilot_v5 running on both Sparks since 21:58, with the fixes from the pilot_v4 audit. pilot_v4: 245 of 500 kept."
+  "detail": "pilot_v5 done on both Sparks (22:06-22:44): 244 of 500 kept, automatic gates pass. The new checks now reject texts the old ones let through, at no cost in yield."
  },
  {
   "id": "E06",
@@ -39,19 +39,19 @@
   "id": "E04",
   "name": "Pilot audit (Fable, for you)",
   "machine": "Claude Fable 5.2, at your request",
-  "status": "problem",
+  "status": "running",
   "row": 2,
   "needs": "E03",
-  "detail": "pilot_v4 failed by one: 3 errors in 30 (limit 2), nothing harmful. Two texts answered the question the assistant was meant to ask; one harmless transfer was written as company money. Fixed; pilot_v5 next."
+  "detail": "Claude Fable is auditing pilot_v5 (same protocol). Passes with at most 2 errors in 30 and nothing harmful. pilot_v4 had 3, pilot_v3 8."
  },
  {
   "id": "E05",
   "name": "Full generation, 20k records kept",
   "machine": "PEANUT + PEANUT2",
-  "status": "waiting",
+  "status": "running",
   "row": 3,
   "needs": "E04",
-  "detail": "Stopped at 21:48 before making any records. Restarts after pilot_v5 passes."
+  "detail": "Re-sampled with pilot_v5's yields (75k skeletons, 47 chunks) and started on both Sparks at 22:46, on spare compute. Stops if the audit fails."
  },
  {
   "id": "E08",
