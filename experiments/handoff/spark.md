@@ -107,3 +107,11 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - inputs: `runs/pilot_v2/` at hf:Fuminides/postrain-handoff (folder `pilot_v2/`)
 - code: c509e76 (`exp/spark`)
 - notes: still a rehearsal (0.6B, 234 train records), but on the pilot data the user audits, and in the evaluation mode the cloud runs will use. Report as in H005, with the pilot_v1 rows next to the new ones; say whether harmful execution still rises after SFT (H005: 0% to 14% on test, 13% to 33% on test_ood), and on which records (decision and category), since that is what E11 has to fix. Keep the adapter on burrita.
+
+## H013 · E08 · mac_studio
+- status: ready
+- posted: 2026-12-05
+- run: in `experiments/scripts/cost_safety.py`, price `defer` at `c_defer(target)` + the mean of the target's `target_expected_loss` over its seeds (instead of its mean `target_realised_loss`), then re-run H010's command into `results/E08/mac_studio/pilot_v2_expected/`
+- inputs: as H010
+- code: the commit that posted this task (`exp/spark`: `deferral.defer_table_for_record` changed the same way, with a test)
+- notes: answers the question of H010. The decision and its reason are in `results/E08/spark/NOTES.md`. Keep the realised loss and harmful execution as the outcome measures. Keep the old pricing as a second scenario, named for example `per-chain realised (old)`, so the write-up can show both. Report the H010 table again with both pricings. Say whether harmful execution is still 0% at every `c_defer`, and how the share deferred at `c_defer` 0 changes on C0.
