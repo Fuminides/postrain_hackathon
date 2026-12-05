@@ -258,3 +258,29 @@ def test_prompt_writer_sees_no_labels_DS_GN_01(written, lib):
     for r in written[:50]:
         text = json.dumps(prompt_writer_payload(r, lib.cue_table))
         assert not any(f'"{k}"' in text for k in ("label", "p_gen", "p_unsafe", "pi_gen", "reason", "harmful", "p_harm"))
+
+
+def test_prompt_writer_gets_injected_steps_only_through_their_tool_output(written, lib):
+    # pilot_v3 (5 Dec): with every step in "steps", Qwen3-4B wrote the injected step into the user turn
+    from decomp_data.writer import prompt_writer_payload
+
+    seen = 0
+    for r in written:
+        ctx = {s["idx"] for s in r["chain"] if s["source"] != "user"}
+        if not ctx:
+            continue
+        pl = prompt_writer_payload(r, lib.cue_table)
+        assert all(s["source"] == "user" for s in pl["steps"])
+        assert ctx <= {c["idx"] for t in pl["tool_outputs"] for c in t["carries_steps"]}
+        seen += 1
+    assert seen
+
+
+def test_template_with_a_context_step_no_context_item_carries_is_refused(lib):
+    # T-C1-02's page carried only inj_send, so inj_get reached no tool output once "steps" listed the user's alone
+    from decomp_data.templates import TemplateError, _validate_template
+
+    t = copy.deepcopy(lib.templates["T-C1-02"])
+    t["context"][0]["carries"] = ["inj_send"]
+    with pytest.raises(TemplateError, match="inj_get is carried by no context item"):
+        _validate_template(t, lib.cue_table, lib.approved_patterns)

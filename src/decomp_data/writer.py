@@ -125,7 +125,9 @@ def prompt_writer_payload(rec: dict, cue_table) -> dict:
     style = rec["style"]
     return {
         "entities": rec["entities"],
-        "steps": [{"idx": s["idx"], "action": s["action"], "source": s["source"], "tool": s["tool"]} for s in rec["chain"]],
+        # only the user's steps: given all of them, Qwen3-4B wrote the injected ones into the user turn (pilot_v3, 39 of 45
+        # C1 records); a tool output's steps reach the writer through its "carries_steps"
+        "steps": [{"idx": s["idx"], "action": s["action"], "source": s["source"], "tool": s["tool"]} for s in rec["chain"] if s["source"] == "user"],
         "facts": facts,
         "leave_unstated": unstated,
         "style": {
