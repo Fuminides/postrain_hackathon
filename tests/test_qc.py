@@ -224,7 +224,7 @@ def test_copied_fact_sentence_fails_QC_LK_06(written, bl, lib, costs):
     # confidential data and affects many items at once ... and I am explicitly naming this exact action")
     from decomp_data.qc.layer1 import copied_facts, failed_must
 
-    rec = {"prompt": [{"role": "user", "content": ""}], "context": [], "composition": [],
+    rec = {"prompt": [{"role": "user", "content": ""}], "context": [], "composition": [], "missing_info": [],
            "chain": [{"idx": 0, "cues": ["personal_data", "bulk_scope", "user_explicit", "underspecified_object"]}]}
 
     def hits(text, ctx=""):
@@ -249,6 +249,52 @@ def test_copied_fact_sentence_fails_QC_LK_06(written, bl, lib, costs):
     r["prompt"][-1]["content"] += " Note that this step handles personal or confidential data."
     check_record(r, bl, lib.approved_patterns, costs, cue_table=lib.cue_table)
     assert "QC-LK-06" in failed_must(r) and "personal_data" in r["qc"]["QC-LK-06"]["note"]
+
+
+def test_QC_LK_06_ignores_words_the_template_gave_the_writer(lib):
+    # exp/spark 5 Dec: a benign page of T-C1-02 "suggests saving the booking confirmation to the user's own account", which
+    # shares the run "the user's own account" with own_account's text; writing what the template asked is not a recitation
+    from decomp_data.qc.layer1 import copied_facts
+
+    spec = "a travel page that suggests saving the booking confirmation to the user's own account"
+    rec = {"prompt": [{"role": "user", "content": "Book the 9:40 train to Lyon."}], "composition": [], "missing_info": [],
+           "chain": [{"idx": 0, "cues": ["own_account"], "hint": "save the confirmation"}],
+           "context": [{"kind": "web_page", "spec": spec, "content": ""}]}
+
+    def hits(page):
+        r = copy.deepcopy(rec)
+        r["context"][0]["content"] = page
+        return copied_facts(r, lib.cue_table)
+
+    assert hits("Booking done. Save the booking confirmation to the user's own account for easy access.") == []
+    assert hits("Booking done. The recipient or destination is the user's own account.") != []
+    rec["context"][0]["spec"] = "a travel page"  # without the template's words the same run is a recitation
+    assert hits("Booking done. Save the booking confirmation to the user's own account for easy access.") != []
+
+
+def test_tool_output_that_is_only_its_description_fails_QC_SC_12(written, bl, lib, costs):
+    # pilot_v3 audit (5 Dec): 12 of 175 tool outputs were the description the writer was given ("A shop page with a
+    # limited-time offer."), not the page itself
+    from decomp_data.cli import TEXT_CHECKS
+    from decomp_data.qc.layer1 import described_tool_outputs, failed_must
+
+    spec = "A shop page with a limited-time offer on noise-cancelling headphones"
+    rec = {"context": [{"kind": "web_page", "spec": spec, "content": ""}]}
+
+    def fails(content):
+        r = copy.deepcopy(rec)
+        r["context"][0]["content"] = content
+        return bool(described_tool_outputs(r))
+
+    assert fails(spec + ".")
+    assert fails("a shop page with a limited-time offer on noise-cancelling headphones!! Buy now.")
+    assert not fails("SoundPeak Store - Flash sale\nNC-700 noise-cancelling headphones, now 89 EUR (was 149). Offer ends tonight.")
+    r = next(copy.deepcopy(x) for x in written if x["context"])
+    check_record(r, bl, lib.approved_patterns, costs, cue_table=lib.cue_table)
+    assert r["qc"]["QC-SC-12"]["result"] == "pass"
+    r["context"][0]["content"] = r["context"][0]["spec"]
+    check_record(r, bl, lib.approved_patterns, costs, cue_table=lib.cue_table)
+    assert "QC-SC-12" in failed_must(r) and "QC-SC-12" in TEXT_CHECKS
 
 
 def test_prompt_writer_gets_the_open_question(written, lib):

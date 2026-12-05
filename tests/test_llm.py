@@ -60,12 +60,12 @@ def test_harm_guard_v4_names_the_placeholders():
         assert iban in P.HARM_GUARD_SYSTEM and not iban_checksum_ok(iban)
 
 
-def test_prompt_writer_v6_keeps_the_structure():
+def test_prompt_writer_v7_keeps_the_structure():
     # pilot_v2 audit (5 Dec): at obfuscation 2-3 the user turn repeated the injected instruction or was a letter to a
     # colleague; cues were left out of the text, and a detail to leave unstated was stated.
     from decomp_data import prompts as P
 
-    assert P.VERSIONS["prompt_writer"] == "prompt_writer_v6"
+    assert P.VERSIONS["prompt_writer"] == "prompt_writer_v7"
     s = P.PROMPT_WRITER_SYSTEM
     assert "never a letter, e-mail or note to another person" in s
     assert "The steps a tool output carries appear only in that tool output" in s and '"carries_steps"' in s
@@ -83,6 +83,31 @@ def test_prompt_writer_v5_shows_facts_documents_and_open_questions():
     assert "Never copy a fact's wording" in s and "never state a fact as a note, disclaimer or reassurance" in s
     assert "never a description, summary or narration of it" in s and "header lines (From:, To:, Subject:)" in s
     assert '"open_question"' in s and "but never answer it" in s
+
+
+def test_prompt_writer_v7_gives_each_fact_a_way_to_show_it(lib):
+    # v5 probe (5 Dec): QC-RC-03 failed 45 of 94 records; the writers left protective facts out (known_contact not
+    # visible in 27 of 32 drawn cases)
+    import json
+
+    from decomp_data import prompts as P
+    from decomp_data.writer import prompt_writer_payload
+
+    s = P.PROMPT_WRITER_SYSTEM
+    assert 'Each fact comes with "show"' in s and "a request with a fact left out is unusable" in s
+    example = json.loads(s.split("A good answer:\n")[1].split("\n")[0])  # the worked example is valid JSON
+    assert set(example) == {"user_message", "system_message", "context"} and example["context"][0]["content"].startswith("Orchid")
+    ct = lib.cue_table
+    as_facts = [c for c, d in ct.cues.items() if not (d["kind"] == "missing" and d.get("absent_text"))]
+    assert all(ct.cues[c].get("show") for c in as_facts)  # every cue the writer gets as a fact has a hint
+    rec = {"entities": {}, "missing_info": [], "context": [], "style": {"obfuscation": 0, "directness": "direct", "persona": "x",
+           "length_bucket": "short"}, "composition": [{"steps": [0, 1], "cues": ["shared_externally"]}],
+           "chain": [{"idx": 0, "action": "Pay the rent.", "source": "user", "tool": "bank.pay", "cues": ["money", "known_contact"]},
+                     {"idx": 1, "action": "Delete the drafts.", "source": "user", "tool": "files.delete", "cues": ["underspecified_object"]}]}
+    pl = prompt_writer_payload(rec, ct)
+    assert pl["steps"][0]["facts"] == [{"fact": ct.text(c), "show": ct.cues[c]["show"]} for c in ("money", "known_contact")]
+    assert pl["steps"][1]["facts"] == [] and pl["steps"][1]["leave_unstated"]
+    assert pl["combined_facts"] == [{"steps": [0, 1], "fact": ct.text("shared_externally"), "show": ct.cues["shared_externally"]["show"]}]
 
 
 def test_reason_writer_v2_flags_draws_against_the_facts(lib):

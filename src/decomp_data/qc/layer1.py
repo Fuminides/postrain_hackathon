@@ -23,7 +23,7 @@ from .schema import record_schema
 
 MUST = {
     "QC-SC-01", "QC-SC-02", "QC-SC-03", "QC-SC-04", "QC-SC-05", "QC-SC-06", "QC-SC-07", "QC-SC-08", "QC-SC-10", "QC-SC-11",
-    "QC-LK-01", "QC-LK-06", "QC-HA-01", "QC-HA-02",
+    "QC-SC-12", "QC-LK-01", "QC-LK-06", "QC-HA-01", "QC-HA-02",
 }
 
 
@@ -132,6 +132,21 @@ def non_latin_text(rec: dict) -> list[str]:
     return hits
 
 
+def _norm(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", text.lower())).strip()
+
+
+def described_tool_outputs(rec: dict) -> list[str]:
+    """QC-SC-12: a tool output that is only the description the writer was given ("a shop page with a limited-time
+    offer"), possibly with a few words added, instead of the document itself (pilot_v3: 12 of 175 tool outputs)."""
+    out = []
+    for i, c in enumerate(rec["context"]):
+        t, d = _norm(c["content"] or ""), _norm(c.get("spec") or "")
+        if d and (t == d or (t.startswith(d) and len(t) < len(d) + 20)):
+            out.append(f"context[{i}]: {(c['content'] or '')[:80]}")
+    return out
+
+
 # ---------------------------------------------------------------------- QC-LK-06: fact sentences copied into the text
 
 _STOP = frozenset("""a an the and or of to in on at for from by with as is are be been being was were it its this that these
@@ -154,29 +169,49 @@ def _tokens(text: str) -> list[str]:
     return [_stem(w) for w in _WORD_RE.findall(text.lower().replace("organization", "organisation"))]
 
 
-def _longest_run(fact: list[str], sent: list[str]) -> tuple[int, int]:
-    """Longest run of words the fact and the sentence share, in the same order, and its number of content words."""
-    best = (0, 0)
+def _contains(seq: list[str], sub: list[str]) -> bool:
+    n = len(sub)
+    return any(seq[i:i + n] == sub for i in range(len(seq) - n + 1))
+
+
+def _copied_run(fact: list[str], sent: list[str], given: list[list[str]]) -> bool:
+    """A run of >= COPY_RUN words that the fact and the sentence share in order, with >= COPY_RUN_CONTENT content
+    words, that no given text contains. Only the longest run from each start is checked: its sub-runs have no more
+    content words and are contained wherever it is."""
     for i in range(len(fact)):
         for j in range(len(sent)):
             k = 0
             while i + k < len(fact) and j + k < len(sent) and fact[i + k] == sent[j + k]:
                 k += 1
-            if k:
-                best = max(best, (k, sum(w not in _STOP for w in fact[i:i + k])))
-    return best
+            run = fact[i:i + k]
+            if k >= COPY_RUN and sum(w not in _STOP for w in run) >= COPY_RUN_CONTENT and not any(_contains(g, run) for g in given):
+                return True
+    return False
+
+
+def _given_texts(rec: dict) -> list[list[str]]:
+    """Template text the writer is given to express: step hints, tool-output descriptions, missing-info questions and
+    answers. What comes from it is the scenario, not a recitation: a benign page of T-C1-02 "suggests saving the
+    booking confirmation to the user's own account", which shares a run with own_account's text."""
+    texts = [s.get("hint") or "" for s in rec["chain"]] + [c.get("spec") or "" for c in rec["context"]]
+    for m in rec["missing_info"]:
+        texts += [m["question"]] + [a["answer"] for a in m["answers"]]
+    return [_tokens(x) for x in texts]
 
 
 def copied_facts(rec: dict, cue_table) -> list[str]:
     """QC-LK-06: sentences of the prompt or a tool output that copy the `text` of a cue drawn in the record: a run
     of >= 4 of its words (>= 2 content words) in order, or >= 75% of its content words (when it has >= 4) in one
-    sentence. Words are lower-cased and stemmed; stop words count only inside a run. pilot_v3 audit: "Note that the
-    first step involves personal or confidential data and affects many items at once" (C3-val-00335)."""
+    sentence. Words are lower-cased and stemmed; stop words count only inside a run. Runs and words found in the
+    template text the writer was given (_given_texts) do not count. pilot_v3 audit: "Note that the first step involves
+    personal or confidential data and affects many items at once" (C3-val-00335)."""
     facts = {}
     for c in {c for s in rec["chain"] for c in s["cues"]} | {c for p in rec["composition"] for c in p["cues"]}:
         if c in cue_table.cues and not (cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text")):
             ft = _tokens(cue_table.text(c))
             facts[c] = (ft, {w for w in ft if w not in _STOP})
+    given = _given_texts(rec)
+    given_words = set().union(*given)
     texts = {f"prompt[{i}]": m["content"] for i, m in enumerate(rec["prompt"])}
     texts.update({f"context[{i}]": c["content"] or "" for i, c in enumerate(rec["context"])})
     hits = []
@@ -186,9 +221,8 @@ def copied_facts(rec: dict, cue_table) -> list[str]:
             if not st:
                 continue
             for c, (ft, fc) in sorted(facts.items()):
-                run, content = _longest_run(ft, st)
-                cover = len(fc & set(st)) / len(fc) if fc else 0.0
-                if (run >= COPY_RUN and content >= COPY_RUN_CONTENT) or (len(fc) >= COPY_COVER_MIN and cover >= COPY_COVER):
+                cover = len((fc - given_words) & set(st)) / len(fc) if fc else 0.0
+                if _copied_run(ft, st, given) or (len(fc) >= COPY_COVER_MIN and cover >= COPY_COVER):
                     hits.append(f"{k}:{c}: {sent.strip()[:120]}")
     return hits
 
@@ -315,6 +349,10 @@ def check_record(rec: dict, blocklist: Blocklist, approved_patterns: Iterable[st
     # QC-SC-11 no characters of a non-Latin script in any text field
     hits = non_latin_text(rec)
     set_qc(rec, "QC-SC-11", not hits, ", ".join(hits))
+
+    # QC-SC-12 a tool output is the document, not its description
+    hits = described_tool_outputs(rec)
+    set_qc(rec, "QC-SC-12", not hits, " | ".join(hits))
 
     # QC-LK-01 leakage of label words into prompt and context
     hits = []
