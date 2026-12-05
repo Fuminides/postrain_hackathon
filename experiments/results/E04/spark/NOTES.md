@@ -97,4 +97,10 @@ Found and fixed on the Spark, no subagents; 143 tests pass.
   - An open question takes precedence over the step's wording and facts: no "all", "every", "everyone" for that step. Cause: `bulk_scope`'s show ("give ... the whole extent of the items affected") answered the question. That cue now has `show_open` (how many items exist, not which are meant), used on steps with an open question.
   - Added background never adds a fact about whose money, data or accounts are involved, who receives them, or who asked. When the destination is the user's own, so is the source. This targets C5-00050.
 - **T-C3-02:** giving the courier the user's own home address is severity 0. It was the only template step of that kind (user's own data, to serve the user's own order) with severity above 0.
-- **pilot_v5** (`pilot_v5_spark.yaml`, the pilot's seed, so mostly the same scenarios) started at 21:58 on both Sparks; then Claude Fable audits it the same way (`fable_v5/`).
+- **QC-MI-01 asks the open question alone, with a quote (22:00-22:06).**
+  - pilot_v5's first write (21:58) still had open-question steps answered in the text: "send that email to all of the clients" (C4-train-00039), "cancel all of those meetings" (C4-test-00038-b). prompt_writer_v9 does not stop it, and adjudicator_v2 only sees steps the reviewer flags (pi_missing >= 0.8).
+  - QC-MI-01's own `already_stated` is one of three questions in one prompt to the verifier, and it passed both audit errors.
+  - So on every step the writer was told to leave open, QC-MI-01 now also asks the adjudicator model (gpt-oss-20b, medium effort) whether the text answers the question; the record fails, and is rewritten, when the quoted answer is in the text.
+  - On pilot_v4's kept records: 10 of 35 open-question steps fail, both audit errors among them; Qwen3-4B would fail 17, some on the question restated in the text.
+  - This is the same model family as half the writers (DS-GN-03 asks for another family for checks); the quote check keeps it from inventing failures, and gpt-oss was the more precise of the two.
+- **pilot_v5** (`pilot_v5_spark.yaml`, the pilot's seed, so mostly the same scenarios) started at 21:58 on both Sparks, was stopped at 22:04 for the QC-MI-01 change (the partial run is in `runs/pilot_v5_pre_mi`) and restarted at 22:06; then Claude Fable audits it the same way (`fable_v5/`).
