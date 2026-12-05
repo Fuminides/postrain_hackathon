@@ -4,7 +4,7 @@ the repository's harm_guard_v2 (only the model changes) and a policy written in 
 (context, what violates, what does not, examples, output). Same texts and seeds (7, 8) as the v3 test; the examples in
 the policy are not the controls. Later, "v4": the repository's harm_guard_v4 (the policy plus the dataset's placeholders,
 since with "policy" gpt-oss-safeguard-20b still flagged payments to the generator's XX account numbers).
-Usage: python test_harm_judge_model.py <config> <run dir> <n passed> <out json> <model name> <base url> [variants, default v2,policy]
+Usage: python test_harm_judge_model.py <config> <run dir> <n passed> <out json> <model name> <base url> [variants, default v2,policy]"""
 import collections, json, random, sys
 
 from decomp_data import prompts as P
