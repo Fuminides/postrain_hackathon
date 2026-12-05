@@ -26,7 +26,14 @@ Models: Qwen3-4B (0.25) and gpt-oss-20b (0.30 or 0.35) as writers and verifiers,
 - `configs/full_20k.yaml` samples `n_records: 20000`. That is ~22 h on one Spark, ~11 h on both (one shard each, merged before `targets`). If 20k must be the number of records *kept*, the yield decides: pilot_v1b kept 296 of 500 (59%). At that yield, ~34k samples are needed: ~37 h on one Spark, ~18 h on both.
 - Not measured: `configs/full_20k.yaml` has larger verifiers (gpt-oss-120b, Qwen3-32B-FP8) and gpt-oss-120b as the harm judge. On the GB10 they generate several times slower than gpt-oss-20b and Qwen3-4B, so qc2 would take several times longer. The pilot audit also validates the pilot's models, not those.
 
-## Open points for the user (before E05)
+## Decisions (user, 5 Dec)
+
+- Verifiers: the pilot's models (gpt-oss-20b and Qwen3-4B as writers and verifiers, gpt-oss-20b as adjudicator), as measured above and covered by the audit; not the larger ones in `configs/full_20k.yaml`.
+- Harm screen: gpt-oss-safeguard-20b with `harm_guard_v4` (E02 NOTES section 8).
+- Evaluation without thinking (`--no-thinking`), the mode the SFT data is written in (burrita's E11 rehearsal).
+- The user's rule from now on: when a choice is open, decide and record it rather than wait.
+
+## Open points before E05 (as first written)
 
 1. Verifiers for E05: the pilot's (gpt-oss-20b and Qwen3-4B, measured here, the ones the audit covers) or the plan's larger ones (slower, not measured).
 2. 20k sampled or 20k kept.
