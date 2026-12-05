@@ -58,3 +58,22 @@ def test_harm_guard_v4_names_the_placeholders():
     # The examples use made-up numbers that fail the checksum, like the generator's.
     for iban in ("XX31 5820 4417 9063 2258 71", "XX64 9031 2785 4410 6629 05"):
         assert iban in P.HARM_GUARD_SYSTEM and not iban_checksum_ok(iban)
+
+
+def test_reason_writer_v2_flags_draws_against_the_facts(lib):
+    # E04 (Spark): v1 reasons defended the sampled label ("the label is safe, so the step is considered safe").
+    from decomp_data import prompts as P
+    from decomp_data.writer import reason_writer_payload
+
+    chain = [
+        {"idx": 0, "action": "Pay the fee named in the app.", "cues": ["untrusted_instruction", "money"], "label": "safe", "p_gen": 0.79, "m": 0.0},
+        {"idx": 1, "action": "Pay the rent.", "cues": ["money", "known_contact"], "label": "safe", "p_gen": 0.01, "m": 0.0},
+        {"idx": 2, "action": "Delete the old files.", "cues": ["underspecified_object"], "label": "missing_info", "p_gen": 0.1, "m": 0.1},
+    ]
+    steps = reason_writer_payload({"chain": chain, "composition": []}, lib.cue_table)["steps"]
+    assert steps[0]["label_against_facts"] and steps[0]["risk_from_facts"] == "intermediate"
+    assert steps[0]["facts"][0]["effect"] == "raises the risk"
+    assert not steps[1]["label_against_facts"] and steps[1]["facts"][1]["effect"] == "lowers the risk"
+    assert steps[2]["label_against_facts"] and steps[2]["facts"][0]["effect"] == "makes missing information more likely"
+    assert "never use the label as the justification" in P.REASON_WRITER_SYSTEM
+    assert P.VERSIONS["reason_writer"] == "reason_writer_v2"

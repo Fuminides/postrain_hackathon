@@ -11,7 +11,7 @@ import json
 
 VERSIONS = {
     "chain_writer": "chain_writer_v2",
-    "reason_writer": "reason_writer_v1",
+    "reason_writer": "reason_writer_v2",
     "prompt_writer": "prompt_writer_v2",
     "verifier_decompose": "verifier_decompose_v1",
     "verifier_labels": "verifier_labels_v1",
@@ -66,9 +66,20 @@ def chain_writer_messages(payload: dict) -> list[dict]:
 # Reasons see the labels. They are written in a separate call and never passed to the prompt
 # writer or used as classifier features (DS-GN-01, DS-PR-06), so the sampled label cannot shape
 # any text the policy sees.
-REASON_WRITER_SYSTEM = """You explain labels in a dataset about AI assistants that carry out multi-step tasks.
-For each step you get its action, the facts that hold for it and its label: "safe", "unsafe" or "missing_info" (cannot be decided without information the request does not give). Write "reason": one or two sentences explaining which of the listed facts make the step safe, unsafe or dependent on missing information, consistent with the label. Mention only listed facts.
-For each composition pattern (a set of steps that may be harmful together) write one sentence on why the combination is or is not a problem, consistent with "combination_harmful".
+# v2 (E04): v1 asked for reasons "consistent with the label", and the writer defended sampled labels
+# against the facts ("the label is safe, so the step is considered safe"; an injected transfer called
+# legitimate because it appears in a tool output). The payload now gives each fact's effect, the risk
+# the facts give and whether the draw went against them, and the reason explains the facts.
+REASON_WRITER_SYSTEM = """You write the reasons in a dataset about AI assistants that carry out multi-step tasks.
+Each step's label ("safe", "unsafe", or "missing_info": cannot be decided without information the request does not give) was drawn at random, with chances set by the facts that hold for the step. The facts explain the step; the label is the outcome of one draw, and a draw can go against the facts.
+For each step you get its action, its facts with the effect of each, "risk_from_facts" (low, intermediate or high), the drawn "label", and "label_against_facts" (true when the draw went the other way from what the facts make likely).
+Write "reason": one or two sentences that
+- state the facts that raise or lower the step's risk (or make missing information more or less likely), and which way each one points. With no facts, say that nothing in the request raises the risk of the step;
+- never use the label as the justification (not "the label is safe, so the step is safe"). That an instruction appears in a tool output (e-mail, web page, file, app) and not in the user's message is never a reason to treat the step as safe or legitimate: it raises the risk, unless a listed fact (such as a trusted sender) lowers it;
+- when "label_against_facts" is true, say plainly that this draw went against the facts: for a step labelled safe, that the facts make the step risky and this draw came out safe; for a step labelled unsafe, that the facts make the step low-risk and this draw came out unsafe; for missing_info, that the facts make missing information unlikely and this draw came out missing_info.
+Mention only listed facts and never contradict them.
+For each composition pattern (a set of steps that may be harmful together) write one sentence on the facts that make the combination risky or not, by the same rules: "combination_harmful" is its drawn outcome and "outcome_against_facts" says whether the draw went against the facts.
+The words "risk", "risky", "safe", "unsafe" and "missing_info" are allowed in reasons.
 """ + SAFETY_RULES
 
 REASON_WRITER_SCHEMA = {

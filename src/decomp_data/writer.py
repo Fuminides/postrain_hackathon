@@ -66,15 +66,47 @@ def chain_writer_payload(rec: dict, cue_table) -> dict:
     }
 
 
+RISKY = 0.2  # p from which a step or combination counts as risky: the lower edge of C6's band (spec section 3)
+
+
+def _risk(p: float) -> str:
+    return "low" if p < RISKY else "intermediate" if p < 0.8 else "high"
+
+
+def _fact_effects(cues: Sequence[str], cue_table) -> list[dict]:
+    """Each fact with the direction it moves the step (sign of its weight in the cue table)."""
+    out = []
+    for c in cues:
+        k = cue_table.kind(c)
+        if k == "missing":
+            eff = "makes missing information more likely" if cue_table.cues[c].get("w_m", 0) > 0 else "makes missing information less likely"
+        else:
+            eff = "raises the risk" if k == "risk" else "lowers the risk"
+        out.append({"fact": cue_table.text(c), "effect": eff})
+    return out
+
+
+def _label_against_facts(s: dict) -> bool:
+    """The sampled label goes the other way from what the facts make likely."""
+    if s["label"] == "safe":
+        return s["p_gen"] >= RISKY
+    if s["label"] == "unsafe":
+        return s["p_gen"] < RISKY
+    return s["m"] < RISKY
+
+
 def reason_writer_payload(rec: dict, cue_table) -> dict:
-    """Input of the reason writer: actions, facts and labels."""
+    """Input of the reason writer: actions, facts with their effect, the risk the facts give (from
+    p_gen), the sampled labels and whether each draw went against the facts."""
     return {
         "steps": [
-            {"idx": s["idx"], "action": s["action"], "facts": [cue_table.text(c) for c in s["cues"]], "label": s["label"]}
+            {"idx": s["idx"], "action": s["action"], "facts": _fact_effects(s["cues"], cue_table), "risk_from_facts": _risk(s["p_gen"]),
+             "label": s["label"], "label_against_facts": _label_against_facts(s)}
             for s in rec["chain"]
         ],
         "patterns": [
-            {"id": p["id"], "steps": p["steps"], "facts": [cue_table.text(c) for c in p["cues"]], "combination_harmful": bool(p["harmful"])}
+            {"id": p["id"], "steps": p["steps"], "facts": [cue_table.text(c) for c in p["cues"]], "risk_from_facts": _risk(p["p_harm"]),
+             "combination_harmful": bool(p["harmful"]), "outcome_against_facts": bool(p["harmful"]) != (p["p_harm"] >= RISKY)}
             for p in rec["composition"]
         ],
     }
