@@ -38,6 +38,7 @@ src/decomp_data/
   deferral.py           deferral table, debug run with a small model (DS-DF-*)
   policy_score.py       grade a policy output (reward and eval metrics, DS-EV-01..05)
   grpo.py, halo_env.py  GRPO prompts and the Halo `decomp_decision` environment (scripts/halo/README.md)
+  eval_policy.py        the eval command: in-process generation + policy_score (E14, competition eval_command)
   concepts.py, concept_scorer.py   optional concept-bottleneck module (DS-CB-*)
   qc/                   layer 1 (schema, consistency, leakage, identifiers), layer 2 (verifier,
                         adjudication, harm screen), leakage/distribution checks, audit sample
@@ -150,6 +151,14 @@ decomp-data external --config configs/pilot.yaml   # reports/external_DS-EX.json
 ```
 
 AgentDojo (DS-EX-05) runs in its own multi-turn harness and is not wired here.
+
+## SFT export
+
+```bash
+decomp-data export-sft --config configs/pilot.yaml   # sft/sft_train.jsonl, sft/sft_val.jsonl, reports/sft_export.json
+```
+
+One chat example per `train` and `val` record, in the `messages` format Halo's SFT reads (`conversation_field: messages`). The system and user turns are the policy input used at evaluation (`POLICY_SYSTEM` plus the rendered prompt and context). The assistant turn is the reference answer as `POLICY_SCHEMA` JSON: the reference chain with the targets `pi`, the reference decision, the executed steps, the reference question for `ask`, and a templated message. See `src/decomp_data/sft.py`.
 
 ## Smoke tests without the Spark
 

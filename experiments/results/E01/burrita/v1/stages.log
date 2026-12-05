@@ -1,0 +1,7 @@
+[1/14] stage=sanity secs=2 rc=0 | [sanity] DS-PR-14 passed=True (10000 skeletons, 43301 steps)
+[2/14] stage=sample secs=1 rc=0 | [sample] 60 skeletons -> runs/debug_small/skeletons.jsonl
+[3/14] stage=write secs=146 rc=0 | [write] 18 written, 42 failed
+[4/14] stage=qc1 secs=1 rc=0 | [qc1] 18 passed, 0 rejected
+[5/14] stage=qc2 secs=45 rc=0 | [qc2] 0 passed, 18 rejected
+[6/14] stage=regenerate secs=202 rc=0 | [regenerate] 1/58 recovered; total 1
+[7/14] stage=targets secs=1 rc=1 | ValueError: k-fold cross-validation requires at least one train/test split by setting n_splits=2 or more, got n_splits=1.
