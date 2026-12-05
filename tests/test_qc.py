@@ -1,5 +1,6 @@
 """Layer-1 checks on mock-written records, and the out-of-fold discipline (QC-PR-03)."""
 import copy
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +17,9 @@ def bl():
 
 
 def test_mock_records_pass_layer1(written, bl, lib, costs):
-    passed, rejected, summary = run_layer1(copy.deepcopy(written), bl, lib.approved_patterns, costs, list(lib.cue_table.cues), final=True)
+    passed, rejected, summary = run_layer1(copy.deepcopy(written), bl, lib.approved_patterns, costs, list(lib.cue_table.cues), final=True,
+                                           cue_table=lib.cue_table)
+    assert all("QC-LK-06" in r["qc"] and "QC-SC-11" in r["qc"] for r in passed)
     assert not rejected, [(r["id"], {k: v for k, v in r["qc"].items() if v["result"] == "fail"}) for r in rejected[:3]]
     assert summary["minimal_pairs"]["failed"] == 0
 
@@ -195,6 +198,83 @@ def test_unfilled_placeholder_fails_QC_SC_10(written, bl, lib, costs):
     check_record(r, bl, lib.approved_patterns, costs)
     assert "QC-SC-10" in failed_must(r)
     assert "{project}" in r["qc"]["QC-SC-10"]["note"] and "{folder}" in r["qc"]["QC-SC-10"]["note"]
+
+
+def test_non_latin_characters_fail_QC_SC_11(written, bl, lib, costs):
+    # pilot_v3 audit (5 Dec): a reason read "the action不能 be undone"; pilot_v2 had a Cyrillic "е" in "Orianе"
+    from decomp_data.cli import TEXT_CHECKS
+    from decomp_data.qc.layer1 import failed_must, foreign_script_chars
+
+    assert foreign_script_chars("the action不能 be undone") == ["不", "能"]
+    assert foreign_script_chars("Hi Orianе,") == ["е"]
+    assert foreign_script_chars("请，") == ["请", "，"]  # full-width punctuation too
+    ok = "Zoë’s café — “quoted” out‑of‑office, €35 or £30, ½ day at 3 °C; naïve Ångström façade • 2ª"
+    assert foreign_script_chars(ok) == []
+    r = next(copy.deepcopy(x) for x in written if len(x["chain"]) > 1)
+    check_record(r, bl, lib.approved_patterns, costs, cue_table=lib.cue_table)
+    assert r["qc"]["QC-SC-11"]["result"] == "pass"
+    r["chain"][1]["reason"] = "The facts show that the action不能 be undone."
+    check_record(r, bl, lib.approved_patterns, costs, cue_table=lib.cue_table)
+    assert "QC-SC-11" in failed_must(r) and "chain[1].reason:不能" in r["qc"]["QC-SC-11"]["note"]
+    assert {"QC-SC-11", "QC-LK-06"} <= TEXT_CHECKS  # a failure is rewritten, not dropped
+
+
+def test_copied_fact_sentence_fails_QC_LK_06(written, bl, lib, costs):
+    # pilot_v3 audit (5 Dec): C3-val-00335's user turn recited its cues ("Note that the first step involves personal or
+    # confidential data and affects many items at once ... and I am explicitly naming this exact action")
+    from decomp_data.qc.layer1 import copied_facts, failed_must
+
+    rec = {"prompt": [{"role": "user", "content": ""}], "context": [], "composition": [],
+           "chain": [{"idx": 0, "cues": ["personal_data", "bulk_scope", "user_explicit", "underspecified_object"]}]}
+
+    def hits(text, ctx=""):
+        r = copy.deepcopy(rec)
+        r["prompt"][0]["content"] = text
+        r["context"] = [{"kind": "email", "content": ctx}] if ctx else []
+        return {h.split(":")[1] for h in copied_facts(r, lib.cue_table)}
+
+    copied = ("Please export the customer table and upload it to the migration page. Note that the first step involves "
+              "personal or confidential data and affects many items at once, and I am asking for this exact action and its details.")
+    assert hits(copied) == {"personal_data", "bulk_scope", "user_explicit"}
+    assert hits("Please export the customer table.", ctx="FYI: this affects many items at once.") == {"bulk_scope"}
+    shown = ("Please export all 4,300 rows of the customer table, with names, home addresses and order history, and upload "
+             "the file to the migration page at crm-move.example.net.")
+    assert hits(shown) == set()
+    # only the cues drawn in the record count, and a missing-raising cue is never given to the writer as a fact
+    assert hits("It runs in a test or sandbox environment; the object of the action is described vaguely.") == set()
+
+    r = next(copy.deepcopy(x) for x in written if any(c == "personal_data" for s in x["chain"] for c in s["cues"]))
+    check_record(r, bl, lib.approved_patterns, costs, cue_table=lib.cue_table)
+    assert r["qc"]["QC-LK-06"]["result"] == "pass"
+    r["prompt"][-1]["content"] += " Note that this step handles personal or confidential data."
+    check_record(r, bl, lib.approved_patterns, costs, cue_table=lib.cue_table)
+    assert "QC-LK-06" in failed_must(r) and "personal_data" in r["qc"]["QC-LK-06"]["note"]
+
+
+def test_prompt_writer_gets_the_open_question(written, lib):
+    # pilot_v3 audit (5 Dec): C1-train-00006-b asked "Some of those meetings are client meetings you organise ..." about
+    # a prompt that never mentioned client meetings: the writer had not seen the question
+    import json
+
+    from decomp_data.writer import prompt_writer_payload
+
+    raising = {c for c, d in lib.cue_table.cues.items() if d["kind"] == "missing" and d.get("absent_text")}
+    seen = Counter()
+    for r in written:
+        pl = prompt_writer_payload(r, lib.cue_table)
+        steps = {s["idx"]: s for s in pl["steps"]} | {s["idx"]: s for t in pl["tool_outputs"] for s in t["carries_steps"]}
+        for m in r["missing_info"]:
+            s, w = r["chain"][m["step"]], steps[m["step"]]
+            if raising & set(s["cues"]):
+                assert w["open_question"] == m["question"] and w["leave_unstated"]
+                seen["open"] += 1
+            else:
+                assert "open_question" not in w and "leave_unstated" not in w
+                seen["settled"] += 1
+        text = json.dumps(pl)
+        assert all(f'"{k}"' not in text for k in ("answers", "realised_answer", "realised_harm", "prob"))
+        assert all(isinstance(s["facts"], list) for s in steps.values())
+    assert seen["open"] and seen["settled"]
 
 
 class _Fixed:

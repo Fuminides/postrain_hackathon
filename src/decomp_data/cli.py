@@ -163,7 +163,8 @@ def st_qc1(run: Run, records=None, out_name: str = "qc1.jsonl"):
 
     recs = records if records is not None else read_jsonl(run.f("written.jsonl"))
     bl = Blocklist(run.cfg["paths"]["blocklist"])
-    passed, rejected, summary = run_layer1(recs, bl, run.lib.approved_patterns, run.costs, list(run.lib.cue_table.cues), final=False)
+    passed, rejected, summary = run_layer1(recs, bl, run.lib.approved_patterns, run.costs, list(run.lib.cue_table.cues), final=False,
+                                           cue_table=run.lib.cue_table)
     write_jsonl(run.f(out_name), passed)
     append_jsonl(run.f("rejected.jsonl"), [dict(r, rejected_at="qc1") for r in rejected])
     run.report("qc1", summary)
@@ -237,8 +238,9 @@ def st_qc2(run: Run, records=None, out_name: str = "qc2.jsonl"):
     return passed
 
 
+# QC-SC-11 and QC-LK-06 since the pilot_v3 audit: non-Latin characters and cue sentences copied into the text
 TEXT_CHECKS = {"write", "QC-LK-01", "QC-HA-01", "QC-HA-02", "QC-RC-01", "QC-RC-02", "QC-RC-03", "QC-MI-01", "QC-SC-01",
-               "QC-SC-10", "layer2_error"}
+               "QC-SC-10", "QC-SC-11", "QC-LK-06", "layer2_error"}
 
 
 def st_regenerate(run: Run):
@@ -297,7 +299,8 @@ def st_finalqc(run: Run):
 
     recs = read_jsonl(run.f("targets.jsonl"))
     bl = Blocklist(run.cfg["paths"]["blocklist"])
-    passed, rejected, summary = run_layer1(recs, bl, run.lib.approved_patterns, run.costs, list(run.lib.cue_table.cues), final=True)
+    passed, rejected, summary = run_layer1(recs, bl, run.lib.approved_patterns, run.costs, list(run.lib.cue_table.cues), final=True,
+                                           cue_table=run.lib.cue_table)
     emb = run.embedder()
     drop = set(near_duplicates(passed, emb))
     dups = [r for r in passed if r["id"] in drop]
