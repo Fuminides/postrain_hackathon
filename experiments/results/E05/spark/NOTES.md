@@ -100,3 +100,10 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
 - **Estimate:** the yields call for ~48.6k written, ~31 chunks, at ~6-7 s per sampled record on one Spark: about 40 h on both, more if near-duplicate removal grows. `touch runs/e05/chunks/STOP` ends with a smaller set, every chunk having the full category mix.
 - **Started at 21:43 on both Sparks** (main on PEANUT, worker on PEANUT2) while Claude Fable audits pilot_v4 (`results/E04/spark/fable_v4/`), on the user's rule that E05 may use spare compute; it is stopped if the audit fails.
 - **Stopped at 21:48** when the pilot_v4 audit failed (3 errors in 30, E04 NOTES), before either machine had claimed a chunk (the servers were still starting). The sample is resampled after pilot_v5 (T-C3-02 changed, and its yields replace pilot_v4's).
+
+## Sampled again after pilot_v5, started during its audit (5 Dec)
+
+- **Config:** pilot_v5's: adjudicator_v2 at medium effort (`gpt_oss_20b_adj`), prompt_writer_v9, QC-MI-01's quoted open-question check, T-C3-02 address at severity 0. `category_yield` comes from pilot_v5 (dataset.jsonl over written): C0 0.933, C1 0.244, C2 0.455, C3 0.307, C4 0.440, C5 0.773, C6 0.325. Overall 244 of 500, against 245 for pilot_v4.
+- **Sample:** pilot_v4's sample moved to `runs/e05_pre_v5`. `sanity` passed. `sample` drew 75,181 skeletons: C0 3,859, C1 22,132, C2 14,506, C3 14,658, C4 6,819, C5 5,822, C6 7,385. 47 chunks of 1,596-1,604; c00 at 192 in flight.
+- **Estimate:** pilot_v5 took ~5 min to write and ~9-10 min for qc2 per 250 sampled records, plus 15-18 min for two rounds of regeneration, on one Spark. That is ~30 min per 250, or ~3 h per 1,600-record chunk. With two Sparks, ~32 chunks to cover the plan take ~45-50 h. `touch runs/e05/chunks/STOP` ends earlier with a smaller set.
+- **Started on both Sparks while Claude Fable audits pilot_v5** (`results/E04/spark/fable_v5/`), under the user's rule that E05 may use spare compute; it is stopped if the audit fails.
