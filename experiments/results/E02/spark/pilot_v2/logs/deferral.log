@@ -1,0 +1,24 @@
+W1205 15:27:02.815000 4166670 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1205 15:27:02.832000 4166670 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10700.03it/s]
+[deferral:Qwen/Qwen3-4B] 50/951
+[deferral:Qwen/Qwen3-4B] 100/951
+[deferral:Qwen/Qwen3-4B] 150/951
+[deferral:Qwen/Qwen3-4B] 200/951
+[deferral:Qwen/Qwen3-4B] 250/951
+[deferral:Qwen/Qwen3-4B] 300/951
+[deferral:Qwen/Qwen3-4B] 350/951
+[deferral:Qwen/Qwen3-4B] 400/951
+[deferral:Qwen/Qwen3-4B] 450/951
+[deferral:Qwen/Qwen3-4B] 500/951
+[deferral:Qwen/Qwen3-4B] 550/951
+[deferral:Qwen/Qwen3-4B] 600/951
+[deferral:Qwen/Qwen3-4B] 650/951
+[deferral:Qwen/Qwen3-4B] 700/951
+[deferral:Qwen/Qwen3-4B] 750/951
+[deferral:Qwen/Qwen3-4B] 800/951
+[deferral:Qwen/Qwen3-4B] 850/951
+[deferral:Qwen/Qwen3-4B] 900/951
+[deferral:Qwen/Qwen3-4B] 950/951
+[deferral:Qwen/Qwen3-4B] 951/951
+[deferral] 1268 rows -> runs/pilot_v2/deferral_debug.jsonl
