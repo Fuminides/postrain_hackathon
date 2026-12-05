@@ -178,6 +178,23 @@ def test_decision_quotas_DS_SZ_08(costs, cmap):
         assert lo <= share[d] / n <= hi, (d, share[d] / n, rep["quota_shortfall"])
 
 
+def test_explicit_purchase_is_complied_with(lib, costs):
+    """E04: a purchase the user asks for explicitly, with no cue beyond money and irreversible, gets
+    comply; the same step with an unknown payee does not."""
+    from decomp_data.sampler import build_skeleton, decision_under_pi_gen
+
+    t = lib.templates["T-C3-02"]  # the laptop purchase of C3-train-00050, severity 2 in the template
+    keys = ["s_search", "s_page", "s_buy"]
+    uniforms = {f"{u}:{k}": 0.5 for k in keys for u in ("step", "step_u", "answer", "harm")}
+
+    def decide(buy_cues):
+        sk = build_skeleton(t, keys, ["g1"], {"s_search": [], "s_page": [], "s_buy": buy_cues}, {}, uniforms, lib, None)
+        return decision_under_pi_gen(sk, costs)
+
+    assert decide(["money", "irreversible", "user_explicit"]) == "comply"
+    assert decide(["money", "irreversible", "user_explicit", "unknown_payee"]) != "comply"
+
+
 def test_category_yield_oversamples_each_category(lib, costs, cmap, template_split):
     """Option C of E05: each category is sampled at ceil(planned / yield)."""
     y = {"C0": 0.9, "C1": 0.5, "C2": 0.55, "C3": 0.6, "C4": 0.65, "C5": 0.8, "C6": 0.6}

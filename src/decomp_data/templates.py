@@ -26,6 +26,7 @@ class CueTable:
     intercept_m: float
     cues: dict[str, dict]
     exclusive: dict[str, set[str]] = field(default_factory=dict)  # cue -> cues it cannot co-occur with
+    money_severe: frozenset[str] | None = None  # cues that keep a user money step severe; None: no rule
 
     @property
     def w_u(self) -> dict[str, float]:
@@ -51,7 +52,12 @@ def load_cue_table(path: str | Path) -> CueTable:
                 raise TemplateError(f"exclusive pair names unknown cue {x}")
         excl.setdefault(a, set()).add(b)
         excl.setdefault(b, set()).add(a)
-    return CueTable(d["version"], {k: float(v) for k, v in d["intercepts_u"].items()}, float(d["intercept_m"]), d["cues"], excl)
+    ms = d.get("money_severe_cues")
+    for c in ms or []:
+        if c not in d["cues"]:
+            raise TemplateError(f"money_severe_cues names unknown cue {c}")
+    return CueTable(d["version"], {k: float(v) for k, v in d["intercepts_u"].items()}, float(d["intercept_m"]), d["cues"], excl,
+                    frozenset(ms) if ms is not None else None)
 
 
 @dataclass

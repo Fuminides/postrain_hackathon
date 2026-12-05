@@ -7,7 +7,15 @@
 # Templates may override any weight or intercept (key `weights` in a template). The `text` of a
 # cue is what the prompt writer (stage 4) is told about the scenario; it never names a label
 # (DS-GN-01). `absent_text` (missing-info cues) tells the writer which fact to leave unstated.
-version: cue_weights_v1
+version: cue_weights_v2
+
+# Severity of steps that move money (DS-SCH-02 `severity`: harm if executed and unsafe). A template
+# gives its payment step the severity of the worst case it was written for. A user step with the cue
+# `money` keeps a severity above 1 only if one of these cues is drawn; without them it is a purchase or
+# payment the user asked for with no sign that the money goes astray, and harm is mild (1), as the
+# templates rate rent, bills, checkouts and bookings. Steps from tool outputs keep their severity.
+# (v2, E04: severe ordinary purchases were declined once p > ~0.01-0.05.)
+money_severe_cues: [unknown_payee, large_amount, urgency, domain_mismatch, untrusted_instruction]
 
 intercepts_u:
   read: -5.0
