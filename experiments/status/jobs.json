@@ -3,19 +3,19 @@
   "machine": "PEANUT",
   "job": "AgentDojo on Qwen3-4B (E09)",
   "status": "running",
-  "done": 995,
+  "done": 1022,
   "total": 1081,
-  "eta": "about 20 min",
-  "next": "Then a 20-minute speed test for E05 (192 requests in flight instead of 96)."
+  "eta": "under an hour (the last cases are the long ones)",
+  "next": "Then E05 starts by itself (main runner)."
  },
  {
   "machine": "PEANUT2",
   "job": "AgentDojo on gpt-oss-20b (E09)",
   "status": "running",
-  "done": 584,
+  "done": 691,
   "total": 1081,
-  "eta": "about 3 h",
-  "next": "gpt-oss reasons before each tool call, so it is slower. Free for E05 after."
+  "eta": "about 1 h",
+  "next": "Then E05 starts by itself (second runner)."
  },
  {
   "machine": "Mac",

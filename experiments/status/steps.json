@@ -48,10 +48,10 @@
   "id": "E05",
   "name": "Full generation, 20k records kept",
   "machine": "PEANUT + PEANUT2",
-  "status": "ready",
+  "status": "waiting",
   "row": 3,
   "needs": "E04",
-  "detail": "49,483 drafts in 32 chunks. Stops once every category has its share. About 18 to 23 h."
+  "detail": "Starts by itself on each Spark when its AgentDojo test ends, before your audit (your go-ahead). 49,483 drafts in 32 chunks; stops once every category has its share. About 20 h. The first chunk runs 192 requests at once, the rest 96, to pick the faster."
  },
  {
   "id": "E08",

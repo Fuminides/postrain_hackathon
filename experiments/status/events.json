@@ -1,5 +1,15 @@
 [
  {
+  "time": "17:39",
+  "who": "Spark",
+  "text": "E05 queued on both Sparks behind AgentDojo. The separate speed test was dropped: the first chunk measures it instead."
+ },
+ {
+  "time": "17:38",
+  "who": "you",
+  "text": "Go-ahead to start E05 before the audit, on free compute."
+ },
+ {
   "time": "17:15",
   "who": "Spark",
   "text": "Deferral is now priced by the target's expected loss (E08). The Mac redraws the curve (H013)."
