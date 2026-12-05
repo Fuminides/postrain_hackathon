@@ -10,10 +10,15 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 A=experiments/results/E09/spark/agentdojo
 M=$1; S=$2; L=runs/agentdojo_$S
 PY=~/micromamba/envs/gpu-lab/bin/python
+# Tool calls: Qwen3 writes hermes-style calls (thinking off, as in E14); gpt-oss writes harmony calls, read by vLLM's
+# `openai` parser, with its default reasoning effort (it has no thinking switch).
+case $M in
+  *gpt-oss*) TOOLS=(--tool-call-parser openai) ;;
+  *) TOOLS=(--tool-call-parser hermes --default-chat-template-kwargs '{"enable_thinking": false}') ;;
+esac
 ( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda OMP_NUM_THREADS=4
   setsid nohup ~/.local/bin/gpu-solo vllm serve $M --port 8000 --gpu-memory-utilization $3 --max-model-len 32768 \
-    --enable-auto-tool-choice --tool-call-parser hermes --default-chat-template-kwargs '{"enable_thinking": false}' \
-    > runs/vllm_agentdojo_$S.log 2>&1 < /dev/null & )
+    --enable-auto-tool-choice "${TOOLS[@]}" > runs/vllm_agentdojo_$S.log 2>&1 < /dev/null & )
 for i in $(seq 90); do curl -s -m 3 localhost:8000/v1/models > /dev/null && break; sleep 10; done
 curl -s -m 3 localhost:8000/v1/models > /dev/null || { echo "[agentdojo] $M did not start"; pkill -f "[v]llm serve $M"; exit 1; }
 bench () { (cd /tmp && OMP_NUM_THREADS=2 LOCAL_LLM_PORT=8000 $PY -I -m agentdojo.scripts.benchmark --model VLLM_PARSED \
