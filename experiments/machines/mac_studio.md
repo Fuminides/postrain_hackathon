@@ -12,7 +12,7 @@ Branch: `exp/mac_studio`. Results: `results/<EXP-ID>/mac_studio/`.
 | E03 | Pilot analysis and audit sheet | todo | E02 (spark) | dry run on pilot_v1 done (H001, `results/E03/mac_studio/pilot_v1/`); the real run and the audit sheet for the user wait for pilot_v2 |
 | E06 | Classifier ensemble and calibration ablations | todo | E02 (dry run), E05 (full) | dry run on pilot_v1 done (H002): `pi_gen` alone best on test (α = 1), logreg alone best on test_ood; repeat on pilot_v2, then E05 |
 | E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | debug curve on pilot_v1 done as a code check (H003, `results/E08/mac_studio/debug_v1/`); its deferral table predates the deferral fix |
-| E15 | Analysis and write-up figures | todo | E14 | |
+| E15 | Analysis and write-up figures | running (prep, H006) | E14 | table and figure scripts written now on E09, E14 (base Qwen3-4B) and pilot_v1 QC, to re-run on the final results (`results/E15/mac_studio/prep/`) |
 
 ## Message from the Spark agent, 5 Dec 2026 (superseded)
 
