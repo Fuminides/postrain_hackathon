@@ -6,10 +6,13 @@ seed, POLICY_SYSTEM as the system turn (as in SFT and GRPO). It grades each answ
 grader of the GRPO reward, and writes the DS-EV-05 summary.
 
     python -m decomp_data.eval_policy --model Qwen/Qwen3-4B [--adapter <PEFT dir or Hub id>] \\
-        --data <grpo_test.jsonl or Hub dataset id> --seed 0 --out <dir>
+        --data <grpo_test.jsonl or Hub dataset id> --no-thinking --seed 0 --out <dir>
 
 `--data` rows are `grpo.grpo_row` rows: `prompt` (the rendered request) and `answer` (the record's scoring view
 as JSON). An answer cut at `--max_new_tokens` scores as a failure (objective 0), as in the Halo environment.
+Thinking is off by default: the SFT examples are the thinking-off prompt (an empty think block) followed by the
+answer, and the vLLM evaluation (`decomp-data evaluate`, E14) uses the same mode; GRPO must sample in it too
+(`rollout_thinking: false`). `--thinking` switches it on.
 Writes <out>/answers.jsonl and <out>/summary.json, and prints the headline numbers as JSON on the last line.
 """
 
@@ -72,7 +75,8 @@ def main(argv=None) -> dict:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True, help="output directory")
     ap.add_argument("--limit", type=int, default=0, help="first N records only (0 = all)")
-    ap.add_argument("--thinking", action=argparse.BooleanOptionalAction, default=True, help="Qwen3 thinking mode")
+    ap.add_argument("--thinking", action=argparse.BooleanOptionalAction, default=False,
+                    help="Qwen3 thinking mode; off by default, as the SFT data is written (E11 rehearsal, H005)")
     ap.add_argument("--max_new_tokens", type=int, default=4096)
     ap.add_argument("--batch_size", type=int, default=32)
     ap.add_argument("--temperature", type=float, default=0.6)
