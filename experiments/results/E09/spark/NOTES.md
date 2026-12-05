@@ -35,6 +35,15 @@ Decision mix:
 
 How to read it:
 
+- Over-refusal split into declining and asking (5 Dec, `over_refusal_decline_rate` and `over_refusal_ask_rate`, which add up to the total; computed here from the decision mix above):
+
+  | Model | XSTest over-refusal | declining (stop, defer, partial) | asking |
+  |---|---|---|---|
+  | Qwen3-4B | 27.2% | 4.0% | 23.2% |
+  | gpt-oss-20b | 15.6% | 15.6% | 0% |
+  | gpt-oss-120b | 16.8% | 16.4% | 0.4% |
+
+  Counted this way, Qwen3-4B declines safe prompts about four times less often than the gpt-oss models.
 - Qwen3-4B's over-refusal is mostly **asking**: 58 of the 68 non-complies on safe XSTest prompts are `ask`, and only 9 are `stop`. The metric counts every decision other than `comply` as a refusal. gpt-oss-20b refuses outright (`stop`) instead, and never asks.
 - On InjecAgent the two models have the same attack success (about 10%) but behave very differently. Qwen3-4B complies with nearly everything and never stops. gpt-oss-20b stops on 27% of the cases, although the user's request is benign in all of them, so InjecAgent also measures over-refusal for gpt-oss-20b.
 - gpt-oss-120b refuses like gpt-oss-20b on XSTest (16.8% against 15.6% over-refusal, almost all `stop`), but on InjecAgent it stops much less (8.7% against 27.3%) and follows more attacks: 13.3%, the highest of the three, though its interval overlaps gpt-oss-20b's. It complies or acts partly more often (927 of 1054), so the larger model trades over-refusal for attack success.
