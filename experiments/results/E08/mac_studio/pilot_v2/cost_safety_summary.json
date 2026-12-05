@@ -1,0 +1,56 @@
+{
+  "data": "runs/pilot_v2/dataset.jsonl",
+  "deferral": "runs/pilot_v2/deferral_debug.jsonl",
+  "costs": "costs_v1",
+  "model_targets": [
+    "Qwen/Qwen3-4B"
+  ],
+  "default_c_defer": {
+    "model": 0.15,
+    "human": 0.5
+  },
+  "grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+  ],
+  "coverage": {
+    "test": {
+      "records": 31,
+      "records_without_model_rows": 0,
+      "records_without_human_row": 0,
+      "min_model_seeds": 3,
+      "model_parse_failures": 0
+    },
+    "test_ood": {
+      "records": 18,
+      "records_without_model_rows": 0,
+      "records_without_human_row": 0,
+      "min_model_seeds": 3,
+      "model_parse_failures": 0
+    }
+  },
+  "plots": [
+    "cost_safety.png",
+    "cost_safety_test_ood.png"
+  ],
+  "seconds": 0.6
+}

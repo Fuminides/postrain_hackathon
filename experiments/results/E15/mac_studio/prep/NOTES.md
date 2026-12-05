@@ -75,3 +75,25 @@ The policies are listed in `models.yaml`, with the files each one's numbers come
 ## Noticed on the way (for the Spark, outside my folders)
 
 - `results/E02/spark/pilot/reports/qc1.json` counts 126 records, not the 496 + 4 of the first qc1 pass. It looks like the regeneration's qc1 pass overwrote the first report (`qc2` keeps both, as `qc2.json` and `qc2_regenerated.json`). The QC table takes stage counts from `run.log` instead, so it is not affected.
+
+## Pilot QC table on pilot_v2, next to pilot_v1 (hand-off task H011, 5 Dec)
+
+- **One pilot per table.** `e15_pilot_qc.py` ran unchanged on pilot_v2:
+  ```bash
+  e15_pilot_qc.py --results experiments/results/E02/spark/pilot_v2 --run runs/pilot_v2 --out .../prep/pilot_v2
+  ```
+  Outputs: `pilot_v2/pilot_qc.md` and its two CSVs. The per-category counts again add up to `QC_REPORT.md`'s count for every check.
+- **Both pilots in one table.** `pilot_qc_compare.py` (this folder) reads the same files for each pilot and writes `pilot_v2/pilot_qc_compare.{md,csv}`. pilot_v2 is the first column and pilot_v1 the second; the command is in the script's docstring. It ran in under 1 s, with code `exp/spark` merged at c509e76.
+  - I wrote it as a separate script in this folder because `experiments/scripts/` is outside the folders the hand-off lets me edit. It imports the parsers of `e15_pilot_qc.py`, so the two read the logs the same way.
+- **pilot_v2's early stages are pilot_v1's.**
+  - pilot_v2 was re-run from pilot_v1's qc1 output; its `run.log` starts at qc2 ("seeded, 5 write/qc1 rejections").
+  - So the table marks sanity, sampling, writing and qc1 as shared, and gives pilot_v2's qc2 the same input: pilot_v1's 496 qc1 passes.
+  - The yield of both is taken over the same 500 skeletons.
+- **What changed** (all in the table):
+  - Yield 63.4% against 61.4% (317 and 307 records).
+  - The model harm screen fell from 128 rejections to 2, and step recovery (QC-RC-01) rose from 114 to 198.
+  - Regeneration recovers 53 of 126 entries (38).
+  - Stop is 20.5% of records (15.0%).
+  - C2 and C3 gain 6 and 7 records; C1 and C6 lose 2 each.
+  - The qc2 and regeneration times (14 and 8 min, against 81 and 16) come from different serving setups on the Sparks. They are not a property of the data.
+- **For the final run.** `run_prep.sh <pilot_v2 results folder> runs/pilot_v2` gives the one-pilot table. Run `pilot_qc_compare.py` with both `--pilot` arguments for the two-column one.

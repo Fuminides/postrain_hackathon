@@ -1,0 +1,11 @@
+stage,in,out,rejected,attempted,recovered,near_dups,secs,rc,summary
+qc2,,273,223,,,,860,0,"[qc2] 273 passed, 223 rejected"
+regenerate,126,326,,126,53,,458,0,[regenerate] 53/126 recovered; total 326
+targets,,,,,,,25,0,"[targets] alpha=1.0 pool=log val log loss {'pi_gen': 0.06788401340405517, 'pi_clf': 0.22805615228929996}"
+finalqc,326,317,9,,,1,24,0,"[finalqc] 317 records in dataset.jsonl (9 rejected, 1 near-duplicates, 0 eval records flagged for overlap)"
+calibration,,,,,,,2,0,[calibration] DS-PR-13 passed=False
+sensitivity,,,,,,,5,0,"[sensitivity] 500 cells, cost-sensitive share 0.091"
+audit,,,,,,,1,0,[audit] 30 records -> runs/pilot_v2/audit/pilot_audit.csv (reference fields in runs/pilot_v2/audit/pilot_audit_reference.jsonl)
+deferral,,,,,,,270,0,[deferral] 1268 rows -> runs/pilot_v2/deferral_debug.jsonl
+concepts,,,,,,,0,0,"[concepts] module disabled in config (optional, DS-CB-*)"
+report,,,,,,,0,0,[report] runs/pilot_v2/QC_REPORT.md

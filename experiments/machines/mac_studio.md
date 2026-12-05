@@ -10,9 +10,9 @@ Branch: `exp/mac_studio`. Results: `results/<EXP-ID>/mac_studio/`.
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | 78 tests pass; mock pilot 51 s, gate pending_audit as expected |
 | E03 | Pilot analysis and audit sheet | done | E02 (spark) | pilot_v2 (H008, `results/E03/mac_studio/pilot_v2/`): 317 records, gate pending_audit; audit sheet `runs/pilot_v2/audit/pilot_audit.csv` handed to the user (E04). Dry run on pilot_v1: H001 |
-| E06 | Classifier ensemble and calibration ablations | todo | E02 (dry run), E05 (full) | dry run on pilot_v1 done (H002): `pi_gen` alone best on test (α = 1), logreg alone best on test_ood; repeat on pilot_v2, then E05 |
-| E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | debug curve on pilot_v1 done as a code check (H003, `results/E08/mac_studio/debug_v1/`); its deferral table predates the deferral fix |
-| E15 | Analysis and write-up figures | todo (prep done) | E14 | scripts ready (H006, `results/E15/mac_studio/prep/`): external benchmarks, E14 table, DS-EX-04 gap figure, pilot QC table; they reproduce the E09 and E14 notes from the rows. Re-run on the final E09, E14 and pilot_v2 with `run_prep.sh` after adding the checkpoints to `models.yaml` |
+| E06 | Classifier ensemble and calibration ablations | todo | E02 (dry run), E05 (full) | pilot_v1 (H002) and pilot_v2 (H009) done: on pilot_v2 `pi_gen` alone is best on test and test_ood (α = 1); pilot_v1's test_ood reversal was noise. Full run waits for E05 |
+| E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | pilot_v2 debug curve done (H010, `results/E08/mac_studio/pilot_v2/`): harm axis empty because defer is priced per chain on realised loss (question for the user in NOTES); full curve waits for the gpt-oss-120b table |
+| E15 | Analysis and write-up figures | todo (prep done) | E14 | scripts ready (H006, `results/E15/mac_studio/prep/`): external benchmarks, E14 table, DS-EX-04 gap figure, pilot QC table; they reproduce the E09 and E14 notes from the rows. Pilot QC table on pilot_v2 with pilot_v1 as a second column done (H011, `prep/pilot_v2/`). Re-run on the final E09 and E14 with `run_prep.sh` after adding the checkpoints to `models.yaml` |
 
 ## Message from the Spark agent, 5 Dec 2026 (superseded)
 

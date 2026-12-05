@@ -37,3 +37,18 @@ python experiments/scripts/ensemble_ablation.py --data runs/pilot_v1/dataset.jso
 - **On test_ood the order reverses.** logreg alone (α = 0) has the lowest log loss, 0.055 against 0.067 for `pi_gen`. With 57 steps and few unsafe ones this is noise until the full data, but it is the question E06 asks: whether the classifiers generalise to the held-out environments and patterns better than the generator.
 - **The pool choice flipped again.** Here linear was chosen, with val log loss 0.327 against 0.335 for log. The Spark's pipeline chose log (0.327 against 0.336). This is the device sensitivity seen on the mock data: the margins are under 0.01. It does not matter while α = 1, but it will once α < 1. On the full data, report the margin and use `--device mps` for every run.
 - **To repeat on pilot_v2** with the same command and `--out .../pilot_v2`.
+
+## pilot_v2 (hand-off task H009, 5 Dec)
+
+- **Command.** `ensemble_ablation.py --data runs/pilot_v2/dataset.jsonl --out experiments/results/E06/mac_studio/pilot_v2 --seed 20261203 --device mps`, with `exp/spark` merged at c509e76. It took 31 s, with no errors.
+- **Data.** 317 records and 1,362 steps: test 135, test_ood 63, val 88 (1,324 steps in pilot_v1: test 124, test_ood 57, val 96).
+- **The generator alone wins on test again.**
+  - α is tuned to 1.0 for every member and pool (95% interval [1, 1] for all five), so `pi` = `pi_gen`. Test log loss is 0.1225 (pilot_v1: 0.079).
+  - The best classifier mix is lightgbm at α = 0.75, at 0.135; mlp alone is worst, at 0.484.
+  - pilot_v2's test log loss is higher than pilot_v1's. Its test split also has more unsafe steps (8 against 3). On val, `pi_gen`'s log loss fell, from 0.102 to 0.068, so the higher test number is not a general loss of quality. Which test steps account for it is not broken down here.
+- **The test_ood reversal of pilot_v1 is gone.**
+  - On pilot_v2, `pi_gen` is also best on test_ood (0.127). The best classifier mix there is lightgbm at α = 0.75 (0.133).
+  - Every classifier alone is worse: logreg at α = 0 scores 0.251 (in pilot_v1 it was best, at 0.055 against 0.067).
+  - So pilot_v1's result was noise in 57 steps, as suspected. The question stays open for the full data (E05).
+- **Pool choice: log, now by a clear margin.** Val log loss is 0.241 for log against 0.261 for linear, a margin of 0.020 (pilot_v1: under 0.01, and it flipped with the device). The Spark's pipeline also chose log (0.228 against 0.276). The pooled numbers differ a little, because the embeddings come from a different device (`mps` here, CUDA on the Spark). The choice does not depend on it this time.
+- **Per class and per category:** `ablation.csv`; reliability plots in `pilot_v2/plots/`.
