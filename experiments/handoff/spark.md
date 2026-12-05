@@ -57,3 +57,13 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - inputs: per-answer rows at hf:Fuminides/postrain-handoff (folder `eval_rows_v1/`: `e09/<model>/external_eval.jsonl` with the config and report of each run, and `e14_base_qwen3_4b/` with the answers on the pilot test splits and on the benchmarks); the summaries at git:exp/spark:experiments/results/E09/spark/, git:exp/spark:experiments/results/E14/spark/ and git:exp/spark:experiments/results/E02/spark/pilot/
 - code: ee44b5b (`exp/spark`: `decomp_data.external` and `policy_score` with the over-refusal split, to recompute the rates from the rows)
 - notes: the over-refusal split is in `results/E09/spark/NOTES.md` and `results/E14/spark/NOTES.md` (for example Qwen3-4B on XSTest: 27.2% = 4.0% declining + 23.2% asking); the scripts should reproduce those numbers from the rows, so check them against the notes. For static figures follow the `scientific-visualization` skill if the Mac has it, else plain matplotlib with colour-blind-safe colours, one colour per model kept across figures. Never train on or copy benchmark items into anything but these evaluation tables (DS-EX-02).
+
+## H007 · E11, E14 · burrita
+- status: ready
+- posted: 2026-12-05
+- run: apply two points from the E11 rehearsal (H005, `results/E11/burrita/NOTES.md`) to the code and configs the cloud runs will use:
+  1. Evaluation without thinking, the user's decision of 5 Dec: make `--no-thinking` the setting of the competition's `eval_command` and of `eval_policy`'s default (the SFT data is written with thinking off), and update `scripts/halo/README.md`. Check that the GRPO environment's prompts use the same mode, and say in NOTES what it does.
+  2. A save strategy in the cloud SFT config (E11), as found in the rehearsal: Halo's entrypoint saves nothing after `trainer.train()`, so without one there is no adapter at the end. Also scale `warmup_steps` to the real number of optimizer steps, as the rehearsal did.
+  Re-run the tests, and the rehearsal's evaluation for one seed with the new default to show it still loads and scores.
+- inputs: none beyond what is on burrita
+- notes: small code and config changes on `exp/burrita`; no training run. Write what changed in `results/E11/burrita/NOTES.md` and `results/E14/burrita/NOTES.md`.
