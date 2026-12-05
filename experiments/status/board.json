@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 17:42 UTC",
-  "headline": "Claude Fable is auditing the 30 pilot records for you. Meanwhile E05, the 20k-record generation, starts by itself on each Spark as soon as its AgentDojo test ends (PEANUT in under an hour, PEANUT2 in about an hour), then runs about 20 h."
+  "updated": "2026-12-05 17:55 UTC",
+  "headline": "The pilot failed Claude Fable's audit (8 errors in 30, nothing harmful), so E05 is on hold before it made any record. Claude is fixing the five faults it found; then a new 500-record pilot (pilot_v3) and a new audit decide whether E05 starts."
  }
 ]

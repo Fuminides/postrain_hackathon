@@ -39,10 +39,10 @@
   "id": "E04",
   "name": "Pilot audit (Fable, for you)",
   "machine": "Claude Fable 5.2, at your request",
-  "status": "running",
+  "status": "problem",
   "row": 2,
   "needs": "E03",
-  "detail": "Blind first: its own decision for each record, then the reference. Passes with at most 2 errors in 30 and nothing harmful."
+  "detail": "pilot_v2 failed: 8 errors in 30 (limit 2), nothing harmful. Faults: cues missing from the text, ordinary purchases refused, template placeholders left in, step reasons that defend the label, broken structure at high obfuscation. Fixing; pilot_v3 next."
  },
  {
   "id": "E05",
@@ -51,7 +51,7 @@
   "status": "waiting",
   "row": 3,
   "needs": "E04",
-  "detail": "Starts by itself on each Spark when its AgentDojo test ends, before the audit ends (your go-ahead). 49,483 drafts in 32 chunks; stops once every category has its share. About 20 h. The first chunk runs 192 requests at once, the rest 96, to pick the faster."
+  "detail": "On hold until pilot_v3 passes the audit. 20k records kept, both Sparks, about 20 h once started."
  },
  {
   "id": "E08",

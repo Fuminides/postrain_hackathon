@@ -3,19 +3,19 @@
   "machine": "PEANUT",
   "job": "AgentDojo on Qwen3-4B (E09)",
   "status": "running",
-  "done": 1022,
+  "done": 1061,
   "total": 1081,
-  "eta": "under an hour (the last cases are the long ones)",
-  "next": "Then E05 starts by itself (main runner)."
+  "eta": "a few minutes",
+  "next": "Then the 192-at-once speed test (about 25 min), then pilot_v3 once the fixes are in."
  },
  {
   "machine": "PEANUT2",
   "job": "AgentDojo on gpt-oss-20b (E09)",
   "status": "running",
-  "done": 691,
+  "done": 755,
   "total": 1081,
-  "eta": "about 1 h",
-  "next": "Then E05 starts by itself (second runner)."
+  "eta": "about 45 min",
+  "next": "Then pilot_v3 with PEANUT once the fixes are in."
  },
  {
   "machine": "Mac",

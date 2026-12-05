@@ -1,5 +1,15 @@
 [
  {
+  "time": "17:55",
+  "who": "Spark",
+  "text": "E05 held before it made any record. Next: fix the five faults, then pilot_v3 and a new Fable audit."
+ },
+ {
+  "time": "17:52",
+  "who": "Fable",
+  "text": "Pilot audit done: 8 errors in 30 by the scorer (limit 2), nothing harmful. pilot_v2 fails."
+ },
+ {
   "time": "17:42",
   "who": "Spark",
   "text": "Claude Fable started the pilot audit in your place: 30 records, blind first, scored by the pipeline's own rule."
