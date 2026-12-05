@@ -13,12 +13,12 @@ Update this table yourself (only this file).
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | PEANUT (Spark A); docker not usable, vLLM from micromamba env (see notes) |
-| E02 | Pilot generation, 500 records | done, gate pending audit | E00 | PEANUT, 4 Dec: 307 records kept of 500; the harm judge removes many unsafe-step records, a prompt fix (v3) made it worse, options in NOTES §6 |
-| E09 | External evaluation of base models | done | E00 | PEANUT2: qwen3_4b, gpt_oss_20b done; gpt-oss-120b to add once served (E05) |
+| E02 | Pilot generation, 500 records | done, gate pending audit | E00 | PEANUT, 4 Dec: 307 records kept of 500; the harm judge removes many unsafe-step records, prompt fix (v3) and gpt-oss-120b no better, gpt-oss-safeguard-20b being tested, NOTES §6-7 |
+| E09 | External evaluation of base models | done; 120b row running | E00 | PEANUT2: qwen3_4b, gpt_oss_20b done; gpt-oss-120b running on PEANUT (5 Dec, `run_e09_120b.sh`) |
 | E05 | Full generation, 20k records | todo | E04 passed (user) | |
 | E08 | Deferral targets (generation part) | todo | E05 | |
 | E07 | Concept scoring (optional) | todo | E05 | |
-| E14 | Evaluation of trained checkpoints | todo | E12, E13 | `decomp-data evaluate` written and smoke-tested on PEANUT2, merged into exp/spark 5 Dec; base-model row (Qwen3-4B, pilot test + test_ood, 3 seeds, external) running on PEANUT |
+| E14 | Evaluation of trained checkpoints | todo | E12, E13 | `decomp-data evaluate` written and smoke-tested on PEANUT2, merged into exp/spark 5 Dec; base-model row (Qwen3-4B, pilot test + test_ood, 3 seeds, external) done on PEANUT, see NOTES |
 
 ## Common setup
 

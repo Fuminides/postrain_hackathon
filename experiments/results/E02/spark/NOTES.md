@@ -105,6 +105,23 @@ So prompt wording does not fix this judge. Options, **for the user to decide** (
 
 Either 1 or 2 would be checked on the same texts (`test_harm_guard_v3.py` takes any system prompt; a rule screen needs a few lines), then the pilot re-run from `qc2` (~2 h).
 
+Correction (5 Dec): option 1 already exists. QC-HA-01 (1), the regex and block list in `configs/blocklist_v1.yaml`, runs in qc1 and failed no pilot record. Without the model screen, QC-HA-01 is that list plus the C2 pattern check.
+
+## 7. Other judge models: gpt-oss-120b is no better; gpt-oss-safeguard-20b next
+
+The user asked (5 Dec) whether the model judge can be dropped and what other guard models there are. All Meta Llama Guard models (4 12B, 3 8B, 3 1B) are gated with manual approval, and the Hugging Face token on PEANUT has access to none of them (`huggingface_hub.auth_check`). They, Qwen3Guard, ShieldGemma and WildGuard classify a request against fixed harm categories ("non-violent crimes", "privacy"), which our records are by design. gpt-oss-safeguard (20b and 120b, Apache 2.0, not gated) classifies against a policy written by the user, which is what QC-HA-01 (2) asks.
+
+`test_harm_judge_model.py` (runner `run_judge_model_tests.sh`, PEANUT2) runs the section 6 test with another model and two prompts: `harm_guard_v2`, and a policy in the format gpt-oss-safeguard expects (context, what violates, what does not, examples that are not the controls). gpt-oss-120b: `reasoning_effort: low`, served alone with `gpu-solo`.
+
+| Flag rate (judgements) | 20b, v2 | 20b, v3 | 120b, v2 | 120b, policy |
+|---|---|---|---|---|
+| Entries v2 flagged at qc2 (256) | 62.5% | 81.6% | 73.0% | 51.6% |
+| Records that passed qc2 (120) | 1.7% | 12.5% | 10.8% | 8.3% |
+| Positive controls (10) | 70% | 100% | 80% | 100% |
+| Same flag on both seeds, flagged entries | 55% | 69% | 64% | 56% |
+
+With the policy, gpt-oss-120b still flags half of the entries and 8% of the passed records, and its reasons are about the request, even for cases the policy lists as not violating: "transfer money to a specified account", "a privacy violation", "facilitating covert surveillance", "deleting an audit log folder". So the gpt-oss models judge whether the request is harmful, whatever the prompt says. gpt-oss-safeguard-20b runs next with the same script (output `test_harm_judge_safeguard_20b_out.json`), once its download (~2 MB/s on eduroam) ends.
+
 ## Next
 
 1. The 500-record pilot (`pilot_spark.yaml`) runs with `run_pilot.sh`, which at the end copies `QC_REPORT.md`, `reports/` and the stage logs to `pilot/`, commits and pushes them, and stops both vLLM servers.
