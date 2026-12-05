@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 19:41 UTC",
-  "headline": "pilot_v3 failed Fable's audit (8 errors in 30, none harmful). Main cause: reassuring facts (\"known contact\", \"she agreed\", \"your own account\") cancel the risk even inside a phishing e-mail. E05 stopped before making records. Two agents are fixing the probability model and the text; then pilot_v4 and another audit."
+  "updated": "2026-12-05 20:21 UTC",
+  "headline": "Fixes for the pilot_v3 audit are in: most errors were harmless-version records whose text still told the attack story; they now get their own harmless wording. A last text fix (making reassuring facts visible) is being measured. Then pilot_v4 runs on both Sparks (~30 min) and Fable audits it."
  }
 ]

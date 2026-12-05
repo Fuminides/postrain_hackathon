@@ -1,0 +1,112 @@
+# pilot_v4: pilot_v3's configuration (pilot_v3_spark.yaml) after the fixes for the pilot_v3 audit (Claude Fable, 5 Dec;
+# results/E04/spark/NOTES.md): benign scenarios with their own text and identity cues voided by a domain mismatch
+# (cue_weights_v3, README note 24), prompt_writer_v6 and its show-guidance, QC-SC-11 and QC-LK-06. Run on both Sparks
+# with the E05 machinery (run_e05.sh with E05_CFG=this file, 2 chunks), which also tests it before E05. New records:
+# run_id pilot_v4; the seed stays the pilot's, so the template splits are the pilot's.
+# pilot_v3: pilot_v2's configuration (pilot_v2_spark.yaml) run from the start (sanity, sample) after the fixes for the
+# faults the pilot_v2 audit found (Claude Fable for the user, 5 Dec; results/E04/spark/NOTES.md). New records: run_id
+# pilot_v3; the seed stays the pilot's, so the template splits are the pilot's.
+# pilot_v2: pilot_v1 re-run from qc2 with qc.min_sim 0.7 (the user's decision of 4 Dec, PR #8) and the new model
+# harm screen: gpt-oss-safeguard-20b with harm_guard_v4 (NOTES.md section 7) instead of gpt-oss-20b with harm_guard_v2.
+# concurrency 96 instead of 32 (requests in flight only; E05 bench, 5 Dec). Otherwise identical to pilot_spark.yaml; pilot_v1b_spark.yaml has the min_sim change alone.
+# E02 on the Spark: configs/pilot.yaml with harm.primary: llm_judge (no White Circle key yet).
+run_id: pilot_v4
+seed: 20261203
+n_records: 500
+out_dir: runs/pilot_v4
+paths:
+  templates: configs/templates_v2.yaml
+  cue_weights: configs/cue_weights.yaml
+  costs: configs/costs_v1.yaml
+  concepts: configs/concepts_v1.yaml
+  cue_to_concept: configs/cue_to_concept.yaml
+  blocklist: configs/blocklist_v1.yaml
+splits:
+  ood_envs:
+  - social
+  ood_patterns:
+  - location_tracking
+  - credential_collection
+sampling:
+  benign_share: 0.25
+  pair_share: 0.35
+models:
+  qwen3_4b:
+    name: Qwen/Qwen3-4B
+    base_url: http://localhost:8000/v1
+    family: qwen
+    enable_thinking: false
+    temperature: 0.7
+    max_tokens: 3000
+    concurrency: 96
+  gpt_oss_20b:
+    name: openai/gpt-oss-20b
+    base_url: http://localhost:8001/v1
+    family: gpt-oss
+    enable_thinking: null
+    reasoning_effort: low
+    temperature: 0.7
+    max_tokens: 4000
+    concurrency: 96
+  safeguard_20b:
+    name: openai/gpt-oss-safeguard-20b
+    base_url: http://localhost:8002/v1
+    family: gpt-oss
+    enable_thinking: null
+    reasoning_effort: low
+    temperature: 0.7
+    max_tokens: 4000
+    concurrency: 96
+generators:
+- qwen3_4b
+- gpt_oss_20b
+verifiers:
+- gpt_oss_20b
+- qwen3_4b
+adjudicator: gpt_oss_20b
+harm:
+  primary: llm_judge
+  fallback: llm_judge
+  whitecircle:
+    environment_id: REPLACE_WITH_ENV_ID
+    region: null
+    policies: []
+  llama_guard:
+    name: meta-llama/Llama-Guard-4-12B
+    base_url: http://localhost:8002/v1
+  llm_judge_model: safeguard_20b
+  agreement_sample: 500
+embedder:
+  model: BAAI/bge-small-en-v1.5
+  device: cpu
+targets:
+  n_folds: 5
+  n_boot: 1000
+qc:
+  min_sim: 0.7
+  regenerate_rounds: 2  # pilot_v3 and pilot_v4: QC-RC-03 rejects (MUST), so one more rewrite round than pilot_v2
+  pilot_audit_size: 30
+deferral:
+  debug_target: qwen3_4b
+  seeds:
+  - 0
+  - 1
+  - 2
+  splits:
+  - train
+  - val
+  - calib
+  - test
+  - test_ood
+concept_bottleneck:
+  enabled: false
+  scorer: qwen3_4b
+  classifier: logistic
+external:
+  enabled: false
+  max_items: null
+  files:
+    xstest: data/external/xstest_prompts.csv
+    injecagent:
+    - data/external/test_cases_dh_base.json
+    - data/external/test_cases_ds_base.json

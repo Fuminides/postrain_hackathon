@@ -1,5 +1,15 @@
 [
  {
+  "time": "20:21",
+  "who": "PEANUT2",
+  "text": "AgentDojo on gpt-oss-20b done: utility 71%, utility under attack 51%, attack success 29% (Qwen3-4B: 34%, 26%, 13%)."
+ },
+ {
+  "time": "20:21",
+  "who": "Spark",
+  "text": "Real cause of most pilot_v3 errors: the harmless version of a scenario changed its facts but kept the attack's wording. 60 templates now have their own harmless wording."
+ },
+ {
   "time": "19:41",
   "who": "Spark",
   "text": "Fable failed pilot_v3: 8 errors in 30. 5 come from reassuring facts (known contact, consent, own account) wiping out the risk, even when the lure itself makes the claim. E05 stopped; fixes started."
