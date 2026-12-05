@@ -6,7 +6,7 @@
   "done": 0,
   "total": 16,
   "eta": "about 45-50 h for all 20k (can stop earlier)",
-  "next": "Stops if Fable fails pilot_v5."
+  "next": "Final stages on PEANUT when the chunks cover the plan; then SFT (E11)."
  },
  {
   "machine": "PEANUT2",
@@ -15,7 +15,7 @@
   "done": 0,
   "total": 16,
   "eta": "about 45-50 h",
-  "next": "Stops if Fable fails pilot_v5."
+  "next": "Keeps taking chunks until the plan is covered."
  },
  {
   "machine": "Mac",

@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 22:48 UTC",
-  "headline": "pilot_v5 done: 244 of 500 kept, automatic checks pass; Claude Fable is auditing it. E05 started on both Sparks meanwhile (spare compute, ~45-50 h for all 20k); it stops if the audit fails."
+  "updated": "2026-12-05 23:02 UTC",
+  "headline": "pilot_v5 PASSED the audit: 1 error in 30, nothing harmful (Claude Fable for you). E05, the full 20k generation, is running on both Sparks since 22:46: about 45-50 h, and it can stop earlier with a smaller set."
  }
 ]

@@ -1,5 +1,10 @@
 [
  {
+  "time": "22:55",
+  "who": "Spark",
+  "text": "Fable passed pilot_v5: 1 error in 30, nothing harmful. E05 continues. One more filter added afterwards: a user message that already asks the assistant's clarifying question is rewritten or dropped."
+ },
+ {
   "time": "22:46",
   "who": "Spark",
   "text": "E05 started on both Sparks while Fable audits pilot_v5; stopped again if the audit fails."

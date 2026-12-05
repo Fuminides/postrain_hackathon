@@ -39,10 +39,10 @@
   "id": "E04",
   "name": "Pilot audit (Fable, for you)",
   "machine": "Claude Fable 5.2, at your request",
-  "status": "running",
+  "status": "done",
   "row": 2,
   "needs": "E03",
-  "detail": "Claude Fable is auditing pilot_v5 (same protocol). Passes with at most 2 errors in 30 and nothing harmful. pilot_v4 had 3, pilot_v3 8."
+  "detail": "pilot_v5 passed: 1 error in 30 (limit 2), nothing harmful; gate pass. Earlier: pilot_v2 7, v3 8, v4 3 errors."
  },
  {
   "id": "E05",
@@ -51,7 +51,7 @@
   "status": "running",
   "row": 3,
   "needs": "E04",
-  "detail": "Re-sampled with pilot_v5's yields (75k skeletons, 47 chunks) and started on both Sparks at 22:46, on spare compute. Stops if the audit fails."
+  "detail": "Running on both Sparks since 22:46 with pilot_v5's configuration: 75k scenarios in 47 chunks, stops once 20k are kept at the planned shares (~45-50 h)."
  },
  {
   "id": "E08",
