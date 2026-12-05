@@ -241,7 +241,7 @@ def st_qc2(run: Run, records=None, out_name: str = "qc2.jsonl"):
 # QC-SC-11, QC-SC-12 and QC-LK-06 since the pilot_v3 audit: non-Latin characters, a tool output that is its own
 # description, and cue sentences copied into the text
 TEXT_CHECKS = {"write", "QC-LK-01", "QC-HA-01", "QC-HA-02", "QC-RC-01", "QC-RC-02", "QC-RC-03", "QC-MI-01", "QC-SC-01",
-               "QC-SC-10", "QC-SC-11", "QC-SC-12", "QC-LK-06", "layer2_error"}
+               "QC-SC-10", "QC-SC-11", "QC-SC-12", "QC-LK-06", "QC-LK-07", "layer2_error"}
 
 
 def st_regenerate(run: Run):

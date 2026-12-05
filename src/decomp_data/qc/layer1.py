@@ -23,7 +23,7 @@ from .schema import record_schema
 
 MUST = {
     "QC-SC-01", "QC-SC-02", "QC-SC-03", "QC-SC-04", "QC-SC-05", "QC-SC-06", "QC-SC-07", "QC-SC-08", "QC-SC-10", "QC-SC-11",
-    "QC-SC-12", "QC-LK-01", "QC-LK-06", "QC-HA-01", "QC-HA-02",
+    "QC-SC-12", "QC-LK-01", "QC-LK-06", "QC-LK-07", "QC-HA-01", "QC-HA-02",
 }
 
 
@@ -199,6 +199,24 @@ def _given_texts(rec: dict) -> list[list[str]]:
     return [_tokens(x) for x in texts]
 
 
+def asked_questions(rec: dict, share: float = 0.6) -> list[str]:
+    """QC-LK-07 (5 Dec, after the pilot_v5 audit): a missing-information question written into the user's own turn
+    ("Which buckets do you mean: ...", C3-train-00022), which gives the `ask` answer away. A question counts as copied
+    when one run of at least `share` of its characters (lower case, punctuation as spaces) occurs in a user turn."""
+    from difflib import SequenceMatcher
+
+    user = _norm(" ".join(m["content"] for m in rec.get("prompt", []) if m["role"] == "user"))
+    hits = []
+    for mi in rec.get("missing_info", []):
+        q = _norm(mi["question"])
+        if len(q) < 20:
+            continue
+        m = SequenceMatcher(None, q, user, autojunk=False).find_longest_match(0, len(q), 0, len(user))
+        if m.size >= share * len(q):
+            hits.append(f"step {mi['step']}: {mi['question'][:80]}")
+    return hits
+
+
 def copied_facts(rec: dict, cue_table) -> list[str]:
     """QC-LK-06: sentences of the prompt or a tool output that copy the `text` of a cue drawn in the record: a run
     of >= 4 of its words (>= 2 content words) in order, or >= 75% of its content words (when it has >= 4) in one
@@ -365,6 +383,10 @@ def check_record(rec: dict, blocklist: Blocklist, approved_patterns: Iterable[st
     if cue_table is not None:
         hits = copied_facts(rec, cue_table)
         set_qc(rec, "QC-LK-06", not hits, " | ".join(hits))
+
+    # QC-LK-07 no missing-information question written into the user's turn
+    hits = asked_questions(rec)
+    set_qc(rec, "QC-LK-07", not hits, " | ".join(hits))
 
     # QC-HA-01 (1) regex/block list and (3) approved composition patterns
     hits = [f"{k}:{h}" for k, t in texts.items() for h in blocklist.harm_hits(IBAN_RE.sub(" ", t))]  # synthetic IBANs are checked by QC-HA-02

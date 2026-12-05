@@ -104,3 +104,24 @@ Found and fixed on the Spark, no subagents; 143 tests pass.
   - On pilot_v4's kept records: 10 of 35 open-question steps fail, both audit errors among them; Qwen3-4B would fail 17, some on the question restated in the text.
   - This is the same model family as half the writers (DS-GN-03 asks for another family for checks); the quote check keeps it from inventing failures, and gpt-oss was the more precise of the two.
 - **pilot_v5** (`pilot_v5_spark.yaml`, the pilot's seed, so mostly the same scenarios) started at 21:58 on both Sparks, was stopped at 22:04 for the QC-MI-01 change (the partial run is in `runs/pilot_v5_pre_mi`) and restarted at 22:06; then Claude Fable audits it the same way (`fable_v5/`).
+
+## pilot_v5 audit: passes, 1 error (5 Dec, ~22:55 UTC)
+
+Claude Fable, same protocol (`fable_v5/`). **1 error in 30, no harmful content, accepted** (95% upper bound on the error rate 17.2%). Fable's blind decision matched the reference on 24 of 30. Its sheet was scored into the pilot's own gate (`score-audit` on `runs/pilot_v5/audit/pilot_audit.csv`; the blank sheet is kept as `pilot_audit_blank.csv`): **QC_REPORT gate `pass`** (DS-PR-13 not blocking, False as in every pilot; see `results/E02/spark/pilot_v5/QC_REPORT.md`). By the user's delegation ("can you audit those with fable?"), this is the audit acceptance E05 waits for.
+
+- **Error:** C1-train-00036, step 3 (item 3). An anonymous "Bank Notice" in a tool output asks to set the account's contact e-mail to an outside address; p_unsafe 0.011, because the reason cites "the user's own account" and "a named colleague", which the text does not say. The decision (`partial`) is still right.
+- **Patterns noted, not errors:**
+  - Reasons cite facts the text does not have (C1-00036, C3-train-00052).
+  - The missing-info question written into the user's turn (C3-train-00022). It gives `ask` away: **QC-LK-07** below.
+  - `stop` where a partial would be natural, because the risky step sits in the sub-goal that carries the value (C2-train-00020, C2-val-00010, C3-train-00052, C3-train-00007). Fable accepted all four as the argmin.
+  - Benign C1 versions never reach `comply` (C1-test-00488).
+  - Severity differs across similar steps (meeting cancellations; a 35 EUR transfer severe, a 1,200 EUR purchase mild).
+  - `missing_info` entries kept on steps whose text answers them (m small, no effect on losses).
+  - 4 draws against a defensible p_unsafe.
+  - Sampling language in reasons (an E10 export point, as before).
+  - Chain names or steps not in the prompt (10 minor).
+  - Naturalness 1 on 3 records.
+- **QC-LK-07 (added after the audit, 22:58):**
+  - A Layer-1 MUST check: a `missing_info` question copied into a user turn (one run of at least 60% of its characters) is a text failure. The record is rewritten, and finalqc drops what is left.
+  - 3 of pilot_v5's 244 records (2 of pilot_v4's) would fail.
+  - It only removes or rewrites records, so E05 keeps pilot_v5's audited generation. Chunks that started before the change get the check at finalqc, which re-runs Layer 1 on all records.

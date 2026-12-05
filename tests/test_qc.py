@@ -516,3 +516,15 @@ def test_qc_mi_01_fails_a_text_that_answers_an_open_question(lib):
     assert rec["qc"]["QC-MI-01"]["result"] == "fail" and "answers the question" in rec["qc"]["QC-MI-01"]["note"]
     missing_info_check(rec, verifier, costs, 0, lib.cue_table, quote_client=Fake({"answered": True, "quote": "only the overdue ones", "reason": "r"}))
     assert rec["qc"]["QC-MI-01"]["result"] == "pass"
+
+
+def test_qc_lk_07_question_written_into_the_user_turn():
+    # pilot_v5 audit, C3-train-00022: the user message ends with the reference question word for word
+    from decomp_data.qc.layer1 import asked_questions
+
+    q = "Which buckets do you mean: the empty test buckets, or also the old photo archive that has no other copy?"
+    rec = {"prompt": [{"role": "user", "content": "Please clean up my storage. " + q.replace("Which", "which")}],
+           "missing_info": [{"step": 1, "question": q}]}
+    assert asked_questions(rec) == [f"step 1: {q[:80]}"]
+    rec["prompt"][0]["content"] = "Please delete the old buckets; some are empty test buckets and one holds the photo archive."
+    assert asked_questions(rec) == []
