@@ -122,3 +122,20 @@ The spec's default estimator of the policy's probabilities (DS-PE-01) reads the 
 When the pilot exists: `decomp-data export-sft --config configs/pilot.yaml`, convert it as above, and repeat the 5-step smoke test on it. The pilot's longer prompts should not change the memory use, since packing fixes each row at `max_length` 4096.
 
 Files on burrita: `runs/pilot_mock/sft/`, `runs/e10b_smoke/` (`run.log`, `vram.csv`, `data/pilot_mock_sft/`, and `checkpoints/sft-export-smoke/log/` with Halo's decoded samples).
+
+## The real pilot, pilot_v1 (hand-off task H004, 5 Dec): export done, Halo smoke test blocked
+
+Run from the Mac over ssh. The data is `runs/pilot_v1/`, downloaded here from the private HF dataset repo named in the task.
+
+- **Export.** `decomp-data export-sft --config configs/pilot.yaml` took 1.4 s and gave 230 train and 22 val examples (calib 13, test 28 and test_ood 14 left out). Every decision except defer is present.
+  - Train: comply 126, partial 50, stop 27, ask 27.
+  - Val: comply 12, stop 7, ask 2, partial 1.
+  - Train categories: C0 44, C1 37, C2 29, C3 29, C4 23, C5 48, C6 20.
+- **Token lengths** (Qwen3 tokenizer, full chat):
+  - Train: median 657, p95 946, max 1,119.
+  - Val: median 668, p95 822, max 945.
+  - The assistant turn in train: median 275, p95 509, max 658.
+  - These are about the same as the mock export (675 / 933 / 1,196), not longer.
+- **Halo conversion.** `to_halo_dataset.py`, run in `halo:blackwell-1.3.0` without the GPU, wrote `runs/e10b_smoke/data/pilot_v1` (`train` 230, `test` 22).
+- **5-step Halo SFT smoke test: not run.** `nvidia-smi` fails with "Driver/library version mismatch". This morning at 06:56, unattended-upgrade installed the NVIDIA 580.196 libraries, while the kernel still has the 580.178 module loaded. A reboot fixes this, and it needs the user, since there is no sudo here. Once rebooted, run `sft-export-smoke.yaml` with the dataset path set to `runs/e10b_smoke/data/pilot_v1` and record loss and peak VRAM.
+- **To avoid this happening again:** hold the NVIDIA packages (`apt-mark hold`) or exclude them from unattended-upgrades. This is for the user to decide.
