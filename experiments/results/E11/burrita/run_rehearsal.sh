@@ -42,10 +42,11 @@ run_evals() {
           --embedder /models/bge-small-en-v1.5 --seed $s --out /out/$out > $out/run.log 2>&1
         rc=$?; secs=$(( $(date +%s) - t0 )); kill $VP
         echo "[$k/$N] $row $split seed=$s max_new_tokens=$1 rc=$rc secs=$secs peak_vram_mib=$(peak $out/vram.csv) $(tail -1 $out/run.log | cut -c1-160)"
-        [ $1 -eq 4096 ] && [ $secs -gt 900 ] && return 2
+        if [ $1 -eq 4096 ] && [ $secs -gt 900 ]; then return 2; fi
       done
     done
   done
+  return 0  # without it the function returned the status of the last [ ] test, and a normal run went on to 2048
 }
 run_evals 4096 || { echo "a seed took more than 15 min at 4096 new tokens: every row again at 2048"; run_evals 2048; }
 echo "finished $(date -Is)"
