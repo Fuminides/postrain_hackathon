@@ -1,0 +1,10 @@
+[e05] openai/gpt-oss-20b up on :8001
+[e05] openai/gpt-oss-safeguard-20b up on :8002
+[e05] Qwen/Qwen3-4B up on :8000
+[1/4] chunk=c01 stage=write secs=486 rc=0 | [write] 249 written, 0 failed
+[2/4] chunk=c01 stage=qc1 secs=2 rc=0 | [qc1] 220 passed, 29 rejected
+[3/4] chunk=c01 stage=qc2 secs=474 rc=0 | [qc2] 88 passed, 132 rejected
+[4/4] chunk=c01 stage=regenerate secs=954 rc=0 | [regenerate] 41/127 recovered; total 129
+[claim] no chunk left
+[e05] no chunk to claim: [status] 2 chunks done, covered=False: C0 48 of 60 C1 25 of 90 C2 46 of 110 C3 29 of 75 C4 14 of 50 C5 63 of 75 C6 19 of 40
+[e05] worker finished; servers stopped
