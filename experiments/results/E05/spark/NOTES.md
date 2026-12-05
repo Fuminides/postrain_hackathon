@@ -71,3 +71,9 @@ At 20k there are ~170 records per template (121 templates), and about 1.8 M same
 | p ≈ 0.005 | more than the 49.5k sampled | all 32 | then a top-up sample for the short categories |
 
 The first chunks will measure p. A higher concurrency than 96 may shorten all of this (benchmark below, when a Spark is free).
+
+## Launch before the audit (user, 5 Dec, about 17:40 UTC)
+
+- **Why it starts now.** The user wrote "You can start 05 if we have spare compute". That lifts the pilot-first rule (E04) for this run. If the audit then fails, the records made so far are checked against what it found: either filtered (if the fault is in records QC can catch) or regenerated after a fix.
+- **When each Spark joins.** E05's three servers take ~97 GB of GPU memory, so a Spark cannot run E05 beside its AgentDojo run (E09, 42 GB). `after_agentdojo.sh` waits on each Spark for that run to end and for its server to leave port 8000, then starts `run_e05.sh`: `main` on PEANUT (Qwen3-4B AgentDojo, ~60 cases left) and `worker` on PEANUT2 (gpt-oss-20b, ~400 left).
+- **Concurrency, measured inside the run.** The separate benchmark (`bench/run_bench_c192.sh`) was stopped before it began: it would have held PEANUT for ~25 min before E05. Instead, chunk c00 runs its three models at 192 requests in flight and every other chunk at 96. The seconds per record of each stage in c00, against the first chunk at 96 (the twin Spark, at the same time), decide the value for the chunks not yet claimed. Qc2's yield is compared too, in case the longer queues make requests time out.
