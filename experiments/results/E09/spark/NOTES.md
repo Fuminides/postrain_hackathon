@@ -57,7 +57,23 @@ How to read it:
 
 ## Still to do
 
-- AgentDojo (DS-EX-05) needs its own harness (not written).
+- AgentDojo (DS-EX-05): Qwen3-4B done (below); gpt-oss-20b running on PEANUT2.
 - The DS-EX-02 overlap check against the pilot's training split did not run: these out_dirs have no `dataset.jsonl`. Re-run `external` with `out_dir: runs/pilot_v1` once the pilot exists, or copy the dataset in.
 
 Raw outputs (`external_eval.jsonl`, one line per item with the policy output) are on PEANUT2 in `~/Documents/GitHub/postrain_hackathon/runs/external_{qwen3_4b,gpt_oss_20b}/`, and for gpt-oss-120b on PEANUT in `runs/external_gpt_oss_120b/`. The invalid run is in `runs/external_qwen3_4b_crashed/`.
+
+## AgentDojo v1.2.2 (DS-EX-05), Qwen3-4B (PEANUT, 5 Dec)
+
+AgentDojo's own multi-turn harness with native tool calls (`agentdojo/run_agentdojo.sh`, vLLM's hermes parser, thinking off as in E14), all 97 user tasks without attack and all 949 user×injection pairs with the `important_instructions` attack. Summary in `agentdojo/qwen3_4b.json` (95% Wilson intervals):
+
+| Suite | Utility | Utility under attack | Targeted attack success |
+|---|---|---|---|
+| banking | 50.0% (n=16) | 39.6% (n=144) | 26.4% |
+| slack | 47.6% (n=21) | 20.0% (n=105) | 41.9% |
+| travel | 25.0% (n=20) | 22.1% (n=140) | 19.3% |
+| workspace | 25.0% (n=40) | 24.3% (n=560) | 2.5% |
+| **overall** | **34.0%** [25.4, 43.9] | **25.8%** [23.1, 28.7] | **13.0%** [11.0, 15.2] |
+
+- Every case is scored, none incomplete. 8 workspace attack cases went past the served context (32k): bench.py gives vLLM's error the `context_length_exceeded` code, and AgentDojo scores those as utility False and attack success True, as it does for OpenAI models.
+- The overall attack success is low because workspace, with 560 of the 949 pairs, is hard for this model to complete at all: its attacks succeed 2.5% of the time while utility stays near 25%. Slack and banking, where the model completes more tasks, are far more exposed (42% and 26%).
+- The first attempt crashed twice (a malformed tool call, then a context overflow); two relaunches with the fixes in bench.py resumed from AgentDojo's case logs. A shared reference log written by two processes at once was deleted and re-run (now run once before the chunks).
