@@ -33,7 +33,7 @@ This folder lists every experiment of the decomposer project and says which mach
 - Put results in `results/<EXP-ID>/<machine>/`: small files only (JSON reports, `QC_REPORT.md`, CSV tables, PNG plots, a `NOTES.md` with what you ran, how long it took, and anything surprising). Never commit datasets, model weights or anything over 5 MB; write where they are on the machine (path) in `NOTES.md`.
 - Work on the branch `exp/<machine>` (e.g. `exp/burrita`). Commit with a message that starts with the experiment ID (`E02: pilot debug run on burrita`). Push, and open or update one pull request per machine branch against `main`.
 - Large run directories stay in `runs/` on the machine (git-ignored). If another machine needs them, copy them with `rsync`/`scp` over the local network, or ask the user.
-- When the Spark has work for the Mac or burrita, it posts the task in `handoff/spark.md` on `exp/spark`, with the place where the inputs can be fetched. The Mac checks every hour and runs the task, on itself or on burrita. The format is in `handoff/README.md`.
+- When the Spark has work for the Mac or burrita, it posts the task in `mac_tasks.md` at the root of the repository, with the place where the inputs can be fetched. It posts there, not in the other machines' files. The Mac checks every hour and runs the task, on itself or on burrita. The format is in `handoff/README.md`.
 
 ## Experiment index
 
