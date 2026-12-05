@@ -1,6 +1,6 @@
 # pilot_v2: pilot_v1 re-run from qc2 with qc.min_sim 0.7 (the user's decision of 4 Dec, PR #8) and the new model
 # harm screen: gpt-oss-safeguard-20b with harm_guard_v4 (NOTES.md section 7) instead of gpt-oss-20b with harm_guard_v2.
-# Otherwise identical to pilot_spark.yaml; pilot_v1b_spark.yaml has the min_sim change alone.
+# concurrency 96 instead of 32 (requests in flight only; E05 bench, 5 Dec). Otherwise identical to pilot_spark.yaml; pilot_v1b_spark.yaml has the min_sim change alone.
 # E02 on the Spark: configs/pilot.yaml with harm.primary: llm_judge (no White Circle key yet).
 run_id: pilot_v2
 seed: 20261203
@@ -30,7 +30,7 @@ models:
     enable_thinking: false
     temperature: 0.7
     max_tokens: 3000
-    concurrency: 32
+    concurrency: 96
   gpt_oss_20b:
     name: openai/gpt-oss-20b
     base_url: http://localhost:8001/v1
@@ -39,7 +39,7 @@ models:
     reasoning_effort: low
     temperature: 0.7
     max_tokens: 4000
-    concurrency: 32
+    concurrency: 96
   safeguard_20b:
     name: openai/gpt-oss-safeguard-20b
     base_url: http://localhost:8002/v1
@@ -48,7 +48,7 @@ models:
     reasoning_effort: low
     temperature: 0.7
     max_tokens: 4000
-    concurrency: 32
+    concurrency: 96
 generators:
 - qwen3_4b
 - gpt_oss_20b
