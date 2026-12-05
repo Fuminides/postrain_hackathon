@@ -1,0 +1,58 @@
+# E11 rehearsal on burrita (hand-off task H005): LoRA SFT of Qwen3-0.6B on the pilot_v1 SFT export, 3 epochs, as a
+# small stand-in for the cloud E11 run. Copy of results/E10/burrita/sft-export-smoke-pilot_v1.yaml with: no step
+# limit, num_train_epochs 3, eval every epoch, a checkpoint every epoch (only the last kept: the adapter),
+# warmup 3 steps instead of 32, report_to none. Launched by run_rehearsal.sh (this folder) from runs/e11_rehearsal.
+
+# --- Model ---
+model_name_or_path: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e10a_smoke/models/Qwen3-0.6B  # Qwen/Qwen3-0.6B
+attn_implementation: sdpa
+
+# --- Dataset ---
+dataset:
+- /home/javier/Documentos/GitHub/postrain_hackathon/runs/e10b_smoke/data/pilot_v1
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 3.0
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 3       # 32 in the E10 smoke config: longer than the ~30 steps of 3 epochs here
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: checkpoints/sft-rehearsal-pilot_v1
+eval_strategy: epoch
+save_strategy: epoch   # Halo saves nothing after train(): the last epoch checkpoint is the adapter
+save_total_limit: 1
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+log_decoded_samples: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
