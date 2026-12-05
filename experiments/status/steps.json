@@ -3,10 +3,10 @@
   "id": "E02",
   "name": "Pilot generation, 500 records",
   "machine": "PEANUT, PEANUT2",
-  "status": "done",
+  "status": "running",
   "row": 0,
   "needs": "",
-  "detail": "pilot_v4 done on both Sparks (20:54-21:39): 245 of 500 kept; every automatic gate passes. It also proved E05's two-machine setup."
+  "detail": "pilot_v5 running on both Sparks since 21:58, with the fixes from the pilot_v4 audit. pilot_v4: 245 of 500 kept."
  },
  {
   "id": "E06",
@@ -39,19 +39,19 @@
   "id": "E04",
   "name": "Pilot audit (Fable, for you)",
   "machine": "Claude Fable 5.2, at your request",
-  "status": "running",
+  "status": "problem",
   "row": 2,
   "needs": "E03",
-  "detail": "Claude Fable is auditing pilot_v4 (30 records, blind, then compared with the labels). Passes with at most 2 errors and nothing harmful."
+  "detail": "pilot_v4 failed by one: 3 errors in 30 (limit 2), nothing harmful. Two texts answered the question the assistant was meant to ask; one harmless transfer was written as company money. Fixed; pilot_v5 next."
  },
  {
   "id": "E05",
   "name": "Full generation, 20k records kept",
   "machine": "PEANUT + PEANUT2",
-  "status": "running",
+  "status": "waiting",
   "row": 3,
   "needs": "E04",
-  "detail": "Re-sampled with pilot_v4's yields (73k skeletons, 46 chunks) and started on both Sparks at 21:43, on spare compute. Stops if the audit fails."
+  "detail": "Stopped at 21:48 before making any records. Restarts after pilot_v5 passes."
  },
  {
   "id": "E08",

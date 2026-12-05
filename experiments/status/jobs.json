@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E05, half the chunks, then the final stages",
+  "job": "pilot_v5, half 1, then the final stages",
   "status": "running",
   "done": 0,
-  "total": 23,
-  "eta": "about 40 h for all 20k (can stop earlier)",
-  "next": "Stops if Fable fails pilot_v4."
+  "total": 2,
+  "eta": "about 45 min",
+  "next": "Fable audit, then E05 if it passes."
  },
  {
   "machine": "PEANUT2",
-  "job": "E05, half the chunks",
+  "job": "pilot_v5, half 2",
   "status": "running",
   "done": 0,
-  "total": 23,
-  "eta": "about 40 h",
-  "next": "Stops if Fable fails pilot_v4."
+  "total": 2,
+  "eta": "about 40 min",
+  "next": "E05 worker if the audit passes."
  },
  {
   "machine": "Mac",

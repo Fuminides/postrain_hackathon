@@ -1,5 +1,15 @@
 [
  {
+  "time": "21:58",
+  "who": "Spark",
+  "text": "pilot_v5 started on both Sparks. Fixes: the second-opinion check must now quote the text it objects to (it overruled all 62 flags before), the writer may no longer answer the question the assistant should ask, and a delivery address is no longer treated as risky."
+ },
+ {
+  "time": "21:48",
+  "who": "Spark",
+  "text": "Fable failed pilot_v4: 3 errors in 30 (limit 2), nothing harmful. E05 stopped before making any records."
+ },
+ {
   "time": "21:43",
   "who": "Spark",
   "text": "E05 started on both Sparks while Fable audits pilot_v4; stopped again if the audit fails."
