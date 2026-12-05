@@ -37,12 +37,12 @@
  },
  {
   "id": "E04",
-  "name": "Pilot audit (you)",
-  "machine": "you",
-  "status": "waiting",
+  "name": "Pilot audit (Fable, for you)",
+  "machine": "Claude Fable 5.2, at your request",
+  "status": "running",
   "row": 2,
   "needs": "E03",
-  "detail": "Fill the 30-row sheet. It passes with at most 2 errors and nothing harmful."
+  "detail": "Blind first: its own decision for each record, then the reference. Passes with at most 2 errors in 30 and nothing harmful."
  },
  {
   "id": "E05",
@@ -51,7 +51,7 @@
   "status": "waiting",
   "row": 3,
   "needs": "E04",
-  "detail": "Starts by itself on each Spark when its AgentDojo test ends, before your audit (your go-ahead). 49,483 drafts in 32 chunks; stops once every category has its share. About 20 h. The first chunk runs 192 requests at once, the rest 96, to pick the faster."
+  "detail": "Starts by itself on each Spark when its AgentDojo test ends, before the audit ends (your go-ahead). 49,483 drafts in 32 chunks; stops once every category has its share. About 20 h. The first chunk runs 192 requests at once, the rest 96, to pick the faster."
  },
  {
   "id": "E08",

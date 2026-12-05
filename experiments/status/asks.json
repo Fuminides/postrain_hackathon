@@ -1,7 +1,1 @@
-[
- {
-  "item": "Audit 30 pilot records",
-  "why": "E05 now starts before it, with your go-ahead. If the audit finds a fault, the E05 records are filtered or regenerated, so the sooner, the less is lost. It passes with at most 2 errors in 30 and nothing harmful.",
-  "where": "runs/pilot_v2/audit/pilot_audit.csv on the Mac; then: decomp-data score-audit --config runs/pilot_v2/config_used.yaml"
- }
-]
+[]

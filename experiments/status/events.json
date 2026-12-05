@@ -1,5 +1,15 @@
 [
  {
+  "time": "17:42",
+  "who": "Spark",
+  "text": "Claude Fable started the pilot audit in your place: 30 records, blind first, scored by the pipeline's own rule."
+ },
+ {
+  "time": "17:41",
+  "who": "you",
+  "text": "Asked for the pilot audit to be done by Claude Fable."
+ },
+ {
   "time": "17:39",
   "who": "Spark",
   "text": "E05 queued on both Sparks behind AgentDojo. The separate speed test was dropped: the first chunk measures it instead."
