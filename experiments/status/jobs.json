@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "Waiting for the fixes (servers kept up for pilot_v4)",
-  "status": "waiting",
+  "job": "Testing the writer fix on 100 records",
+  "status": "running",
   "done": null,
   "total": null,
-  "eta": "fixes about 1 h, then pilot_v4 about 1 h",
-  "next": "pilot_v4, then Fable audits it."
+  "eta": "about 15 min",
+  "next": "pilot_v4 on both Sparks."
  },
  {
   "machine": "PEANUT2",
-  "job": "AgentDojo on gpt-oss-20b (E09)",
-  "status": "running",
-  "done": 1046,
+  "job": "Idle: AgentDojo on gpt-oss-20b finished",
+  "status": "waiting",
+  "done": 1081,
   "total": 1081,
-  "eta": "a few minutes",
-  "next": "Then joins E05 as the second machine."
+  "eta": "",
+  "next": "Half of pilot_v4."
  },
  {
   "machine": "Mac",

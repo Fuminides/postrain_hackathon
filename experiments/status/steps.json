@@ -30,10 +30,10 @@
   "id": "E09",
   "name": "External tests of the base models",
   "machine": "PEANUT, PEANUT2",
-  "status": "running",
+  "status": "done",
   "row": 1,
   "needs": "",
-  "detail": "AgentDojo Qwen3-4B done: utility 34%, under attack 26%, attacks succeed 13%. gpt-oss-20b still running on PEANUT2."
+  "detail": "AgentDojo done for both models. Qwen3-4B: utility 34%, attack success 13%. gpt-oss-20b: utility 71%, attack success 29%."
  },
  {
   "id": "E04",
@@ -42,7 +42,7 @@
   "status": "problem",
   "row": 2,
   "needs": "E03",
-  "detail": "pilot_v3 failed (8 errors in 30, 0 harmful): reassuring facts cancel the risk (5 errors), a clarification question with facts the prompt lacks, two template issues. Fixes in progress."
+  "detail": "pilot_v3 failed (8 in 30). Cause found: 5 errors were harmless-version records still worded as attacks. Fixed (60 templates got harmless wording), plus text fixes. pilot_v4 next."
  },
  {
   "id": "E05",
