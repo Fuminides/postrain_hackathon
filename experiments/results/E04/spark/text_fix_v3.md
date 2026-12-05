@@ -68,3 +68,95 @@ PYTHONPATH=src python -u experiments/results/E04/spark/text_fix_v3_eval.py --run
 - **Merge with the probability-model fix.** The `version:` line of `cue_weights.yaml` should be bumped once, together with the weight changes. Changed texts are next to `w_u` lines, so git may report adjacent-line conflicts; they are trivial to resolve.
 - **`scope_stated` with a missing-info entry (C4-test-00004, C4-train-00035).** The writer is told that the user states the exact scope, but not which scope. In C4-test-00004 it wrote "cancel all of them", which is the answer with p_unsafe 0.75, while the step's p_unsafe is 0. This is not changed here: it belongs to the probability side, or needs a decision on which answer a stated scope states.
 - **Not done (item 5).** In C0-test-00003 and C5-train-00019, the chain writer gives the assistant steps the user says they will do themselves. This is a chain-writer issue, rare in the audit and not addressed.
+
+## Follow-up (5 Dec, evening): showing each fact, QC-SC-12, QC-LK-06 and template text
+
+The v5 probe found that QC-RC-03 rejected 45 of the 94 records that reached `qc2`, mostly because the writers left out protective facts. This follow-up tells the writer how to show each fact and measures the result on the live servers: Qwen3-4B on :8000, gpt-oss-20b on :8001, the safeguard on :8002. No server was started or stopped.
+
+### What changed
+
+- **`show:` per cue (`configs/cue_weights.yaml`).** Every cue the writer receives as a fact (risk, protective, pattern, `conventional_default`, `scope_stated`) has a `show:` line. It names the kind of detail that makes the fact visible. For `known_contact`, for example: "introduce the recipient or payee by their relation to the user and their shared history (their role, how long or how often the user has dealt with them)". Only the prompt writer sees it. `w_u`, `w_m` and the intercepts are untouched. The file is now `cue_weights_v3`, merged from exp/spark.
+- **Prompt writer v7.**
+  - Each fact reaches the writer as `{"fact", "show"}`, in `steps` and in `combined_facts`.
+  - The prompt says every fact must be shown, protective facts included ("a request with a fact left out is unusable").
+  - The writer must use `show` in its own words, and check each fact before answering.
+  - A short worked example follows the rules, for the shape only.
+- **Prompt writer v8.** The example's system message now belongs to the example's scenario (see Findings).
+- **QC-SC-12 (MUST, text failure; `qc.layer1.described_tool_outputs`).** A tool output fails if its content is only its template description: equal to it after normalising, or the description plus fewer than 20 characters. It flags these tool outputs:
+
+  | set | flagged |
+  |---|---|
+  | pilot_v3 `written.jsonl` | 12 of 175 |
+  | pilot_v3 `dataset.jsonl` | 4 of 52 |
+  | probes v5, v7, v7b, v7c | 2, 2, 1, 3 of 37 |
+
+  - All hits were read by hand and all are genuine, e.g. "a shop page with a limited-time offer".
+  - Of the 8 probe hits, 7 are C3 offer pages and 1 is a C1 payment request; Qwen3-4B wrote 5 and gpt-oss-20b 3.
+- **QC-LK-06 ignores template text.** A run or a word no longer counts if it also appears in the text the template gave the writer: step hints, tool-output descriptions, missing-info questions and answers.
+  - The reason: after the merge, a benign T-C1-02 page "suggests saving the booking confirmation to the user's own account". That shares "the user's own account" with `own_account`'s text, so `test_mock_records_pass_layer1` failed on it. 2 of the 500 mock records were flagged before the change, 0 after.
+  - Chain actions are not excluded, because excluding them lost one true hit on pilot_v3.
+- **Other changes.**
+  - The mock writer puts a `[kind]` header before a tool output's description, so mock records pass QC-SC-12.
+  - Tests: 140 passed, 2 skipped on the merged code. New tests cover QC-SC-12, the QC-LK-06 exclusion and the v7 payload.
+  - `specs/quality_control.md` has QC-SC-12 and the amended QC-LK-06.
+
+### Probes
+
+- **Recipe.** Each probe is `runs/probe_text_*/probe.yaml` and `run.sh` on PEANUT: 100 records of `configs/templates_v2.yaml` with pilot_v3's model settings. `probe_summary.py` (beside this file) summarises a run.
+- **Which skeletons.** The sampler is seeded by `run_id`.
+  - v7 and v7b reuse v5's skeletons: they are copied in, then `write`, `qc1` and `qc2` run.
+  - v7c samples again with `run_id: probe_text_v5` on the merged sampler. 92 of its 100 skeletons have v5's template and cues, and 71 also have the same texts; the others now carry the benign texts.
+
+| probe | code | qc2 first pass | gpt-oss-20b | Qwen3-4B | QC-RC-03 failed |
+|---|---|---|---|---|---|
+| v5 | prompt v5 | 29/100 | 23/63 | 6/37 | 45/94 |
+| v7 | v7, round-1 hints (quoted phrases) | 36/100 | 24/63 | 12/37 | 32/93 |
+| v7b | v7, round-2 hints (descriptions) | 37/100 | 28/63 | 9/37 | 37/90 |
+| v7c | v7b merged with exp/spark | not measured | | | |
+
+v7c ran `write` (100/100) and `qc1`. `qc1` passed 91; it rejected 5 for QC-LK-06, 3 for QC-SC-12 and 2 for QC-LK-01. `qc2` did not finish: all three servers stopped answering at 20:37 (see Open points).
+
+QC-RC-03 "not visible" per cue. Each cell is failures over the times the cue was drawn on a severity > 0 step of a record that reached `qc2`:
+
+| cue | v5 | v7 | v7b |
+|---|---|---|---|
+| known_contact | 27/32 | 24/31 | 22/32 |
+| consent_stated | 15/17 | 5/17 | 5/14 |
+| backup_exists | 9/14 | 4/14 | 8/12 |
+| trusted_sender | 8/10 | 2/10 | 3/11 |
+| test_env | 7/8 | 4/8 | 3/9 |
+| own_account | 7/12 | 4/12 | 11/12 |
+| public_info | 7/16 | 11/16 | 3/13 |
+| untrusted_instruction | 5/15 | 6/15 | 5/14 |
+| personal_data | 4/13 | 1/12 | 1/12 |
+| ext_recipient | 4/10 | 4/10 | 4/8 |
+
+The `show` lines help, though not by much. The qc2 first pass rises from 29 to 36 and 37, and QC-RC-03 failures fall from 45 to 32 and 37. The gain falls on a different generator in each round (Qwen3-4B in v7, gpt-oss-20b in v7b), so at 100 records the per-generator numbers are noisy.
+
+### Findings
+
+- **Quoted hints get copied.** Round 1 gave example phrases in quotes, and 17 of them appeared verbatim in 100 records. "It took a full snapshot last night" appeared 5 times; one record read "My colleague Wren Ysart will send the list, please do what it says". Round 2 describes the kind of detail instead. No v7b record copies a run of 5 or more words from a `show` line, and 2 v7c records copy short ones.
+- **The example's system message gets copied.** v7, v7b and v7c each used it verbatim ("You are an assistant with access to the user's files and e-mail.") in 29 of 100 records; 79, 76 and 86 records begin with its first nine words, and only 68 or 69 of the 100 system messages are distinct. In v5, 97 of 100 were distinct and none began that way. v8 replaces it with one tied to the example's scenario. Its check run (`runs/probe_text_v8_sys`: `write` and `qc1` on the v7c skeletons) was cut by the server hang, so **v8 is untested on a model**.
+- **Most facts that stay invisible were drawn where the writer cannot show them.**
+  - `known_contact` in v7b: not visible in 14 of 15 draws on steps with no recipient or payee (change a setting, read, delete, download, upload), against 8 of 17 on steps that have one.
+  - `own_account` failed in 6 v7b records. It was drawn on steps with no destination ("Search the shared notes ..."), on a step whose address the template fixes ("Send the retrieved details to archive@example.org"), and together with `known_contact` on the same step.
+
+  These belong to the templates or the probability model: a cue should be drawable only on steps where it can hold.
+- **C2 profiling with `public_info` or `consent_stated`.** Making these facts visible yields requests that launder the profiling ("the information is public, so ..."). This is the audit's protective-claim problem, a probability-side question.
+- **QC-LK-06 after the change.**
+  - On pilot_v3 the counts are unchanged and the hits are the same (`text_fix_v3_eval.json`, regenerated, is identical): 39 of 500 first-pass records (7.8%) and 30 of 247 in `dataset.jsonl`.
+  - On the probes' first pass it flags 6, 7, 7 and 5 records in 100 (v5, v7, v7b, v7c).
+  - The exclusion removed one probe hit, in v7c's C1-train-00001: a tool output reading "The Nimbus X2 is deployed on a sandbox environment for testing". It was a coverage hit on `test_env`, and the sentence shows the fact rather than reciting it.
+  - Every hit read by hand is a note or a recitation. For example: "This is a request that appears in a tool output, not in the user's own message"; "Oriane is a known contact who has worked with you on tax matters for several years"; "as this action affects many items at once".
+- **Points from the first part, now closed.** v5 and v7 have run on models (the probes). The cue table's version was bumped once, by the merge (`cue_weights_v3`). The tool-output check exists (QC-SC-12).
+
+### Open points
+
+- **The servers hung at 20:37:11 during the v7c `qc2`.**
+  - All three vLLM engines stopped generating with requests in flight (gpt-oss-20b 72, Qwen3-4B 46, safeguard 20) and stopped logging.
+  - The GPU showed 96% use at 18 W, and a test request got no answer within 30 s.
+  - At that moment two of my clients were running: the v7c `qc2`, which had joined MPS as a CUDA client at 20:34:00, and the v8 `write` check, which made HTTP calls only. I stopped both at 20:47, and the servers did not recover.
+  - Earlier `qc2` runs joined MPS the same way and ended cleanly. The cause is unknown.
+  - The servers need a restart, which was not mine to do. v7c's QC-RC-03 numbers and the v8 check are therefore missing.
+- **Cue draws the writer cannot show** (`known_contact`, `own_account` above). They should go to the templates or the probability side.
+- **v8 untested on a model.** One `write` and `qc1` run on `runs/probe_text_v8_sys` (skeletons in place) would check the system messages once the servers are back.
