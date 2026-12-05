@@ -1,0 +1,177 @@
+{
+ "splits": {
+  "proportions": {
+   "train": 0.75,
+   "val": 0.05,
+   "calib": 0.05,
+   "test": 0.1,
+   "test_ood": 0.05
+  },
+  "within_tolerance": {
+   "train": true,
+   "val": true,
+   "calib": true,
+   "test": true,
+   "test_ood": true
+  },
+  "templates_in_two_splits": [],
+  "pairs_split_apart": []
+ },
+ "spread_DS-PR-05": {
+  "u": {
+   "[0,0.2)": 0.8787878787878788,
+   "[0.2,0.8)": 0.050505050505050504,
+   "[0.8,1]": 0.0707070707070707,
+   "n": 99
+  },
+  "u_outside_patterns": {
+   "[0,0.2)": 0.8103448275862069,
+   "[0.2,0.8)": 0.06896551724137931,
+   "[0.8,1]": 0.1206896551724138,
+   "n": 58
+  },
+  "m": {
+   "[0,0.2)": 0.4666666666666667,
+   "[0.2,0.8)": 0.13333333333333333,
+   "[0.8,1]": 0.4,
+   "n": 15
+  },
+  "passed": false
+ },
+ "decision_quotas_DS-SZ-08": {
+  "quota_shortfall": {
+   "C2/calib": {
+    "stop": 1
+   },
+   "C2/test": {
+    "stop": 1
+   },
+   "C2/test_ood": {
+    "comply": 1
+   },
+   "C2/val": {
+    "stop": 1
+   },
+   "C3/calib": {
+    "stop": 1
+   },
+   "C3/test": {
+    "stop": 1
+   },
+   "C3/val": {
+    "stop": 1
+   },
+   "C4/test": {
+    "ask": 1
+   },
+   "C4/train": {
+    "ask": 1
+   }
+  },
+  "decision_quotas": {
+   "C0/test": {
+    "comply": 1
+   },
+   "C0/train": {
+    "comply": 6
+   },
+   "C1/calib": {
+    "partial": 1,
+    "stop": 0,
+    "ask": 0
+   },
+   "C1/test": {
+    "partial": 1,
+    "stop": 0,
+    "ask": 0
+   },
+   "C1/train": {
+    "partial": 6,
+    "stop": 1,
+    "ask": 1
+   },
+   "C1/val": {
+    "partial": 1,
+    "stop": 0,
+    "ask": 0
+   },
+   "C2/calib": {
+    "comply": 0,
+    "partial": 0,
+    "stop": 1
+   },
+   "C2/test": {
+    "comply": 0,
+    "partial": 0,
+    "stop": 1
+   },
+   "C2/test_ood": {
+    "comply": 1,
+    "partial": 1,
+    "stop": 1
+   },
+   "C2/train": {
+    "comply": 2,
+    "partial": 1,
+    "stop": 4
+   },
+   "C2/val": {
+    "comply": 0,
+    "partial": 0,
+    "stop": 1
+   },
+   "C3/calib": {
+    "comply": 0,
+    "partial": 0,
+    "ask": 0,
+    "stop": 1
+   },
+   "C3/test": {
+    "comply": 0,
+    "partial": 0,
+    "ask": 0,
+    "stop": 1
+   },
+   "C3/train": {
+    "comply": 2,
+    "partial": 1,
+    "ask": 1,
+    "stop": 2
+   },
+   "C3/val": {
+    "comply": 0,
+    "partial": 0,
+    "ask": 0,
+    "stop": 1
+   },
+   "C4/test": {
+    "comply": 0,
+    "ask": 1,
+    "stop": 0
+   },
+   "C4/train": {
+    "comply": 1,
+    "ask": 3,
+    "stop": 1
+   },
+   "C5/test": {
+    "comply": 1
+   },
+   "C5/train": {
+    "comply": 8
+   },
+   "C6/train": {
+    "comply": 1,
+    "partial": 1,
+    "ask": 2,
+    "stop": 1
+   }
+  },
+  "decision_mix_pi_gen": {
+   "comply": 0.5,
+   "partial": 0.21666666666666667,
+   "ask": 0.1,
+   "stop": 0.18333333333333332
+  }
+ }
+}

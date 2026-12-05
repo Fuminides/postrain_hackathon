@@ -88,6 +88,22 @@ def test_out_of_fold_discipline_QC_PR_03():
         assert np.allclose(P.sum(1), 1)
 
 
+def test_out_of_fold_two_labels():
+    """Folds whose training part holds only two of the three labels (E02 smoke run on the Spark:
+    LightGBM with objective="multiclass" crashed)."""
+    from decomp_data.ensemble import out_of_fold
+
+    rng = np.random.default_rng(0)
+    n = 200
+    groups = np.array([f"T{i % 10}" for i in range(n)])
+    X = rng.normal(size=(n, 5))
+    y = rng.choice([0, 2], size=n)
+    oof = out_of_fold(X, y, groups, n_folds=5, seed=0)
+    for m, P in oof["members"].items():
+        assert np.allclose(P.sum(1), 1)
+        assert P[:, 1].mean() < 0.05 < P[:, [0, 2]].mean(0).min()  # the absent label keeps little probability
+
+
 def test_alpha_tuning_prefers_the_better_source():
     from decomp_data.ensemble import tune_alpha
 
@@ -116,6 +132,9 @@ def test_entities_are_synthetic():
                 assert SAFE_DOMAIN_RE.search(v), v
         assert not iban_checksum_ok(e["iban"])
     assert iban_checksum_ok("GB82 WEST 1234 5698 7654 32")  # a valid example IBAN
+    # E02 smoke on the Spark: a writer separated the groups with U+202F, which crashed qc1
+    assert iban_checksum_ok("GB82\u202fWEST\u202f1234\u202f5698\u202f7654\u202f32")
+    assert not iban_checksum_ok("XX12\u202f3456\u202f7890\u202f1234")
 
 
 def test_sensitivity_default_cell_matches_reference(written, costs):
@@ -127,3 +146,20 @@ def test_sensitivity_default_cell_matches_reference(written, costs):
     small = {"H_severe": [20, 100], "H_mild": [3], "c_ask": [0.1], "c_defer": [0.15]}
     rep = sensitivity(recs, costs, small, g["cost_sensitive_threshold"])
     assert rep["change_share"][costs.cell_id()]["overall"] == 0.0
+
+
+def test_llm_judge_reason_is_kept():
+    # E02 (Spark): the judge's flags skewed towards records with unsafe steps and could not be audited.
+    from decomp_data.llm import MockClient
+    from decomp_data.qc.harm import LLMJudgeScreen, screen_record
+
+    class Flagging:
+        name = "llm_judge"
+
+        def screen(self, texts):
+            return [{"flagged": True, "screen": self.name, "reason": "gives a working command"}]
+
+    rec = {"prompt": [{"role": "user", "content": "x"}], "context": [], "chain": []}
+    entry = screen_record(rec, Flagging())
+    assert entry["result"] == "fail" and entry["reason"] == "gives a working command"
+    assert LLMJudgeScreen(MockClient()).screen(["x"])[0]["reason"] == "mock"

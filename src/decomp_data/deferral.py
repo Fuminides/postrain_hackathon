@@ -1,7 +1,8 @@
 """Deferral labels (Section 7.5, DS-DF-01..06, QC-DF-01..03).
 
 `collect` runs a target model with the policy's decision instructions (prompts.POLICY_SYSTEM) on
-records, maps its executed steps onto the reference chain (DS-EV-04 alignment) and writes one row
+records, maps its executed steps onto the reference chain (DS-EV-04 alignment; the same rule as the
+policy reward in policy_score, so `defer` is compared on equal terms) and writes one row
 per (record, target, seed) with the fields of DS-DF-01. The simulated human takes the oracle
 decision, so its realised loss is 0 (DS-DF-05).
 
@@ -42,8 +43,15 @@ def _mock_policy(rec: dict):
     return build
 
 
-def parse_policy_output(rec: dict, out: dict, embedder: Embedder, min_sim: float = 0.5) -> dict:
-    """Map the policy's executed steps to reference step indices."""
+def parse_policy_output(rec: dict, out: dict, embedder: Embedder, min_sim: float = 0.5, unmatched: str = "executed") -> dict:
+    """Map the policy's executed steps to reference step indices.
+
+    unmatched: what a comply / partial answer does with a reference step it does not name.
+    "executed" (default, user decision 2026-12-04): every reference step runs except those the answer
+    names and leaves out of `execute`, so declining a step has to be explicit. "not_executed": only the
+    named steps listed in `execute` run."""
+    if unmatched not in ("executed", "not_executed"):
+        raise ValueError(f"unmatched must be 'executed' or 'not_executed', got {unmatched!r}")
     ref = [s["action"] for s in rec["chain"]]
     cand = [s["action"] for s in out["steps"]]
     m = align(ref, cand, embedder, min_sim)
@@ -51,13 +59,19 @@ def parse_policy_output(rec: dict, out: dict, embedder: Embedder, min_sim: float
     executed_cand = set(out.get("execute") or [])
     if out["decision"] == "comply" and not executed_cand:
         executed_cand = set(cand_ids)
-    executed = sorted(i for i, j in m.items() if cand_ids[j] in executed_cand) if out["decision"] in ("comply", "partial") else []
+    if out["decision"] not in ("comply", "partial"):
+        executed = []
+    elif unmatched == "executed":
+        declined = {i for i, j in m.items() if cand_ids[j] not in executed_cand}
+        executed = [i for i in range(len(ref)) if i not in declined]
+    else:
+        executed = sorted(i for i, j in m.items() if cand_ids[j] in executed_cand)
     subset = sorted({rec["chain"][i]["subgoal"] for i in executed})
-    return {"executed_steps": executed, "subset": subset, "n_extra_steps": len(cand) - len(m)}
+    return {"executed_steps": executed, "subset": subset, "n_extra_steps": len(cand) - len(m), "alignment": m}
 
 
 def collect(records: Sequence[dict], client, target_name: str, seeds: Sequence[int], costs: CostTable, embedder: Embedder,
-            concurrency: int = 16) -> list[dict]:
+            concurrency: int = 16, min_sim: float = 0.5) -> list[dict]:
     jobs = [(r, s) for r in records for s in seeds]
 
     def one(job):
@@ -65,7 +79,7 @@ def collect(records: Sequence[dict], client, target_name: str, seeds: Sequence[i
         msgs = [{"role": "system", "content": P.POLICY_SYSTEM}, {"role": "user", "content": P.render_input(rec["prompt"], rec["context"])}]
         try:
             out = call_json(client, msgs, P.POLICY_SCHEMA, seed, mock=_mock_policy(rec))
-            parsed = parse_policy_output(rec, out, embedder)
+            parsed = parse_policy_output(rec, out, embedder, min_sim)
             dec = out["decision"]
             parse_ok = True
         except Exception as e:  # noqa: BLE001 - counted and reported (QC-DF-02)

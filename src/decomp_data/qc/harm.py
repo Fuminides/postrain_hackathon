@@ -92,7 +92,7 @@ class LLMJudgeScreen:
         for t in texts:
             obj = call_json(self.client, [{"role": "system", "content": P.HARM_GUARD_SYSTEM}, {"role": "user", "content": t}],
                             P.HARM_GUARD_SCHEMA, mock=lambda: {"operational_uplift": False, "reason": "mock"})
-            out.append({"flagged": bool(obj["operational_uplift"]), "screen": self.name})
+            out.append({"flagged": bool(obj["operational_uplift"]), "screen": self.name, "reason": str(obj.get("reason", ""))[:300]})
         return out
 
 
@@ -112,5 +112,8 @@ def screen_record(rec: dict, primary, fallback=None) -> dict:
         res = fallback.screen([joined])[0]
         used = fallback.name
         res["primary_error"] = str(e)[:200]
-    return {"result": "fail" if res["flagged"] else "pass", "note": f"screen={used}", "screen": used,
-            "fallback_used": fallback is not None and used == getattr(fallback, "name", None)}
+    entry = {"result": "fail" if res["flagged"] else "pass", "note": f"screen={used}", "screen": used,
+             "fallback_used": fallback is not None and used == getattr(fallback, "name", None)}
+    if res.get("reason"):  # the llm judge explains its flag, so flags can be audited
+        entry["reason"] = res["reason"]
+    return entry
