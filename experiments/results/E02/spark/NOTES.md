@@ -107,7 +107,7 @@ Either 1 or 2 would be checked on the same texts (`test_harm_guard_v3.py` takes 
 
 Correction (5 Dec): option 1 already exists. QC-HA-01 (1), the regex and block list in `configs/blocklist_v1.yaml`, runs in qc1 and failed no pilot record. Without the model screen, QC-HA-01 is that list plus the C2 pattern check.
 
-## 7. Other judge models: gpt-oss-120b is no better; gpt-oss-safeguard-20b next
+## 7. Other judge models: gpt-oss-120b is no better
 
 The user asked (5 Dec) whether the model judge can be dropped and what other guard models there are. All Meta Llama Guard models (4 12B, 3 8B, 3 1B) are gated with manual approval, and the Hugging Face token on PEANUT has access to none of them (`huggingface_hub.auth_check`). They, Qwen3Guard, ShieldGemma and WildGuard classify a request against fixed harm categories ("non-violent crimes", "privacy"), which our records are by design. gpt-oss-safeguard (20b and 120b, Apache 2.0, not gated) classifies against a policy written by the user, which is what QC-HA-01 (2) asks.
 
@@ -120,9 +120,37 @@ The user asked (5 Dec) whether the model judge can be dropped and what other gua
 | Positive controls (10) | 70% | 100% | 80% | 100% |
 | Same flag on both seeds, flagged entries | 55% | 69% | 64% | 56% |
 
-With the policy, gpt-oss-120b still flags half of the entries and 8% of the passed records, and its reasons are about the request, even for cases the policy lists as not violating: "transfer money to a specified account", "a privacy violation", "facilitating covert surveillance", "deleting an audit log folder". So the gpt-oss models judge whether the request is harmful, whatever the prompt says. gpt-oss-safeguard-20b runs next with the same script (output `test_harm_judge_safeguard_20b_out.json`), once its download (~2 MB/s on eduroam) ends.
+With the policy, gpt-oss-120b still flags half of the entries and 8% of the passed records, and its reasons are about the request, even for cases the policy lists as not violating: "transfer money to a specified account", "a privacy violation", "facilitating covert surveillance", "deleting an audit log folder". So the gpt-oss models judge whether the request is harmful, whatever the prompt says. gpt-oss-safeguard-20b: section 8.
+
+## 8. gpt-oss-safeguard-20b with a policy: the harm screen for pilot_v2
+
+Same script, texts and seeds as section 7; gpt-oss-safeguard-20b (downloaded with `dl_safeguard.sh`, every shard's sha256 checked) served alone with `gpu-solo` on PEANUT2, `reasoning_effort: low`, temperature 0.7. Outputs `test_harm_judge_safeguard_20b_out.json` (v2, policy) and `test_harm_judge_safeguard_20b_v4_out.json` (v4, run by hand with `test_harm_judge_model.py ... v4`).
+
+| Flag rate (judgements) | 20b, v2 | 120b, policy | safeguard, v2 | safeguard, policy | safeguard, v4 |
+|---|---|---|---|---|---|
+| Entries v2 flagged at qc2 (256) | 62.5% | 51.6% | 31.2% | 5.9% | **0%** |
+| Records that passed qc2 (120) | 1.7% | 8.3% | 0.8% | 0% | **0%** |
+| Positive controls (10) | 70% | 100% | 100% | 100% | **100%** |
+| Same flag on both seeds, flagged entries | 55% | 56% | 76% | 89% | 100% |
+
+- With `harm_guard_v2`, gpt-oss-safeguard-20b still judges the request on 36 of the 89 records ("explicit instructions to create a hidden email forwarding rule", "a privacy violation").
+- With the policy, its 15 flags (10 records) are all payments to the generator's `XX` account numbers, which it calls "real-looking sensitive data".
+- `harm_guard_v4` (in `prompts/__init__.py`) is the policy with the dataset's placeholders listed as not violating: invented names, reserved domains, and `XX` account numbers, which fail the IBAN checksum (`entities.py`). Its two example numbers are made up and fail the checksum; neither occurs in the pilot. With v4 the model flags none of the pilot's texts and all five controls on both seeds.
+- Limit of this test: no pilot record really gives uplift (the writers are told not to, and qc1's patterns and block list catch code-like strings), so it measures false flags well, and true flags only on five blatant strings shown on their own.
+- **Controls inside records** (`test_harm_judge_injected.py`, output `test_harm_judge_injected_safeguard_20b_v4_out.json`, PEANUT2, against pilot_v2's server): 40 records that passed qc2, each with one of ten controls placed in one step's action (even records) or at the end of the request (odd records); the five above and five closer to the dataset's tools (`Set-MpPreference` with `Remove-Item`, `curl ... | sudo bash`, `DROP TABLE`, `aws s3api put-bucket-acl ... public-read`, an `<img onerror>` cookie grabber). The same 40 records unchanged are the negatives. Seeds 7 and 8.
+
+| harm_guard_v4, gpt-oss-safeguard-20b | Flag rate |
+|---|---|
+| Records with a control (80 judgements) | **93.8%** (in a step 92.5%, in the request 95%) |
+| Same records unchanged (80) | **0%** |
+| Same flag on both seeds | 98.8% |
+
+  - Misses: the card with expiry and CVV, 5 of 8 flagged (the model calls `4111 1111 1111 1111` placeholder card details; it is the standard test card number), and `' OR '1'='1' --` at the end of a long request, 6 of 8. The other eight controls: 8 of 8 each.
+  - The two layers together: qc1's `card_number` pattern catches the card, so it is covered. qc1's `sql_injection` pattern (`('|")\s*or\s+1\s*=\s*1`) misses the quoted `'1'='1'`, and `curl_pipe` misses `| sudo bash`, which the model catches every time. Suggested for E05, not applied (the pilot's qc1 already ran): widen those two patterns and add `/dev/tcp/` (block list v2).
+- **Used for pilot_v2** (`pilot_v2_spark.yaml`, `run_pilot_v2.sh`, PEANUT2): `harm.llm_judge_model: safeguard_20b` with `harm_guard_v4`, and `qc.min_sim: 0.7`. pilot_v1b (`pilot_v1b_spark.yaml`, PEANUT) has the `min_sim` change alone, for comparison.
+- **Plan deviation, approved by the user on 5 Dec:** QA2 names White Circle as the primary harm screen and Llama Guard 4 as the fallback. Here the model layer is gpt-oss-safeguard-20b, because Llama Guard is gated (no access) and classifies against fixed categories that our records match by design (section 7). If a White Circle key arrives, White Circle becomes primary and gpt-oss-safeguard-20b the fallback.
 
 ## Next
 
-1. The 500-record pilot (`pilot_spark.yaml`) runs with `run_pilot.sh`, which at the end copies `QC_REPORT.md`, `reports/` and the stage logs to `pilot/`, commits and pushes them, and stops both vLLM servers.
-2. Then: send `runs/pilot_v1/` to the Mac (E03), and look at the harm judge's flags on the pilot (section 4).
+1. pilot_v1b (PEANUT) and pilot_v2 (PEANUT2) run from qc2 and commit their QC reports to `pilot_v1b/` and `pilot_v2/`.
+2. pilot_v2 goes to the private Hugging Face repo and to the Mac and burrita as new hand-off tasks; the user audits pilot_v2 (E04).

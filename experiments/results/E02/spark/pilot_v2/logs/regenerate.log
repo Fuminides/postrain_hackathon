@@ -1,0 +1,13 @@
+[write] 50/126
+[write] 100/126
+[write] 126/126
+[write] 126 written, 0 failed
+[qc1] 125 passed, 1 rejected
+W1205 15:21:30.849000 4158097 site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1205 15:21:30.866000 4158097 site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 14745.46it/s]
+[layer2] 50/125
+[layer2] 100/125
+[layer2] 125/125
+[qc2] 53 passed, 72 rejected
+[regenerate] 53/126 recovered; total 326

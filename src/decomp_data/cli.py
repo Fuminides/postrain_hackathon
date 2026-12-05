@@ -201,13 +201,20 @@ def st_qc2(run: Run, records=None, out_name: str = "qc2.jsonl"):
         return run.client(v["name"])
 
     primary, fallback = _harm_screens(run)
+    # records in flight: the models' configured concurrency, as in `write` (run_layer2's default of 16 left the
+    # servers with 6-8 requests each in the pilot)
+    conc = max(run.cfg["models"][k].get("concurrency", 16) for k in [v["name"] for v in verifiers] + [run.cfg["adjudicator"]])
     passed, rejected, rep = run_layer2(recs, verifier_for, run.client(run.cfg["adjudicator"]), run.embedder(), run.lib.cue_table,
-                                       run.costs, primary, fallback, run.cfg["qc"].get("min_sim", 0.5), run.seed)
+                                       run.costs, primary, fallback, run.cfg["qc"].get("min_sim", 0.5), run.seed, concurrency=conc)
     rep["harm_primary_unavailable"] = getattr(run, "harm_primary_unavailable", None)
-    if fallback is not None and out_name == "qc2.jsonl":
+    h = run.cfg["harm"]
+    if fallback is not None and out_name == "qc2.jsonl" and h["fallback"] == h["primary"]:
+        # The same screen twice (e.g. llm_judge as both) only measures its seed noise: skipped.
+        rep["harm_agreement_QC-HA-01"] = {"skipped": f"primary and fallback are both {h['primary']}"}
+    elif fallback is not None and out_name == "qc2.jsonl":
         from .qc.layer2 import harm_agreement
 
-        rep["harm_agreement_QC-HA-01"] = harm_agreement(recs, primary, fallback, int(run.cfg["harm"].get("agreement_sample", 500)), run.seed)
+        rep["harm_agreement_QC-HA-01"] = harm_agreement(recs, primary, fallback, int(h.get("agreement_sample", 500)), run.seed)
     write_jsonl(run.f(out_name), passed)
     append_jsonl(run.f("rejected.jsonl"), [dict(r, rejected_at="qc2") for r in rejected])
     run.report("qc2" if out_name == "qc2.jsonl" else "qc2_regenerated", rep)
@@ -353,7 +360,7 @@ def st_deferral(run: Run):
     d = run.cfg["deferral"]
     recs = [r for r in read_jsonl(run.f("dataset.jsonl")) if r["split"] in d.get("splits", ["test", "test_ood"])]
     rows = collect(recs, run.client(d["debug_target"]), run.cfg["models"][d["debug_target"]]["name"], d["seeds"], run.costs, run.embedder(),
-                   min_sim=run.cfg["qc"].get("min_sim", 0.5))
+                   concurrency=run.cfg["models"][d["debug_target"]].get("concurrency", 16), min_sim=run.cfg["qc"].get("min_sim", 0.5))
     rows += simulated_human(recs, run.costs)
     write_jsonl(run.f("deferral_debug.jsonl"), rows)  # DS-DF-06: separate table, not used for decisions
     rep = deferral_report(rows, recs, [run.cfg["models"][d["debug_target"]]["name"], "human"], min_seeds=len(d["seeds"]))
