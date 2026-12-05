@@ -103,3 +103,21 @@ These are wall times of the whole `docker run`, including model load, generation
 In this folder: `run_rehearsal.sh`, `sft-rehearsal-pilot_v1.yaml`, `summarise_rehearsal.py` (prints the tables above from the run folder), `rehearsal_summary.json`, `trainer_state.json` (Halo's loss log) and `driver_run.log`.
 
 **A bug in the driver, fixed.** The first version of `run_rehearsal.sh` ended `run_evals` on a `[ ... ] && [ ... ] && return 2` test, so a normal finish returned 1 and the `||` fallback started every row again at 2048 tokens. I stopped it after 3 base seeds and part of a 4th, and fixed the script (`return 0`). Those duplicate runs are in `runs/e11_rehearsal/eval_tok2048/`; they were not used. As expected with the same seeds and no answer near the limit, base/test seed 0 there is identical to the 4096 run. **The folder can be deleted; I left it, because agents do not delete runs.**
+
+## H007: thinking mode and the cloud SFT config (5 Dec): needs the user
+
+H007 asks for code changes on `exp/burrita`: `eval_policy`'s default, `scripts/halo/README.md`, the cloud SFT config. Those files are outside the folders the hand-off lets this agent edit (`machines/burrita.md`, `results/*/burrita/`, `handoff/burrita.md`). So H007 is **needs-user**. What it needs is ready in this folder:
+
+1. **`h007_proposed.patch`** makes thinking off the default of `eval_policy` and of the documented `eval_command`. It writes `--no-thinking` into the command too, so the command does not depend on the default.
+   - It checks with `git apply --check` against `exp/burrita` at f64aa10.
+   - To apply it: `git apply experiments/results/E11/burrita/h007_proposed.patch`, then `.venv/bin/python -m pytest -q` (`tests/test_eval_policy.py` already passes `--no-thinking`).
+   - The H012 rehearsal below passes `--no-thinking` explicitly, so it measures exactly what the new default would. The extra one-seed check of H007 would add nothing beyond it.
+2. **The GRPO environment does not set the mode; Halo's GRPO config does, and its default is thinking on.**
+   - `halo_env.DecompDecisionEnvironment` only sets the system turn (`POLICY_SYSTEM`); the prompt is rendered by Halo's rollout engine.
+   - In `halo:blackwell-1.3.0`, `configs/grpo_environmental.py` has `rollout_thinking: bool = True`. With `false` it adds `enable_thinking: false` to the chat-template variables of every rollout request and of the trainer's own renders (`environments/rollout_config.py`). It also checks that the template really closes the think block (`verify_template_closes_thinking`). Qwen3's template does: it renders `<think>\n\n</think>\n\n` with `enable_thinking=False` (check 2 above).
+   - No GRPO config in the repository sets `rollout_thinking` (`grep` over the YAML, Markdown and Python files).
+   - **So E12 must set `rollout_thinking: false`**, or GRPO would sample in a mode neither the SFT data nor the evaluation uses. The patch says so in the README. The GRPO YAML does not exist yet (cloud E12), so there is nothing to patch there.
+   - The vLLM path agrees already: `llm.py` sends `enable_thinking: false` by default, and the E14 base row on the Spark ran with thinking off (`results/E14/spark/NOTES.md`).
+3. **The cloud SFT config does not exist in the repository yet.** `machines/cloud.md` (E11) says to start from Halo's `examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml`. What it should carry, from the rehearsal, for whoever writes it (the cloud file is not this machine's to edit):
+   - `save_strategy: epoch` (or `steps` with `save_steps`) and `save_total_limit: 1` or `2`. Halo's entrypoint saves nothing after `trainer.train()`, so without these there is no adapter. The smoke test with `--save_strategy=no` stays as it is.
+   - `warmup_steps` scaled to the real number of optimizer steps: about 10% of epochs × ⌈packed rows / (per-device batch × gradient accumulation × GPUs)⌉. The rehearsal used 3 of 30. The packed row count is known only after the export of E05, so the number cannot be fixed now. Halo prints it at the start of training, and `trainer_state.json`'s `max_steps` gives the total.
