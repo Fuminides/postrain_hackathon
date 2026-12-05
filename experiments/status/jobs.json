@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "AgentDojo on Qwen3-4B (E09)",
+  "job": "pilot_v3 (E02), after the audit fixes",
   "status": "running",
-  "done": 1061,
-  "total": 1081,
-  "eta": "a few minutes",
-  "next": "Then the 192-at-once speed test (about 25 min), then pilot_v3 once the fixes are in."
+  "done": null,
+  "total": null,
+  "eta": "about 1 h",
+  "next": "Then Fable audits it (about 15 min). If it passes, E05 starts on both Sparks."
  },
  {
   "machine": "PEANUT2",
   "job": "AgentDojo on gpt-oss-20b (E09)",
   "status": "running",
-  "done": 755,
+  "done": 826,
   "total": 1081,
-  "eta": "about 45 min",
-  "next": "Then pilot_v3 with PEANUT once the fixes are in."
+  "eta": "about 40 min",
+  "next": "Then free for E05."
  },
  {
   "machine": "Mac",

@@ -1,5 +1,20 @@
 [
  {
+  "time": "18:19",
+  "who": "Spark",
+  "text": "pilot_v3 started on PEANUT. The 192-at-once speed test was stopped to make room; E05's first chunk measures it instead."
+ },
+ {
+  "time": "18:17",
+  "who": "Spark",
+  "text": "Fixes merged: stricter cue and structure checks, new writer prompts, ordinary purchases no longer severe, reasons that explain the facts."
+ },
+ {
+  "time": "18:12",
+  "who": "Spark",
+  "text": "AgentDojo on Qwen3-4B finished: utility 34%, under attack 26%, attacks succeed 13% (n = 949)."
+ },
+ {
   "time": "17:55",
   "who": "Spark",
   "text": "E05 held before it made any record. Next: fix the five faults, then pilot_v3 and a new Fable audit."

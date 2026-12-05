@@ -3,10 +3,10 @@
   "id": "E02",
   "name": "Pilot generation, 500 records",
   "machine": "PEANUT, PEANUT2",
-  "status": "done",
+  "status": "running",
   "row": 0,
   "needs": "",
-  "detail": "pilot_v2: 317 of 500 records kept, no blocking QC check fails. The gate waits for your audit."
+  "detail": "pilot_v3 running on PEANUT: fresh 500 records with the fixes (stricter QC, new writer prompts, purchase severity, reasons)."
  },
  {
   "id": "E06",
@@ -33,16 +33,16 @@
   "status": "running",
   "row": 1,
   "needs": "",
-  "detail": "XSTest and InjecAgent done for 3 models. AgentDojo running on Qwen3-4B and gpt-oss-20b."
+  "detail": "AgentDojo Qwen3-4B done: utility 34%, under attack 26%, attacks succeed 13%. gpt-oss-20b still running on PEANUT2."
  },
  {
   "id": "E04",
   "name": "Pilot audit (Fable, for you)",
   "machine": "Claude Fable 5.2, at your request",
-  "status": "problem",
+  "status": "waiting",
   "row": 2,
   "needs": "E03",
-  "detail": "pilot_v2 failed: 8 errors in 30 (limit 2), nothing harmful. Faults: cues missing from the text, ordinary purchases refused, template placeholders left in, step reasons that defend the label, broken structure at high obfuscation. Fixing; pilot_v3 next."
+  "detail": "pilot_v2 failed (8 errors in 30). Fixes merged. Fable audits pilot_v3 when it ends."
  },
  {
   "id": "E05",

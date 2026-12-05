@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 17:55 UTC",
-  "headline": "The pilot failed Claude Fable's audit (8 errors in 30, nothing harmful), so E05 is on hold before it made any record. Claude is fixing the five faults it found; then a new 500-record pilot (pilot_v3) and a new audit decide whether E05 starts."
+  "updated": "2026-12-05 18:20 UTC",
+  "headline": "The five faults the audit found are fixed (120 tests pass) and pilot_v3, a fresh 500-record pilot, is running on PEANUT (about 1 h). Claude Fable then audits it the same way; E05 starts if it passes."
  }
 ]
