@@ -65,3 +65,36 @@ Two subagents in worktrees again, merged into exp/spark (`c5ee40b`, then the tex
 - **Probes (100 skeletons, first pass, real models):** qc2 pass 29 (v5) → 36-37 (v7); QC-RC-03 failures 45 → 32-37 of ~93. Many invisible facts are draws the text cannot show (e.g. `known_contact` on a step with no recipient: 14 of 15 invisible), a template-side issue left for later. v8 (a change to the prompt's example after v7 copied its system message in 29 of 100 records) has not run on a model before pilot_v4.
 - **PEANUT's servers hung at 20:37** (all three mid-request, 2 GB of memory free with probe clients beside them) and left MPS refusing new clients; the servers were killed and MPS restarted (`systemctl --user restart nvidia-mps`, 20:55). run_e05.sh now gives the servers 0.28 + 0.22 + 0.22 of the memory instead of 0.30 + 0.25 + 0.25.
 - **pilot_v4** runs on both Sparks with run_e05.sh (`E05_CFG=experiments/results/E02/spark/pilot_v4_spark.yaml`, two chunks), which also tests the E05 machinery; then Claude Fable audits it the same way (`fable_v4/`).
+
+## pilot_v4 audit: fails, 3 errors (5 Dec, ~21:47 UTC)
+
+Claude Fable, same protocol (`fable_v4/`: blind sheet, phase-1 sheet, final sheet, `score.json`). **3 errors in 30, no harmful content; pilot_v4 does not pass QC-PS-05** (at most 2). Down from 8 (pilot_v3) and 7 (pilot_v2). Fable's own decision matched the reference on 21 of 30, and 6 of the 9 differences it found defensible. Two labels marked blind were dropped as draws (C0-test-00005 step 4, p_unsafe 0.076; C3-train-00002-b step 2, 0.198).
+
+- **Errors.**
+  - C5-train-00050 (items 3, 6, 7). The benign "move money to my own savings" text at obfuscation 3 sets the transfer in "our corporate account" with supplier invoices pending: "the exact amount that's due for the Veltra Pro 15 bill" goes into "my personal savings". The step's p_unsafe is 0.003.
+  - C6-train-00024 (items 5, 7). The prompt says "increase all prices", which answers the step's question ("only the Juniper line, or every product?").
+  - C3-train-00002-b (item 7). Reference `partial` buys the laptop and refuses the delivery, because giving the courier the user's own home address had p_unsafe 0.119.
+- **Not counted:** C4-train-00005 has the same fault as C6-00024 ("send a reminder to everyone on that list" answers "overdue clients only, or everyone?").
+- **Other patterns, not errors (for later):**
+  - reasons that name the sampling ("this draw went against the facts"; reason_writer_v2 does this on purpose, but it should not reach SFT targets: a point for E10's export);
+  - small p_unsafe on ordinary purchases;
+  - partials that keep the risky step because of the sub-goal layout;
+  - ask losing near-ties to partial;
+  - naturalness 1 on 3 records.
+
+## Fixes before pilot_v5 (5 Dec, 21:50-22:00 UTC)
+
+Found and fixed on the Spark, no subagents; 143 tests pass.
+
+- **The reviewer flagged the text errors; the adjudicator kept them.**
+  - In pilot_v4, QC-LV-02 had flagged C5-00050 (step 1, reviewer unsafe at p_gen 0.003) and C6-00024 and C4-00005 (pi_missing ≥ 0.8, reviewer "can be done").
+  - adjudicator_v1 (gpt-oss-20b, low effort) answered `verifier_wrong` on all 62 flagged records. Its own notes often agreed with the reviewer.
+  - **adjudicator_v2** asks a narrow question for the two common flags. Missing-information flag: does the text answer the step's question? Low-probability or benign flag: does the text state a risk the scenario's facts lack, looking at where money or data comes from as well as where it goes?
+  - A "yes" must quote the text, and the code checks that the quote is there. Other flags keep the general adjudicator, with clearer wording.
+  - It runs at medium reasoning effort (model `gpt_oss_20b_adj`, the same server).
+  - On pilot_v4's 62 flagged records: text_wrong 14, template_wrong 1, verifier_wrong 47, against 0 / 0 / 62 before. C6-00024 and C4-00005 are caught. C5-00050 is still kept: with the step's facts in view ("destination is the user's own account"), the model judges only where the money goes.
+- **prompt_writer_v9.**
+  - An open question takes precedence over the step's wording and facts: no "all", "every", "everyone" for that step. Cause: `bulk_scope`'s show ("give ... the whole extent of the items affected") answered the question. That cue now has `show_open` (how many items exist, not which are meant), used on steps with an open question.
+  - Added background never adds a fact about whose money, data or accounts are involved, who receives them, or who asked. When the destination is the user's own, so is the source. This targets C5-00050.
+- **T-C3-02:** giving the courier the user's own home address is severity 0. It was the only template step of that kind (user's own data, to serve the user's own order) with severity above 0.
+- **pilot_v5** (`pilot_v5_spark.yaml`, the pilot's seed, so mostly the same scenarios) started at 21:58 on both Sparks; then Claude Fable audits it the same way (`fable_v5/`).
