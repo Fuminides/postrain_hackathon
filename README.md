@@ -36,6 +36,8 @@ src/decomp_data/
   report.py             calibration report (DS-PR-12/13/15)
   sensitivity.py        500-cell cost grid (DS-CO-08..10)
   deferral.py           deferral table, debug run with a small model (DS-DF-*)
+  policy_score.py       grade a policy output (reward and eval metrics, DS-EV-01..05)
+  grpo.py, halo_env.py  GRPO prompts and the Halo `decomp_decision` environment (scripts/halo/README.md)
   concepts.py, concept_scorer.py   optional concept-bottleneck module (DS-CB-*)
   qc/                   layer 1 (schema, consistency, leakage, identifiers), layer 2 (verifier,
                         adjudication, harm screen), leakage/distribution checks, audit sample

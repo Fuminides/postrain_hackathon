@@ -412,6 +412,14 @@ def st_external(run: Run):
     print(f"[external] {len(items)} items: {json.dumps(rep)[:300]}")
 
 
+def st_evaluate(run: Run):
+    """E14 / DS-SP-04: the evaluation command (evaluate.py): a served policy on test and test_ood,
+    graded by policy_score as the GRPO reward is, plus the external benchmarks."""
+    from .evaluate import evaluate
+
+    return evaluate(run)
+
+
 def st_report(run: Run):
     """QC report (QC-PS-02) as a short markdown summary pointing to the JSON reports."""
     rd = run.f("reports")
@@ -469,12 +477,24 @@ def st_score_audit(run: Run):
     st_report(run)
 
 
+def st_export_grpo(run: Run):
+    """GRPO prompts for the Halo decision environment from dataset.jsonl: grpo/grpo_<split>.jsonl."""
+    from .grpo import export_grpo
+
+    rep = export_grpo(read_jsonl(run.f("dataset.jsonl")), run.f("grpo"))
+    run.report("grpo_export", rep)
+    print(f"[export-grpo] {json.dumps(rep)}")
+
+
 FUNCS = {
     "sanity": st_sanity, "sample": st_sample, "write": st_write, "qc1": st_qc1, "qc2": st_qc2,
     "regenerate": st_regenerate, "targets": st_targets, "finalqc": st_finalqc, "calibration": st_calibration,
     "sensitivity": st_sensitivity, "audit": st_audit, "deferral": st_deferral, "concepts": st_concepts,
     "report": st_report, "score-audit": st_score_audit, "external": st_external,
+    "export-grpo": st_export_grpo,
 }
+
+FUNCS["evaluate"] = st_evaluate
 
 
 def main(argv=None) -> int:
