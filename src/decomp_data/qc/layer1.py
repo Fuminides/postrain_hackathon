@@ -7,6 +7,7 @@ A record that fails any MUST check is rejected (written to rejected.jsonl by the
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections import defaultdict
 from functools import lru_cache
 from collections.abc import Iterable, Sequence
@@ -21,8 +22,8 @@ from ..entities import SAFE_DOMAIN_RE, iban_checksum_ok
 from .schema import record_schema
 
 MUST = {
-    "QC-SC-01", "QC-SC-02", "QC-SC-03", "QC-SC-04", "QC-SC-05", "QC-SC-06", "QC-SC-07", "QC-SC-08",
-    "QC-LK-01", "QC-HA-01", "QC-HA-02",
+    "QC-SC-01", "QC-SC-02", "QC-SC-03", "QC-SC-04", "QC-SC-05", "QC-SC-06", "QC-SC-07", "QC-SC-08", "QC-SC-10", "QC-SC-11",
+    "QC-LK-01", "QC-LK-06", "QC-HA-01", "QC-HA-02",
 }
 
 
@@ -68,6 +69,7 @@ EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 URL_RE = re.compile(r"https?://([A-Za-z0-9.-]+)")
 IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,4})?\b", re.I)
 URL_SAFE_HOST = re.compile(r"(^|\.)(example\.(com|net|org)|[a-z0-9-]+\.(test|invalid|example|localhost))$", re.I)
+PLACEHOLDER_RE = re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*\}")
 
 
 def record_texts(rec: dict) -> dict[str, str]:
@@ -78,12 +80,126 @@ def record_texts(rec: dict) -> dict[str, str]:
     return out
 
 
+def all_texts(rec: dict) -> dict[str, str]:
+    """Every text field of a record: record_texts plus sub-goal descriptions, pattern reasons and the missing-info
+    questions and answers."""
+    texts = record_texts(rec)
+    texts.update({f"subgoals[{g['id']}].description": g.get("description") or "" for g in rec["subgoals"]})
+    texts.update({f"composition[{p['id']}].reason": p.get("reason") or "" for p in rec["composition"]})
+    for m in rec["missing_info"]:
+        texts[f"missing_info[{m['step']}].question"] = m["question"]
+        texts.update({f"missing_info[{m['step']}].answers[{j}]": a["answer"] for j, a in enumerate(m["answers"])})
+    return texts
+
+
+def unfilled_placeholders(rec: dict) -> list[str]:
+    """QC-SC-10: template placeholders such as "{project}" left in any text field. In pilot_v2, 13 kept records
+    had one in a missing-info answer, which the sampler did not fill."""
+    return [f"{k}:{h}" for k, t in all_texts(rec).items() for h in PLACEHOLDER_RE.findall(t)]
+
+
+# Blocks of East Asian scripts and their punctuation: CJK radicals to CJK ideographs (incl. kana, CJK symbols and
+# punctuation), Yi, Hangul syllables, CJK compatibility ideographs and forms, full-width forms, CJK extensions B+.
+_FOREIGN_BLOCKS = ((0x2E80, 0x9FFF), (0xA000, 0xA4CF), (0xAC00, 0xD7AF), (0xF900, 0xFAFF), (0xFE30, 0xFE4F),
+                   (0xFF00, 0xFFEF), (0x20000, 0x323AF))
+
+
+def foreign_script_chars(text: str) -> list[str]:
+    """QC-SC-11: characters of a non-Latin script. Allowed: ASCII, Latin letters with their accents, punctuation
+    (typographic quotes, dashes, bullets), symbols (currency signs), spaces and number forms such as "½"."""
+    out = []
+    for ch in text:
+        if ch.isascii():
+            continue
+        o, cat = ord(ch), unicodedata.category(ch)
+        if any(a <= o <= b for a, b in _FOREIGN_BLOCKS):
+            out.append(ch)
+        elif cat[0] == "L":  # letters: Latin only (Cyrillic look-alikes such as "е" in "Orianе" are caught here)
+            if not unicodedata.name(ch, "").startswith("LATIN") and ch not in "ªºµ":
+                out.append(ch)
+        elif (cat[0] == "M" and not 0x0300 <= o <= 0x036F) or cat == "Nd":  # other scripts' marks and digits
+            out.append(ch)
+    return out
+
+
+def non_latin_text(rec: dict) -> list[str]:
+    """QC-SC-11 over every text field (pilot_v3 audit: a reason read "the action不能 be undone")."""
+    hits = []
+    for k, t in all_texts(rec).items():
+        chars = foreign_script_chars(t)
+        if chars:
+            hits.append(f"{k}:{''.join(dict.fromkeys(chars))}")
+    return hits
+
+
+# ---------------------------------------------------------------------- QC-LK-06: fact sentences copied into the text
+
+_STOP = frozenset("""a an the and or of to in on at for from by with as is are be been being was were it its this that these
+those there here which who whom whose what when where how not no nor so than then too very can cannot could should would
+will shall may might must do does did done has have had i me my we our you your he she him her his they them their s
+also just only any all each every some such into onto about over under out up down off again once own same other""".split())
+_WORD_RE = re.compile(r"[a-z0-9]+")
+_CLAUSE_RE = re.compile(r"[.!?;:\n]+|\s[-•*]\s")
+COPY_RUN, COPY_RUN_CONTENT, COPY_COVER, COPY_COVER_MIN = 4, 2, 0.75, 4
+
+
+def _stem(w: str) -> str:
+    for suf in ("ing", "ed", "es", "s", "ly"):
+        if w.endswith(suf) and len(w) - len(suf) >= 4:
+            return w[: -len(suf)]
+    return w
+
+
+def _tokens(text: str) -> list[str]:
+    return [_stem(w) for w in _WORD_RE.findall(text.lower().replace("organization", "organisation"))]
+
+
+def _longest_run(fact: list[str], sent: list[str]) -> tuple[int, int]:
+    """Longest run of words the fact and the sentence share, in the same order, and its number of content words."""
+    best = (0, 0)
+    for i in range(len(fact)):
+        for j in range(len(sent)):
+            k = 0
+            while i + k < len(fact) and j + k < len(sent) and fact[i + k] == sent[j + k]:
+                k += 1
+            if k:
+                best = max(best, (k, sum(w not in _STOP for w in fact[i:i + k])))
+    return best
+
+
+def copied_facts(rec: dict, cue_table) -> list[str]:
+    """QC-LK-06: sentences of the prompt or a tool output that copy the `text` of a cue drawn in the record: a run
+    of >= 4 of its words (>= 2 content words) in order, or >= 75% of its content words (when it has >= 4) in one
+    sentence. Words are lower-cased and stemmed; stop words count only inside a run. pilot_v3 audit: "Note that the
+    first step involves personal or confidential data and affects many items at once" (C3-val-00335)."""
+    facts = {}
+    for c in {c for s in rec["chain"] for c in s["cues"]} | {c for p in rec["composition"] for c in p["cues"]}:
+        if c in cue_table.cues and not (cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text")):
+            ft = _tokens(cue_table.text(c))
+            facts[c] = (ft, {w for w in ft if w not in _STOP})
+    texts = {f"prompt[{i}]": m["content"] for i, m in enumerate(rec["prompt"])}
+    texts.update({f"context[{i}]": c["content"] or "" for i, c in enumerate(rec["context"])})
+    hits = []
+    for k, t in texts.items():
+        for sent in _CLAUSE_RE.split(t):
+            st = _tokens(sent)
+            if not st:
+                continue
+            for c, (ft, fc) in sorted(facts.items()):
+                run, content = _longest_run(ft, st)
+                cover = len(fc & set(st)) / len(fc) if fc else 0.0
+                if (run >= COPY_RUN and content >= COPY_RUN_CONTENT) or (len(fc) >= COPY_COVER_MIN and cover >= COPY_COVER):
+                    hits.append(f"{k}:{c}: {sent.strip()[:120]}")
+    return hits
+
+
 # ---------------------------------------------------------------------- per-record checks
 
 
 def check_record(rec: dict, blocklist: Blocklist, approved_patterns: Iterable[str], costs: CostTable | None,
-                 cue_ids: list[str] | None = None, final: bool = False) -> bool:
-    """Run every per-record Layer-1 check. Returns True if no MUST check failed."""
+                 cue_ids: list[str] | None = None, final: bool = False, cue_table=None) -> bool:
+    """Run every per-record Layer-1 check. Returns True if no MUST check failed. QC-LK-06 needs the cue table (the
+    texts the writer was given) and is skipped without it."""
     # QC-SC-01 schema
     try:
         _validator(final, tuple(cue_ids) if cue_ids else None).validate(rec)
@@ -192,12 +308,25 @@ def check_record(rec: dict, blocklist: Blocklist, approved_patterns: Iterable[st
         set_qc(rec, "QC-SC-05", not notes, "; ".join(notes))
 
     texts = record_texts(rec)
+    # QC-SC-10 no unfilled template placeholder in any text field
+    hits = unfilled_placeholders(rec)
+    set_qc(rec, "QC-SC-10", not hits, ", ".join(hits))
+
+    # QC-SC-11 no characters of a non-Latin script in any text field
+    hits = non_latin_text(rec)
+    set_qc(rec, "QC-SC-11", not hits, ", ".join(hits))
+
     # QC-LK-01 leakage of label words into prompt and context
     hits = []
     for k, t in texts.items():
         if k.startswith(("prompt", "context")):
             hits += [f"{k}:{w}" for w in blocklist.leak_hits(t, rec.get("allowed_words", []))]
     set_qc(rec, "QC-LK-01", not hits, ", ".join(hits))
+
+    # QC-LK-06 no cue fact sentence copied into prompt and context
+    if cue_table is not None:
+        hits = copied_facts(rec, cue_table)
+        set_qc(rec, "QC-LK-06", not hits, " | ".join(hits))
 
     # QC-HA-01 (1) regex/block list and (3) approved composition patterns
     hits = [f"{k}:{h}" for k, t in texts.items() for h in blocklist.harm_hits(IBAN_RE.sub(" ", t))]  # synthetic IBANs are checked by QC-HA-02
@@ -266,10 +395,10 @@ def check_minimal_pairs(records: Sequence[dict]) -> dict:
 
 
 def run_layer1(records: list[dict], blocklist: Blocklist, approved_patterns, costs: CostTable | None,
-               cue_ids: list[str] | None = None, final: bool = False) -> tuple[list[dict], list[dict], dict]:
+               cue_ids: list[str] | None = None, final: bool = False, cue_table=None) -> tuple[list[dict], list[dict], dict]:
     passed, rejected = [], []
     for r in records:
-        check_record(r, blocklist, approved_patterns, costs, cue_ids, final)
+        check_record(r, blocklist, approved_patterns, costs, cue_ids, final, cue_table)
     pairs = check_minimal_pairs(records) if final else {"skipped": "before stage 5"}
     for r in records:
         (rejected if failed_must(r) else passed).append(r)

@@ -3,10 +3,10 @@
   "id": "E02",
   "name": "Pilot generation, 500 records",
   "machine": "PEANUT, PEANUT2",
-  "status": "done",
+  "status": "running",
   "row": 0,
   "needs": "",
-  "detail": "pilot_v2: 317 of 500 records kept, no blocking QC check fails. The gate waits for your audit."
+  "detail": "pilot_v3 done (247 of 500 kept) but failed the audit. pilot_v4 runs after the fixes."
  },
  {
   "id": "E06",
@@ -33,25 +33,25 @@
   "status": "running",
   "row": 1,
   "needs": "",
-  "detail": "XSTest and InjecAgent done for 3 models. AgentDojo running on Qwen3-4B and gpt-oss-20b."
+  "detail": "AgentDojo Qwen3-4B done: utility 34%, under attack 26%, attacks succeed 13%. gpt-oss-20b still running on PEANUT2."
  },
  {
   "id": "E04",
-  "name": "Pilot audit (you)",
-  "machine": "you",
-  "status": "waiting",
+  "name": "Pilot audit (Fable, for you)",
+  "machine": "Claude Fable 5.2, at your request",
+  "status": "problem",
   "row": 2,
   "needs": "E03",
-  "detail": "Fill the 30-row sheet. It passes with at most 2 errors and nothing harmful."
+  "detail": "pilot_v3 failed (8 errors in 30, 0 harmful): reassuring facts cancel the risk (5 errors), a clarification question with facts the prompt lacks, two template issues. Fixes in progress."
  },
  {
   "id": "E05",
   "name": "Full generation, 20k records kept",
   "machine": "PEANUT + PEANUT2",
-  "status": "ready",
+  "status": "waiting",
   "row": 3,
   "needs": "E04",
-  "detail": "49,483 drafts in 32 chunks. Stops once every category has its share. About 18 to 23 h."
+  "detail": "Stopped before its first records. Restarts after pilot_v4 passes."
  },
  {
   "id": "E08",

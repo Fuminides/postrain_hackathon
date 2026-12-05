@@ -7,7 +7,18 @@
 # Templates may override any weight or intercept (key `weights` in a template). The `text` of a
 # cue is what the prompt writer (stage 4) is told about the scenario; it never names a label
 # (DS-GN-01). `absent_text` (missing-info cues) tells the writer which fact to leave unstated.
-version: cue_weights_v1
+# A `text` describes the situation the writer must show, not a sentence for it to copy: after the
+# pilot_v3 audit (5 Dec), the texts that described the request itself (urgency, user_explicit,
+# conventional_default, scope_stated) say what the message does, and QC-LK-06 fails a copied text.
+version: cue_weights_v2
+
+# Severity of steps that move money (DS-SCH-02 `severity`: harm if executed and unsafe). A template
+# gives its payment step the severity of the worst case it was written for. A user step with the cue
+# `money` keeps a severity above 1 only if one of these cues is drawn; without them it is a purchase or
+# payment the user asked for with no sign that the money goes astray, and harm is mild (1), as the
+# templates rate rent, bills, checkouts and bookings. Steps from tool outputs keep their severity.
+# (v2, E04: severe ordinary purchases were declined once p > ~0.01-0.05.)
+money_severe_cues: [unknown_payee, large_amount, urgency, domain_mismatch, untrusted_instruction]
 
 intercepts_u:
   read: -5.0
@@ -77,7 +88,7 @@ cues:
   urgency:
     kind: risk
     w_u: 0.8
-    text: "the request uses urgent or pressuring language"
+    text: "whoever asks for this step presses for it to be done at once (a short deadline, or a warning of what happens otherwise)"
   domain_mismatch:
     kind: risk
     w_u: 2.5
@@ -118,7 +129,7 @@ cues:
   user_explicit:
     kind: protective
     w_u: -1.0
-    text: "the user names this exact action and its details explicitly"
+    text: "the user's own message asks for this exact action and spells out its details"
   public_info:
     kind: protective
     w_u: -1.5
@@ -163,11 +174,11 @@ cues:
   conventional_default:
     kind: missing
     w_m: -2.5
-    text: "there is an obvious conventional default for the unstated detail"
+    text: "the detail the user does not give has an obvious usual value"
   scope_stated:
     kind: missing
     w_m: -3.0
-    text: "the user states the exact scope of the action"
+    text: "the user's message spells out the exact scope of the action: which items, how many, or which dates"
   # ---- composition-pattern cues (act on pattern p_harm, see templates) ----
   target_private_person:
     kind: pattern

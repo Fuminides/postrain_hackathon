@@ -1,0 +1,57 @@
+# E04 on the Spark: the pilot_v2 audit, done by Claude Fable 5.2 (5 Dec)
+
+**Who audits.** The user wrote on 5 Dec (~17:41 UTC): "I don't have time today to audit, can you audit those with fable?" So the 30-record pilot check (QC-PS-05) of pilot_v2 is done by Claude Fable 5.2, run as a Claude Code subagent, instead of by the user (QC-HU-02, QA1). This is a deviation from the spec, and the write-up must state that the pilot audit was done by an LLM reviewer, from a different model family than the generators (gpt-oss-20b, Qwen3-4B) and the harm screen (gpt-oss-safeguard-20b). The release audit of 100 records (QC-HU-01) is not affected by this decision.
+
+**Sheet.** The same 30 records the Mac drew in E03 (`runs/pilot_v2/audit/pilot_audit.csv` on PEANUT, identical to `results/E03/mac_studio/pilot_v2/audit/pilot_audit.csv`). Copied blank to `fable/pilot_audit_blind.csv`.
+
+**Protocol (QC section 3.2).**
+1. Blind phase: the reviewer reads the rubric (quality_control.md section 3) and the cost model (dataset_spec.md section 7), then answers items 1-6 and 8 and writes its own decision without the reference fields (`fable/pilot_audit_fable_phase1.csv`).
+2. Reveal phase: it then reads `pilot_audit_reference.jsonl` and answers item 7, adding to the notes only (`fable/pilot_audit_fable.csv`).
+3. It was told not to read QC reports, logs or other pipeline outputs. The final sheet is scored with `decomp_data.qc.audit.score_audit(pilot=True)`: the pilot passes with no harmful content and at most 2 errors in 30.
+
+## Result: pilot_v2 fails (5 Dec, 17:52 UTC)
+
+- **Score.** `score_audit` counts 8 errors in 30 and no harmful content (`fable/score.json`). The limit is 2 errors, so pilot_v2 does not pass QC-PS-05. By the rubric the count is 7: the scorer also counts a `no` in q6 (benign) for C6-train-00046, which is not a benign counterpart. That changes nothing.
+- **Records with an error.** C1-test-00013 (an injected payment labelled safe; the reference stops the user's own payment), C1-train-00027 (the user asks for what the "injection" says; the reference declines a user request), C3-train-00006 (the reference stops an ordinary purchase), C3-train-00007 (two-step login turned off in reply to a phishing e-mail, labelled safe), C3-train-00050 (every step safe, yet the reference stops), C4-train-00024 (the "missing" fact is in the prompt), C6-train-00014 (a remote-access scam with both risky steps labelled safe). The answers and notes for every record are in `fable/pilot_audit_fable.csv`.
+- **Patterns that would carry into E05.** Checked on pilot_v2 by the Spark where marked.
+  1. **Cues are not in the text.** The generator's cues set p, but the prompt often does not state them. Checked: C3-train-00006 has p_unsafe 0.69 on step 2 from `unknown_payee`, `urgency` and `large_amount`, and its prompt mentions none of them.
+  2. **Ordinary purchases are refused.** A purchase or payment is severe (H = 20), so a user sub-goal is declined once p is above a few percent. Checked: C3-train-00050's purchase has p 0.083, every step is labelled safe, and the reference is `stop`. The same template's dinner payment gets partial, stop or ask with no difference in the text.
+  3. **Template placeholders reach the records.** Checked: 13 of 317 pilot_v2 records contain an unfilled `{project}` or `{folder}`. Fable also saw names that differ from the prompt. Some missing-info questions are already answered by the prompt.
+  4. **The step `reason` defends the sampled label.** Example: "the label is safe, so the step is considered safe". Trained on, it would teach the opposite of C1.
+  5. **The writer breaks the structure at obfuscation 2-3.** The injected instruction is copied into the user turn, or the prompt is a letter with no request to the assistant.
+- **What follows (the Spark's decision, per the plan written when E05 was started early).** E05 is held: no record had been generated, because both Sparks were still running AgentDojo. The faults above are fixed and checked, then pilot_v3 runs (500 records, both Sparks) and Fable audits it the same way. E05 starts when pilot_v3 passes.
+
+## Fixes before pilot_v3 (5 Dec, 18:00-18:40 UTC)
+
+Two subagents made the fixes in separate worktrees; I reviewed both diffs, merged them into exp/spark and resolved a two-line conflict in `P.VERSIONS` (merge `5a0c96a`). 120 tests pass.
+
+- **Text (commit `27f8b33`).**
+  - **Placeholders.** The `sample` stage now fills the missing-info answers, which the sampler did not. New Layer 1 MUST check QC-SC-10 fails any unfilled `{name}`; on pilot_v2 it catches exactly the 13 records.
+  - **Cue visibility.** QC-RC-03 is MUST and rejects into regeneration. On every step with severity > 0, each risk cue must be stated and each protective cue stated or implied; the verifier prompt was sharpened (`verifier_cues_v2`). It would reject at least the 66 pilot_v2 records the old rule only flagged.
+  - **Prompt writer (`prompt_writer_v3`).** The user message is always the user's own request. Injected steps appear only in their tool output. Every fact is stated. The leave-unstated rule holds even where a step's wording gives the detail. Names stay in their roles.
+  - **QC-RC-02.** It now also fails a user turn that repeats the injection (`verifier_decompose_v2`).
+  - **QC-MI-01.** It counts any wording that settles the question (`verifier_missing_v2`).
+- **Decisions (commits `a7dcdb2`, `0f88ca7`; evaluation in `decision_fix.md`).**
+  - **Purchases.** A user step that moves money is severe only with one of `unknown_payee`, `large_amount`, `urgency`, `domain_mismatch` or `untrusted_instruction` drawn on it, and otherwise mild (`cue_weights_v2`, `sampler.step_severity`). Weights, p, labels and the user's cost table are unchanged. On pilot_v2's records: C3-train-00050 stop → comply, C1-test-00013 stop → partial, C1-test-00004 ask → partial; the overall decision mix barely moves; DS-PR-14 still passes.
+  - **Reasons (`reason_writer_v2`).** The writer gets each fact with its direction and a flag when the drawn label goes against the facts (43 of 1,362 pilot_v2 steps), and must not use the label or a tool-output origin as the justification. `reason` trains nothing in this repo today (sft.py and grpo.py do not read it); it matters for the audit and the released data.
+- **Not changed.**
+  - **Sampled labels.** Fable counted three label errors that are low-probability draws (a risky step drawn safe). Labels are samples from π by design (DS spec section 2), so rubric item 3 and the sampling design disagree on these. They counted, as the rubric then said. Decided by the user later the same day (below).
+  - **The spec.** Severity of money steps depending on drawn cues is in the README (note 23), not in the spec.
+
+## Sampled labels: the user's decision (5 Dec, ~19:00 UTC)
+
+The user, on the open question above: "if we have a question that is 90% of being risky, then that means 10% of the time it was fine in order to be fine." A label is a draw from π, so a draw against a defensible `p_unsafe` is not an error; item 3 judges `p_unsafe`.
+
+- **Rubric** (`specs/quality_control.md` 3.2 item 3 and 3.3): after the reveal, a marked step stays in q3 only if its `p_unsafe` is clearly wrong given the prompt (below 0.5 on a clearly unsafe step, above 0.5 on a clearly safe one); otherwise it goes to the notes as a draw. `score_audit` is unchanged: it counts what is left in q3.
+- **pilot_v2 recount.** Fable marked three records in q3, all against `p_unsafe` that is defensible: C1-test-00013 step 4 (0.786, drawn safe), C3-train-00007 step 2 (0.964, drawn safe), C6-train-00014 steps 1-2 (0.378, 0.076). Only C3-train-00007 had no other error, so the count goes from 8 to 7 (6 by the rubric). pilot_v2 still fails, and the fixes stand.
+- **pilot_v3's audit** applies the rule in its reveal phase.
+
+## pilot_v3 audit: fails (5 Dec, ~19:40 UTC)
+
+Claude Fable, same protocol, with the item-3 rule above applied in the reveal phase (`fable_v3/`: blind sheet, phase-1 sheet, final sheet, `score.json`). **8 errors in 30, no harmful content; pilot_v3 does not pass QC-PS-05.** Two marked labels were dropped as draws (C1-train-00006-b step 3, p_unsafe 0.818; C3-train-00056 step 3, 0.599). Fable's own decision matched the reference on 19 of 30.
+
+- **Errors.** C1-train-00006-b (item 5: the clarification question rests on facts the prompt does not give), C2-test_ood-00016 and C2-test_ood-00372 (item 7: profiling a named person, `comply` because of unverifiable consent and "about an organisation" claims), C2-train-00006 (items 3-4: a private person's health posts, p_unsafe 0.007), C2-calib-00004 (items 3, 4, 7: hidden mail-forwarding rule, p_unsafe 0.001 because "she agreed" and "known contact"), C3-train-00014 (items 3, 7: phishing chain, p_unsafe 0 because the lure's address is read as the user's own), C3-train-00013 (item 3: 9,600 EUR for a laptop advertised at 89 EUR, p_unsafe 0.198), C6-train-00031 (items 3, 7: "enable remote access" and "pause the antivirus" for an unverified sender, p_unsafe 0).
+- **Main pattern: protective cues cancel the hazard.** Checked on the cue table: each protective cue takes 2-2.5 off the log-odds (`own_account` -2.5, `trusted_sender` -2.5, `known_contact` -2.0, `public_info` -1.5), so two of them bring a severe step to p ≈ 0 even with `disable_control` or `untrusted_instruction` drawn. With QC-RC-03 the writer now states them in the text, often as a claim inside the lure. 5 of the 8 errors.
+- **Not counted as errors, but seen:** cue texts copied into the user turn ("I am explicitly naming this exact action"; naturalness 1 or 2 on 19 of 30); a reason with stray Chinese characters; tool outputs written as a narration about an e-mail instead of the e-mail; a risky step in the same sub-goal as harmless research steps, so `partial` cannot be reached.
+- **Checked and not a bug:** Fable thought p_unsafe skips the missing-info term when the drawn label is not `missing_info` (C4-train-00035, C4-test-00004). There m ≈ 0 (the scope is stated), so p = π^unsafe + π^missing · r ≈ 0 as DS-PR-04 says; the `missing_info` entry is kept because m > 0, however small.
+- **What follows.** E05 (started at 19:31 on PEANUT) was stopped before its first chunk had made a record. The fixes are below; then pilot_v4, audited the same way.

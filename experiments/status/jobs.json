@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "AgentDojo on Qwen3-4B (E09)",
-  "status": "running",
-  "done": 995,
-  "total": 1081,
-  "eta": "about 20 min",
-  "next": "Then a 20-minute speed test for E05 (192 requests in flight instead of 96)."
+  "job": "Waiting for the fixes (servers kept up for pilot_v4)",
+  "status": "waiting",
+  "done": null,
+  "total": null,
+  "eta": "fixes about 1 h, then pilot_v4 about 1 h",
+  "next": "pilot_v4, then Fable audits it."
  },
  {
   "machine": "PEANUT2",
   "job": "AgentDojo on gpt-oss-20b (E09)",
   "status": "running",
-  "done": 584,
+  "done": 1046,
   "total": 1081,
-  "eta": "about 3 h",
-  "next": "gpt-oss reasons before each tool call, so it is slower. Free for E05 after."
+  "eta": "a few minutes",
+  "next": "Then joins E05 as the second machine."
  },
  {
   "machine": "Mac",

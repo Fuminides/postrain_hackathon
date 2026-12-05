@@ -1,12 +1,1 @@
-[
- {
-  "item": "Audit 30 pilot records",
-  "why": "E05, the 20k-record run, starts only when the pilot audit passes (at most 2 errors in 30, nothing harmful).",
-  "where": "runs/pilot_v2/audit/pilot_audit.csv on the Mac; then: decomp-data score-audit --config runs/pilot_v2/config_used.yaml"
- },
- {
-  "item": "Optional: start E05 before the audit?",
-  "why": "It would gain the hours until the audit is done; the data is thrown away if the audit fails. Your pilot-first rule says wait.",
-  "where": "Answer yes or no in the chat."
- }
-]
+[]

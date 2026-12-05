@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 17:25 UTC",
-  "headline": "The 20k-record generation (E05, about 20 h on both Sparks) is ready and starts when your audit of 30 pilot records passes. Meanwhile both Sparks test the base models on AgentDojo."
+  "updated": "2026-12-05 19:41 UTC",
+  "headline": "pilot_v3 failed Fable's audit (8 errors in 30, none harmful). Main cause: reassuring facts (\"known contact\", \"she agreed\", \"your own account\") cancel the risk even inside a phishing e-mail. E05 stopped before making records. Two agents are fixing the probability model and the text; then pilot_v4 and another audit."
  }
 ]

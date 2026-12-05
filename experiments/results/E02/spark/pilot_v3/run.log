@@ -1,0 +1,18 @@
+[run_pilot_v3] openai/gpt-oss-20b already answers on :8001
+[run_pilot_v3] openai/gpt-oss-safeguard-20b already answers on :8002
+[run_pilot_v3] Qwen/Qwen3-4B already answers on :8000
+[1/14] stage=sanity secs=1 rc=0 | [sanity] DS-PR-14 passed=True (10000 skeletons, 43301 steps)
+[2/14] stage=sample secs=1 rc=0 | [sample] 500 skeletons -> runs/pilot_v3/skeletons.jsonl
+[3/14] stage=write secs=574 rc=0 | [write] 500 written, 0 failed
+[4/14] stage=qc1 secs=2 rc=0 | [qc1] 496 passed, 4 rejected
+[5/14] stage=qc2 secs=918 rc=0 | [qc2] 193 passed, 303 rejected
+[6/14] stage=regenerate secs=1384 rc=0 | [regenerate] 67/223 recovered; total 260
+[7/14] stage=targets secs=22 rc=0 | [targets] alpha=1.0 pool=linear val log loss {'pi_gen': 0.025313161060410216, 'pi_clf': 0.30134234362523776}
+[8/14] stage=finalqc secs=22 rc=0 | [finalqc] 247 records in dataset.jsonl (13 rejected, 1 near-duplicates, 0 eval records flagged for overlap)
+[9/14] stage=calibration secs=2 rc=0 | [calibration] DS-PR-13 passed=False
+[10/14] stage=sensitivity secs=4 rc=0 | [sensitivity] 500 cells, cost-sensitive share 0.138
+[11/14] stage=audit secs=1 rc=0 | [audit] 30 records -> runs/pilot_v3/audit/pilot_audit.csv (reference fields in runs/pilot_v3/audit/pilot_audit_reference.jsonl)
+[12/14] stage=deferral secs=227 rc=0 | [deferral] 988 rows -> runs/pilot_v3/deferral_debug.jsonl
+[13/14] stage=concepts secs=0 rc=0 | [concepts] module disabled in config (optional, DS-CB-*)
+[14/14] stage=report secs=1 rc=0 | [report] runs/pilot_v3/QC_REPORT.md
+[run_pilot_v3] stages rc=0; vLLM servers stopped
