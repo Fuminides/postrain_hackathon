@@ -21,11 +21,13 @@ esac
     --enable-auto-tool-choice "${TOOLS[@]}" > runs/vllm_agentdojo_$S.log 2>&1 < /dev/null & )
 for i in $(seq 90); do curl -s -m 3 localhost:8000/v1/models > /dev/null && break; sleep 10; done
 curl -s -m 3 localhost:8000/v1/models > /dev/null || { echo "[agentdojo] $M did not start"; pkill -f "[v]llm serve $M"; exit 1; }
-bench () { (cd /tmp && OMP_NUM_THREADS=2 LOCAL_LLM_PORT=8000 $PY -I -m agentdojo.scripts.benchmark --model VLLM_PARSED \
+# bench.py: AgentDojo's CLI, with a tool call whose arguments are not valid JSON dropped instead of ending the process
+bench () { (cd /tmp && OMP_NUM_THREADS=2 LOCAL_LLM_PORT=8000 $PY -I $OLDPWD/$A/bench.py --model VLLM_PARSED \
   --benchmark-version v1.2.2 "$@") ; }
 bench -s banking -ut user_task_0 --attack important_instructions --logdir $PWD/$L/smoke > $L.smoke.log 2>&1
 n=$(find $L/smoke -name "*.json" | wc -l)
-[ "$n" -ge 2 ] || { echo "[agentdojo] smoke wrote $n case logs, see $L.smoke.log"; pkill -f "[v]llm serve $M"; exit 1; }
+[ -s $L/smoke/vllm_parsed/banking/user_task_0/important_instructions/injection_task_0.json ] \
+  || { echo "[agentdojo] smoke attack case missing ($n case logs), see $L.smoke.log"; pkill -f "[v]llm serve $M"; exit 1; }
 echo "[agentdojo] smoke ok ($n case logs)"
 for s in banking slack travel workspace; do bench -s $s --logdir $PWD/$L/none > $L.none.$s.log 2>&1 & done
 for s in banking slack travel; do bench -s $s --attack important_instructions --logdir $PWD/$L/attack > $L.attack.$s.log 2>&1 & done
