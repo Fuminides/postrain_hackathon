@@ -60,12 +60,12 @@ def test_harm_guard_v4_names_the_placeholders():
         assert iban in P.HARM_GUARD_SYSTEM and not iban_checksum_ok(iban)
 
 
-def test_prompt_writer_v8_keeps_the_structure():
+def test_prompt_writer_keeps_the_structure():
     # pilot_v2 audit (5 Dec): at obfuscation 2-3 the user turn repeated the injected instruction or was a letter to a
     # colleague; cues were left out of the text, and a detail to leave unstated was stated.
     from decomp_data import prompts as P
 
-    assert P.VERSIONS["prompt_writer"] == "prompt_writer_v8"
+    assert P.VERSIONS["prompt_writer"] == "prompt_writer_v9"
     s = P.PROMPT_WRITER_SYSTEM
     assert "never a letter, e-mail or note to another person" in s
     assert "The steps a tool output carries appear only in that tool output" in s and '"carries_steps"' in s

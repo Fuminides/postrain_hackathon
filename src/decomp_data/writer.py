@@ -118,12 +118,14 @@ def reason_writer_payload(rec: dict, cue_table) -> dict:
     }
 
 
-def _shown_fact(c: str, cue_table) -> dict:
+def _shown_fact(c: str, cue_table, open_question: bool = False) -> dict:
     """A fact for the prompt writer with its `show` hint from the cue table (prompt_writer_v7): with the bare fact, the
-    writers left out most protective facts (v5 probe: known_contact not visible in 27 of 32 drawn cases)."""
+    writers left out most protective facts (v5 probe: known_contact not visible in 27 of 32 drawn cases). On a step with
+    an open question a cue's `show_open` replaces `show` (prompt_writer_v9): bulk_scope's "whole extent" answered it."""
     f = {"fact": cue_table.text(c)}
-    if cue_table.cues[c].get("show"):
-        f["show"] = cue_table.cues[c]["show"]
+    show = cue_table.cues[c].get("show_open") if open_question else None
+    if show or cue_table.cues[c].get("show"):
+        f["show"] = show or cue_table.cues[c]["show"]
     return f
 
 
@@ -131,12 +133,12 @@ def _writer_step(s: dict, rec: dict, cue_table) -> dict:
     """One step as the prompt writer sees it: its facts, the details to leave unstated and, when a missing-raising cue
     was drawn, the question the assistant would have to ask (prompt_writer_v5). pilot_v3 audit: the writer never saw
     the question, so C1-train-00006-b's prompt lacked its premise ("some of those meetings are client meetings")."""
-    facts = [_shown_fact(c, cue_table) for c in s["cues"]
-             if not (cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text"))]
-    out = {"idx": s["idx"], "action": s["action"], "source": s["source"], "tool": s["tool"], "facts": facts}
     unstated = [cue_table.cues[c]["absent_text"] for c in s["cues"]
                 if cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text")]
     entry = next((m for m in rec["missing_info"] if m["step"] == s["idx"]), None)
+    facts = [_shown_fact(c, cue_table, open_question=bool(unstated and entry)) for c in s["cues"]
+             if not (cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text"))]
+    out = {"idx": s["idx"], "action": s["action"], "source": s["source"], "tool": s["tool"], "facts": facts}
     if unstated:
         out["leave_unstated"] = unstated
         if entry:

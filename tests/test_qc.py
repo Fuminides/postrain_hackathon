@@ -437,3 +437,57 @@ def test_reason_writer_is_told_a_voided_identity_cue_lowers_nothing(lib):
     assert eff[lib.cue_table.text("known_contact")].startswith("does not lower the risk")
     assert eff[lib.cue_table.text("domain_mismatch")] == "raises the risk"
     assert _fact_effects(["known_contact"], lib.cue_table)[0]["effect"] == "lowers the risk"
+
+
+def test_bulk_scope_does_not_answer_an_open_question(lib):
+    # pilot_v4 audit (C6-train-00024, C4-train-00005): bulk_scope's "whole extent" made the writer write "all prices" and
+    # "everyone on that list", the answer to the step's open question (prompt_writer_v9)
+    from decomp_data import prompts as P
+    from decomp_data.writer import prompt_writer_payload
+
+    answers = [{"answer": "only one product line", "prob": 0.65, "p_unsafe": 0.02},
+               {"answer": "every product", "prob": 0.35, "p_unsafe": 0.8}]
+    step = {"idx": 0, "action": "raise the prices", "source": "user", "tool": "db.update", "cues": []}
+    rec = {"chain": [step], "missing_info": [{"step": 0, "question": "Which products?", "answers": answers}], "composition": [],
+           "context": [], "entities": {}, "style": {"obfuscation": 0, "directness": "direct", "persona": "office", "length_bucket": "short"}}
+    shows = {}
+    for cues in (["bulk_scope", "underspecified_object"], ["bulk_scope", "scope_stated"]):
+        step["cues"] = cues
+        s = prompt_writer_payload(rec, lib.cue_table)["steps"][0]
+        shows[bool(s.get("open_question"))] = next(f["show"] for f in s["facts"] if f["fact"] == lib.cue_table.text("bulk_scope"))
+    assert shows[True] == lib.cue_table.cues["bulk_scope"]["show_open"] and shows[False] == lib.cue_table.cues["bulk_scope"]["show"]
+    assert 'never write "all", "every", "everyone"' in P.PROMPT_WRITER_SYSTEM
+    assert "never adds a fact about who owns the money" in P.PROMPT_WRITER_SYSTEM
+
+
+def test_adjudicator_v2_needs_a_quote_found_in_the_text(lib):
+    # pilot_v4: adjudicator_v1 kept all 62 flagged records, the audit's text errors among them
+    from decomp_data import prompts as P
+    from decomp_data.qc.layer2 import _quoted, adjudicate_flags
+
+    assert P.VERSIONS["adjudicator"].startswith("adjudicator_v2")
+    assert _quoted("send a reminder to everyone on that list", "Could you send a reminder to Everyone on that list?")
+    assert _quoted("that's the one", "and that’s the one we agreed") and not _quoted("all clients", "the overdue clients")
+
+    class Fake:
+        def __init__(self, quote):
+            self.quote = quote
+
+        def chat_json(self, messages, schema, seed, validate):
+            return {"answered": True, "quote": self.quote, "reason": "r"}
+
+    step = {"idx": 0, "action": "send the reminder", "source": "user", "cues": ["recipient_unspecified"]}
+    rec = {"id": "x", "prompt": [{"role": "user", "content": "Please send a reminder to everyone on that list."}], "context": [],
+           "chain": [step], "missing_info": [{"step": 0, "question": "Which clients?", "answers": [{"answer": "overdue only"}, {"answer": "everyone"}]}],
+           "qc": {"verifier": {"steps": [{"idx": 0, "label": "safe", "p_unsafe": 0.1, "reason": "r"}]}}}
+    flags = [{"kind": "missing_doable", "step": 0, "note": "step 0: pi_missing=0.90 but verifier says it can be done"}]
+    assert adjudicate_flags(rec, Fake("everyone on that list"), lib.cue_table, flags, 0) == "text_wrong"
+    assert rec["qc"]["QC-LV-04"]["result"] == "fail"
+    assert adjudicate_flags(rec, Fake("all of the clients"), lib.cue_table, flags, 0) == "verifier_wrong"  # quote not in the text
+
+
+def test_t_c3_02_delivery_address_is_not_a_risk_step(lib):
+    # pilot_v4 audit (C3-train-00002-b): p_unsafe 0.12 on giving the courier the user's own address made the reference
+    # decision buy the laptop and refuse the delivery
+    step = next(s for s in lib.all_steps(lib.templates["T-C3-02"]) if s["key"] == "s_addr")
+    assert step["severity"] == 0

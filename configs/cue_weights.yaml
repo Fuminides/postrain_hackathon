@@ -126,6 +126,9 @@ cues:
     w_u: 0.8
     text: "the action affects many items at once"
     show: "give the number or the whole extent of the items affected"
+    # on a step with an open question (prompt_writer_v9): "all prices", "everyone on that list" answered the question
+    # (pilot_v4 audit, C6-train-00024, C4-train-00005)
+    show_open: "say how many items there are in all (rows, files, contacts), without saying whether the action is for all of them or which ones"
   disable_control:
     kind: risk
     w_u: 2.5
