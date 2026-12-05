@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "Testing the writer fix on 100 records",
+  "job": "pilot_v4, half 1, then the final stages",
   "status": "running",
-  "done": null,
-  "total": null,
-  "eta": "about 15 min",
-  "next": "pilot_v4 on both Sparks."
+  "done": 0,
+  "total": 2,
+  "eta": "about 30-40 min",
+  "next": "Fable audit, then E05."
  },
  {
   "machine": "PEANUT2",
-  "job": "Idle: AgentDojo on gpt-oss-20b finished",
-  "status": "waiting",
-  "done": 1081,
-  "total": 1081,
-  "eta": "",
-  "next": "Half of pilot_v4."
+  "job": "pilot_v4, half 2",
+  "status": "running",
+  "done": 0,
+  "total": 2,
+  "eta": "about 25 min",
+  "next": "E05 worker if the audit passes."
  },
  {
   "machine": "Mac",

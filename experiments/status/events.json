@@ -1,5 +1,10 @@
 [
  {
+  "time": "20:55",
+  "who": "Spark",
+  "text": "pilot_v4 started on both Sparks. Earlier, PEANUT's three model servers hung (memory nearly full); they were restarted along with the GPU sharing service, and now use less memory."
+ },
+ {
   "time": "20:21",
   "who": "PEANUT2",
   "text": "AgentDojo on gpt-oss-20b done: utility 71%, utility under attack 51%, attack success 29% (Qwen3-4B: 34%, 26%, 13%)."

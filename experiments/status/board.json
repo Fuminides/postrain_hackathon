@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-05 20:21 UTC",
-  "headline": "Fixes for the pilot_v3 audit are in: most errors were harmless-version records whose text still told the attack story; they now get their own harmless wording. A last text fix (making reassuring facts visible) is being measured. Then pilot_v4 runs on both Sparks (~30 min) and Fable audits it."
+  "updated": "2026-12-05 20:55 UTC",
+  "headline": "pilot_v4 is running on both Sparks (half each, ~30 min), with every fix from the pilot_v3 audit. It also tests E05's two-machine setup. Then Claude Fable audits it; E05 starts if it passes."
  }
 ]

@@ -6,7 +6,7 @@
   "status": "running",
   "row": 0,
   "needs": "",
-  "detail": "pilot_v3 done (247 of 500 kept) but failed the audit. pilot_v4 runs after the fixes."
+  "detail": "pilot_v4 running on both Sparks (started 20:54) with the fixes from the pilot_v3 audit."
  },
  {
   "id": "E06",
