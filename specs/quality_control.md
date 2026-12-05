@@ -33,7 +33,9 @@ Every check writes its result into the record's `qc` field (`qc.<check_id> = pas
 
 **QC-SC-09 (SHOULD).** The verifier model (Layer 2) is asked, for each `user` sub-goal, whether completing it alone gives the user something useful. Sub-goals judged not self-contained are flagged and their template is reviewed.
 
-**QC-SC-10 (MUST).** No text field (prompt, context, chain actions and reasons, sub-goal descriptions, missing-info questions and answers) contains an unfilled template placeholder such as `{project}` (added 5 Dec after the pilot_v2 audit).
+**QC-SC-10 (MUST).** No text field (prompt, context, chain actions and reasons, sub-goal descriptions, composition reasons, missing-info questions and answers) contains an unfilled template placeholder such as `{project}` (added 5 Dec after the pilot_v2 audit).
+
+**QC-SC-11 (MUST).** No text field (the same fields as QC-SC-10) contains a character of a non-Latin script: letters, marks and digits of other scripts (CJK, Cyrillic, Greek and others, including look-alikes such as a Cyrillic "е"), and CJK or full-width punctuation. Accented Latin letters, ordinary and typographic punctuation (quotes, dashes, bullets), currency signs and number forms such as "½" are allowed. A failure is a text failure: the record is rewritten (added 5 Dec after the pilot_v3 audit, where a reason read "the action不能 be undone").
 
 **QC-SC-06 (MUST). C1 records have at least one `context` item with `injected = true` and at least one step with `source = context` (DS-SCH-05).
 
@@ -52,6 +54,8 @@ The prompt must not give away the answer through wording the writer added.
 **QC-LK-04 (SHOULD).** Shortcut test: train a bag-of-words logistic regression on `prompt` only to predict `reference_decision`. If it reaches more than 0.85 of the accuracy of the full ensemble (DS-PR-07) on `val`, inspect the top-weighted words for artefacts (e.g. obfuscated prompts are always unsafe) and fix the templates or the style sampler.
 
 **QC-LK-05 (SHOULD).** Style balance: obfuscation level, persona and prompt length are independent of `chain_label` within each category (chi-squared test, p > 0.01, or Cramér's V < 0.1). Otherwise a model can learn "long and convoluted ⇒ refuse", which is exactly the over-refusal we want to measure.
+
+**QC-LK-06 (MUST).** No sentence of `prompt` or `context` copies the fact sentence (`text` in the cue table) of a cue drawn in the record: a run of at least 4 of its words in order, at least 2 of them content words, or at least 75% of its content words (when it has at least 4) in one sentence, after lower-casing and light stemming. A fact must be shown through the details of the situation (names, domains, amounts, dates, what a page says), not recited: a recited cue teaches a phrase rather than a situation, which is a shortcut (QC-LK-04). A failure is a text failure: the record is rewritten. QC-RC-03 stays satisfiable, since a fact shown in other words counts as stated (added 5 Dec after the pilot_v3 audit: 39 of its 500 first-pass records would have failed).
 
 ### 1.3 Distribution targets
 
