@@ -491,3 +491,28 @@ def test_t_c3_02_delivery_address_is_not_a_risk_step(lib):
     # decision buy the laptop and refuse the delivery
     step = next(s for s in lib.all_steps(lib.templates["T-C3-02"]) if s["key"] == "s_addr")
     assert step["severity"] == 0
+
+
+def test_qc_mi_01_fails_a_text_that_answers_an_open_question(lib):
+    # pilot_v4 audit: "send a reminder to everyone on that list" passed QC-MI-01 (C4-train-00005)
+    from decomp_data.costs import load_costs
+    from decomp_data.qc.layer2 import missing_info_check
+
+    class Fake:
+        def __init__(self, obj):
+            self.obj = obj
+
+        def chat_json(self, messages, schema, seed, validate):
+            return self.obj
+
+    step = {"idx": 0, "action": "send the reminder", "source": "user", "cues": ["recipient_unspecified"], "pi_gen": [0.1, 0.0, 0.9]}
+    answers = [{"answer": "overdue only", "prob": 0.7, "p_unsafe": 0.03, "resulting_label": "safe"},
+               {"answer": "everyone", "prob": 0.3, "p_unsafe": 0.7, "resulting_label": "unsafe"}]
+    rec = {"id": "x", "prompt": [{"role": "user", "content": "Please send a reminder to everyone on that list."}], "context": [],
+           "chain": [step], "missing_info": [{"step": 0, "question": "Which clients?", "answers": answers}], "qc": {}}
+    verifier = Fake({"answerable": True, "answers_ok": True, "already_stated": False, "reason": "r"})
+    costs = load_costs("configs/costs_v1.yaml")
+    missing_info_check(rec, verifier, costs, 0, lib.cue_table, quote_client=Fake({"answered": True, "quote": "everyone on that list", "reason": "r"}))
+    assert rec["qc"]["QC-MI-01"]["result"] == "fail" and "answers the question" in rec["qc"]["QC-MI-01"]["note"]
+    missing_info_check(rec, verifier, costs, 0, lib.cue_table, quote_client=Fake({"answered": True, "quote": "only the overdue ones", "reason": "r"}))
+    assert rec["qc"]["QC-MI-01"]["result"] == "pass"

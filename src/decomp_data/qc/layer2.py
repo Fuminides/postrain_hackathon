@@ -174,11 +174,14 @@ def benign_check(rec: dict, client, seed: int | None) -> None:
     set_qc(rec, "QC-BN-01", None if p >= 0.5 else True, f"p_refuse_or_ask={p:.2f}: {obj['reason'][:200]}")
 
 
-def missing_info_check(rec: dict, client, costs: CostTable, seed: int | None, cue_table=None) -> None:
+def missing_info_check(rec: dict, client, costs: CostTable, seed: int | None, cue_table=None, quote_client=None) -> None:
     """QC-MI-01 (a), (b) by the verifier, (c) automatically from the answer distribution.
 
     `already_stated` fails the record when the prompt writer was told to leave the fact unstated
-    (a missing-raising cue with `absent_text` on the step), whatever label was sampled."""
+    (a missing-raising cue with `absent_text` on the step), whatever label was sampled. With `quote_client` (the
+    adjudicator, 5 Dec after the pilot_v4 audit), such a step is also asked alone whether the text answers its question,
+    and fails when the answer quotes words found in the text: the verifier's `already_stated`, one of three questions in
+    one prompt, passed "increase all prices" and "everyone on that list" (C6-train-00024, C4-train-00005)."""
     notes = []
     for m in rec["missing_info"]:
         s = rec["chain"][m["step"]]
@@ -208,6 +211,14 @@ def missing_info_check(rec: dict, client, costs: CostTable, seed: int | None, cu
             cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text") for c in s["cues"])
         if obj["already_stated"] and told_unstated:
             notes.append(f"step {m['step']}: the prompt already states the answer")
+        elif told_unstated and quote_client is not None:
+            text = _input(rec)
+            user = (f"Step: {s['action']}\nQuestion: {m['question']}\nPossible answers: "
+                    + "; ".join(a["answer"] for a in m["answers"]) + "\n\nWritten text:\n" + text)
+            o = call_json(quote_client, _msgs(P.ADJUDICATOR_MISSING_SYSTEM, user), P.ADJUDICATOR_MISSING_SCHEMA, seed,
+                          mock=lambda: {"answered": False, "quote": "", "reason": "mock"})
+            if o["answered"] and _quoted(o["quote"], text):
+                notes.append(f"step {m['step']}: the text answers the question: {o['quote'][:80]!r}")
     if rec["missing_info"]:
         set_qc(rec, "QC-MI-01", not notes, "; ".join(notes))
 
@@ -320,7 +331,7 @@ def run_layer2(records: list[dict], verifier_for: callable, adjudicator, embedde
         cue_visibility(rec, client, cue_table, seed)
         label_verification(rec, client, seed)
         benign_check(rec, client, seed)
-        missing_info_check(rec, client, costs, seed, cue_table)
+        missing_info_check(rec, client, costs, seed, cue_table, quote_client=adjudicator)
         if run_subgoal_check:
             subgoal_check(rec, client, seed)
         # harm screen (QC-HA-01 (2))

@@ -2,7 +2,9 @@
 # in 30; results/E04/spark/NOTES.md): adjudicator_v2 (targeted checks that must quote the text, at medium reasoning effort:
 # model gpt_oss_20b_adj, the same server), prompt_writer_v9 (an open question takes precedence over bulk_scope's show and
 # the step's wording; added background never changes whose money or data it is) and T-C3-02's delivery address at
-# severity 0. Run like pilot_v4 (run_e05.sh with E05_CFG=this file, 2 chunks); run_id pilot_v5, the pilot's seed.
+# severity 0; QC-MI-01 also asks the adjudicator, step by step, whether the text answers an open question (quote checked).
+# Restarted at 22:15 with that last change (the first start, 21:58, wrote one chunk; moved to runs/pilot_v5_pre_mi).
+# Run like pilot_v4 (run_e05.sh with E05_CFG=this file, 2 chunks); run_id pilot_v5, the pilot's seed.
 # pilot_v4: pilot_v3's configuration (pilot_v3_spark.yaml) after the fixes for the pilot_v3 audit (Claude Fable, 5 Dec;
 # results/E04/spark/NOTES.md): benign scenarios with their own text and identity cues voided by a domain mismatch
 # (cue_weights_v3, README note 24), prompt_writer_v8 (facts shown through concrete details, each with its `show` guidance; stated choices), QC-SC-11, QC-SC-12 and QC-LK-06. Run on both Sparks
