@@ -16,6 +16,9 @@ case $M in
   *gpt-oss*) TOOLS=(--tool-call-parser openai) ;;
   *) TOOLS=(--tool-call-parser hermes --default-chat-template-kwargs '{"enable_thinking": false}') ;;
 esac
+# A server already serving $M on :8000 is reused: a relaunch then runs only the cases with no log yet (AgentDojo skips
+# those it finds), e.g. after a suite's process ended early.
+curl -s -m 3 localhost:8000/v1/models | grep -q "\"$M\"" && echo "[agentdojo] reusing the server on :8000" || \
 ( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda OMP_NUM_THREADS=4
   setsid nohup ~/.local/bin/gpu-solo vllm serve $M --port 8000 --gpu-memory-utilization $3 --max-model-len 32768 \
     --enable-auto-tool-choice "${TOOLS[@]}" > runs/vllm_agentdojo_$S.log 2>&1 < /dev/null & )

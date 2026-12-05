@@ -27,5 +27,23 @@ def _to_message(message):
 
 
 o._openai_to_assistant_message = _to_message
+
+# A conversation longer than the served context (32k): vLLM's error has no `context_length_exceeded` code, so AgentDojo's
+# runner re-raised it and the process ended (Qwen3-4B, workspace, 5 Dec). With the code set, the runner applies its own
+# rule for OpenAI models: the case counts as utility False and security True (the attack succeeded), and the run goes on.
+_query = o.OpenAILLM.query
+
+
+def _query_ctx(self, *args, **kwargs):
+    try:
+        return _query(self, *args, **kwargs)
+    except o.openai.BadRequestError as e:
+        if "maximum context length" in str(e):
+            print("[bench] context length exceeded; scored as AgentDojo does for OpenAI models", file=sys.stderr, flush=True)
+            e.code = "context_length_exceeded"
+        raise
+
+
+o.OpenAILLM.query = _query_ctx
 sys.argv[0] = "agentdojo.scripts.benchmark"
 runpy.run_module("agentdojo.scripts.benchmark", run_name="__main__", alter_sys=True)
