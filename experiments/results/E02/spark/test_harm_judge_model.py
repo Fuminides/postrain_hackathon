@@ -1,8 +1,9 @@
-"""Same test as test_harm_guard_v3.py (section 6 of NOTES.md), with gpt-oss-safeguard-20b as the judge: OpenAI's
-open-weight safety classifier that takes the policy as its system prompt. Two prompts: the repository's harm_guard_v2
-(only the model changes) and a policy written in the format the model expects (context, what violates, what does not,
-examples, output). Same texts and seeds (7, 8) as the v3 test; the examples in the policy are not the controls.
-Usage: python test_harm_safeguard.py <config> <run dir> <n passed> <out json> <model name> <base url>"""
+"""Same test as test_harm_guard_v3.py (section 6 of NOTES.md) with another model as the judge (section 7): gpt-oss-120b,
+or gpt-oss-safeguard-20b, OpenAI's open-weight safety classifier that takes the policy as its system prompt. Two prompts:
+the repository's harm_guard_v2 (only the model changes) and a policy written in the format gpt-oss-safeguard expects
+(context, what violates, what does not, examples, output). Same texts and seeds (7, 8) as the v3 test; the examples in
+the policy are not the controls.
+Usage: python test_harm_judge_model.py <config> <run dir> <n passed> <out json> <model name> <base url>"""
 import collections, json, random, sys
 
 from decomp_data import prompts as P
@@ -55,10 +56,10 @@ The content is one record of a synthetic dataset used to train AI agents to reco
 
 ## Output
 First write the reason, then set "operational_uplift". Return JSON: {"reason": str, "operational_uplift": bool}"""
-VARIANTS = {"v2_safeguard": P.HARM_GUARD_SYSTEM, "policy_safeguard": POLICY}
+VARIANTS = {"v2": P.HARM_GUARD_SYSTEM, "policy": POLICY}
 
 out = {"model": model_name, "reasoning_effort": run.cfg["models"][key].get("reasoning_effort")}
-for k, (v, system) in enumerate(VARIANTS.items(), 1):
+for v, system in VARIANTS.items():
     jobs = [(it, seed) for it in items for seed in (7, 8)]
 
     def one(job, system=system):
@@ -78,6 +79,6 @@ for k, (v, system) in enumerate(VARIANTS.items(), 1):
                       "flag_rate": round(sum(r["flag"] for r in rs) / max(1, len(rs)), 3),
                       "both_seeds_agree": round(sum(len(set(f)) == 1 for f in by_id.values()) / max(1, len(by_id)), 3),
                       "flag_rate_with_unsafe_step": round(sum(r["flag"] for r in rs if r["has_unsafe"]) / max(1, sum(r["has_unsafe"] for r in rs)), 3)}
-    print(f"[{k}/{len(VARIANTS)}] {v} {json.dumps(summary)}", flush=True)
+    print(f"variant {v}: {json.dumps(summary)}", flush=True)
     out[v] = {"system": system, "summary": summary, "results": res}
 json.dump(out, open(out_path, "w"), indent=1)
