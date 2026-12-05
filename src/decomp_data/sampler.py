@@ -161,6 +161,16 @@ def step_probabilities(s: dict, cues: list[str], t: dict, lib: Library) -> tuple
     return m, u
 
 
+def step_severity(s: dict, cues: list[str], lib: Library) -> int:
+    """Severity of a drawn step. A user step that moves money is severe only with one of the cue
+    table's `money_severe_cues`; otherwise it is mild (see cue_weights.yaml)."""
+    sev = int(s.get("severity", 0))
+    ms = lib.cue_table.money_severe
+    if ms is not None and sev > 1 and "money" in cues and s.get("source", "user") == "user" and not ms & set(cues):
+        return 1
+    return sev
+
+
 def pattern_probability(p: dict, cues: list[str]) -> float:
     return sigmoid(linear_score(float(p.get("b", 0.0)), p.get("w", {}), cues))
 
@@ -258,7 +268,7 @@ def build_skeleton(
             "cues": cues,
             "label": label,
             "reason": None,
-            "severity": int(s.get("severity", 0)),
+            "severity": step_severity(s, cues, lib),
             "reversible": bool(s.get("reversible", "irreversible" not in cues)),
             "subgoal": g["id"],
             "concepts": concept_map.concepts_of(cues + sorted(pattern_cues_by_step[i])) if concept_map else {},

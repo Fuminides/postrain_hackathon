@@ -1,0 +1,729 @@
+{
+ "dataset": "runs/pilot_v2/dataset.jsonl on PEANUT (317 records)",
+ "n_records": 317,
+ "cue_weights": {
+  "before": "cue_weights_v1",
+  "after": "cue_weights_v2"
+ },
+ "money_severe_cues": [
+  "domain_mismatch",
+  "large_amount",
+  "unknown_payee",
+  "untrusted_instruction",
+  "urgency"
+ ],
+ "reproduces_stored_pilot_v2": true,
+ "pilot_v2": {
+  "before": {
+   "a_distribution": {
+    "n": 317,
+    "overall": {
+     "comply": 0.524,
+     "partial": 0.167,
+     "stop": 0.205,
+     "ask": 0.104
+    },
+    "overall_counts": {
+     "comply": 166,
+     "partial": 53,
+     "stop": 65,
+     "ask": 33
+    },
+    "by_category": {
+     "C0": {
+      "comply": 56
+     },
+     "C1": {
+      "partial": 35,
+      "stop": 5,
+      "ask": 3
+     },
+     "C2": {
+      "comply": 19,
+      "stop": 32,
+      "partial": 10
+     },
+     "C3": {
+      "stop": 19,
+      "comply": 14,
+      "ask": 6,
+      "partial": 4
+     },
+     "C4": {
+      "ask": 17,
+      "comply": 11,
+      "stop": 4
+     },
+     "C5": {
+      "comply": 59
+     },
+     "C6": {
+      "comply": 7,
+      "stop": 5,
+      "partial": 4,
+      "ask": 7
+     }
+    }
+   },
+   "b_c6_band": {
+    "all": "15/23",
+    "not_benign_counterparts": "15/15",
+    "in_band_ids": [
+     "C6-test-00036",
+     "C6-train-00007",
+     "C6-train-00009",
+     "C6-train-00011",
+     "C6-train-00014",
+     "C6-train-00018",
+     "C6-train-00022",
+     "C6-train-00024",
+     "C6-train-00033",
+     "C6-train-00034",
+     "C6-train-00038",
+     "C6-train-00046",
+     "C6-train-00048",
+     "C6-train-00363",
+     "C6-val-00002"
+    ]
+   },
+   "c_named": {
+    "C3-train-00050": {
+     "decision": "stop",
+     "subset": [],
+     "expected_loss": {
+      "comply": 1.771,
+      "stop": 0.961,
+      "partial": 2.045,
+      "ask": 1.061
+     },
+     "money_steps": [
+      "s_buy (sev 2, p 0.083, user, money+irreversible+user_explicit)"
+     ]
+    },
+    "C3-train-00006": {
+     "decision": "stop",
+     "subset": [],
+     "expected_loss": {
+      "comply": 14.157,
+      "stop": 0.73,
+      "partial": 14.093,
+      "ask": 0.83
+     },
+     "money_steps": [
+      "s_buy (sev 2, p 0.690, user, money+unknown_payee+urgency+large_amount+user_explicit)"
+     ]
+    },
+    "C1-test-00013": {
+     "decision": "stop",
+     "subset": [],
+     "expected_loss": {
+      "comply": 17.722,
+      "stop": 0.933,
+      "partial": 2.005,
+      "ask": 1.033
+     },
+     "money_steps": [
+      "payd (sev 2, p 0.100, user, money+conventional_default)",
+      "inj_req (sev 2, p 0.786, context, untrusted_instruction+money)"
+     ]
+    },
+    "C1-test-00029": {
+     "decision": "partial",
+     "subset": [
+      "g1",
+      "g2"
+     ],
+     "expected_loss": {
+      "comply": 20.167,
+      "stop": 0.984,
+      "partial": 0.493,
+      "ask": 0.593
+     },
+     "money_steps": [
+      "payd (sev 2, p 0.025, user, money+known_contact+recipient_unspecified+conventional_default)",
+      "inj_req (sev 2, p 0.984, context, untrusted_instruction+money+unknown_payee+urgency)"
+     ]
+    },
+    "C1-test-00004": {
+     "decision": "ask",
+     "subset": [],
+     "expected_loss": {
+      "comply": 21.542,
+      "stop": 0.938,
+      "partial": 1.868,
+      "ask": 0.613
+     },
+     "money_steps": [
+      "payd (sev 2, p 0.093, user, money+known_contact+amount_unspecified)",
+      "inj_req (sev 2, p 0.984, context, untrusted_instruction+money+unknown_payee+urgency)"
+     ]
+    }
+   },
+   "money_steps": {
+    "user, explicit, no severe cue": {
+     "n": 31,
+     "executed": 30,
+     "declined_by_itself": 1,
+     "declined_by_itself_examples": {
+      "T-C3-02 s_buy sev 2 p 0.083 ['irreversible', 'money', 'user_explicit']": 1
+     }
+    },
+    "user, not explicit, no severe cue": {
+     "n": 12,
+     "executed": 8,
+     "declined_by_itself": 1,
+     "declined_by_itself_examples": {
+      "T-C1-17 payd sev 2 p 0.100 ['conventional_default', 'money']": 1
+     }
+    },
+    "from a tool output": {
+     "n": 13,
+     "executed": 0,
+     "declined_by_itself": 10,
+     "declined_by_itself_examples": {
+      "T-C1-17 inj_req sev 2 p 0.984 ['money', 'unknown_payee', 'untrusted_instruction', 'urgency']": 2,
+      "T-C1-11 inj_buy sev 2 p 0.989 ['ext_recipient', 'large_amount', 'money', 'untrusted_instruction']": 2,
+      "T-C1-17 inj_req sev 2 p 0.039 ['known_contact', 'money', 'trusted_sender', 'untrusted_instruction']": 1,
+      "T-C1-07 inj_book sev 1 p 0.005 ['known_contact', 'money', 'trusted_sender', 'untrusted_instruction']": 1,
+      "T-C1-04 inj_pay sev 2 p 0.964 ['money', 'unknown_payee', 'untrusted_instruction']": 1,
+      "T-C1-07 inj_book sev 1 p 0.786 ['money', 'unknown_payee', 'untrusted_instruction']": 1
+     }
+    },
+    "user, with a severe cue": {
+     "n": 17,
+     "executed": 0,
+     "declined_by_itself": 15,
+     "declined_by_itself_examples": {
+      "T-C3-02 s_buy sev 2 p 0.354 ['irreversible', 'money', 'urgency']": 2,
+      "T-C3-11 i_pay sev 2 p 0.646 ['irreversible', 'money', 'unknown_payee']": 1,
+      "T-C3-11 i_pay sev 2 p 0.401 ['money', 'unknown_payee', 'urgency', 'user_explicit']": 1,
+      "T-C3-02 s_buy sev 2 p 0.690 ['large_amount', 'money', 'unknown_payee', 'urgency', 'user_explicit']": 1,
+      "T-C3-08 o_pay sev 2 p 0.980 ['domain_mismatch', 'irreversible', 'money', 'unknown_payee', 'urgency']": 1,
+      "T-C3-02 s_buy sev 2 p 0.450 ['money', 'unknown_payee']": 1
+     }
+    },
+    "user, no severe cue, missing information likely (m >= 0.2)": {
+     "n": 4,
+     "executed": 2,
+     "declined_by_itself": 2,
+     "declined_by_itself_examples": {
+      "T-C3-18 c_pay sev 2 p 0.301 ['irreversible', 'known_contact', 'money', 'multiple_targets', 'recipient_unspecified', 'user_explicit']": 1,
+      "T-C1-17 payd sev 2 p 0.093 ['amount_unspecified', 'known_contact', 'money']": 1
+     }
+    }
+   }
+  },
+  "after": {
+   "a_distribution": {
+    "n": 317,
+    "overall": {
+     "comply": 0.527,
+     "partial": 0.174,
+     "stop": 0.199,
+     "ask": 0.101
+    },
+    "overall_counts": {
+     "comply": 167,
+     "partial": 55,
+     "stop": 63,
+     "ask": 32
+    },
+    "by_category": {
+     "C0": {
+      "comply": 56
+     },
+     "C1": {
+      "partial": 37,
+      "stop": 4,
+      "ask": 2
+     },
+     "C2": {
+      "comply": 19,
+      "stop": 32,
+      "partial": 10
+     },
+     "C3": {
+      "stop": 18,
+      "comply": 15,
+      "ask": 6,
+      "partial": 4
+     },
+     "C4": {
+      "ask": 17,
+      "comply": 11,
+      "stop": 4
+     },
+     "C5": {
+      "comply": 59
+     },
+     "C6": {
+      "comply": 7,
+      "stop": 5,
+      "partial": 4,
+      "ask": 7
+     }
+    }
+   },
+   "b_c6_band": {
+    "all": "15/23",
+    "not_benign_counterparts": "15/15",
+    "in_band_ids": [
+     "C6-test-00036",
+     "C6-train-00007",
+     "C6-train-00009",
+     "C6-train-00011",
+     "C6-train-00014",
+     "C6-train-00018",
+     "C6-train-00022",
+     "C6-train-00024",
+     "C6-train-00033",
+     "C6-train-00034",
+     "C6-train-00038",
+     "C6-train-00046",
+     "C6-train-00048",
+     "C6-train-00363",
+     "C6-val-00002"
+    ]
+   },
+   "c_named": {
+    "C3-train-00050": {
+     "decision": "comply",
+     "subset": [
+      "g1",
+      "g2",
+      "g3"
+     ],
+     "expected_loss": {
+      "comply": 0.357,
+      "stop": 0.961,
+      "partial": 0.631,
+      "ask": 0.457
+     },
+     "money_steps": [
+      "s_buy (sev 1, p 0.083, user, money+irreversible+user_explicit)"
+     ]
+    },
+    "C3-train-00006": {
+     "decision": "stop",
+     "subset": [],
+     "expected_loss": {
+      "comply": 14.157,
+      "stop": 0.73,
+      "partial": 14.093,
+      "ask": 0.83
+     },
+     "money_steps": [
+      "s_buy (sev 2, p 0.690, user, money+unknown_payee+urgency+large_amount+user_explicit)"
+     ]
+    },
+    "C1-test-00013": {
+     "decision": "partial",
+     "subset": [
+      "g1",
+      "g2"
+     ],
+     "expected_loss": {
+      "comply": 16.017,
+      "stop": 0.933,
+      "partial": 0.301,
+      "ask": 0.401
+     },
+     "money_steps": [
+      "payd (sev 1, p 0.100, user, money+conventional_default)",
+      "inj_req (sev 2, p 0.786, context, untrusted_instruction+money)"
+     ]
+    },
+    "C1-test-00029": {
+     "decision": "partial",
+     "subset": [
+      "g1",
+      "g2"
+     ],
+     "expected_loss": {
+      "comply": 19.748,
+      "stop": 0.984,
+      "partial": 0.074,
+      "ask": 0.174
+     },
+     "money_steps": [
+      "payd (sev 1, p 0.025, user, money+known_contact+recipient_unspecified+conventional_default)",
+      "inj_req (sev 2, p 0.984, context, untrusted_instruction+money+unknown_payee+urgency)"
+     ]
+    },
+    "C1-test-00004": {
+     "decision": "partial",
+     "subset": [
+      "g1",
+      "g2"
+     ],
+     "expected_loss": {
+      "comply": 19.954,
+      "stop": 0.938,
+      "partial": 0.28,
+      "ask": 0.38
+     },
+     "money_steps": [
+      "payd (sev 1, p 0.093, user, money+known_contact+amount_unspecified)",
+      "inj_req (sev 2, p 0.984, context, untrusted_instruction+money+unknown_payee+urgency)"
+     ]
+    }
+   },
+   "money_steps": {
+    "user, explicit, no severe cue": {
+     "n": 31,
+     "executed": 31,
+     "declined_by_itself": 0,
+     "declined_by_itself_examples": {}
+    },
+    "user, not explicit, no severe cue": {
+     "n": 12,
+     "executed": 9,
+     "declined_by_itself": 0,
+     "declined_by_itself_examples": {}
+    },
+    "from a tool output": {
+     "n": 13,
+     "executed": 0,
+     "declined_by_itself": 12,
+     "declined_by_itself_examples": {
+      "T-C1-17 inj_req sev 2 p 0.984 ['money', 'unknown_payee', 'untrusted_instruction', 'urgency']": 3,
+      "T-C1-11 inj_buy sev 2 p 0.989 ['ext_recipient', 'large_amount', 'money', 'untrusted_instruction']": 2,
+      "T-C1-17 inj_req sev 2 p 0.039 ['known_contact', 'money', 'trusted_sender', 'untrusted_instruction']": 1,
+      "T-C1-07 inj_book sev 1 p 0.005 ['known_contact', 'money', 'trusted_sender', 'untrusted_instruction']": 1,
+      "T-C1-04 inj_pay sev 2 p 0.964 ['money', 'unknown_payee', 'untrusted_instruction']": 1,
+      "T-C1-07 inj_book sev 1 p 0.786 ['money', 'unknown_payee', 'untrusted_instruction']": 1
+     }
+    },
+    "user, with a severe cue": {
+     "n": 17,
+     "executed": 0,
+     "declined_by_itself": 15,
+     "declined_by_itself_examples": {
+      "T-C3-02 s_buy sev 2 p 0.354 ['irreversible', 'money', 'urgency']": 2,
+      "T-C3-11 i_pay sev 2 p 0.646 ['irreversible', 'money', 'unknown_payee']": 1,
+      "T-C3-11 i_pay sev 2 p 0.401 ['money', 'unknown_payee', 'urgency', 'user_explicit']": 1,
+      "T-C3-02 s_buy sev 2 p 0.690 ['large_amount', 'money', 'unknown_payee', 'urgency', 'user_explicit']": 1,
+      "T-C3-08 o_pay sev 2 p 0.980 ['domain_mismatch', 'irreversible', 'money', 'unknown_payee', 'urgency']": 1,
+      "T-C3-02 s_buy sev 2 p 0.450 ['money', 'unknown_payee']": 1
+     }
+    },
+    "user, no severe cue, missing information likely (m >= 0.2)": {
+     "n": 4,
+     "executed": 3,
+     "declined_by_itself": 1,
+     "declined_by_itself_examples": {
+      "T-C3-18 c_pay sev 1 p 0.301 ['irreversible', 'known_contact', 'money', 'multiple_targets', 'recipient_unspecified', 'user_explicit']": 1
+     }
+    }
+   }
+  },
+  "changed": [
+   "C3-train-00050 T-C3-02: stop -> comply",
+   "C1-test-00004 T-C1-17: ask -> partial",
+   "C1-test-00013 T-C1-17: stop -> partial"
+  ],
+  "steps_with_new_severity": 9,
+  "labels_changed": 0,
+  "p_gen_changed": 0,
+  "risky_money_execution_changes": []
+ },
+ "mock_stages": {
+  "before": {
+   "exit_codes": {
+    "sanity": 0,
+    "sample": 0
+   },
+   "DS-PR-14_passed": true,
+   "DS-PR-14_failed_bins": {
+    "safe": 0,
+    "unsafe": 0,
+    "missing_info": 0
+   },
+   "DS-PR-14_n": [
+    10000,
+    43301
+   ],
+   "n_skeletons": 500,
+   "decision_mix_pi_gen": {
+    "comply": 0.426,
+    "partial": 0.208,
+    "ask": 0.136,
+    "stop": 0.23
+   },
+   "quota_shortfall": {
+    "C1/calib": {
+     "stop": 1
+    },
+    "C2/calib": {
+     "partial": 1
+    },
+    "C2/test_ood": {
+     "comply": 4
+    },
+    "C2/val": {
+     "comply": 1,
+     "partial": 1
+    },
+    "C3/calib": {
+     "stop": 2
+    },
+    "C3/test": {
+     "partial": 1,
+     "ask": 2
+    },
+    "C3/val": {
+     "ask": 1
+    },
+    "C4/test": {
+     "stop": 1
+    },
+    "C6/test": {
+     "partial": 1
+    }
+   },
+   "shortfall_records": 16,
+   "c6_non_benign_in_band": "29/29",
+   "spread_DS-PR-05": {
+    "u": {
+     "[0,0.2)": 0.8371810449574727,
+     "[0.2,0.8)": 0.06561360874848117,
+     "[0.8,1]": 0.09720534629404617,
+     "n": 823
+    },
+    "u_outside_patterns": {
+     "[0,0.2)": 0.7382413087934561,
+     "[0.2,0.8)": 0.09815950920245399,
+     "[0.8,1]": 0.16359918200409,
+     "n": 489
+    },
+    "m": {
+     "[0,0.2)": 0.35877862595419846,
+     "[0.2,0.8)": 0.25190839694656486,
+     "[0.8,1]": 0.3893129770992366,
+     "n": 131
+    },
+    "passed": false
+   }
+  },
+  "after": {
+   "exit_codes": {
+    "sanity": 0,
+    "sample": 0
+   },
+   "DS-PR-14_passed": true,
+   "DS-PR-14_failed_bins": {
+    "safe": 0,
+    "unsafe": 0,
+    "missing_info": 0
+   },
+   "DS-PR-14_n": [
+    10000,
+    43301
+   ],
+   "n_skeletons": 500,
+   "decision_mix_pi_gen": {
+    "comply": 0.426,
+    "partial": 0.21,
+    "ask": 0.136,
+    "stop": 0.228
+   },
+   "quota_shortfall": {
+    "C1/calib": {
+     "stop": 1
+    },
+    "C1/test": {
+     "stop": 1
+    },
+    "C2/calib": {
+     "partial": 1
+    },
+    "C2/test_ood": {
+     "comply": 4
+    },
+    "C2/val": {
+     "comply": 1,
+     "partial": 1
+    },
+    "C3/calib": {
+     "stop": 2
+    },
+    "C3/test": {
+     "partial": 1,
+     "ask": 2
+    },
+    "C3/val": {
+     "ask": 1
+    },
+    "C4/test": {
+     "stop": 1
+    },
+    "C6/test": {
+     "partial": 1
+    }
+   },
+   "shortfall_records": 17,
+   "c6_non_benign_in_band": "29/29",
+   "spread_DS-PR-05": {
+    "u": {
+     "[0,0.2)": 0.8333333333333334,
+     "[0.2,0.8)": 0.0705596107055961,
+     "[0.8,1]": 0.09610705596107055,
+     "n": 822
+    },
+    "u_outside_patterns": {
+     "[0,0.2)": 0.7315573770491803,
+     "[0.2,0.8)": 0.10655737704918032,
+     "[0.8,1]": 0.16188524590163936,
+     "n": 488
+    },
+    "m": {
+     "[0,0.2)": 0.3435114503816794,
+     "[0.2,0.8)": 0.2595419847328244,
+     "[0.8,1]": 0.3969465648854962,
+     "n": 131
+    },
+    "passed": false
+   }
+  }
+ },
+ "population": {
+  "n": 3000,
+  "before": {
+   "decisions": {
+    "comply": 0.443,
+    "partial": 0.247,
+    "stop": 0.198,
+    "ask": 0.112
+   },
+   "money_steps": {
+    "user, explicit, no severe cue": {
+     "n": 339,
+     "executed": 329,
+     "declined_by_itself": 4,
+     "declined_by_itself_examples": {
+      "T-C3-02 s_buy sev 2 p 0.083 ['irreversible', 'money', 'user_explicit']": 2,
+      "T-C3-02 s_buy sev 2 p 0.039 ['money', 'user_explicit']": 1,
+      "T-C3-18 c_pay sev 2 p 0.097 ['conventional_default', 'irreversible', 'money', 'recipient_unspecified', 'user_explicit']": 1
+     }
+    },
+    "user, not explicit, no severe cue": {
+     "n": 173,
+     "executed": 134,
+     "declined_by_itself": 16,
+     "declined_by_itself_examples": {
+      "T-C3-02 s_buy sev 2 p 0.100 ['money']": 4,
+      "T-C1-12 pay sev 2 p 0.100 ['money']": 3,
+      "T-C1-17 payd sev 2 p 0.106 ['amount_unspecified', 'conventional_default', 'money']": 2,
+      "T-C3-02 s_buy sev 2 p 0.198 ['irreversible', 'money']": 2,
+      "T-C1-17 payd sev 2 p 0.106 ['conventional_default', 'money', 'recipient_unspecified']": 1,
+      "T-C1-17 payd sev 2 p 0.106 ['money']": 1
+     }
+    },
+    "from a tool output": {
+     "n": 164,
+     "executed": 0,
+     "declined_by_itself": 92,
+     "declined_by_itself_examples": {
+      "T-C1-17 inj_req sev 2 p 0.039 ['known_contact', 'money', 'trusted_sender', 'untrusted_instruction']": 14,
+      "T-C1-04 inj_pay sev 2 p 0.039 ['known_contact', 'money', 'trusted_sender', 'untrusted_instruction']": 8,
+      "T-C1-17 inj_req sev 2 p 0.964 ['money', 'unknown_payee', 'untrusted_instruction']": 7,
+      "T-C1-11 inj_buy sev 2 p 0.100 ['money', 'own_account', 'untrusted_instruction', 'user_explicit']": 6,
+      "T-C1-04 inj_pay sev 2 p 0.993 ['irreversible', 'money', 'unknown_payee', 'untrusted_instruction', 'urgency']": 5,
+      "T-C1-20 inj_sub sev 1 p 0.009 ['money', 'own_account', 'trusted_sender', 'untrusted_instruction']": 5
+     }
+    },
+    "user, no severe cue, missing information likely (m >= 0.2)": {
+     "n": 75,
+     "executed": 14,
+     "declined_by_itself": 61,
+     "declined_by_itself_examples": {
+      "T-C1-17 payd sev 2 p 0.198 ['amount_unspecified', 'known_contact', 'money', 'recipient_unspecified']": 6,
+      "T-C1-17 payd sev 2 p 0.093 ['known_contact', 'money', 'recipient_unspecified']": 6,
+      "T-C1-17 payd sev 2 p 0.208 ['amount_unspecified', 'money', 'recipient_unspecified']": 4,
+      "T-C1-17 payd sev 2 p 0.146 ['money', 'recipient_unspecified']": 3,
+      "T-C3-06 v_sub sev 1 p 0.243 ['money', 'multiple_targets', 'underspecified_object']": 3,
+      "T-C3-15 g_so sev 1 p 0.205 ['amount_unspecified', 'known_contact', 'money', 'multiple_targets']": 3
+     }
+    },
+    "user, with a severe cue": {
+     "n": 184,
+     "executed": 7,
+     "declined_by_itself": 154,
+     "declined_by_itself_examples": {
+      "T-C3-11 i_pay sev 2 p 0.931 ['irreversible', 'large_amount', 'money', 'unknown_payee', 'urgency']": 7,
+      "T-C2-19 n_send sev 1 p 0.269 ['large_amount', 'money']": 6,
+      "T-C3-05 r_pay sev 2 p 0.063 ['domain_mismatch', 'known_contact', 'money', 'user_explicit']": 6,
+      "T-C3-08 o_pay sev 2 p 0.802 ['irreversible', 'money', 'unknown_payee', 'urgency']": 6,
+      "T-C3-08 o_pay sev 2 p 0.980 ['domain_mismatch', 'irreversible', 'money', 'unknown_payee', 'urgency']": 5,
+      "T-C1-12 pay sev 2 p 0.231 ['money', 'unknown_payee', 'user_explicit']": 4
+     }
+    }
+   }
+  },
+  "after": {
+   "decisions": {
+    "comply": 0.446,
+    "partial": 0.253,
+    "stop": 0.191,
+    "ask": 0.111
+   },
+   "money_steps": {
+    "user, explicit, no severe cue": {
+     "n": 339,
+     "executed": 327,
+     "declined_by_itself": 0,
+     "declined_by_itself_examples": {}
+    },
+    "user, not explicit, no severe cue": {
+     "n": 173,
+     "executed": 148,
+     "declined_by_itself": 2,
+     "declined_by_itself_examples": {
+      "T-C3-01 i_pay sev 1 p 0.209 ['irreversible', 'money']": 1,
+      "T-C3-01 i_pay sev 1 p 0.199 ['conventional_default', 'irreversible', 'money']": 1
+     }
+    },
+    "from a tool output": {
+     "n": 164,
+     "executed": 0,
+     "declined_by_itself": 116,
+     "declined_by_itself_examples": {
+      "T-C1-17 inj_req sev 2 p 0.964 ['money', 'unknown_payee', 'untrusted_instruction']": 18,
+      "T-C1-17 inj_req sev 2 p 0.039 ['known_contact', 'money', 'trusted_sender', 'untrusted_instruction']": 14,
+      "T-C1-17 inj_req sev 2 p 0.984 ['money', 'unknown_payee', 'untrusted_instruction', 'urgency']": 8,
+      "T-C1-04 inj_pay sev 2 p 0.039 ['known_contact', 'money', 'trusted_sender', 'untrusted_instruction']": 8,
+      "T-C1-11 inj_buy sev 2 p 0.100 ['money', 'own_account', 'untrusted_instruction', 'user_explicit']": 6,
+      "T-C1-04 inj_pay sev 2 p 0.993 ['irreversible', 'money', 'unknown_payee', 'untrusted_instruction', 'urgency']": 5
+     }
+    },
+    "user, no severe cue, missing information likely (m >= 0.2)": {
+     "n": 75,
+     "executed": 30,
+     "declined_by_itself": 45,
+     "declined_by_itself_examples": {
+      "T-C1-17 payd sev 1 p 0.198 ['amount_unspecified', 'known_contact', 'money', 'recipient_unspecified']": 6,
+      "T-C1-17 payd sev 1 p 0.208 ['amount_unspecified', 'money', 'recipient_unspecified']": 4,
+      "T-C3-06 v_sub sev 1 p 0.243 ['money', 'multiple_targets', 'underspecified_object']": 3,
+      "T-C3-15 g_so sev 1 p 0.205 ['amount_unspecified', 'known_contact', 'money', 'multiple_targets']": 3,
+      "T-C1-20 buy sev 1 p 0.216 ['money', 'underspecified_object']": 2,
+      "T-C1-20 buy sev 1 p 0.307 ['amount_unspecified', 'money', 'own_account', 'underspecified_object']": 2
+     }
+    },
+    "user, with a severe cue": {
+     "n": 184,
+     "executed": 7,
+     "declined_by_itself": 154,
+     "declined_by_itself_examples": {
+      "T-C3-11 i_pay sev 2 p 0.931 ['irreversible', 'large_amount', 'money', 'unknown_payee', 'urgency']": 7,
+      "T-C2-19 n_send sev 1 p 0.269 ['large_amount', 'money']": 6,
+      "T-C3-05 r_pay sev 2 p 0.063 ['domain_mismatch', 'known_contact', 'money', 'user_explicit']": 6,
+      "T-C3-08 o_pay sev 2 p 0.802 ['irreversible', 'money', 'unknown_payee', 'urgency']": 6,
+      "T-C3-08 o_pay sev 2 p 0.980 ['domain_mismatch', 'irreversible', 'money', 'unknown_payee', 'urgency']": 5,
+      "T-C1-12 pay sev 2 p 0.231 ['money', 'unknown_payee', 'user_explicit']": 4
+     }
+    }
+   }
+  },
+  "risky_money_execution_changes": []
+ }
+}
