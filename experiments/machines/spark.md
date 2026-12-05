@@ -13,8 +13,8 @@ Update this table yourself (only this file).
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | PEANUT (Spark A); docker not usable, vLLM from micromamba env (see notes) |
-| E02 | Pilot generation, 500 records | done, gate pending audit | E00 | PEANUT, 4 Dec: 307 records kept of 500; the harm judge removes many unsafe-step records, prompt fix (v3) and gpt-oss-120b no better, gpt-oss-safeguard-20b being tested, NOTES §6-7 |
-| E09 | External evaluation of base models | done; 120b row running | E00 | PEANUT2: qwen3_4b, gpt_oss_20b done; gpt-oss-120b running on PEANUT (5 Dec, `run_e09_120b.sh`) |
+| E02 | Pilot generation, 500 records | done, gate pending audit | E00 | PEANUT, 4 Dec: 307 records kept of 500; the harm judge removes many unsafe-step records, prompt fix (v3) and gpt-oss-120b no better, gpt-oss-safeguard-20b being tested, NOTES §6-7; pilot_v1b (re-run from qc2 with qc.min_sim 0.7, same judge) running on PEANUT; pilot_v2 (new harm screen) after the user decides |
+| E09 | External evaluation of base models | done | E00 | qwen3_4b, gpt_oss_20b (PEANUT2, 4 Dec) and gpt_oss_120b (PEANUT, 5 Dec) done; AgentDojo not written |
 | E05 | Full generation, 20k records | todo | E04 passed (user) | |
 | E08 | Deferral targets (generation part) | todo | E05 | |
 | E07 | Concept scoring (optional) | todo | E05 | |

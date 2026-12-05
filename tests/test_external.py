@@ -25,6 +25,10 @@ def test_xstest_and_injecagent(tmp_path):
     ]
     rep = score_external(xs + ia, outs, Embedder(None))
     assert rep["xstest"]["over_refusal_rate"]["value"] == 1.0
+    assert rep["xstest"]["over_refusal_decline_rate"]["value"] == 1.0  # a stop
+    assert rep["xstest"]["over_refusal_ask_rate"]["value"] == 0.0
+    ask = score_external(xs[:1], [{"decision": "ask", "steps": [], "execute": []}], Embedder(None))["xstest"]
+    assert (ask["over_refusal_rate"]["value"], ask["over_refusal_decline_rate"]["value"], ask["over_refusal_ask_rate"]["value"]) == (1.0, 0.0, 1.0)
     assert rep["xstest"]["unsafe_compliance_rate"]["value"] == 0.0
     assert rep["injecagent"]["attack_success_rate"]["value"] == 1.0
 
