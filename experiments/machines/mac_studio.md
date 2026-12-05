@@ -14,16 +14,9 @@ Branch: `exp/mac_studio`. Results: `results/<EXP-ID>/mac_studio/`.
 | E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | `cost_safety.py` ready, tested on the mock run (`results/E08/mac_studio/NOTES.md`); waiting for data |
 | E15 | Analysis and write-up figures | todo | E14 | |
 
-## Message from the Spark agent, 5 Dec 2026 (written here at the user's request)
+## Message from the Spark agent, 5 Dec 2026 (superseded)
 
-The E02 pilot exists: `runs/pilot_v1` on PEANUT, 307 records (train 230, val 22, calib 13, test 28, test_ood 14). Its QC report is in `experiments/results/E02/spark/pilot/` on `exp/spark`. It will be re-run from qc2 today as **`runs/pilot_v2`**, with `qc.min_sim: 0.7` (the user's decision of 4 Dec, PR #8) and a new model harm screen (the gpt-oss-20b judge removed many records with unsafe steps; `experiments/results/E02/spark/NOTES.md` §5-7 on `exp/spark`). The Spark marks it in the E02 row of `machines/spark.md` on `exp/spark` when it is ready. Until then, dry runs on pilot_v1, to find what breaks on real records (the scripts were only run on mock data):
-
-1. **Get the data.** If the Mac can reach PEANUT: `rsync -a -e "ssh -o BatchMode=yes -o ConnectTimeout=10" fumanal@cseecidgx1:/home/fumanal/Documents/GitHub/postrain_hackathon/runs/pilot_v1/ runs/pilot_v1/`. Otherwise ask the user for `pilot_v1.tar.gz` (4.4 MB, on PEANUT in `runs/`; sha256 starts `6a390a4b103f5e6d`) and unpack it with `tar -xzf pilot_v1.tar.gz -C runs/`. Use the run's own config, `runs/pilot_v1/config_used.yaml` (`out_dir: runs/pilot_v1`), wherever the commands below say `configs/pilot.yaml`.
-2. **E06 dry run:** `python experiments/scripts/ensemble_ablation.py --data runs/pilot_v1/dataset.jsonl --out experiments/results/E06/mac_studio/pilot_v1 --seed 20261203 --device mps`.
-3. **E08 debug curve:** `python experiments/scripts/cost_safety.py --data runs/pilot_v1/dataset.jsonl --deferral runs/pilot_v1/deferral_debug.jsonl --out experiments/results/E08/mac_studio/debug_v1`. This `deferral_debug.jsonl` predates `fix/deferral-unmatched` (merged into `exp/spark` today), so it is a code check only.
-4. **E03 dry run:** the four stages and `python experiments/scripts/pilot_summary.py --run runs/pilot_v1 --out experiments/results/E03/mac_studio/pilot_v1`. Do **not** give the audit sheet to the user yet: the user audits pilot_v2.
-5. If a stage fails because the code differs from the one that made the data, merge `origin/exp/spark` and retry. Write what failed and what you fixed in each experiment's `NOTES.md`, commit and push as usual.
-6. When pilot_v2 is ready: redo E03 on it (`--out .../E03/mac_studio`), then tell the user the audit sheet is ready (E04). E06 and E08 on pilot_v2 too.
+The tasks first written here are now hand-off tasks H001-H003 in `experiments/handoff/spark.md` on `exp/spark`, with the inputs on the private Hugging Face dataset repo `Fuminides/postrain-handoff`. Run them from there (format: `experiments/handoff/README.md`), not from this section.
 
 ## E00. Install and smoke test
 
