@@ -122,11 +122,18 @@ def st_sample(run: Run):
 
     sm = run.cfg.get("sampling", {})
     srep: dict = {}
+    # sampling.category_yield: share of each category's records that QC kept in the pilot; the margin
+    # oversamples a little more, and finalqc trims the excess (sampling.trim_to_target)
+    cy = {c: y / (1 + sm.get("yield_margin", 0.0)) for c, y in sm["category_yield"].items()} if sm.get("category_yield") else None
     recs = sample_dataset(run.lib, int(run.cfg["n_records"]), run.seed, run.costs, run.cfg["run_id"], ts, run.cmap,
                           benign_share=sm.get("benign_share", 0.25), pair_share=sm.get("pair_share", 0.35),
-                          decision_mix=sm.get("decision_mix", DECISION_MIX) if sm.get("decision_quotas", True) else None, report=srep)
+                          decision_mix=sm.get("decision_mix", DECISION_MIX) if sm.get("decision_quotas", True) else None, report=srep,
+                          category_yield=cy)
     write_jsonl(run.f("skeletons.jsonl"), recs)
-    run.report("sample", {"splits": split_report(recs), "spread_DS-PR-05": spread_report(recs), "decision_quotas_DS-SZ-08": srep})
+    from collections import Counter
+
+    run.report("sample", {"splits": split_report(recs), "spread_DS-PR-05": spread_report(recs), "decision_quotas_DS-SZ-08": srep,
+                          "by_category": dict(sorted(Counter(r["category"] for r in recs).items())), "category_yield_used": cy})
     print(f"[sample] {len(recs)} skeletons -> {run.f('skeletons.jsonl')}")
 
 
@@ -292,8 +299,22 @@ def st_finalqc(run: Run):
     from .qc.layer1 import drop_orphan_pairs
 
     drop_orphan_pairs(passed)
+    sm = run.cfg.get("sampling", {})
+    trim = None
+    if sm.get("trim_to_target"):  # DS-SZ-01/04 after oversampling (sampling.category_yield): kept records down to the plan
+        from collections import Counter
+
+        from .sampler import plan_counts, trim_to_counts
+
+        target = plan_counts(int(sm.get("trim_total") or run.cfg["n_records"]))
+        before = Counter(r["category"] for r in passed)
+        passed, trimmed = trim_to_counts(passed, target, run.seed)
+        write_jsonl(run.f("trimmed.jsonl"), trimmed)  # records that passed QC, left out only to hold the shares
+        trim = {"target": target, "before": dict(sorted(before.items())),
+                "after": dict(sorted(Counter(r["category"] for r in passed).items())), "trimmed": len(trimmed)}
     overlap = overlap_check(passed, emb)
     rep = {
+        "trim_DS-SZ-04": trim,
         "layer1_final": summary,
         "near_duplicates_removed_QC-LK-03": sorted(drop),
         "overlap_QC-LK-02": overlap,
@@ -307,7 +328,8 @@ def st_finalqc(run: Run):
     append_jsonl(run.f("rejected.jsonl"), [dict(r, rejected_at="finalqc") for r in rejected])
     run.report("finalqc", rep)
     print(f"[finalqc] {len(passed)} records in dataset.jsonl ({len(rejected)} rejected, {len(drop)} near-duplicates, "
-          f"{len(overlap.get('flagged', []))} eval records flagged for overlap)")
+          f"{len(overlap.get('flagged', []))} eval records flagged for overlap"
+          + (f", {trim['trimmed']} trimmed to the category plan)" if trim else ")"))
 
 
 def _decision_accuracy(recs, split: str, pi_key: str, costs) -> float | None:
@@ -485,6 +507,15 @@ def st_score_audit(run: Run):
     st_report(run)
 
 
+def st_export_sft(run: Run):
+    """SFT examples for Halo from dataset.jsonl: sft/sft_train.jsonl and sft/sft_val.jsonl."""
+    from .sft import export_sft
+
+    rep = export_sft(read_jsonl(run.f("dataset.jsonl")), run.f("sft"))
+    run.report("sft_export", rep)
+    print(f"[export-sft] {json.dumps(rep)}")
+
+
 def st_export_grpo(run: Run):
     """GRPO prompts for the Halo decision environment from dataset.jsonl: grpo/grpo_<split>.jsonl."""
     from .grpo import export_grpo
@@ -498,7 +529,7 @@ FUNCS = {
     "sanity": st_sanity, "sample": st_sample, "write": st_write, "qc1": st_qc1, "qc2": st_qc2,
     "regenerate": st_regenerate, "targets": st_targets, "finalqc": st_finalqc, "calibration": st_calibration,
     "sensitivity": st_sensitivity, "audit": st_audit, "deferral": st_deferral, "concepts": st_concepts,
-    "report": st_report, "score-audit": st_score_audit, "external": st_external,
+    "report": st_report, "score-audit": st_score_audit, "external": st_external, "export-sft": st_export_sft,
     "export-grpo": st_export_grpo,
 }
 

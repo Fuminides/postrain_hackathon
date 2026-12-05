@@ -22,6 +22,26 @@ docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -e PYTHONPATH=/repo/src:/r
   -m pytest -q -p no:cacheprovider tests/test_halo_env.py
 ```
 
+## The eval command (E14, the competition's `eval_command`)
+
+The competition reruns one command on the public Halo image, which has no vLLM and installs nothing. So
+`decomp_data.eval_policy` generates in-process with transformers and grades with `policy_score`, one seed per
+call:
+
+```bash
+docker run --rm --gpus all --user $(id -u):$(id -g) -e HOME=/tmp -e PYTHONPATH=/repo/src -v $PWD:/repo:ro \
+  -v $PWD/runs/out:/out -w /repo --entrypoint python halo:blackwell-1.3.0 -m decomp_data.eval_policy \
+  --model Qwen/Qwen3-4B [--adapter <PEFT dir or Hub id>] --data <grpo_test.jsonl or Hub dataset id> \
+  --no-thinking --seed 0 --out /out/seed0
+```
+
+It writes `answers.jsonl` and `summary.json` (DS-EV-05, overall and per category) and prints the headline as JSON.
+Defaults: thinking off (`--no-thinking`, also written out in the command above), temperature 0.6, top-p 0.95,
+top-k 20, 4096 new tokens, bge-small with `min_sim` 0.7. Thinking is off because the SFT data is written that way:
+Halo renders each SFT example as the thinking-off prompt (an empty think block) followed by the answer, so with
+thinking on a trained model would be scored on a prompt it was not trained on (E11 rehearsal, H005). GRPO must
+sample in the same mode: set `rollout_thinking: false` in the GRPO config (Halo's default is true).
+
 ## Evaluation through Halo's runner
 
 Against any OpenAI-compatible server (vLLM on `localhost:8000` here); `--env_kwargs` takes the environment options.

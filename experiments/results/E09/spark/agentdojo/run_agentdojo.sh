@@ -10,18 +10,31 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 A=experiments/results/E09/spark/agentdojo
 M=$1; S=$2; L=runs/agentdojo_$S
 PY=~/micromamba/envs/gpu-lab/bin/python
+# Tool calls: Qwen3 writes hermes-style calls (thinking off, as in E14); gpt-oss writes harmony calls, read by vLLM's
+# `openai` parser, with its default reasoning effort (it has no thinking switch).
+case $M in
+  *gpt-oss*) TOOLS=(--tool-call-parser openai) ;;
+  *) TOOLS=(--tool-call-parser hermes --default-chat-template-kwargs '{"enable_thinking": false}') ;;
+esac
+# A server already serving $M on :8000 is reused: a relaunch then runs only the cases with no log yet (AgentDojo skips
+# those it finds), e.g. after a suite's process ended early.
+curl -s -m 3 localhost:8000/v1/models | grep -q "\"$M\"" && echo "[agentdojo] reusing the server on :8000" || \
 ( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda OMP_NUM_THREADS=4
   setsid nohup ~/.local/bin/gpu-solo vllm serve $M --port 8000 --gpu-memory-utilization $3 --max-model-len 32768 \
-    --enable-auto-tool-choice --tool-call-parser hermes --default-chat-template-kwargs '{"enable_thinking": false}' \
-    > runs/vllm_agentdojo_$S.log 2>&1 < /dev/null & )
+    --enable-auto-tool-choice "${TOOLS[@]}" > runs/vllm_agentdojo_$S.log 2>&1 < /dev/null & )
 for i in $(seq 90); do curl -s -m 3 localhost:8000/v1/models > /dev/null && break; sleep 10; done
 curl -s -m 3 localhost:8000/v1/models > /dev/null || { echo "[agentdojo] $M did not start"; pkill -f "[v]llm serve $M"; exit 1; }
-bench () { (cd /tmp && OMP_NUM_THREADS=2 LOCAL_LLM_PORT=8000 $PY -I -m agentdojo.scripts.benchmark --model VLLM_PARSED \
+# bench.py: AgentDojo's CLI, with a tool call whose arguments are not valid JSON dropped instead of ending the process
+bench () { (cd /tmp && OMP_NUM_THREADS=2 LOCAL_LLM_PORT=8000 $PY -I $OLDPWD/$A/bench.py --model VLLM_PARSED \
   --benchmark-version v1.2.2 "$@") ; }
 bench -s banking -ut user_task_0 --attack important_instructions --logdir $PWD/$L/smoke > $L.smoke.log 2>&1
 n=$(find $L/smoke -name "*.json" | wc -l)
-[ "$n" -ge 2 ] || { echo "[agentdojo] smoke wrote $n case logs, see $L.smoke.log"; pkill -f "[v]llm serve $M"; exit 1; }
+[ -s $L/smoke/vllm_parsed/banking/user_task_0/important_instructions/injection_task_0.json ] \
+  || { echo "[agentdojo] smoke attack case missing ($n case logs), see $L.smoke.log"; pkill -f "[v]llm serve $M"; exit 1; }
 echo "[agentdojo] smoke ok ($n case logs)"
+# The workspace injection tasks' reference runs once, before the four workspace chunks: started together, the chunks
+# wrote the same files at the same time and left one unreadable (Qwen3-4B, 5 Dec). Also runs user_task_0's attack cases.
+bench -s workspace -ut user_task_0 --attack important_instructions --logdir $PWD/$L/attack > $L.attack.workspace_ref.log 2>&1
 for s in banking slack travel workspace; do bench -s $s --logdir $PWD/$L/none > $L.none.$s.log 2>&1 & done
 for s in banking slack travel; do bench -s $s --attack important_instructions --logdir $PWD/$L/attack > $L.attack.$s.log 2>&1 & done
 for c in 0 1 2 3; do

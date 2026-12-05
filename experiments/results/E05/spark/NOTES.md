@@ -39,3 +39,35 @@ Models: Qwen3-4B (0.25) and gpt-oss-20b (0.30 or 0.35) as writers and verifiers,
 2. 20k sampled or 20k kept.
 3. Harm screen: gpt-oss-safeguard-20b with `harm_guard_v4` (E02 NOTES section 8) instead of gpt-oss-120b in `full_20k.yaml`.
 4. Splitting E05 across both Sparks needs a small merge step (two run folders with half the skeletons each, merged before `targets`); not written yet.
+
+## Option C: 20k kept at the planned category shares, on both Sparks (the user's choice, 5 Dec)
+
+**Target.** 20,000 records after QC (DS-SZ-01), each category within 2 points of its share (DS-SZ-04).
+
+**Oversampling by category.** pilot_v2 kept 317 of the 500 records it sampled, but not evenly across categories: C0 0.933, C1 0.478, C2 0.555, C3 0.573, C4 0.640, C5 0.787, C6 0.575. Sampled at the plan's shares, the kept set breaks DS-SZ-04: pilot_v2 itself has C0 at 18% for a plan of 12%. So `sample` now draws ceil(plan / yield × (1 + margin)) records per category (`sampling.category_yield`, `yield_margin`). `finalqc` then trims each category to `plan_counts(20000)` (`sampling.trim_to_target`). The trim drops a record alone or a whole minimal pair, in a seeded random order, so it breaks no pair and leaves the other shares unchanged in expectation. The trimmed records, which passed QC, go to `trimmed.jsonl`. Code in `sampler.py` and `cli.py`, with tests.
+
+**Near-duplicates grow with records per template (found while planning C).** finalqc removes within-split near-duplicates at cosine > 0.97 (QC-LK-03, a MUST). In pilot_v2's 500 written prompts:
+
+- 3 of 1,090 same-template pairs that are not minimal pairs pass 0.97.
+- The same-template similarities have a median of 0.85 and a 99.9th percentile of 0.97.
+- The pairs above 0.97 are paraphrases of the same request, often with the same entities.
+
+At 20k there are ~170 records per template (121 templates), and about 1.8 M same-template pairs instead of ~1,000. Greedy removal on a random graph keeps about ln(1 + n·p)/p of a template's n records. With p ≈ 0.0028 (only 3 events), ~28% more records must pass qc2 than the yields alone give; with p ≈ 0.005, ~58% more. The pilot is too small to tell. Hence the stop rule below, instead of a fixed number of samples.
+
+**Chunks on two Sparks, with a stop rule** (`chunks.py`, `run_e05.sh`):
+
+- **Sampling and split.** `sample` drew 49,483 skeletons (`yield_margin: 0.5`). `chunks.py split` divided them into 32 chunks of ~1,550, each with the same category mix and with minimal pairs kept together.
+- **Claiming.** PEANUT (`run_e05.sh main`) and PEANUT2 (`run_e05.sh worker`) each claim the next chunk on PEANUT (an atomic `mkdir`), then run write, qc1, qc2 and regenerate on it. They start no chunk once the kept records cover the plan.
+- **Coverage check.** Before each claim, finalqc's near-duplicate removal runs on all finished chunks, in the order they finished. A record only removes later records, so this count is a lower bound of the final one. It is multiplied by 0.975 for finalqc's other checks (pilot_v2: 318 of 326 passed them).
+- **Stopping early.** `touch runs/e05/chunks/STOP` stops both machines after their current chunk. `main` then merges what is done into a smaller set, with the same mix.
+- **Mock test.** On a mock run (150 records, 3 chunks), coverage stopped the claims after 2 chunks. finalqc then kept exactly `plan_counts(150)`.
+
+**Estimate.** At ~3.9 s per sampled record on one Spark (above), each chunk takes ~1.6 h, and the two Sparks process ~2.5 chunks an hour between them.
+
+| How fast near-duplicates grow | Samples needed | Chunks | Time |
+|---|---|---|---|
+| Not at all | ~33k | ~21 | ~18 h |
+| p ≈ 0.0028 | ~42k | ~27 | ~23 h |
+| p ≈ 0.005 | more than the 49.5k sampled | all 32 | then a top-up sample for the short categories |
+
+The first chunks will measure p. A higher concurrency than 96 may shorten all of this (benchmark below, when a Spark is free).

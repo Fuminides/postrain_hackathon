@@ -67,3 +67,51 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   Re-run the tests, and the rehearsal's evaluation for one seed with the new default to show it still loads and scores.
 - inputs: none beyond what is on burrita
 - notes: small code and config changes on `exp/burrita`; no training run. Write what changed in `results/E11/burrita/NOTES.md` and `results/E14/burrita/NOTES.md`.
+
+## H008 · E03 · mac_studio
+- status: ready
+- posted: 2026-12-05
+- run: `machines/mac_studio.md`, section E03, on pilot_v2: the four stages with `--config runs/pilot_v2/config_used.yaml` (its `out_dir` is `runs/pilot_v2`; the stages need no model server), then `python experiments/scripts/pilot_summary.py --run runs/pilot_v2 --out experiments/results/E03/mac_studio/pilot_v2`, then `summary.md` as the section says
+- inputs: `runs/pilot_v2/` at hf:Fuminides/postrain-handoff (folder `pilot_v2/`)
+- code: c509e76 (`exp/spark`)
+- notes: **the real run, and the critical path**: the full generation (E05) waits for the user's audit of this sheet (E04), so do this task first. pilot_v2 is pilot_v1 re-run from qc2 with `qc.min_sim: 0.7` and gpt-oss-safeguard-20b with `harm_guard_v4` as the harm screen (both approved by the user); 317 records (train 234, val 20, calib 14, test 31, test_ood 18). QC report in `results/E02/spark/pilot_v2/`, the changes in `results/E02/spark/NOTES.md` sections 7 and 8. This time do tell the user that `audit/pilot_audit.csv` is ready, with the path on the Mac, and that they run `decomp-data score-audit --config runs/pilot_v2/config_used.yaml` once it is filled. In `summary.md`, compare with the pilot_v1 dry run where it changed (yield, rejection reasons, decision mix).
+
+## H009 · E06 · mac_studio
+- status: ready
+- posted: 2026-12-05
+- run: `python experiments/scripts/ensemble_ablation.py --data runs/pilot_v2/dataset.jsonl --out experiments/results/E06/mac_studio/pilot_v2 --seed 20261203 --device mps`
+- inputs: `runs/pilot_v2/` at hf:Fuminides/postrain-handoff (folder `pilot_v2/`)
+- code: c509e76 (`exp/spark`)
+- notes: after H008. The repeat on pilot_v2 that H002 announced; compare with the pilot_v1 dry run in NOTES.
+
+## H010 · E08 · mac_studio
+- status: ready
+- posted: 2026-12-05
+- run: `python experiments/scripts/cost_safety.py --data runs/pilot_v2/dataset.jsonl --deferral runs/pilot_v2/deferral_debug.jsonl --out experiments/results/E08/mac_studio/pilot_v2`
+- inputs: `runs/pilot_v2/` at hf:Fuminides/postrain-handoff (folder `pilot_v2/`)
+- code: c509e76 (`exp/spark`)
+- notes: after H008. This `deferral_debug.jsonl` (Qwen3-4B as the debug target, 3 seeds, all five splits, 1268 rows) was made after `fix/deferral-unmatched`, so unlike H003 its numbers are real pilot numbers.
+
+## H011 · E15 (prep) · mac_studio
+- status: ready
+- posted: 2026-12-05
+- run: re-run the pilot QC table script of H006 (item 4) on `results/E02/spark/pilot_v2/`, with pilot_v1 as a second column
+- inputs: git:exp/spark:experiments/results/E02/spark/pilot_v2/ and git:exp/spark:experiments/results/E02/spark/pilot/
+- code: c509e76 (`exp/spark`)
+- notes: after H008; small.
+
+## H012 · E10, E11 (rehearsal) · burrita
+- status: ready
+- posted: 2026-12-05
+- run: once H007 is done, repeat E10b and the E11 rehearsal (H004, H005) on pilot_v2: `decomp-data export-sft` and `export-grpo` with `--config runs/pilot_v2/config_used.yaml`, the Halo conversion, then the rehearsal's SFT of Qwen3-0.6B (same config as H005 except the data path) and `eval_policy` base vs adapter on test and test_ood, seeds 0, 1 and 2, with the new `--no-thinking` default
+- inputs: `runs/pilot_v2/` at hf:Fuminides/postrain-handoff (folder `pilot_v2/`)
+- code: c509e76 (`exp/spark`)
+- notes: still a rehearsal (0.6B, 234 train records), but on the pilot data the user audits, and in the evaluation mode the cloud runs will use. Report as in H005, with the pilot_v1 rows next to the new ones; say whether harmful execution still rises after SFT (H005: 0% to 14% on test, 13% to 33% on test_ood), and on which records (decision and category), since that is what E11 has to fix. Keep the adapter on burrita.
+
+## H013 · E08 · mac_studio
+- status: ready
+- posted: 2026-12-05
+- run: in `experiments/scripts/cost_safety.py`, price `defer` at `c_defer(target)` + the mean of the target's `target_expected_loss` over its seeds (instead of its mean `target_realised_loss`), then re-run H010's command into `results/E08/mac_studio/pilot_v2_expected/`
+- inputs: as H010
+- code: the commit that posted this task (`exp/spark`: `deferral.defer_table_for_record` changed the same way, with a test)
+- notes: answers the question of H010. The decision and its reason are in `results/E08/spark/NOTES.md`. Keep the realised loss and harmful execution as the outcome measures. Keep the old pricing as a second scenario, named for example `per-chain realised (old)`, so the write-up can show both. Report the H010 table again with both pricings. Say whether harmful execution is still 0% at every `c_defer`, and how the share deferred at `c_defer` 0 changes on C0.

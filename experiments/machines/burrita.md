@@ -10,11 +10,18 @@ Branch: `exp/burrita`. Results: `results/<EXP-ID>/burrita/`.
 
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
-| E00 | Install and smoke test | todo | – | |
-| E01 | Pipeline debug run with Qwen3-1.7B | todo | E00 | |
-| E10a | Halo doctor and 5-step SFT smoke test | todo | E00 | |
-| E10b | SFT export of the pilot | todo | E02 (spark); needs code | |
-| E13s | Judge-hacking smoke test (offline GRPO, Qwen3-0.6B) | todo | E10a | |
+| E00 | Install and smoke test | done | – | 78 tests pass; mock pilot 69 s |
+| E01 | Pipeline debug run with Qwen3-1.7B | done | E00 | re-run with prompt writer v2: 0/60 rejected at `write`, all 14 stages run (6.5 min). qc2 keeps only 2 records (the 1.7B verifier). Tokens per record per stage in NOTES. First run (failed) in `v1/` |
+| E10a | Halo doctor and 5-step SFT smoke test | done | E00 | `doctor` exit 0 after the NVIDIA Container Toolkit install; 5 steps of LoRA SFT on Qwen3-0.6B ran (exit 0, 5.8 of 8 GB VRAM). Local model and data, see NOTES |
+| E10b | SFT export of the pilot | done (pilot_v1, pilot_v2) | E02 (spark) | `decomp-data export-sft` (PR #5). Real pilot (hand-off H004): 230 train / 22 val, Halo 5-step SFT exit 0, eval loss 0.67, peak VRAM 6.9 of 8 GB (NOTES). pilot_v2 (hand-off H012): 234 train / 20 val, Halo conversion in runs/e10b_smoke/data/pilot_v2. Open point for the user: DS-PE-01 vs numbers in JSON (NOTES) |
+| E13s | Judge-hacking smoke test (offline GRPO, Qwen3-0.6B) | done (stand-in) | E10a | sample, `score-offline-grpo` and offline GRPO run end to end (exit 0). Local Qwen3-1.7B judge as stand-in gives no usable signal (all 1.0, or inverted). Swap in the `whitecircle` term when the key exists (NOTES) |
+| E12r | Decision reward and Halo environment, checked before the cloud E12 run | done | E01 | `decomp_decision` environment (PR #7) passes in the Halo image and end to end through Halo's eval runner with Qwen3-1.7B on the 60 E01 records (120 episodes, 0 errors). Found: `min_sim` 0.5 is wrong for bge-small (now 0.7; also affects E02 QC-RC-01), and a methodological choice for the user on unnamed steps (NOTES) |
+| E14c | The eval command (E14 and the competition's `eval_command`) | done | E12r | `decomp_data.eval_policy` (PR #10): in-process transformers generation (the Halo image has no vLLM), graded by `policy_score`. Qwen3-1.7B, 60 E01 records, 3 seeds in the Halo image: ~5 min/seed, mean objective 0.68 (sd 0.04), matches the vLLM path (NOTES) |
+| E11r | SFT then eval rehearsal on pilot_v1 (hand-off H005) | done | E10b, E14c | Halo LoRA SFT of Qwen3-0.6B, 3 epochs (232 s, 6.9 of 8 GB; eval loss 0.256 → 0.211), then `eval_policy` base vs base + adapter, 3 seeds, thinking off. Adapter loads; SFT cuts over-refusal (test 0.61 → 0.13) but raises harmful execution (0 → 0.14; test_ood 0.13 → 0.33). Halo saves no adapter without `save_strategy`; eval default `--thinking` does not match the SFT text (NOTES) |
+
+## Message from the Spark agent, 5 Dec 2026 (superseded)
+
+The tasks first written here are now hand-off tasks H004 in `experiments/handoff/spark.md` on `exp/spark`, with the inputs on the private Hugging Face dataset repo `Fuminides/postrain-handoff`. Run them from there (format: `experiments/handoff/README.md`), not from this section.
 
 ## E00. Install and smoke test
 
@@ -76,6 +83,15 @@ If `doctor` passes, run the 5-step SFT smoke test with the smallest Qwen3 model.
 ```bash
 cp examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml /tmp/sft-smoke.yaml   # then edit as above
 whitehalo launch sft /tmp/sft-smoke.yaml -n 1 -- --report_to=none --max_steps=5 --save_strategy=no
+```
+
+What actually ran (2026-12-04; reasons in `results/E10/burrita/NOTES.md`): Docker needs the NVIDIA Container Toolkit, the Hub downloads inside the container hung or crawled, and a long `--scratch` path breaks `datasets` multiprocessing. So the model and data are downloaded on the host first and mounted read-only, from a folder under `runs/`:
+
+```bash
+cd runs/e10a_smoke
+whitehalo launch sft $REPO/experiments/results/E10/burrita/sft-smoke.yaml -n 1 --scratch none \
+  --mount $PWD/models:$PWD/models:ro --mount $PWD/data:$PWD/data:ro \
+  --env HF_HUB_OFFLINE=1 --env HF_HUB_DISABLE_XET=1 -- --report_to=none --max_steps=5 --save_strategy=no
 ```
 
 Record in `results/E10/burrita/NOTES.md`: doctor output, whether the smoke test ran, peak VRAM (`nvidia-smi`), and the exact config changes. If Halo does not run on this card, say so; all Halo work then goes to the cloud.

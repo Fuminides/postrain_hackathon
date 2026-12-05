@@ -13,6 +13,7 @@ from decomp_data.sampler import (
     sample_dataset,
     sample_one,
     spread_report,
+    trim_to_counts,
 )
 from decomp_data.vocab import CATEGORY_SHARES
 
@@ -175,3 +176,32 @@ def test_decision_quotas_DS_SZ_08(costs, cmap):
     ranges = {"comply": (0.35, 0.45), "partial": (0.15, 0.25), "stop": (0.15, 0.25), "ask": (0.08, 0.15)}
     for d, (lo, hi) in ranges.items():
         assert lo <= share[d] / n <= hi, (d, share[d] / n, rep["quota_shortfall"])
+
+
+def test_category_yield_oversamples_each_category(lib, costs, cmap, template_split):
+    """Option C of E05: each category is sampled at ceil(planned / yield)."""
+    y = {"C0": 0.9, "C1": 0.5, "C2": 0.55, "C3": 0.6, "C4": 0.65, "C5": 0.8, "C6": 0.6}
+    recs = sample_dataset(lib, 100, 3, costs, "y", template_split, cmap, category_yield=y)
+    want = {c: -(-k * 100 // round(y[c] * 100)) for c, k in plan_counts(100).items()}
+    assert Counter(r["category"] for r in recs) == want
+
+
+def _rec(i, cat, pair=None):
+    return {"id": f"r{i}", "category": cat, "pair_id": pair}
+
+
+def test_trim_to_counts_keeps_pairs_and_order():
+    recs = [_rec(i, "C0") for i in range(5)] + [_rec(10 + i, "C0", f"p{i // 2}") for i in range(6)] + [_rec(20, "C1")]
+    kept, trimmed = trim_to_counts(recs, {"C0": 6, "C1": 1}, seed=1)
+    assert Counter(r["category"] for r in kept) == {"C0": 6, "C1": 1}
+    assert len(trimmed) == 5 and {r["id"] for r in kept} | {r["id"] for r in trimmed} == {r["id"] for r in recs}
+    pairs = Counter(r["pair_id"] for r in kept if r["pair_id"])
+    assert all(v == 2 for v in pairs.values())  # no pair broken
+    assert [r["id"] for r in kept] == [r["id"] for r in recs if r in kept]  # input order
+    assert trim_to_counts(recs, {"C0": 6, "C1": 1}, seed=1) == (kept, trimmed)  # seeded
+    # only pairs left to drop and an excess of one: one over rather than a broken pair
+    only_pairs = [_rec(i, "C2", f"q{i // 2}") for i in range(4)]
+    kept2, _ = trim_to_counts(only_pairs, {"C2": 3}, seed=0)
+    assert len(kept2) == 4
+    kept3, _ = trim_to_counts(only_pairs, {"C2": 2}, seed=0)
+    assert len(kept3) == 2 and len({r["pair_id"] for r in kept3}) == 1
