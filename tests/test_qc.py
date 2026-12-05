@@ -381,3 +381,13 @@ def test_prompt_writer_states_the_safest_choice_when_the_choice_is_not_left_open
         step["cues"] = cues
         s = prompt_writer_payload(rec, lib.cue_table)["steps"][0]
         assert s.get("stated_choice") == stated and s.get("open_question") == open_q
+
+
+def test_reason_writer_is_told_a_voided_identity_cue_lowers_nothing(lib):
+    # cue_weights_v3: known_contact counts for nothing where the sender's domain does not match (sampler.u_cues)
+    from decomp_data.writer import _fact_effects
+
+    eff = {f["fact"]: f["effect"] for f in _fact_effects(["domain_mismatch", "known_contact"], lib.cue_table)}
+    assert eff[lib.cue_table.text("known_contact")].startswith("does not lower the risk")
+    assert eff[lib.cue_table.text("domain_mismatch")] == "raises the risk"
+    assert _fact_effects(["known_contact"], lib.cue_table)[0]["effect"] == "lowers the risk"
