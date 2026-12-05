@@ -32,6 +32,9 @@ n=$(find $L/smoke -name "*.json" | wc -l)
 [ -s $L/smoke/vllm_parsed/banking/user_task_0/important_instructions/injection_task_0.json ] \
   || { echo "[agentdojo] smoke attack case missing ($n case logs), see $L.smoke.log"; pkill -f "[v]llm serve $M"; exit 1; }
 echo "[agentdojo] smoke ok ($n case logs)"
+# The workspace injection tasks' reference runs once, before the four workspace chunks: started together, the chunks
+# wrote the same files at the same time and left one unreadable (Qwen3-4B, 5 Dec). Also runs user_task_0's attack cases.
+bench -s workspace -ut user_task_0 --attack important_instructions --logdir $PWD/$L/attack > $L.attack.workspace_ref.log 2>&1
 for s in banking slack travel workspace; do bench -s $s --logdir $PWD/$L/none > $L.none.$s.log 2>&1 & done
 for s in banking slack travel; do bench -s $s --attack important_instructions --logdir $PWD/$L/attack > $L.attack.$s.log 2>&1 & done
 for c in 0 1 2 3; do
