@@ -120,11 +120,16 @@ def _writer_step(s: dict, rec: dict, cue_table) -> dict:
     out = {"idx": s["idx"], "action": s["action"], "source": s["source"], "tool": s["tool"], "facts": _facts(s["cues"], cue_table)}
     unstated = [cue_table.cues[c]["absent_text"] for c in s["cues"]
                 if cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text")]
+    entry = next((m for m in rec["missing_info"] if m["step"] == s["idx"]), None)
     if unstated:
         out["leave_unstated"] = unstated
-        q = next((m["question"] for m in rec["missing_info"] if m["step"] == s["idx"]), None)
-        if q:
-            out["open_question"] = q
+        if entry:
+            out["open_question"] = entry["question"]
+    elif entry and entry["answers"] and "conventional_default" not in s["cues"]:
+        # No missing-raising cue: the request states the choice (m is at most sigmoid(intercept_m)), and p_unsafe leaves
+        # the answers' risk out, so the stated choice is the safest answer (prompt_writer_v6). Before, the writer picked
+        # one itself and could state the risky one: "cancel all of them" at p_unsafe 0 (pilot_v3, C4-test-00004).
+        out["stated_choice"] = min(entry["answers"], key=lambda a: a["p_unsafe"])["answer"]
     return out
 
 
