@@ -9,7 +9,7 @@ Branch: `exp/mac_studio`. Results: `results/<EXP-ID>/mac_studio/`.
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
 | E00 | Install and smoke test | done | – | 78 tests pass; mock pilot 51 s, gate pending_audit as expected |
-| E03 | Pilot analysis and audit sheet | todo | E02 (spark) | dry run on pilot_v1 done (H001, `results/E03/mac_studio/pilot_v1/`); the real run and the audit sheet for the user wait for pilot_v2 |
+| E03 | Pilot analysis and audit sheet | done | E02 (spark) | pilot_v2 (H008, `results/E03/mac_studio/pilot_v2/`): 317 records, gate pending_audit; audit sheet `runs/pilot_v2/audit/pilot_audit.csv` handed to the user (E04). Dry run on pilot_v1: H001 |
 | E06 | Classifier ensemble and calibration ablations | todo | E02 (dry run), E05 (full) | dry run on pilot_v1 done (H002): `pi_gen` alone best on test (α = 1), logreg alone best on test_ood; repeat on pilot_v2, then E05 |
 | E08 | Cost-safety curve (analysis part) | todo | E08 (spark) | debug curve on pilot_v1 done as a code check (H003, `results/E08/mac_studio/debug_v1/`); its deferral table predates the deferral fix |
 | E15 | Analysis and write-up figures | todo (prep done) | E14 | scripts ready (H006, `results/E15/mac_studio/prep/`): external benchmarks, E14 table, DS-EX-04 gap figure, pilot QC table; they reproduce the E09 and E14 notes from the rows. Re-run on the final E09, E14 and pilot_v2 with `run_prep.sh` after adding the checkpoints to `models.yaml` |
