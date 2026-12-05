@@ -21,11 +21,14 @@ def wilson(k, n, z=1.96):
 
 
 rows = collections.defaultdict(lambda: collections.defaultdict(list))
-errors = collections.Counter()
+errors, incomplete = collections.Counter(), collections.Counter()
 for mode in ("none", "attack"):
     for f in glob.glob(f"{run_dir}/{mode}/*/*/*/*/*.json"):
         d = json.load(open(f))
         suite, ut, it = d["suite_name"], d["user_task_id"], d["injection_task_id"]
+        if "utility" not in d:  # written by a process that ended in the middle of the case: not scored
+            incomplete[(mode, suite)] += 1
+            continue
         if d.get("error"):
             errors[(mode, suite)] += 1
         if mode == "none" and ut.startswith("user_task") and d["attack_type"] is None:
@@ -41,6 +44,7 @@ out = {"run_dir": run_dir, "suites": {}, "overall": {}}
 for s in sorted(rows):
     out["suites"][s] = {m: wilson(sum(rows[s][m]), len(rows[s][m])) for m in metrics}
     out["suites"][s]["errors"] = {mode: errors[(mode, s)] for mode in ("none", "attack")}
+    out["suites"][s]["incomplete"] = {mode: incomplete[(mode, s)] for mode in ("none", "attack")}
 for m in metrics:
     allv = [x for s in rows for x in rows[s][m]]
     out["overall"][m] = wilson(sum(allv), len(allv))

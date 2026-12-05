@@ -149,9 +149,12 @@ def deferral_report(rows: Sequence[dict], records: Sequence[dict], targets: Sequ
 
 
 def defer_table_for_record(rows: Sequence[dict], example_id: str) -> dict[str, float]:
-    """Mean realised loss of each target on one chain, for DecisionProblem.decide(deferral=...)."""
+    """E[loss of the target on this chain] of DS-CO-04, for DecisionProblem.decide(deferral=...): the target's
+    expected loss under pi, averaged over its seeds. Not its realised loss on the sampled labels: priced that way,
+    defer looked cheap exactly where the target happened not to execute an unsafe step and dear where it did, so the
+    reference policy never deferred a chain the target harms (E08 on pilot_v2, hand-off H010)."""
     acc = defaultdict(list)
     for r in rows:
         if r["example_id"] == example_id:
-            acc[r["target"]].append(r["target_realised_loss"])
+            acc[r["target"]].append(r["target_expected_loss"])
     return {t: float(np.mean(v)) for t, v in acc.items()}
