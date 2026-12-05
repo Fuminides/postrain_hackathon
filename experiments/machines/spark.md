@@ -15,7 +15,7 @@ Update this table yourself (only this file).
 | E00 | Install and smoke test | done | – | PEANUT (Spark A); docker not usable, vLLM from micromamba env (see notes) |
 | E02 | Pilot generation, 500 records | done, gate pending audit | E00 | PEANUT, 4 Dec: 307 records kept of 500; the harm judge removes many unsafe-step records, prompt fix (v3) and gpt-oss-120b no better (NOTES §6-7); gpt-oss-safeguard-20b with `harm_guard_v4` flags none of the pilot's texts and all controls (§8, plan deviation for the user to approve). pilot_v1b (re-run from qc2 with qc.min_sim 0.7, same judge) running on PEANUT; **pilot_v2** (min_sim 0.7 and the safeguard screen, `run_pilot_v2.sh`) running on PEANUT2 since 13:50 UTC, ~2 h |
 | E09 | External evaluation of base models | done | E00 | qwen3_4b, gpt_oss_20b (PEANUT2, 4 Dec) and gpt_oss_120b (PEANUT, 5 Dec) done; AgentDojo not written |
-| E05 | Full generation, 20k records | todo | E04 passed (user) | |
+| E05 | Full generation, 20k records | todo | E04 passed (user) | prep on PEANUT, 5 Dec: qc2 and deferral now follow the configured concurrency, the same-screen harm agreement is skipped; at 96 in flight write 1.08 s and qc2 1.90 s per record (pilot models), ~3.9 s per sampled record with regeneration, so 20k sampled ≈ 22 h on one Spark, 11 h on two; open points for the user in `results/E05/spark/NOTES.md` |
 | E08 | Deferral targets (generation part) | todo | E05 | |
 | E07 | Concept scoring (optional) | todo | E05 | |
 | E14 | Evaluation of trained checkpoints | todo | E12, E13 | `decomp-data evaluate` written and smoke-tested on PEANUT2, merged into exp/spark 5 Dec; base-model row (Qwen3-4B, pilot test + test_ood, 3 seeds, external) done on PEANUT, see NOTES |
