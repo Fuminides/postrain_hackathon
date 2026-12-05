@@ -1,0 +1,47 @@
+[
+ {
+  "time": "17:15",
+  "who": "Spark",
+  "text": "Deferral is now priced by the target's expected loss (E08). The Mac redraws the curve (H013)."
+ },
+ {
+  "time": "17:00",
+  "who": "Spark",
+  "text": "burrita's thinking-off patch applied on the Spark (H007): evaluation runs without thinking by default."
+ },
+ {
+  "time": "16:48",
+  "who": "burrita",
+  "text": "SFT rehearsal on pilot_v2: harmful execution rises after SFT (test 10% to 22%). The small model learns to comply where it should stop."
+ },
+ {
+  "time": "16:40",
+  "who": "Spark",
+  "text": "AgentDojo fixed three times: a malformed tool call, a conversation over 32k tokens, a log written by two processes at once."
+ },
+ {
+  "time": "16:21",
+  "who": "Mac",
+  "text": "Pilot analysis and the audit sheet are ready (H008); ensemble, deferral and QC tables redone on pilot_v2."
+ },
+ {
+  "time": "16:00",
+  "who": "Spark",
+  "text": "E05 prepared: 49,483 drafts sampled and split into 32 chunks for the two Sparks."
+ },
+ {
+  "time": "15:55",
+  "who": "Spark",
+  "text": "Found: near-duplicate removal grows with the number of records per template. E05 stops on measured coverage, not a fixed count."
+ },
+ {
+  "time": "15:45",
+  "who": "Spark",
+  "text": "Option C coded: each category oversampled by its pilot yield, then trimmed to its exact share."
+ },
+ {
+  "time": "15:31",
+  "who": "PEANUT2",
+  "text": "pilot_v2 finished: 317 of 500 records kept, no blocking check fails."
+ }
+]

@@ -1,0 +1,47 @@
+[
+ {
+  "machine": "PEANUT",
+  "job": "AgentDojo on Qwen3-4B (E09)",
+  "status": "running",
+  "done": 995,
+  "total": 1081,
+  "eta": "about 20 min",
+  "next": "Then a 20-minute speed test for E05 (192 requests in flight instead of 96)."
+ },
+ {
+  "machine": "PEANUT2",
+  "job": "AgentDojo on gpt-oss-20b (E09)",
+  "status": "running",
+  "done": 584,
+  "total": 1081,
+  "eta": "about 3 h",
+  "next": "gpt-oss reasons before each tool call, so it is slower. Free for E05 after."
+ },
+ {
+  "machine": "Mac",
+  "job": "Deferral curve with the corrected pricing (H013)",
+  "status": "queued",
+  "done": null,
+  "total": null,
+  "eta": "within the hour",
+  "next": "The Mac checks the task list every hour."
+ },
+ {
+  "machine": "burrita",
+  "job": "Idle",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "Finished the SFT rehearsal on pilot_v2 (H012) at 16:48."
+ },
+ {
+  "machine": "Cloud",
+  "job": "Nothing yet",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "SFT (E11) starts after E05."
+ }
+]

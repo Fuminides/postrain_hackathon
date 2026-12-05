@@ -1,0 +1,283 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .ps { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .ps-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .ps-lede { font-size: var(--cds-font-size-heading); margin: var(--cds-gap-sm) 0 0; max-width: 62em; min-height: 1.5em; }
+  .ps-meta { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+  .ps-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .ps-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); }
+  .ps-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); box-sizing: border-box; }
+  .ps-grid-asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); min-height: 5em; }
+  .ps-ask { border-left: 4px solid var(--color-warn); }
+  .ps-ask-item { font-weight: var(--cds-font-weight-medium); }
+  .ps-ask-why { font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xs); }
+  .ps-ask-where { font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xs); color: var(--color-fg-muted); overflow-wrap: anywhere; }
+  .ps-grid-jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--cds-gap-md); min-height: 7em; }
+  .ps-job-mach { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: 0.04em; text-transform: uppercase; display: flex; justify-content: space-between; gap: var(--cds-gap-xs); }
+  .ps-job-name { font-weight: var(--cds-font-weight-medium); margin-top: var(--cds-gap-xs); }
+  .ps-bar { height: 6px; background: var(--color-border-line); border-radius: 3px; margin-top: var(--cds-gap-sm); overflow: hidden; }
+  .ps-bar-fill { height: 100%; border-radius: 3px; }
+  .ps-job-num { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); }
+  .ps-job-next { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+  .ps-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
+  .ps-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+  .ps-flow { position: relative; display: flex; flex-direction: column; gap: 30px; min-height: 32em; }
+  .ps-row { display: flex; justify-content: center; gap: var(--cds-gap-md); position: relative; z-index: 1; }
+  .ps-node { flex: 1 1 0; max-width: 300px; min-width: 0; padding: var(--cds-pad-md); border-left-width: 4px; }
+  .ps-node-top { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-xs); }
+  .ps-id { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .ps-pill { font-size: var(--cds-font-size-caption); padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .ps-name { font-weight: var(--cds-font-weight-medium); margin-top: var(--cds-gap-xs); }
+  .ps-mach { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ps-detail { font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xs); }
+  .ps-needs { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+  .ps-arrows { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+  .ps-narrow .ps-row { flex-direction: column; align-items: stretch; }
+  .ps-narrow .ps-node { max-width: none; }
+  .ps-st-done { border-left-color: var(--color-ok); }
+  .ps-st-done .ps-pill, .ps-sw-done { color: var(--color-ok); background-color: currentColor; }
+  .ps-st-done .ps-pill { background-color: transparent; }
+  .ps-st-waiting { border-left-color: var(--color-warn); }
+  .ps-st-waiting .ps-pill { color: var(--color-warn); }
+  .ps-sw-waiting { background-color: var(--color-warn); }
+  .ps-st-problem { border-left-color: var(--color-bad); }
+  .ps-st-problem .ps-pill { color: var(--color-bad); }
+  .ps-sw-problem { background-color: var(--color-bad); }
+  .ps-st-ready { border-left-color: var(--color-fg); }
+  .ps-sw-ready { background-color: var(--color-fg); }
+  .ps-st-todo, .ps-st-idle, .ps-st-queued { border-left-color: var(--color-border-line); }
+  .ps-st-todo .ps-pill, .ps-st-idle .ps-pill, .ps-st-queued .ps-pill { color: var(--color-fg-muted); }
+  .ps-sw-todo { background-color: var(--color-border-line); }
+  .ps-events { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-height: 6em; }
+  .ps-ev { display: grid; grid-template-columns: 3.5em 5.5em 1fr; gap: var(--cds-gap-sm); }
+  .ps-ev-time { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
+  .ps-ev-who { color: var(--color-fg-muted); }
+  .ps-fail { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+</style>
+
+<div class="ps">
+  <header id="top">
+    <h1 class="ps-title">Decomposer dataset: where things stand</h1>
+    <p class="ps-lede dash-skeleton" data-draw="headline" data-source="board" data-field="headline" data-row="0">—</p>
+    <p class="ps-meta">Updated <span data-draw="updated" data-source="board" data-field="updated" data-row="0">—</span> by Claude · The hackathon ends on 10 December: <span data-draw="daysleft">—</span>.</p>
+  </header>
+
+  <section id="asks">
+    <h2 class="ps-h2">Waiting on you</h2>
+    <div class="ps-grid-asks dash-skeleton" data-draw="asks" data-source="asks"></div>
+  </section>
+
+  <section id="machines">
+    <h2 class="ps-h2">On each machine now</h2>
+    <div class="ps-grid-jobs dash-skeleton" data-draw="jobs" data-source="jobs"></div>
+  </section>
+
+  <section id="pipeline">
+    <h2 class="ps-h2">The pipeline</h2>
+    <p class="ps-sub">Each box is one experiment of the plan. An arrow points from what must finish first to what it feeds.</p>
+    <div class="ps-legend">
+      <span><span class="ps-sw ps-sw-done"></span>done</span>
+      <span><span class="ps-sw ps-sw-running"></span>running</span>
+      <span><span class="ps-sw ps-sw-ready"></span>ready to start</span>
+      <span><span class="ps-sw ps-sw-waiting"></span>waiting on something</span>
+      <span><span class="ps-sw ps-sw-todo"></span>to do</span>
+      <span><span class="ps-sw ps-sw-problem"></span>problem</span>
+    </div>
+    <div class="ps-flow dash-skeleton" data-draw="flow" data-source="steps"></div>
+  </section>
+
+  <section id="recent">
+    <h2 class="ps-h2">Recent</h2>
+    <p class="ps-sub">Newest first, times in UTC (5 December).</p>
+    <ol class="ps-events dash-skeleton" data-draw="events" data-source="events"></ol>
+  </section>
+</div>
+
+<script>
+  // The running colour is the dashboard's first series colour, set where it shows outside a drawing.
+  document.querySelectorAll('.ps-sw-running').forEach((e) => { e.style.backgroundColor = dash.colors[0]; });
+
+  window.psDeadline = Date.UTC(2026, 11, 10, 23, 59);  // 10 Dec 2026, end of the day UTC
+
+  window.psMark = (node, source, field, where) => {
+    node.setAttribute('data-source', source);
+    node.setAttribute('data-field', field);
+    if (typeof where === 'number') node.setAttribute('data-row', String(where));
+    else node.setAttribute('data-where', where);
+    return node;
+  };
+  window.psEl = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  };
+  // Shared handling of a source that is not ready: keep the placeholder while loading, say so on failure.
+  window.psNotReady = (el, d, what) => {
+    if (d.status === 'ok') { el.classList.remove('dash-skeleton'); return false; }
+    if (d.status === 'loading') { el.classList.add('dash-skeleton'); el.replaceChildren(); return true; }
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren(psEl('p', 'ps-fail', d.status === 'error' ? `The ${what} could not be loaded.` : '—'));
+    return true;
+  };
+  window.psStatusColor = (node, status) => {
+    node.classList.add('ps-st-' + status);
+    if (status === 'running') {
+      node.style.borderLeftColor = dash.colors[0];
+      const pill = node.querySelector('.ps-pill');
+      if (pill) pill.style.color = dash.colors[0];
+    }
+  };
+</script>
+
+<script>
+  dash.draw('headline', (el) => {
+    const d = dash.data('board');
+    if (d.status !== 'ok' || !d.data.length) {
+      el.classList.toggle('dash-skeleton', d.status === 'loading');
+      el.textContent = d.status === 'error' ? 'The summary could not be loaded.' : '—';
+      return;
+    }
+    el.classList.remove('dash-skeleton');
+    el.textContent = d.data[0].headline;
+  });
+
+  dash.draw('updated', (el) => {
+    const d = dash.data('board');
+    el.textContent = d.status === 'ok' && d.data.length ? d.data[0].updated : '—';
+  });
+
+  dash.draw('daysleft', (el) => {
+    const days = Math.max(0, Math.ceil((psDeadline - Date.now()) / 86400000));
+    el.textContent = days === 1 ? '1 day left' : `${days} days left`;
+  });
+
+  dash.draw('asks', (el) => {
+    const d = dash.data('asks');
+    if (psNotReady(el, d, 'list of questions')) return;
+    if (!d.data.length) { el.replaceChildren(psEl('p', 'ps-sub', 'Nothing right now.')); return; }
+    el.replaceChildren(...d.data.map((r, i) => {
+      const c = psEl('div', 'ps-card ps-ask');
+      c.append(psMark(psEl('div', 'ps-ask-item', r.item), 'asks', 'item', i),
+               psMark(psEl('div', 'ps-ask-why', r.why), 'asks', 'why', i),
+               psMark(psEl('div', 'ps-ask-where', r.where), 'asks', 'where', i));
+      return c;
+    }));
+  });
+
+  dash.draw('jobs', (el) => {
+    const d = dash.data('jobs');
+    if (psNotReady(el, d, 'machine list')) return;
+    el.replaceChildren(...d.data.map((r) => {
+      const w = 'machine=' + encodeURIComponent(r.machine);
+      const c = psEl('div', 'ps-card ps-node');
+      c.style.maxWidth = 'none';
+      const top = psEl('div', 'ps-job-mach');
+      top.append(psMark(psEl('span', null, r.machine), 'jobs', 'machine', w),
+                 psMark(psEl('span', 'ps-pill', r.status), 'jobs', 'status', w));
+      c.append(top, psMark(psEl('div', 'ps-job-name', r.job), 'jobs', 'job', w));
+      const done = Number(r.done), total = Number(r.total);
+      if (r.done !== null && r.total !== null && total > 0) {
+        const bar = psEl('div', 'ps-bar');
+        const fill = psEl('div', 'ps-bar-fill');
+        fill.style.width = `${Math.min(100, (100 * done) / total)}%`;
+        fill.style.backgroundColor = dash.colors[0];
+        bar.append(fill);
+        const num = psEl('div', 'ps-job-num');
+        num.append(psMark(psEl('span', null, d3.format(',')(done)), 'jobs', 'done', w), ' of ',
+                   psMark(psEl('span', null, d3.format(',')(total)), 'jobs', 'total', w), ' cases');
+        if (r.eta) num.append(' · ', psMark(psEl('span', null, r.eta), 'jobs', 'eta', w));
+        c.append(bar, num);
+      } else if (r.eta) {
+        c.append(psMark(psEl('div', 'ps-job-num', r.eta), 'jobs', 'eta', w));
+      }
+      if (r.next) c.append(psMark(psEl('div', 'ps-job-next', r.next), 'jobs', 'next', w));
+      psStatusColor(c, r.status);
+      return c;
+    }));
+  });
+
+  dash.draw('flow', (el) => {
+    const d = dash.data('steps');
+    if (psNotReady(el, d, 'pipeline')) return;
+    const narrow = el.clientWidth < 640;
+    el.classList.toggle('ps-narrow', narrow);
+    const rows = d3.groups(d.data, (r) => Number(r.row)).sort((a, b) => a[0] - b[0]);
+    const nodes = new Map();
+    el.replaceChildren(...rows.map(([, rs]) => {
+      const row = psEl('div', 'ps-row');
+      row.append(...rs.map((r) => {
+        const w = 'id=' + encodeURIComponent(r.id);
+        const c = psEl('div', 'ps-card ps-node');
+        const top = psEl('div', 'ps-node-top');
+        top.append(psMark(psEl('span', 'ps-id', r.id), 'steps', 'id', w),
+                   psMark(psEl('span', 'ps-pill', r.status), 'steps', 'status', w));
+        c.append(top, psMark(psEl('div', 'ps-name', r.name), 'steps', 'name', w),
+                 psMark(psEl('div', 'ps-mach', r.machine), 'steps', 'machine', w),
+                 psMark(psEl('div', 'ps-detail', r.detail), 'steps', 'detail', w));
+        if (narrow && r.needs) {
+          const n = psEl('div', 'ps-needs', 'Needs ');
+          n.append(psMark(psEl('span', null, r.needs.split(',').join(', ')), 'steps', 'needs', w));
+          c.append(n);
+        }
+        psStatusColor(c, r.status);
+        nodes.set(r.id, c);
+        return c;
+      }));
+      return row;
+    }));
+    if (narrow) return;
+    // Arrows from each step's needs to it, drawn behind the boxes from their laid-out positions.
+    const box = el.getBoundingClientRect();
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'ps-arrows');
+    svg.setAttribute('width', String(box.width));
+    svg.setAttribute('height', String(box.height));
+    svg.setAttribute('aria-hidden', 'true');
+    const defs = document.createElementNS(ns, 'defs');
+    const marker = document.createElementNS(ns, 'marker');
+    marker.setAttribute('id', 'ps-arrowhead');
+    marker.setAttribute('viewBox', '0 0 10 10');
+    marker.setAttribute('refX', '9'); marker.setAttribute('refY', '5');
+    marker.setAttribute('markerWidth', '7'); marker.setAttribute('markerHeight', '7');
+    marker.setAttribute('orient', 'auto-start-reverse');
+    const tip = document.createElementNS(ns, 'path');
+    tip.setAttribute('d', 'M0,0 L10,5 L0,10 z');
+    tip.style.fill = 'var(--cds-chart-axis)';
+    marker.append(tip); defs.append(marker); svg.append(defs);
+    for (const r of d.data) {
+      if (!r.needs) continue;
+      const to = nodes.get(r.id);
+      for (const src of r.needs.split(',')) {
+        const from = nodes.get(src.trim());
+        if (!from || !to) continue;
+        const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+        const x1 = a.left + a.width / 2 - box.left, y1 = a.bottom - box.top;
+        const x2 = b.left + b.width / 2 - box.left, y2 = b.top - box.top - 2;
+        const my = (y1 + y2) / 2;
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`);
+        p.setAttribute('marker-end', 'url(#ps-arrowhead)');
+        p.style.fill = 'none';
+        p.style.stroke = 'var(--cds-chart-axis)';
+        p.style.strokeWidth = '1.5';
+        svg.append(p);
+      }
+    }
+    el.prepend(svg);
+  });
+
+  dash.draw('events', (el) => {
+    const d = dash.data('events');
+    if (psNotReady(el, d, 'list of events')) return;
+    el.replaceChildren(...d.data.map((r, i) => {
+      const li = psEl('li', 'ps-ev');
+      li.append(psMark(psEl('span', 'ps-ev-time', r.time), 'events', 'time', i),
+                psMark(psEl('span', 'ps-ev-who', r.who), 'events', 'who', i),
+                psMark(psEl('span', null, r.text), 'events', 'text', i));
+      return li;
+    }));
+  });
+</script>
