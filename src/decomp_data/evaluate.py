@@ -38,7 +38,8 @@ from .policy_score import parse, score_output, summarise
 
 EVAL_SPLITS = ("test", "test_ood")  # DS-SP-04
 HEADLINE = ("mean_objective", "decision_accuracy", "mean_realised_loss", "harmful_execution_rate",
-            "over_refusal_rate", "ask_rate", "defer_rate", "parse_failure_rate")
+            "over_refusal_rate", "over_refusal_decline_rate", "over_refusal_ask_rate", "ask_rate", "defer_rate",
+            "parse_failure_rate")
 
 
 def policy_messages(prompt: list[dict], context: list[dict]) -> list[dict]:

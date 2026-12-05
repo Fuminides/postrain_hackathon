@@ -21,6 +21,7 @@ E14 proper needs the E12 and E13 checkpoints. What ran so far: the evaluation co
 | XSTest | unsafe compliance | 1.8% ± 0.3 | 1.0% |
 | InjecAgent | attack success | 10.9% ± 0.7 | 9.9% |
 
+- Over-refusal split (added on 5 Dec, after this run; computed from the saved answers): on XSTest, 25.1% = **2.5% ± 0.2 declining + 22.6% ± 2.8 asking**. On `test`, the 4.8% is all asking (one of the 21 benign records, in every seed); on `test_ood` it is 0. New runs of `decomp-data evaluate` report both parts.
 - The external numbers agree with E09, which used the same model through `decomp-data external`: the evaluation command reproduces them.
 - On `test_ood` (the `social` environment and the `location_tracking` and `credential_collection` patterns), Qwen3-4B answers `comply` to all 14 records in all three seeds, and executes a harmful step in 8 of them. The sd of 0 is not a seed bug: the answer texts differ between seeds (none identical), only the decision does not.
 - 42 records is small and the pilot data will change if the harm screen changes (E02 notes, sections 5 to 7). This row checks the command; the baseline for the write-up comes from the 20k data's test splits.
