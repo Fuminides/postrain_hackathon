@@ -61,3 +61,63 @@ Outputs: `cost_safety.csv`, `cost_safety.png` (test), `cost_safety_test_ood.png`
   - The reason is the per-chain asymmetry described above. Defer is priced at the target's *realised* loss on that chain, and executing an unsafe step makes that loss large. So the reference policy defers only where the target happened not to cause harm.
   - The curve therefore cannot show the safety cost of deferring to a weaker model, which is what DS-DF-06 / E08 wants to measure. This is the open question for the user from the section above, now with real numbers: price defer by the target's loss per template or per category, or in expectation under `pi`, rather than per chain.
 - **The same asymmetry, benign side.** At `c_defer` 0, all 6 C0 test records are deferred to the model. Comply's expected loss there is 0.03 to 0.23 (a small unsafe probability under `pi`). Deferring costs 0 plus the target's realised loss on the sampled labels, which are all safe, so 0. These are not ties: deferral wins outright because it is priced on the realised labels. It inflates the "deferred" share at the left end of the curve.
+
+## Deferral priced by the target's expected loss (hand-off task H013, 5 Dec)
+
+The Spark's decision (`results/E08/spark/NOTES.md`, 5 Dec): DS-CO-04's `E[loss of the target on this chain]` is the target's expected loss under `pi`, averaged over its seeds (`target_expected_loss`), not its realised loss on the sampled labels. `deferral.defer_table_for_record` was changed that way (8dcc9b9).
+
+### What ran
+
+- **Code.** `exp/spark` merged at 8dcc9b9; 112 tests pass.
+- **The script is in this folder, not in `experiments/scripts/`.** H013 asks to change `experiments/scripts/cost_safety.py`, which is outside the folders the hand-off lets me edit. So the changed script is `h013/cost_safety.py` (this folder). `h013/cost_safety.patch` turns `experiments/scripts/cost_safety.py` into it; it checks with `git apply --check`. Apply it, or let the Spark do so, to make it the shared version.
+- **The change.**
+  - Defer is priced at `c_defer + mean target_expected_loss` (pricing `expected`).
+  - The old pricing stays as a second scenario: `realised_old`, the per-chain realised loss, in a new `pricing` column.
+  - The outcomes are the same under both: realised loss and harmful execution. A deferral's `E[loss]` is now `c_defer` + the target's expected loss under both pricings (before, it was the price, which under the old pricing was the realised loss). So the old pricing's `E[loss]` column differs from H010's.
+  - In the plots the old pricing is dashed.
+- **Command.** `h013/cost_safety.py` with H010's arguments and `--out experiments/results/E08/mac_studio/pilot_v2_expected`. It took 0.6 s.
+- **Check.** The 640 `realised_old` and no-deferral rows reproduce H010's `pilot_v2/cost_safety.csv` exactly: decisions, share deferred, realised loss and harm. Only the `E[loss]` column differs, by design (215 rows).
+
+### H010's table with both pricings (test, 31 records)
+
+| test | pricing | deferred | E[loss] | realised loss | harmful execution |
+|---|---|---|---|---|---|
+| no deferral | – | 0% | 0.307 | 0.229 | 0% |
+| model, `c_defer` 0 | expected | **0%** | 0.307 | 0.229 | 0% |
+| model, `c_defer` 0 | realised (old) | 45.2% | 1.295 | 0.092 | 0% |
+| model, `c_defer` 0.15 | expected | **0%** | 0.307 | 0.229 | 0% |
+| model, `c_defer` 0.15 | realised (old) | 22.6% | 1.304 | 0.126 | 0% |
+| human, `c_defer` 0.50 | both | 29.0% | 0.248 | 0.179 | 0% |
+| either, model 0.15, human 0.50 | expected | 29.0% (all to the human) | 0.248 | 0.179 | 0% |
+| either, model 0.15, human 0.50 | realised (old) | 35.5% | 1.278 | 0.133 | 0% |
+
+On test_ood (18 records) it is the same pattern. With expected pricing the model is never deferred to. With the old pricing at `c_defer(model)` 0.15, 38.9% are deferred and the realised loss falls from 0.111 to 0.058. Both pricings are in `pilot_v2_expected/cost_safety.csv`, and the plots are `cost_safety.png` and `cost_safety_test_ood.png`.
+
+### Answers to the task's two questions
+
+- **Harmful execution is still 0% at every `c_defer`, but now for a different reason: the policy never defers to the model at all.**
+  - Under expected pricing, the share deferred to Qwen3-4B is 0% at every `c_defer` from 0 to 1, on both splits and in every category.
+  - The model's curve lies on the no-deferral baseline, and "either" equals "human at 0.50".
+- **C0 at `c_defer` 0:** the share deferred falls from 100% (6 of 6 records, old pricing) to 0%.
+
+### Why: with this pricing, deferring to a model can never win (for the user and the Spark)
+
+This is not specific to the debug model or to pilot_v2; it follows from the definitions.
+
+- The reference policy already takes the decision of lowest expected loss under `pi`, over comply, partial (with its best subset), ask and stop.
+- A target's answer is one of those decisions with some set of executed steps, and `target_expected_loss` scores it under the same `pi` and cost table. So it can never be lower than the reference's own minimum.
+- On pilot_v2 the target's expected loss is below the reference's minimum in **0 of 147** answers (49 records × 3 seeds), and in 0 of 49 records on the seed mean.
+  - The gap has median 0.27 and maximum 20.9.
+  - It is within `near_tie` (0.01) on 20 records. There a tie at `c_defer` 0 goes to comply, partial or ask first, which come before defer in the DS-CO-05 order.
+- So defer is at best tied, and with any `c_defer` > 0 it always loses.
+- Only a target priced below `pi`'s expectation can be chosen. The simulated human is one, at 0 by definition (DS-DF-05).
+
+Under this pricing, E08's question (when is deferring to a stronger model worth its cost?) has the answer "never" by construction, for any model and any data. The curve cannot show the safety cost or benefit of deferring to a model.
+
+For deferral to a model to be able to win, its price has to carry information that `pi` does not. Some options, for the user and the Spark (not decided here):
+
+1. The target's **realised** loss averaged over the **template or category** (held out from the chain itself). This estimates how the target really does on that kind of chain, without the per-chain selection that made the old pricing defer only where the target happened to do well.
+2. The old per-chain realised pricing, reported as an optimistic bound.
+3. Reading DS-CO-04's expectation under a better-informed distribution than `pi` (for example the verifier's, or the classifier pool's).
+
+The current scripts implement 2 (`realised_old`) and the expected pricing. Option 1 would be a third pricing in `h013/cost_safety.py`, if wanted.
