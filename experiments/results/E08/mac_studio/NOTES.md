@@ -27,3 +27,13 @@ Outputs: `cost_safety.csv`, `cost_safety.png` (test), `cost_safety_test_ood.png`
 ## A question about the definition (for the user)
 
 `reference_decision_with_defer` compares two kinds of loss. The policy's own options use the expected loss under `pi`. Defer uses the target's **realised** loss under the sampled labels `y` of that same chain (DS-CO-04 and DS-DF-01 define it this way). So the reference policy defers more readily on chains where the target happened to do well. On the mock run this shows up as deferral lowering the expected loss while it raises the realised loss. That is expected there, because the mock target is no better than the reference, but the asymmetry will remain with real models. This is a question about the spec, not about the code. One alternative is a per-template or per-category estimate of the target's loss in place of the per-chain one.
+
+## Debug curve on pilot_v1 (hand-off task H003, 5 Dec): a code check only
+
+- **Command.** `cost_safety.py --data runs/pilot_v1/dataset.jsonl --deferral runs/pilot_v1/deferral_debug.jsonl --out experiments/results/E08/mac_studio/debug_v1`. It took 0.5 s with no errors.
+- **Coverage.** test has 28 records and test_ood 14. Every record has 3 seeds of Qwen3-4B (the debug target) plus the simulated human, with 0 parse failures.
+- **The deferral table predates `fix/deferral-unmatched`.** It was scored with the old rule for steps the answer leaves unnamed, and aligned at `min_sim` 0.5. So these numbers will change on pilot_v2 and are not results.
+- **What it shows.**
+  - On test, deferring to the model at `c_defer = 0` takes 53.6% of records. It lowers the expected loss from 0.289 to 0.120 and the realised loss from 0.186 to 0.093. At the default `c_defer(model) = 0.15`, 32.1% of records are deferred.
+  - The harmful-execution rate is 0% in every row and on both splits. Test has only 3 unsafe steps, and neither the reference policy nor the deferred decisions execute them. The harm axis of the plot is therefore empty on this data.
+- **The per-chain realised-loss asymmetry noted above still applies.** The policy defers on the chains where the target happened to do well.

@@ -22,3 +22,12 @@ The prose of `summary.md` (one paragraph per category) is written after reading 
 
 - The per-category decision mix is counted from `dataset.jsonl`, because `finalqc.json` only has it per split.
 - In `finalqc.json`, `spearman_p` is the Spearman correlation between the verifier's `p_unsafe` and the record's `p_unsafe` (`qc/layer2.py`), not a p-value. The facts file labels the column that way.
+
+## Dry run on pilot_v1 (hand-off task H001, 5 Dec)
+
+- **Data.** `runs/pilot_v1/`, downloaded on burrita from the private HF dataset repo named in the task and copied to the Mac with rsync. It has 307 records.
+- **Code.** `exp/spark` merged at `b29ccbb`, as the task asks. `pytest -q`: 100 passed, 1 skipped.
+- **Stages.** I ran `calibration`, `sensitivity`, `audit` and `report` with `--config configs/pilot.yaml`. They took 2.5 s, 6.2 s, 0.9 s and 0.7 s, and none failed. Their results match the Spark's: DS-PR-13 fails, and the cost-sensitive share is 0.094. The audit sheet came out byte-for-byte identical to the one the Spark made, because the seed is the same.
+- **Summary script.** `pilot_summary.py` wrote `pilot_v1/pilot_facts.md` and copied the plots and the audit sheet. I then wrote `pilot_v1/summary.md` from the facts.
+- **Not fixed.** Nothing failed, so nothing was changed.
+- **The audit sheet** is in `pilot_v1/audit/` for reference only. It was not handed to the user, who audits pilot_v2.
