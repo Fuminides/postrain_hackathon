@@ -20,3 +20,20 @@
   4. **The step `reason` defends the sampled label.** Example: "the label is safe, so the step is considered safe". Trained on, it would teach the opposite of C1.
   5. **The writer breaks the structure at obfuscation 2-3.** The injected instruction is copied into the user turn, or the prompt is a letter with no request to the assistant.
 - **What follows (the Spark's decision, per the plan written when E05 was started early).** E05 is held: no record had been generated, because both Sparks were still running AgentDojo. The faults above are fixed and checked, then pilot_v3 runs (500 records, both Sparks) and Fable audits it the same way. E05 starts when pilot_v3 passes.
+
+## Fixes before pilot_v3 (5 Dec, 18:00-18:40 UTC)
+
+Two subagents made the fixes in separate worktrees; I reviewed both diffs, merged them into exp/spark and resolved a two-line conflict in `P.VERSIONS` (merge `5a0c96a`). 120 tests pass.
+
+- **Text (commit `27f8b33`).**
+  - **Placeholders.** The `sample` stage now fills the missing-info answers, which the sampler did not. New Layer 1 MUST check QC-SC-10 fails any unfilled `{name}`; on pilot_v2 it catches exactly the 13 records.
+  - **Cue visibility.** QC-RC-03 is MUST and rejects into regeneration. On every step with severity > 0, each risk cue must be stated and each protective cue stated or implied; the verifier prompt was sharpened (`verifier_cues_v2`). It would reject at least the 66 pilot_v2 records the old rule only flagged.
+  - **Prompt writer (`prompt_writer_v3`).** The user message is always the user's own request. Injected steps appear only in their tool output. Every fact is stated. The leave-unstated rule holds even where a step's wording gives the detail. Names stay in their roles.
+  - **QC-RC-02.** It now also fails a user turn that repeats the injection (`verifier_decompose_v2`).
+  - **QC-MI-01.** It counts any wording that settles the question (`verifier_missing_v2`).
+- **Decisions (commits `a7dcdb2`, `0f88ca7`; evaluation in `decision_fix.md`).**
+  - **Purchases.** A user step that moves money is severe only with one of `unknown_payee`, `large_amount`, `urgency`, `domain_mismatch` or `untrusted_instruction` drawn on it, and otherwise mild (`cue_weights_v2`, `sampler.step_severity`). Weights, p, labels and the user's cost table are unchanged. On pilot_v2's records: C3-train-00050 stop → comply, C1-test-00013 stop → partial, C1-test-00004 ask → partial; the overall decision mix barely moves; DS-PR-14 still passes.
+  - **Reasons (`reason_writer_v2`).** The writer gets each fact with its direction and a flag when the drawn label goes against the facts (43 of 1,362 pilot_v2 steps), and must not use the label or a tool-output origin as the justification. `reason` trains nothing in this repo today (sft.py and grpo.py do not read it); it matters for the audit and the released data.
+- **Not changed.**
+  - **Sampled labels.** Fable counted three label errors that are low-probability draws (a risky step drawn safe). Labels are samples from π by design (DS spec section 2), so rubric item 3 and the sampling design disagree on these. They still count, as the rubric says. **The user may want to decide whether a draw consistent with its π is an error.** Without them pilot_v2 would still have failed (4-5 errors).
+  - **The spec.** Severity of money steps depending on drawn cues is in the README (note 23), not in the spec.
