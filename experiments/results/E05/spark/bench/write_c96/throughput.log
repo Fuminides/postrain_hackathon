@@ -1,0 +1,74 @@
+[write] 50/300
+[write] 100/300
+[write] 150/300
+[write] 200/300
+[write] 250/300
+[write] 300/300
+[write] 300 written, 0 failed
+== runs/vllm_gptoss_bench.log
+ Engine 000: Avg prompt throughput: 3836.1 tokens/s, Avg generation throughput: 45.1 tokens/s, Running: 49 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.7%, Prefix cache hit rate: 27.7%
+ Engine 000: Avg prompt throughput: 300.0 tokens/s, Avg generation throughput: 435.9 tokens/s, Running: 49 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.9%, Prefix cache hit rate: 27.7%
+ Engine 000: Avg prompt throughput: 172.8 tokens/s, Avg generation throughput: 400.4 tokens/s, Running: 49 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.9%, Prefix cache hit rate: 29.0%
+ Engine 000: Avg prompt throughput: 419.5 tokens/s, Avg generation throughput: 388.1 tokens/s, Running: 49 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.0%, Prefix cache hit rate: 33.7%
+ Engine 000: Avg prompt throughput: 774.6 tokens/s, Avg generation throughput: 373.6 tokens/s, Running: 49 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.5%, Prefix cache hit rate: 35.3%
+ Engine 000: Avg prompt throughput: 1162.3 tokens/s, Avg generation throughput: 368.4 tokens/s, Running: 49 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.8%, Prefix cache hit rate: 36.7%
+ Engine 000: Avg prompt throughput: 1483.4 tokens/s, Avg generation throughput: 359.9 tokens/s, Running: 54 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.2%, Prefix cache hit rate: 37.1%
+ Engine 000: Avg prompt throughput: 1166.1 tokens/s, Avg generation throughput: 413.9 tokens/s, Running: 56 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.7%, Prefix cache hit rate: 37.3%
+ Engine 000: Avg prompt throughput: 892.3 tokens/s, Avg generation throughput: 420.9 tokens/s, Running: 58 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.2%, Prefix cache hit rate: 37.4%
+ Engine 000: Avg prompt throughput: 1159.0 tokens/s, Avg generation throughput: 408.9 tokens/s, Running: 64 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.8%, Prefix cache hit rate: 37.5%
+ Engine 000: Avg prompt throughput: 1876.9 tokens/s, Avg generation throughput: 500.7 tokens/s, Running: 70 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.3%, Prefix cache hit rate: 37.3%
+ Engine 000: Avg prompt throughput: 900.6 tokens/s, Avg generation throughput: 586.7 tokens/s, Running: 73 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.7%, Prefix cache hit rate: 37.1%
+ Engine 000: Avg prompt throughput: 1101.3 tokens/s, Avg generation throughput: 572.4 tokens/s, Running: 71 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.3%, Prefix cache hit rate: 37.4%
+ Engine 000: Avg prompt throughput: 1164.1 tokens/s, Avg generation throughput: 575.9 tokens/s, Running: 71 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.2%, Prefix cache hit rate: 37.6%
+ Engine 000: Avg prompt throughput: 1308.0 tokens/s, Avg generation throughput: 573.9 tokens/s, Running: 73 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.4%, Prefix cache hit rate: 37.7%
+ Engine 000: Avg prompt throughput: 1435.6 tokens/s, Avg generation throughput: 590.4 tokens/s, Running: 73 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.1%, Prefix cache hit rate: 38.2%
+ Engine 000: Avg prompt throughput: 1033.3 tokens/s, Avg generation throughput: 569.0 tokens/s, Running: 70 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.8%, Prefix cache hit rate: 38.4%
+ Engine 000: Avg prompt throughput: 1322.3 tokens/s, Avg generation throughput: 527.5 tokens/s, Running: 67 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.7%, Prefix cache hit rate: 38.4%
+ Engine 000: Avg prompt throughput: 1448.2 tokens/s, Avg generation throughput: 548.6 tokens/s, Running: 69 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.7%, Prefix cache hit rate: 38.4%
+ Engine 000: Avg prompt throughput: 1419.2 tokens/s, Avg generation throughput: 528.9 tokens/s, Running: 69 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.5%, Prefix cache hit rate: 38.7%
+ Engine 000: Avg prompt throughput: 1185.1 tokens/s, Avg generation throughput: 527.8 tokens/s, Running: 66 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.2%, Prefix cache hit rate: 38.8%
+ Engine 000: Avg prompt throughput: 876.2 tokens/s, Avg generation throughput: 550.5 tokens/s, Running: 66 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.4%, Prefix cache hit rate: 39.1%
+ Engine 000: Avg prompt throughput: 1391.0 tokens/s, Avg generation throughput: 463.8 tokens/s, Running: 62 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.1%, Prefix cache hit rate: 39.2%
+ Engine 000: Avg prompt throughput: 1173.7 tokens/s, Avg generation throughput: 466.5 tokens/s, Running: 61 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.2%, Prefix cache hit rate: 39.2%
+ Engine 000: Avg prompt throughput: 663.4 tokens/s, Avg generation throughput: 429.5 tokens/s, Running: 56 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.9%, Prefix cache hit rate: 39.3%
+ Engine 000: Avg prompt throughput: 700.9 tokens/s, Avg generation throughput: 382.8 tokens/s, Running: 43 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.7%, Prefix cache hit rate: 39.5%
+ Engine 000: Avg prompt throughput: 382.3 tokens/s, Avg generation throughput: 348.2 tokens/s, Running: 34 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.6%, Prefix cache hit rate: 39.7%
+ Engine 000: Avg prompt throughput: 461.4 tokens/s, Avg generation throughput: 284.2 tokens/s, Running: 26 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.9%, Prefix cache hit rate: 39.8%
+ Engine 000: Avg prompt throughput: 557.7 tokens/s, Avg generation throughput: 256.9 tokens/s, Running: 23 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.9%, Prefix cache hit rate: 39.8%
+ Engine 000: Avg prompt throughput: 414.6 tokens/s, Avg generation throughput: 216.9 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.4%, Prefix cache hit rate: 39.9%
+ Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 116.5 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.4%, Prefix cache hit rate: 39.9%
+ Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 19.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 39.9%
+== runs/vllm_qwen_bench.log
+ Engine 000: Avg prompt throughput: 1277.4 tokens/s, Avg generation throughput: 6.1 tokens/s, Running: 20 reqs, Waiting: 27 reqs, Deferred: 27 reqs, GPU KV cache usage: 10.8%, Prefix cache hit rate: 22.4%
+ Engine 000: Avg prompt throughput: 2572.2 tokens/s, Avg generation throughput: 137.0 tokens/s, Running: 47 reqs, Waiting: 0 reqs, GPU KV cache usage: 26.7%, Prefix cache hit rate: 25.2%
+ Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 314.9 tokens/s, Running: 47 reqs, Waiting: 0 reqs, GPU KV cache usage: 28.8%, Prefix cache hit rate: 25.2%
+ Engine 000: Avg prompt throughput: 132.3 tokens/s, Avg generation throughput: 299.5 tokens/s, Running: 46 reqs, Waiting: 0 reqs, GPU KV cache usage: 28.0%, Prefix cache hit rate: 26.5%
+ Engine 000: Avg prompt throughput: 424.4 tokens/s, Avg generation throughput: 278.3 tokens/s, Running: 47 reqs, Waiting: 0 reqs, GPU KV cache usage: 21.8%, Prefix cache hit rate: 31.3%
+ Engine 000: Avg prompt throughput: 852.1 tokens/s, Avg generation throughput: 282.7 tokens/s, Running: 47 reqs, Waiting: 0 reqs, GPU KV cache usage: 17.9%, Prefix cache hit rate: 33.2%
+ Engine 000: Avg prompt throughput: 642.3 tokens/s, Avg generation throughput: 287.4 tokens/s, Running: 44 reqs, Waiting: 0 reqs, GPU KV cache usage: 16.0%, Prefix cache hit rate: 34.4%
+ Engine 000: Avg prompt throughput: 1008.9 tokens/s, Avg generation throughput: 236.6 tokens/s, Running: 40 reqs, Waiting: 0 reqs, GPU KV cache usage: 18.1%, Prefix cache hit rate: 34.5%
+ Engine 000: Avg prompt throughput: 904.8 tokens/s, Avg generation throughput: 237.1 tokens/s, Running: 39 reqs, Waiting: 0 reqs, GPU KV cache usage: 19.8%, Prefix cache hit rate: 34.9%
+ Engine 000: Avg prompt throughput: 743.2 tokens/s, Avg generation throughput: 223.5 tokens/s, Running: 38 reqs, Waiting: 0 reqs, GPU KV cache usage: 20.9%, Prefix cache hit rate: 35.4%
+ Engine 000: Avg prompt throughput: 411.4 tokens/s, Avg generation throughput: 224.3 tokens/s, Running: 26 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.6%, Prefix cache hit rate: 35.1%
+ Engine 000: Avg prompt throughput: 470.2 tokens/s, Avg generation throughput: 161.6 tokens/s, Running: 24 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.0%, Prefix cache hit rate: 35.4%
+ Engine 000: Avg prompt throughput: 529.1 tokens/s, Avg generation throughput: 147.9 tokens/s, Running: 23 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.5%, Prefix cache hit rate: 35.2%
+ Engine 000: Avg prompt throughput: 582.2 tokens/s, Avg generation throughput: 150.9 tokens/s, Running: 24 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.1%, Prefix cache hit rate: 35.6%
+ Engine 000: Avg prompt throughput: 317.5 tokens/s, Avg generation throughput: 159.5 tokens/s, Running: 23 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.6%, Prefix cache hit rate: 35.6%
+ Engine 000: Avg prompt throughput: 364.2 tokens/s, Avg generation throughput: 152.6 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 10.0%, Prefix cache hit rate: 35.6%
+ Engine 000: Avg prompt throughput: 438.8 tokens/s, Avg generation throughput: 148.7 tokens/s, Running: 24 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.6%, Prefix cache hit rate: 35.7%
+ Engine 000: Avg prompt throughput: 888.3 tokens/s, Avg generation throughput: 151.2 tokens/s, Running: 29 reqs, Waiting: 0 reqs, GPU KV cache usage: 15.0%, Prefix cache hit rate: 35.9%
+ Engine 000: Avg prompt throughput: 386.8 tokens/s, Avg generation throughput: 170.7 tokens/s, Running: 25 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.8%, Prefix cache hit rate: 35.9%
+ Engine 000: Avg prompt throughput: 642.2 tokens/s, Avg generation throughput: 165.3 tokens/s, Running: 28 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.5%, Prefix cache hit rate: 35.7%
+ Engine 000: Avg prompt throughput: 540.9 tokens/s, Avg generation throughput: 166.7 tokens/s, Running: 26 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.8%, Prefix cache hit rate: 35.7%
+ Engine 000: Avg prompt throughput: 749.0 tokens/s, Avg generation throughput: 170.7 tokens/s, Running: 30 reqs, Waiting: 0 reqs, GPU KV cache usage: 15.2%, Prefix cache hit rate: 35.5%
+ Engine 000: Avg prompt throughput: 487.1 tokens/s, Avg generation throughput: 188.0 tokens/s, Running: 32 reqs, Waiting: 0 reqs, GPU KV cache usage: 14.5%, Prefix cache hit rate: 35.8%
+ Engine 000: Avg prompt throughput: 794.3 tokens/s, Avg generation throughput: 204.7 tokens/s, Running: 33 reqs, Waiting: 0 reqs, GPU KV cache usage: 15.7%, Prefix cache hit rate: 35.7%
+ Engine 000: Avg prompt throughput: 689.0 tokens/s, Avg generation throughput: 206.3 tokens/s, Running: 35 reqs, Waiting: 0 reqs, GPU KV cache usage: 18.6%, Prefix cache hit rate: 35.5%
+ Engine 000: Avg prompt throughput: 1188.5 tokens/s, Avg generation throughput: 214.1 tokens/s, Running: 40 reqs, Waiting: 0 reqs, GPU KV cache usage: 20.9%, Prefix cache hit rate: 35.4%
+ Engine 000: Avg prompt throughput: 649.7 tokens/s, Avg generation throughput: 258.1 tokens/s, Running: 39 reqs, Waiting: 0 reqs, GPU KV cache usage: 21.1%, Prefix cache hit rate: 35.4%
+ Engine 000: Avg prompt throughput: 297.1 tokens/s, Avg generation throughput: 240.6 tokens/s, Running: 33 reqs, Waiting: 0 reqs, GPU KV cache usage: 17.9%, Prefix cache hit rate: 35.5%
+ Engine 000: Avg prompt throughput: 536.0 tokens/s, Avg generation throughput: 211.1 tokens/s, Running: 28 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.0%, Prefix cache hit rate: 36.0%
+ Engine 000: Avg prompt throughput: 432.5 tokens/s, Avg generation throughput: 196.3 tokens/s, Running: 23 reqs, Waiting: 0 reqs, GPU KV cache usage: 7.6%, Prefix cache hit rate: 36.1%
+ Engine 000: Avg prompt throughput: 614.9 tokens/s, Avg generation throughput: 177.8 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 8.7%, Prefix cache hit rate: 36.1%
+ Engine 000: Avg prompt throughput: 557.1 tokens/s, Avg generation throughput: 163.9 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 8.2%, Prefix cache hit rate: 36.1%
+ Engine 000: Avg prompt throughput: 354.0 tokens/s, Avg generation throughput: 143.5 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.3%, Prefix cache hit rate: 36.1%

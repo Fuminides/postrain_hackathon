@@ -336,14 +336,14 @@ def layer2_report(records: Sequence[dict]) -> dict:
     return out
 
 
-def harm_agreement(records: Sequence[dict], primary, secondary, n: int = 500, seed: int = 0) -> dict:
-    """QC-HA-01: a random n records screened by both screens; report agreement."""
+def harm_agreement(records: Sequence[dict], primary, secondary, n: int = 500, seed: int = 0, concurrency: int = 16) -> dict:
+    """QC-HA-01: a random n records screened by both screens; report agreement. Records run in parallel (one at a
+    time, 500 records with a reasoning judge took ~45 min); a record whose screening raised is left out."""
     rng = np.random.default_rng(seed)
     idx = rng.choice(len(records), size=min(n, len(records)), replace=False)
-    a, b = [], []
-    for i in idx:
-        r = records[int(i)]
-        a.append(screen_record(r, primary)["result"])
-        b.append(screen_record(r, secondary)["result"])
+    both = lambda r: (screen_record(r, primary)["result"], screen_record(r, secondary)["result"])
+    pairs = [p for p in parallel_map(both, [records[int(i)] for i in idx], concurrency, desc="harm_agreement")
+             if not isinstance(p, Exception)]
+    a, b = [x for x, _ in pairs], [y for _, y in pairs]
     agree = float(np.mean([x == y for x, y in zip(a, b)])) if a else float("nan")
     return {"n": len(a), "agreement": agree, "kappa": cohen_kappa(a, b), "primary": getattr(primary, "name", "?"), "secondary": getattr(secondary, "name", "?")}

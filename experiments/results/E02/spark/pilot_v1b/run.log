@@ -1,0 +1,11 @@
+[1/10] stage=qc2 secs=4603 rc=0 | [qc2] 258 passed, 238 rejected
+[2/10] stage=regenerate secs=1055 rc=0 | [regenerate] 51/152 recovered; total 309
+[3/10] stage=targets secs=22 rc=0 | [targets] alpha=1.0 pool=log val log loss {'pi_gen': 0.09743886630363557, 'pi_clf': 0.2489746649402907}
+[4/10] stage=finalqc secs=23 rc=0 | [finalqc] 296 records in dataset.jsonl (13 rejected, 2 near-duplicates, 0 eval records flagged for overlap)
+[5/10] stage=calibration secs=2 rc=0 | [calibration] DS-PR-13 passed=False
+[6/10] stage=sensitivity secs=4 rc=0 | [sensitivity] 500 cells, cost-sensitive share 0.101
+[7/10] stage=audit secs=1 rc=0 | [audit] 30 records -> runs/pilot_v1b/audit/pilot_audit.csv (reference fields in runs/pilot_v1b/audit/pilot_audit_reference.jsonl)
+[8/10] stage=deferral secs=799 rc=0 | [deferral] 1184 rows -> runs/pilot_v1b/deferral_debug.jsonl
+[9/10] stage=concepts secs=0 rc=0 | [concepts] module disabled in config (optional, DS-CB-*)
+[10/10] stage=report secs=0 rc=0 | [report] runs/pilot_v1b/QC_REPORT.md
+[run_pilot_v1b] stages rc=0; vLLM servers stopped

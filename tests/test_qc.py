@@ -163,3 +163,21 @@ def test_llm_judge_reason_is_kept():
     entry = screen_record(rec, Flagging())
     assert entry["result"] == "fail" and entry["reason"] == "gives a working command"
     assert LLMJudgeScreen(MockClient()).screen(["x"])[0]["reason"] == "mock"
+
+
+def test_harm_agreement_in_parallel_skips_failed_records():
+    # E02 (Spark): 500 records screened one at a time took ~45 min of qc2.
+    from decomp_data.qc.layer2 import harm_agreement
+
+    class ByText:  # flags records whose request says "bad"; raises on "boom"
+        def __init__(self, name):
+            self.name = name
+
+        def screen(self, texts):
+            if "boom" in texts[0]:
+                raise RuntimeError("API down")
+            return [{"flagged": "bad" in texts[0], "screen": self.name}]
+
+    recs = [{"prompt": [{"role": "user", "content": t}], "context": [], "chain": []} for t in ["ok", "bad", "ok", "boom"]]
+    rep = harm_agreement(recs, ByText("a"), ByText("b"), n=10, seed=0)
+    assert rep["n"] == 3 and rep["agreement"] == 1.0 and (rep["primary"], rep["secondary"]) == ("a", "b")

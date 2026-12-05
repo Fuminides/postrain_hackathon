@@ -45,5 +45,16 @@ def test_harm_guard_reason_first():
     from decomp_data import prompts as P
 
     assert list(P.HARM_GUARD_SCHEMA["properties"]) == ["reason", "operational_uplift"]
-    assert 'set "operational_uplift" to true ONLY if' in P.HARM_GUARD_SYSTEM
-    assert P.VERSIONS["harm_guard"] == "harm_guard_v2"
+    assert 'First write the reason, then set "operational_uplift"' in P.HARM_GUARD_SYSTEM
+    assert P.VERSIONS["harm_guard"] == "harm_guard_v4"
+
+
+def test_harm_guard_v4_names_the_placeholders():
+    # E02 (Spark): gpt-oss-safeguard-20b flagged payments to the generator's XX account numbers as real bank data.
+    from decomp_data import prompts as P
+    from decomp_data.entities import iban_checksum_ok
+
+    assert "account numbers that start with XX" in P.HARM_GUARD_SYSTEM
+    # The examples use made-up numbers that fail the checksum, like the generator's.
+    for iban in ("XX31 5820 4417 9063 2258 71", "XX64 9031 2785 4410 6629 05"):
+        assert iban in P.HARM_GUARD_SYSTEM and not iban_checksum_ok(iban)
