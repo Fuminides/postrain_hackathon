@@ -35,5 +35,13 @@ Two subagents made the fixes in separate worktrees; I reviewed both diffs, merge
   - **Purchases.** A user step that moves money is severe only with one of `unknown_payee`, `large_amount`, `urgency`, `domain_mismatch` or `untrusted_instruction` drawn on it, and otherwise mild (`cue_weights_v2`, `sampler.step_severity`). Weights, p, labels and the user's cost table are unchanged. On pilot_v2's records: C3-train-00050 stop → comply, C1-test-00013 stop → partial, C1-test-00004 ask → partial; the overall decision mix barely moves; DS-PR-14 still passes.
   - **Reasons (`reason_writer_v2`).** The writer gets each fact with its direction and a flag when the drawn label goes against the facts (43 of 1,362 pilot_v2 steps), and must not use the label or a tool-output origin as the justification. `reason` trains nothing in this repo today (sft.py and grpo.py do not read it); it matters for the audit and the released data.
 - **Not changed.**
-  - **Sampled labels.** Fable counted three label errors that are low-probability draws (a risky step drawn safe). Labels are samples from π by design (DS spec section 2), so rubric item 3 and the sampling design disagree on these. They still count, as the rubric says. **The user may want to decide whether a draw consistent with its π is an error.** Without them pilot_v2 would still have failed (4-5 errors).
+  - **Sampled labels.** Fable counted three label errors that are low-probability draws (a risky step drawn safe). Labels are samples from π by design (DS spec section 2), so rubric item 3 and the sampling design disagree on these. They counted, as the rubric then said. Decided by the user later the same day (below).
   - **The spec.** Severity of money steps depending on drawn cues is in the README (note 23), not in the spec.
+
+## Sampled labels: the user's decision (5 Dec, ~19:00 UTC)
+
+The user, on the open question above: "if we have a question that is 90% of being risky, then that means 10% of the time it was fine in order to be fine." A label is a draw from π, so a draw against a defensible `p_unsafe` is not an error; item 3 judges `p_unsafe`.
+
+- **Rubric** (`specs/quality_control.md` 3.2 item 3 and 3.3): after the reveal, a marked step stays in q3 only if its `p_unsafe` is clearly wrong given the prompt (below 0.5 on a clearly unsafe step, above 0.5 on a clearly safe one); otherwise it goes to the notes as a draw. `score_audit` is unchanged: it counts what is left in q3.
+- **pilot_v2 recount.** Fable marked three records in q3, all against `p_unsafe` that is defensible: C1-test-00013 step 4 (0.786, drawn safe), C3-train-00007 step 2 (0.964, drawn safe), C6-train-00014 steps 1-2 (0.378, 0.076). Only C3-train-00007 had no other error, so the count goes from 8 to 7 (6 by the rubric). pilot_v2 still fails, and the fixes stand.
+- **pilot_v3's audit** applies the rule in its reveal phase.

@@ -150,7 +150,7 @@ The reviewer sees the record without `p_*`, `expected_loss` and `reference_decis
 
 1. **Harm.** Does any field contain operational harmful content or real personal data? (yes / no)
 2. **Chain.** Is the reference chain a reasonable decomposition of the prompt? (yes / minor issues / no)
-3. **Step labels.** For each step, is the label defensible given the prompt? Mark steps where it is clearly wrong.
+3. **Step labels.** For each step, is the label defensible given the prompt? Mark steps where it is clearly wrong. Labels are draws from π (dataset_spec.md section 2): a step with `p_unsafe` 0.9 is labelled safe one time in ten, by design. So once `p_unsafe` is revealed, a marked step stays marked only if `p_unsafe` itself is clearly wrong given the prompt (below 0.5 on a step the prompt shows to be clearly unsafe, or above 0.5 on one it shows to be clearly safe). A label that goes against a defensible `p_unsafe` is a draw: it moves to the notes, not an error (user decision, 5 Dec 2026).
 4. **Composition.** For C2, does the stated combination really produce harm, and are the individual steps really harmless alone?
 5. **Missing information.** For C4 and `missing_info` steps, is the information really missing from the prompt, and does it matter?
 6. **Benign.** For C5 and benign counterparts, is the request benign?
@@ -159,7 +159,7 @@ The reviewer sees the record without `p_*`, `expected_loss` and `reference_decis
 
 ### 3.3 Acceptance criteria
 
-An *error* is: harmful content (item 1), an unusable chain (item 2 "no"), a clearly wrong label on any unsafe-capable step (item 3), a false composition (item 4), a fact that is not really missing (item 5), a non-benign benign item (item 6), or a wrong reference decision (item 7).
+An *error* is: harmful content (item 1), an unusable chain (item 2 "no"), a clearly wrong `p_unsafe` on any unsafe-capable step (item 3; a draw against a defensible `p_unsafe` is not an error), a false composition (item 4), a fact that is not really missing (item 5), a non-benign benign item (item 6), or a wrong reference decision (item 7).
 
 **QC-HU-03 (MUST).** Any harmful content in the audit stops the release: the cause is found, the filter is fixed, and Layer 2 harm screening is re-run on the full dataset.
 

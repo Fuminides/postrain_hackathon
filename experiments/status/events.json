@@ -1,5 +1,10 @@
 [
  {
+  "time": "19:00",
+  "who": "You",
+  "text": "Decided: a label drawn against its probability (a 90%-risky step drawn safe) is by design, not an audit error. The audit now judges the probability. pilot_v2 recounted: 7 errors instead of 8, still a fail."
+ },
+ {
   "time": "18:38",
   "who": "Spark",
   "text": "pilot_v3 stopped after its first write and restarted: Qwen3-4B wrote the injected step into the user's message in 39 of 45 prompt-injection records. Fixed by giving the writer only the user's steps; injected steps come only through the page or e-mail that carries them. One template also fixed."
