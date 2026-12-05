@@ -1,0 +1,15 @@
+[write] 50/152
+[write] 100/152
+[write] 150/152
+[write] 152/152
+[write] 152 written, 0 failed
+[qc1] 151 passed, 1 rejected
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10455.16it/s]
+[layer2] 50/151
+[layer2] 100/151
+[layer2] 150/151
+[layer2] 151/151
+/home/fumanal/Documents/GitHub/postrain_hackathon/src/decomp_data/qc/layer2.py:316: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  "spearman_p": float(spearmanr(pv, pu).correlation) if len(pv) > 2 else float("nan"),
+[qc2] 51 passed, 100 rejected
+[regenerate] 51/152 recovered; total 309
