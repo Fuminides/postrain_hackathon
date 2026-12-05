@@ -41,9 +41,11 @@ stop_servers () {
   pkill -f "[v]llm serve openai/gpt-oss-20b"
   pkill -f "[v]llm serve $HOME/models/gpt-oss-safeguard-20b"
 }
-serve gptoss 8001 openai/gpt-oss-20b openai/gpt-oss-20b 0.30 \
-  && serve safeguard 8002 $HOME/models/gpt-oss-safeguard-20b openai/gpt-oss-safeguard-20b 0.25 \
-  && serve qwen 8000 Qwen/Qwen3-4B Qwen/Qwen3-4B 0.25 \
+# Memory: 0.28 + 0.22 + 0.22 of 121 GB (~87 GB). At 0.30 + 0.25 + 0.25 (~97 GB) PEANUT had 2 GB free when other
+# processes ran beside the servers, and all three hung mid-request with MPS left unusable (5 Dec, 20:37).
+serve gptoss 8001 openai/gpt-oss-20b openai/gpt-oss-20b 0.28 \
+  && serve safeguard 8002 $HOME/models/gpt-oss-safeguard-20b openai/gpt-oss-safeguard-20b 0.22 \
+  && serve qwen 8000 Qwen/Qwen3-4B Qwen/Qwen3-4B 0.22 \
   || { stop_servers; echo "[e05] a server did not start; servers stopped"; exit 1; }
 
 n=$(ls -d $OUT/chunks/c* 2>/dev/null | wc -l)

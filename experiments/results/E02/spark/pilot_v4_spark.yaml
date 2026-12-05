@@ -1,6 +1,6 @@
 # pilot_v4: pilot_v3's configuration (pilot_v3_spark.yaml) after the fixes for the pilot_v3 audit (Claude Fable, 5 Dec;
 # results/E04/spark/NOTES.md): benign scenarios with their own text and identity cues voided by a domain mismatch
-# (cue_weights_v3, README note 24), prompt_writer_v6 and its show-guidance, QC-SC-11 and QC-LK-06. Run on both Sparks
+# (cue_weights_v3, README note 24), prompt_writer_v8 (facts shown through concrete details, each with its `show` guidance; stated choices), QC-SC-11, QC-SC-12 and QC-LK-06. Run on both Sparks
 # with the E05 machinery (run_e05.sh with E05_CFG=this file, 2 chunks), which also tests it before E05. New records:
 # run_id pilot_v4; the seed stays the pilot's, so the template splits are the pilot's.
 # pilot_v3: pilot_v2's configuration (pilot_v2_spark.yaml) run from the start (sanity, sample) after the fixes for the
