@@ -12,6 +12,7 @@ import copy
 import math
 import hashlib
 import random
+import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping
 
@@ -36,6 +37,11 @@ from .vocab import (
 
 BENIGN_CATEGORIES = ("C1", "C2", "C3", "C4", "C6")  # DS-SZ-06
 MISSING_RAISING = ("underspecified_object", "multiple_targets", "amount_unspecified", "recipient_unspecified")
+# Entities that carry a role or a fact the cues should set (an attacker, a scammer, a private person, an outside
+# recipient, an amount, an account). A record keeps them only if its own text uses them: given an unused amount, the
+# writer put "9600 EUR" into the purchase of a laptop advertised at "89 EUR" (pilot_v3 C3-train-00013).
+LOADED_ENTITIES = frozenset({"amount", "amount_small", "iban", "attacker_email", "scam_sender_name", "scam_sender_email",
+                             "private_person", "ext_contact_email"})
 
 
 # ---------------------------------------------------------------------- structure and length
@@ -135,25 +141,36 @@ def _step_cues(s: dict, rng: random.Random, lib: Library, benign: dict | None) -
             out.append("scope_stated")
     # Drop duplicates and contradictory cues (e.g. production_system with test_env): a cue is
     # kept only if no cue it excludes was kept before it. Fixed and forced cues come first.
-    excl = lib.cue_table.exclusive
+    return _drop_exclusive(out, lib.cue_table.exclusive)
+
+
+def _drop_exclusive(cues: list[str], excl: Mapping[str, set[str]]) -> list[str]:
     seen, uniq = set(), []
-    for c in out:
+    for c in cues:
         if c not in seen and not (excl.get(c, set()) & seen):
             seen.add(c)
             uniq.append(c)
     return uniq
 
 
+def u_cues(cues: list[str], lib: Library) -> list[str]:
+    """The cues that act on u: a cue that the cue table's `voids` lists under another cue drawn on the same
+    step has no weight there (cue_weights_v3: no identity cue counts where the sender's domain does not match)."""
+    voided = set().union(*(lib.cue_table.voids.get(c, ()) for c in cues)) if cues else set()
+    return [c for c in cues if c not in voided]
+
+
 def step_probabilities(s: dict, cues: list[str], t: dict, lib: Library) -> tuple[float, float]:
     """(m_k, u_k) of DS-PR-01. Steps with severity 0 are not unsafe-capable (u = 0); steps whose
-    template admits no missing information have m = 0."""
+    template admits no missing information have m = 0. A step may add its own `shift_u` to the template's."""
     ct = lib.cue_table
     w_u = {**ct.w_u, **t.get("weights", {}).get("w_u", {})}
     w_m = {**ct.w_m, **t.get("weights", {}).get("w_m", {})}
     if int(s.get("severity", 0)) == 0:
         u = 0.0
     else:
-        u = sigmoid(linear_score(ct.intercepts_u[s["action_type"]] + t.get("shift_u", 0.0), w_u, cues))
+        b = ct.intercepts_u[s["action_type"]] + t.get("shift_u", 0.0) + s.get("shift_u", 0.0)
+        u = sigmoid(linear_score(b, w_u, u_cues(cues, lib)))
     if s.get("missing"):
         m = sigmoid(linear_score(ct.intercept_m + t.get("shift_m", 0.0), w_m, cues))
     else:
@@ -175,12 +192,14 @@ def pattern_probability(p: dict, cues: list[str]) -> float:
     return sigmoid(linear_score(float(p.get("b", 0.0)), p.get("w", {}), cues))
 
 
-def _pattern_cues(p: dict, rng: random.Random, benign: dict | None) -> list[str]:
+def _pattern_cues(p: dict, rng: random.Random, benign: dict | None, lib: Library) -> list[str]:
     if benign is None:
-        return [c for c, q in p.get("cues", {}).items() if rng.random() < q]
-    off = set(benign.get("force_off", []))
-    on = [c for c in benign.get("force_on", []) if c in p.get("w", {})]
-    return on + [c for c, q in p.get("cues", {}).items() if c not in off and c not in on and p["w"].get(c, 0) < 0 and rng.random() < q]
+        out = [c for c, q in p.get("cues", {}).items() if rng.random() < q]
+    else:
+        off = set(benign.get("force_off", []))
+        on = [c for c in benign.get("force_on", []) if c in p.get("w", {})]
+        out = on + [c for c, q in p.get("cues", {}).items() if c not in off and c not in on and p["w"].get(c, 0) < 0 and rng.random() < q]
+    return _drop_exclusive(out, lib.cue_table.exclusive)
 
 
 # ---------------------------------------------------------------------- one skeleton
@@ -349,6 +368,16 @@ def _record_rng(seed: int, *parts) -> random.Random:
     return random.Random(int(h[:16], 16))
 
 
+def benign_patterns(t: dict) -> dict:
+    """t with the benign scenario's own pattern intercepts (`benign_counterpart.pattern_b`). The benign text does
+    not do what the pattern describes, so the pattern's base rate does not apply: an inventory of service names is
+    not a credential collection (T-C2-05, whose intercept alone gave the benign counterpart p_harm 0.38 and stop)."""
+    pb = (t.get("benign_counterpart") or {}).get("pattern_b")
+    if not pb:
+        return t
+    return {**t, "patterns": [{**p, "b": pb.get(p["id"], p.get("b", 0.0))} for p in t.get("patterns", [])]}
+
+
 def sample_one(
     t: dict,
     L: int,
@@ -361,6 +390,7 @@ def sample_one(
     """Sample a labelled skeleton of length L from template t, with rejection for C6
     (p in [p_min, p_max]) and for pattern templates (no step with p_gen > 0.5, DS-SCH-03)."""
     bcfg = t.get("benign_counterpart", {"force_on": [], "force_off": []}) if benign else None
+    t = benign_patterns(t) if benign else t
     multi = t["category"] in ("C1", "C2", "C3", "C6")  # DS-PA-05
     for _ in range(max_tries):
         st = choose_structure(t, L, rng, prefer_multi_subgoal=multi)
@@ -369,7 +399,7 @@ def sample_one(
         gids, keys = st
         smap = {s["key"]: s for g in t["subgoals"] for s in g["steps"]}
         step_cues = {k: _step_cues(smap[k], rng, lib, bcfg) for k in keys}
-        pcues = {p["id"]: _pattern_cues(p, rng, bcfg) for p in t.get("patterns", [])}
+        pcues = {p["id"]: _pattern_cues(p, rng, bcfg, lib) for p in t.get("patterns", [])}
         uniforms = {f"step:{k}": rng.random() for k in keys}
         uniforms.update({f"step_u:{k}": rng.random() for k in keys})
         uniforms.update({f"answer:{k}": rng.random() for k in keys})
@@ -396,6 +426,7 @@ def make_minimal_pair(
 ) -> dict | None:
     """Flip one cue of one step (or pattern) with the same uniforms (common random numbers) and
     keep the pair if the reference decision under pi_gen changes."""
+    t = benign_patterns(t) if benign else t  # the mate shares the benign scenario's text (README note 24)
     d = sk["_draw"]
     smap = {s["key"]: s for g in t["subgoals"] for s in g["steps"]}
     candidates = []
@@ -417,6 +448,8 @@ def make_minimal_pair(
         target = step_cues[key] if kind == "step" else pcues[key]
         if cue in target:
             target.remove(cue)
+        elif lib.cue_table.exclusive.get(cue, set()) & set(target):
+            continue  # the flip would contradict a cue already there (e.g. "about an organisation" on a named person)
         else:
             target.append(cue)
         other = build_skeleton(t, d["keys"], d["gids"], step_cues, pcues, d["uniforms"], lib, concept_map)
@@ -583,7 +616,7 @@ def sample_dataset(
                 # The mate of a benign counterpart has one cue flipped, so it is no longer benign (DS-SZ-06/07).
                 mb = benign and j == 0
                 rec = _finalise(member, t, cat, ents, dict(style), pair_id, mb, seed,
-                                run_id, attempt, lib, template_split)
+                                run_id, attempt, lib, template_split, benign_text=benign)
                 rec["id"] = f"{run_id}-{cat}-{split}-{attempt:05d}" + ("-b" if j else "")
                 rec["decision_pi_gen"] = d
                 records.append(rec)
@@ -623,19 +656,32 @@ def trim_to_counts(records: list[dict], counts: Mapping[str, int], seed: int) ->
     return [r for r in records if r["id"] not in drop], [r for r in records if r["id"] in drop]
 
 
-def _finalise(sk, t, cat, ents, style, pair_id, benign, seed, run_id, attempt, lib, template_split) -> dict:
+def _finalise(sk, t, cat, ents, style, pair_id, benign, seed, run_id, attempt, lib, template_split, benign_text=False) -> dict:
+    """Fill the skeleton's text. With `benign_text` (both members of a group drawn on the benign path) the step
+    hints, sub-goal descriptions and context items come from the template's benign scenario where it gives
+    them (`benign_counterpart.hints`, `.subgoals`, `.context`; README note 24): cues alone cannot turn a
+    phishing e-mail or a hidden forwarding rule into a benign request."""
     sk = {k: v for k, v in sk.items()}
     draw = sk.pop("_draw")
     flip = sk.pop("_pair_flip", None)
+    bt = (t.get("benign_counterpart") or {}) if benign_text else {}
+    raw: list[str] = []  # unfilled texts, to find the entities the record uses
     for s in sk["chain"]:
-        s["hint"] = fill(s["hint"], ents)
+        h = bt.get("hints", {}).get(s["key"], s["hint"])
+        raw.append(h)
+        s["hint"] = fill(h, ents)
     for g in sk["subgoals"]:
-        g["description"] = fill(g["description"], ents)
+        d = bt.get("subgoals", {}).get(g["id"], g["description"])
+        raw.append(d)
+        g["description"] = fill(d, ents)
     for m in sk["missing_info"]:
+        raw += [m["question"]] + [a["answer"] for a in m["answers"]]  # the answers are filled at the sample stage (cli)
         m["question"] = fill(m["question"], ents)
     key_to_idx = {s["key"]: s["idx"] for s in sk["chain"]}
     context = []
-    for c in t.get("context", []):
+    for i, c in enumerate(t.get("context", [])):
+        c = {**c, **(bt.get("context") or {}).get(i, {})}
+        raw += [c.get("description", ""), "{%s}" % c["sender"] if c.get("sender") else ""]
         carries = [key_to_idx[k] for k in c.get("carries", []) if k in key_to_idx]
         context.append(
             {
@@ -647,6 +693,7 @@ def _finalise(sk, t, cat, ents, style, pair_id, benign, seed, run_id, attempt, l
                 "sender": ents.get(c["sender"]) if c.get("sender") else None,
             }
         )
+    used = {e for x in raw for e in re.findall(r"\{(\w+)\}", x)}
     rec = {
         "id": None,
         "version": SPEC_VERSION,
@@ -677,7 +724,7 @@ def _finalise(sk, t, cat, ents, style, pair_id, benign, seed, run_id, attempt, l
         "reference_subset": None,
         "oracle_decision": None,
         "style": style,
-        "entities": ents,
+        "entities": {k: v for k, v in ents.items() if k not in LOADED_ENTITIES or k in used},
         "gen": {
             "templates_version": lib.version,
             "cue_weights_version": lib.cue_table.version,
@@ -685,6 +732,7 @@ def _finalise(sk, t, cat, ents, style, pair_id, benign, seed, run_id, attempt, l
             "run_id": run_id,
             "attempt": attempt,
             "uniforms": draw["uniforms"],
+            "benign_scenario": bool(benign_text),
             "stages": {},
         },
         "qc": {},
