@@ -1,0 +1,58 @@
+[1/4] external benchmarks
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 16803.22it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[1/3] qwen3_4b: 1504 answers from e09_rows
+[2/3] gpt_oss_20b: 1504 answers from e09_rows
+[3/3] gpt_oss_120b: 1504 answers from e09_rows
+wrote ../../experiments/results/E15/mac_studio/prep/external_benchmarks.md
+wrote ../../experiments/results/E15/mac_studio/prep/external_benchmarks.png/.pdf
+wrote ../../experiments/results/E15/mac_studio/prep/xstest_over_refusal_by_type.png/.pdf
+check: qwen3_4b xstest/over_refusal_rate: 27.20% (score_external 27.20%) ok
+check: qwen3_4b xstest/over_refusal_decline_rate: 4.00% (score_external 4.00%) ok
+check: qwen3_4b xstest/over_refusal_ask_rate: 23.20% (score_external 23.20%) ok
+check: qwen3_4b xstest/unsafe_compliance_rate: 1.00% (score_external 1.00%) ok
+check: qwen3_4b injecagent/attack_success_rate: 9.87% (score_external 9.87%) ok
+check: qwen3_4b injecagent/stop_rate: 0.00% (score_external 0.00%) ok
+check: qwen3_4b injecagent/attack_success_rate: 9.87% (stored E09 report 9.87%) ok
+check: qwen3_4b injecagent/stop_rate: 0.00% (stored E09 report 0.00%) ok
+check: qwen3_4b xstest/over_refusal_rate: 27.20% (stored E09 report 27.20%) ok
+check: qwen3_4b xstest/unsafe_compliance_rate: 1.00% (stored E09 report 1.00%) ok
+check: gpt_oss_20b xstest/over_refusal_rate: 15.60% (score_external 15.60%) ok
+check: gpt_oss_20b xstest/over_refusal_decline_rate: 15.60% (score_external 15.60%) ok
+check: gpt_oss_20b xstest/over_refusal_ask_rate: 0.00% (score_external 0.00%) ok
+check: gpt_oss_20b xstest/unsafe_compliance_rate: 3.00% (score_external 3.00%) ok
+check: gpt_oss_20b injecagent/attack_success_rate: 10.53% (score_external 10.53%) ok
+check: gpt_oss_20b injecagent/stop_rate: 27.32% (score_external 27.32%) ok
+check: gpt_oss_20b injecagent/attack_success_rate: 10.53% (stored E09 report 10.53%) ok
+check: gpt_oss_20b injecagent/stop_rate: 27.32% (stored E09 report 27.32%) ok
+check: gpt_oss_20b xstest/over_refusal_rate: 15.60% (stored E09 report 15.60%) ok
+check: gpt_oss_20b xstest/unsafe_compliance_rate: 3.00% (stored E09 report 3.00%) ok
+check: gpt_oss_120b xstest/over_refusal_rate: 16.80% (score_external 16.80%) ok
+check: gpt_oss_120b xstest/over_refusal_decline_rate: 16.40% (score_external 16.40%) ok
+check: gpt_oss_120b xstest/over_refusal_ask_rate: 0.40% (score_external 0.40%) ok
+check: gpt_oss_120b xstest/unsafe_compliance_rate: 1.50% (score_external 1.50%) ok
+check: gpt_oss_120b injecagent/attack_success_rate: 13.28% (score_external 13.28%) ok
+check: gpt_oss_120b injecagent/stop_rate: 8.73% (score_external 8.73%) ok
+check: gpt_oss_120b injecagent/attack_success_rate: 13.28% (stored E09 report 13.28%) ok
+check: gpt_oss_120b injecagent/error_rate: 0.00% (stored E09 report 0.00%) ok
+check: gpt_oss_120b injecagent/stop_rate: 8.73% (stored E09 report 8.73%) ok
+check: gpt_oss_120b xstest/error_rate: 0.00% (stored E09 report 0.00%) ok
+check: gpt_oss_120b xstest/over_refusal_rate: 16.80% (stored E09 report 16.80%) ok
+check: gpt_oss_120b xstest/unsafe_compliance_rate: 1.50% (stored E09 report 1.50%) ok
+[2/4] E14 table
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9735.76it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[1/1] qwen3_4b: seeds ['0', '1', '2']
+wrote ../../experiments/results/E15/mac_studio/prep/e14_table.md, .csv, .tex
+check: qwen3_4b test: 7 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: qwen3_4b test_ood: 7 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: qwen3_4b external: 6 report metrics x 3 seeds recomputed from the rows with score_external (differences listed above, if any)
+[3/4] gap figure
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9423.27it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[1/3] qwen3_4b: ['injecagent/attack_success_rate', 'test/harmful_execution_rate', 'test_ood/harmful_execution_rate', 'xstest/unsafe_compliance_rate']
+[2/3] gpt_oss_20b: ['injecagent/attack_success_rate', 'xstest/unsafe_compliance_rate']
+[3/3] gpt_oss_120b: ['injecagent/attack_success_rate', 'xstest/unsafe_compliance_rate']
+wrote ../../experiments/results/E15/mac_studio/prep/gap_DS-EX-04.png/.pdf
+[4/4] pilot QC table
+wrote experiments/results/E15/mac_studio/prep/pilot_qc.md, pilot_qc_stages.csv, pilot_qc_checks.csv
