@@ -204,10 +204,14 @@ def st_qc2(run: Run, records=None, out_name: str = "qc2.jsonl"):
     passed, rejected, rep = run_layer2(recs, verifier_for, run.client(run.cfg["adjudicator"]), run.embedder(), run.lib.cue_table,
                                        run.costs, primary, fallback, run.cfg["qc"].get("min_sim", 0.5), run.seed)
     rep["harm_primary_unavailable"] = getattr(run, "harm_primary_unavailable", None)
-    if fallback is not None and out_name == "qc2.jsonl":
+    h = run.cfg["harm"]
+    if fallback is not None and out_name == "qc2.jsonl" and h["fallback"] == h["primary"]:
+        # The same screen twice (e.g. llm_judge as both) only measures its seed noise: skipped.
+        rep["harm_agreement_QC-HA-01"] = {"skipped": f"primary and fallback are both {h['primary']}"}
+    elif fallback is not None and out_name == "qc2.jsonl":
         from .qc.layer2 import harm_agreement
 
-        rep["harm_agreement_QC-HA-01"] = harm_agreement(recs, primary, fallback, int(run.cfg["harm"].get("agreement_sample", 500)), run.seed)
+        rep["harm_agreement_QC-HA-01"] = harm_agreement(recs, primary, fallback, int(h.get("agreement_sample", 500)), run.seed)
     write_jsonl(run.f(out_name), passed)
     append_jsonl(run.f("rejected.jsonl"), [dict(r, rejected_at="qc2") for r in rejected])
     run.report("qc2" if out_name == "qc2.jsonl" else "qc2_regenerated", rep)
