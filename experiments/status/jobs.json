@@ -5,7 +5,7 @@
   "status": "running",
   "done": 2,
   "total": 17,
-  "eta": "about 43 h for the ~37 chunks (Tue 8 Dec ~01:00 UTC)",
+  "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
   "next": "Chunk c04: second check, resumed at 07:09 after a server hang. Final stages on PEANUT once the chunks cover the plan; then SFT (E11)."
  },
  {
@@ -14,7 +14,7 @@
   "status": "running",
   "done": 2,
   "total": 20,
-  "eta": "about 43 h",
+  "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
   "next": "Chunk c03 finished at 06:54 (597 records, 2.3 h); next chunk started."
  },
  {

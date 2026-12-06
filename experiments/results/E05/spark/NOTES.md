@@ -228,3 +228,14 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
     - 07:09: c04 resumed at qc2. Lost: ~25 min of qc2.
   - No stack dump: PEANUT's servers dated from 00:09, before the hook. The relaunched ones have it (checked: PYTHONPATH in the safeguard server's environment).
   - Five hangs in ~14 machine-hours, all in gpt-oss-architecture engines (safeguard 3, gpt-oss-20b 2).
+- **PEANUT's slow qc2 went away with the restart after the fifth hang.** qc2 time by chunk:
+
+  | Chunk | Machine | qc2 | Its servers |
+  |---|---|---|---|
+  | c04 | PEANUT | 50 min | new at 07:09, fresh MPS |
+  | c05 | PEANUT2 | 51 min | up 5.5 h |
+  | c00 resumed, c02 | PEANUT | ~77 min | the set started at 00:09, after the manual MPS restart for the first hang |
+
+  - So server age is not the cause; that one server set was slow from its start. Why is not known.
+  - Rule from now on: if a chunk's qc2 takes over ~65 min on either Spark, restart E05's servers between chunks on that Spark.
+  - With both Sparks at ~2.35 h per chunk (~0.85 chunks/h), the ~32 chunks left end about Mon 7 Dec 22:00 UTC if no server hangs.
