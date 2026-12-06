@@ -1,5 +1,10 @@
 [
  {
+  "time": "12:50",
+  "who": "Spark",
+  "text": "H016: the extra line stating the combined harm does not help the 0.6B rehearsal model (it writes the line but copies its riskiest step into it), and 1 epoch is worse than 3. Decided: E11 keeps the default answer format, trains 3 epochs and keeps the epoch with the best decisions on val. H020 now tests more data (8 chunks) against oversampling C2."
+ },
+ {
   "time": "09:45",
   "who": "burrita",
   "text": "SFT rehearsal on the first 3 E05 chunks (H015): the trained model now stops on half the C3 and C6 records it should stop, but still goes ahead on 60 of 72 C2 ones (harm from combining safe-looking steps); harmful execution rises after SFT, almost all C2. Cause found in the training targets: every C2 step is marked safe and nothing before the decision states the combined harm. H016 tests a fix (opt-in, nothing changed for E11 yet) and training for 1 epoch, the best one."

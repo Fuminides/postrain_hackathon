@@ -28,12 +28,12 @@
  },
  {
   "machine": "burrita",
-  "job": "SFT rehearsal H016: best epoch, and a chain-level line before the decision",
-  "status": "running",
+  "job": "SFT rehearsal H020: more data vs C2 oversampled",
+  "status": "queued",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "H016 started 10:22: two 1-epoch SFTs on the first 3 chunks, the default targets and targets that state the combined harm before the decision. Results ~12:30."
+  "next": "H016 done 12:14: the combined-harm line does not help a 0.6B model, and 1 epoch is worse than 3. H020 (posted 12:50): 3 epochs on 8 chunks, and 3 epochs with C2's stop records oversampled, to shape tonight's E11."
  },
  {
   "machine": "Cloud",
