@@ -149,3 +149,13 @@ The Mac's notes: `results/E11/mac_studio/NOTES.md` and `results/E12/mac_studio/N
     - more generations per prompt;
     - a higher rollout temperature;
     - `drop_degenerate_groups: true`.
+
+**Approval (the user, 6 Dec ~14:55 UTC).** The user approved the cloud runs in the Mac's Remote Control session, so they launch without waiting for them:
+
+| Run | When | Spending limit |
+|---|---|---|
+| E11 | Tonight | $15 |
+| E12 | Monday 7 Dec | $150 |
+| E13 | Monday 7 Dec | $60 |
+
+All three run on Hugging Face Jobs.

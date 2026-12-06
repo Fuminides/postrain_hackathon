@@ -3,45 +3,45 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 4,
-  "total": 17,
+  "done": 5,
+  "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "Chunk c06 finished at 11:13 (613 records); next chunk started. Final stages on PEANUT once the chunks cover the plan."
+  "next": "5 chunks done (c00, c02, c04, c06, c08). c10 is in qc2. Final stages on PEANUT once the chunks cover the plan."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 4,
-  "total": 20,
+  "done": 5,
+  "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "Chunk c07 finished at 11:28 (626 records); next chunk started."
+  "next": "5 chunks done (c01, c03, c05, c07, c09). c11 is writing."
  },
  {
   "machine": "Mac",
-  "job": "Cloud smoke tests of SFT and GRPO on Hugging Face Jobs (H018)",
+  "job": "Launches the cloud runs: E11 tonight, E12 and E13 on Monday",
   "status": "waiting",
   "done": null,
   "total": null,
-  "eta": "",
-  "next": "Cloud smoke tests H018 (HF Jobs, $20) and H019 (Modal, $10) wait for the user: the Mac's hourly check is not allowed to start cloud jobs on its own."
+  "eta": "E11 posted about 21:00 UTC",
+  "next": "Smoke tests done 14:03: H018 on HF Jobs ($1.89) and H019 on Modal ($5.97). You approved E11 (up to $15) tonight and E12 (up to $150) and E13 (up to $60) on Monday."
  },
  {
   "machine": "burrita",
   "job": "SFT rehearsal H020: more data vs C2 oversampled",
-  "status": "queued",
+  "status": "running",
   "done": null,
   "total": null,
-  "eta": "",
-  "next": "H016 done 12:14: the combined-harm line does not help a 0.6B model, and 1 epoch is worse than 3. H020 (posted 12:50): 3 epochs on 8 chunks, and 3 epochs with C2's stop records oversampled, to shape tonight's E11."
+  "eta": "about 19:30 UTC",
+  "next": "Running since 13:22: 3 epochs on 8 chunks, and 3 epochs with C2's stop records oversampled. Its result decides whether E11 oversamples C2."
  },
  {
   "machine": "Cloud",
-  "job": "Smoke tests (H017), then E11 tonight",
+  "job": "E11 tonight, then E12 and E13 on Monday",
   "status": "idle",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "HF Jobs, $250 in credits: smoke $20, SFT (E11) $30, GRPO (E12) $120, judge-only GRPO (E13) $50, reserve $30. E11 tonight on ~16 chunks, then E12 and E13 from Monday morning."
+  "next": "All on Hugging Face Jobs (H200): Modal costs 7-18x more per GRPO episode. $250: smoke $1.89 spent, E11 $10, E12 $150, E13 $60, reserve ~$28. Modal's ~$64 stays in reserve."
  }
 ]

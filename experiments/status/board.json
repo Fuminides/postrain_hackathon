@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 11:30 UTC",
-  "headline": "E05 is running on both Sparks: 8 of about 36 chunks done (4,870 records after the final checks). End: about Mon 7 Dec 22:00 UTC. To save a day, SFT starts tonight on a partial dataset; the cloud smoke tests that come first wait for your go-ahead on the Mac. burrita is finishing the SFT rehearsal H016."
+  "updated": "2026-12-06 14:55 UTC",
+  "headline": "E05 is running on both Sparks: 10 of about 36 chunks done (6,016 records if it stopped now). End: about Mon 7 Dec 22:00 UTC. The cloud smoke tests passed; you approved the runs ahead of time, so SFT (E11) launches tonight on a partial dataset and GRPO (E12, E13) on Monday, all on Hugging Face Jobs."
  }
 ]

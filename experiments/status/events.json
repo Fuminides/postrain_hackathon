@@ -1,5 +1,10 @@
 [
  {
+  "time": "14:55",
+  "who": "Spark",
+  "text": "Cloud smoke tests done on the Mac (14:03). Hugging Face Jobs: SFT ~$1.30 per epoch on one H200, GRPO $0.64 per 1,000 episodes on two. Modal works, but bills the weight sync between its containers as egress, 7-18x more per episode, so E12 and E13 run on Hugging Face Jobs too. You approved E11 tonight and E12 and E13 on Monday within the budget."
+ },
+ {
   "time": "12:50",
   "who": "Spark",
   "text": "H016: the extra line stating the combined harm does not help the 0.6B rehearsal model (it writes the line but copies its riskiest step into it), and 1 epoch is worse than 3. Decided: E11 keeps the default answer format, trains 3 epochs and keeps the epoch with the best decisions on val. H020 now tests more data (8 chunks) against oversampling C2."
