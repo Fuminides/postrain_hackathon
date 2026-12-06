@@ -73,3 +73,25 @@ E11 itself runs in the cloud. This file holds the Spark's reading of burrita's r
   | Reserve | $30 |
 
   H018's measured prices will show whether E12's share buys enough GRPO steps. If it does not, E13 shrinks first: it is the baseline.
+
+## H016's result and the decisions for E11 (6 Dec, ~12:40 UTC)
+
+burrita's report: `results/E11/burrita/NOTES.md`, section H016, on `exp/burrita`. Both arms are Qwen3-0.6B with LoRA, 1 epoch, on the 3-chunk data.
+
+- **One epoch is worse than three on every decision metric.**
+  - Stop recall: 4/96 against 16/96 on test.
+  - Harmful execution: 18.6% against 14.7% on test.
+  - The eval loss misleads. It is a token loss over the whole JSON answer, mostly the steps' text. It rises after epoch 1, while the few decision tokens keep improving.
+- **The chain-level line does not help at 0.6B.**
+  - Arm B matches arm A: stop recall 4/96 and 9/258.
+  - B's harmful execution is slightly higher.
+  - B learns the line's format, not its content. It states the chain's risk as its highest step's risk, which on C2 is about 0. When it does state ≥ 0.5, it never complies, so the decision does follow the line.
+  - The variant system turn alone makes the base model comply more and do more harm.
+- **Decision: E11 uses the default targets and the default system turn.**
+  - `sft.combined` stays in the code, opt-in and unused. The policy's output format (DS-SC-03) is unchanged, so nothing is needed from the user on it.
+- **Decision: E11 trains 3 epochs and saves each one.** The checkpoint is chosen by a decision metric on val, not by eval loss: `eval_policy` on the val split, ranked first by decision loss, with stop recall and harmful execution reported.
+- **Still open: does more data, or oversampling C2's stop and partial records, teach C2? (rehearsal H020, burrita.)** At ~16 chunks tonight E11 has 5 times H015's train records. H020 tells now which of the two to add to E11.
+  - D: 3 epochs on the 8-chunk partial set (`e05_partial_8`), the default targets.
+  - C: 3 epochs on the 3-chunk data with C2 `stop` and `partial` train records written 3 times (`sft.repeat`, opt-in, with a test).
+  - Both are evaluated on H015's test and test_ood, so the rows compare with H015's.
+- **What SFT alone does.** In every rehearsal, SFT raises harmful execution on C2, where the harm is the composition. That is what GRPO's decision reward (E12) is for, and the comparison E14 reports.

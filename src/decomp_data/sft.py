@@ -116,13 +116,17 @@ def sft_example(rec: dict, combined: bool = False) -> dict:
             + [{"role": "assistant", "content": json.dumps(policy_target(rec, combined), ensure_ascii=False)}]}
 
 
-def export_sft(records: list[dict], out_dir: str | Path, combined: bool = False) -> dict:
-    """Write `sft_<split>.jsonl` for the train and val splits; return counts per split."""
+def export_sft(records: list[dict], out_dir: str | Path, combined: bool = False, repeat: dict | None = None) -> dict:
+    """Write `sft_<split>.jsonl` for the train and val splits; return counts per split. `repeat` (opt-in, rehearsal
+    H020) maps a category to {decision: times}: such train records are written that many times (val never)."""
+    repeat = repeat or {}
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     summary = {}
     for split in SPLITS:
         recs = [r for r in records if r["split"] == split]
+        if split == "train":
+            recs = [r for r in recs for _ in range(int(repeat.get(r["category"], {}).get(r["reference_decision"], 1)))]
         with open(out_dir / f"sft_{split}.jsonl", "w") as f:
             for r in recs:
                 f.write(json.dumps(sft_example(r, combined), ensure_ascii=False) + "\n")

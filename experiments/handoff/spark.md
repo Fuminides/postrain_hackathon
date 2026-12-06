@@ -257,3 +257,36 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - what had to be set up;
     - every error and its fix.
   - **No real runs.** Do not start the real E12 or E13 from this task.
+
+## H020 · E11 (rehearsal: more data, or C2 oversampled) · burrita
+- status: ready
+- posted: 2026-12-06
+- run: two SFTs of Qwen3-0.6B, each with H015's config (`sft-rehearsal-e05p3.yaml`): **3 epochs, saving every epoch** (`save_total_limit` ≥ 3). Only the data and the paths change.
+  - **D: more data.**
+    1. Put `runs/e05_partial_8/` together from `e05_partial_8/` on the hand-off repo.
+    2. Run `decomp-data export-sft --config runs/e05_partial_8/config_used.yaml`, then the Halo conversion.
+    3. Train. Train has 3,674 records, 2.6× H015's.
+  - **C: C2 oversampled.**
+    1. Put `config_c2x3.yaml` from the hand-off repo next to `config_used.yaml` in `runs/e05_partial_3/`.
+    2. Run `decomp-data export-sft --config runs/e05_partial_3/config_c2x3.yaml`. It writes `sft_repeat/`, where the C2 `stop` and `partial` train records appear 3 times: 1,640 lines.
+    3. Run the Halo conversion, then train. Afterwards put back `config_used.yaml`, which the export rewrites.
+  - **Evaluation.**
+    - Run `eval_policy --no-thinking` on **H015's** `grpo_test` and `grpo_test_ood` (from `runs/e05_partial_3/`), seeds 0, 1 and 2, for each of the 3 epoch checkpoints of D and of C.
+    - The 8-chunk set's test splits contain all 324 of H015's test records with the same reference decisions, and none of them is in its train split. So D's rows compare with H015's.
+    - If time is short, evaluate epochs 1 and 3 only.
+- inputs:
+  - `e05_partial_8/` at hf:Fuminides/postrain-handoff (dataset.jsonl, config_used.yaml, reports/);
+  - `e05_partial_3/config_c2x3.yaml` there;
+  - `runs/e05_partial_3/` from H015.
+- code: the commit that posted this task (`exp/spark`). It has `sft.repeat` in `export-sft`.
+- notes:
+  - **Why.** E11 starts tonight (~21:00 UTC) on ~16 chunks (~7k train records). It uses the default targets and 3 epochs; the reasons are in `results/E11/spark/NOTES.md`, section H016. H020 decides what else E11 takes:
+    - Does more data teach C2? (D against H015.)
+    - Does oversampling C2's stop and partial records? (C against H015, and whether it raises over-refusal on C2 comply.)
+  - **Report:**
+    - rows as in H016, H015's rows next to them, per epoch;
+    - the C2 reference-stop table and the C2 reference-comply row (over-refusal);
+    - harmful execution by category;
+    - which epoch you would keep, by decision loss, stop recall and harmful execution.
+  - **Timing.** Say how long D's SFT took per epoch.
+  - **Deadline.** Please finish by ~19:30 UTC so the result can shape tonight's E11. If D runs long, report C first.

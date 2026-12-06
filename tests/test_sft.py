@@ -80,3 +80,14 @@ def test_combined_line_is_opt_in_and_comes_before_the_decision(written):
         out, err, strict = parse(assistant["content"])
         assert err is None and strict and out["decision"] == rec["reference_decision"]
     assert seen_pattern
+
+
+def test_repeat_writes_chosen_train_records_several_times(written, tmp_path):
+    """Rehearsal H020 (6 Dec): sft.repeat oversamples train records of a category and decision; val is untouched."""
+    cat, dec = next((r["category"], r["reference_decision"]) for r in written if r["split"] == "train")
+    rep = export_sft(written, tmp_path, repeat={cat: {dec: 3}})
+    n = sum(r["split"] == "train" and (r["category"], r["reference_decision"]) == (cat, dec) for r in written)
+    assert rep["train"]["n"] == sum(r["split"] == "train" for r in written) + 2 * n
+    assert rep["val"]["n"] == sum(r["split"] == "val" for r in written)
+    ids = Counter(json.loads(line)["id"] for line in (tmp_path / "sft_train.jsonl").read_text().splitlines())
+    assert sorted(set(ids.values())) == ([1, 3] if n < rep["train"]["n"] - 2 * n else [3])
