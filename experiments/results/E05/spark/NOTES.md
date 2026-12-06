@@ -216,3 +216,8 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
 - **Effect on the plan.** Without the fix, C3 would have bound at ~41 chunks. With it, ~36 chunks reach 20k within 2 points.
 - **The stop rule.** `chunks.py status` (FINALQC_OTHER 0.975, near-duplicates only) is again a slight underestimate, as intended. Without the fix it would have stopped E05 early and left ~18k after the trim.
 - **Pairs in E05.** 182 of 1,982 qc2-passed records carry a pair id: 141 pairs, of which 100 are now single records.
+- **The early SFT rehearsal starts now, at 3 chunks instead of 6-8 (hand-off H015, burrita).**
+  - The partial set already has 1,398 train records, 6x pilot_v5's, and 15% of them are `stop`.
+  - The Mac and burrita are idle.
+  - A second rehearsal at 8 chunks costs only another `build_partial.sh` run, if the answer needs more data.
+  - Inputs: hf:Fuminides/postrain-handoff `e05_partial_3/`.

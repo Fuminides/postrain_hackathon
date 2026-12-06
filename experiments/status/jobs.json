@@ -28,12 +28,12 @@
  },
  {
   "machine": "burrita",
-  "job": "Idle",
-  "status": "idle",
+  "job": "SFT rehearsal on the first 3 E05 chunks (H015)",
+  "status": "queued",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "Finished the SFT rehearsal on pilot_v2 (H012) at 16:48."
+  "next": "Posted 06:55: Qwen3-0.6B SFT on 1,398 train records from E05, base vs adapter on test and test_ood. Question: does the model now learn to answer stop? The Mac starts it at its next hourly check."
  },
  {
   "machine": "Cloud",
