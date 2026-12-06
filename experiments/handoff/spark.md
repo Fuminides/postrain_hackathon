@@ -184,7 +184,7 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   - Keep both adapters on burrita.
 
 ## H017 · E11, E12 (cloud smoke tests, to save a day later) · mac_studio
-- status: cancelled (replaced by H018: Hugging Face Jobs, where the user's credits are)
+- status: cancelled
 - posted: 2026-12-06
 - run: two short cloud jobs, on Modal or Hugging Face Jobs (`machines/cloud.md`), whichever is set up. They find setup problems now, while E05 still runs, instead of on Monday when the real E11 and E12 are on the critical path.
   1. **E11 smoke.**
