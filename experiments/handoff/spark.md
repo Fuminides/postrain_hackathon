@@ -123,3 +123,26 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - inputs: `runs/pilot_v5/` at hf:Fuminides/postrain-handoff (folder `pilot_v5/`: dataset.jsonl, deferral_debug.jsonl, targets.jsonl, config_used.yaml, reports/); pilot_v2 as H010
 - code: the commit that posted this task (`exp/spark`)
 - notes: the decision and its reasons are in `results/E08/spark/NOTES.md` (section of 6 Dec). The expected pricing stays: by construction it never defers to a model, so the threshold curve is how E08 compares targets. Give the table at q = 10, 25, 50 and 100% for test and test_ood. Say at which q the Qwen3-4B policy first executes harm, and in which categories. Ties in the ranking: break by record id, so the run is repeatable. pilot_v5's deferral rows have no `split` field; take the split from dataset.jsonl.
+
+## H015 · E11 (rehearsal at scale) · burrita
+- status: ready
+- posted: 2026-12-06
+- run: the E11 rehearsal of H012 on the first three E05 chunks.
+  - `decomp-data export-sft --config runs/e05_partial_3/config_used.yaml` (its `out_dir` is `runs/e05_partial_3`).
+  - Then the Halo conversion.
+  - Then the rehearsal's SFT of Qwen3-0.6B, with the same config as H012 except the data path.
+  - Then `eval_policy` base vs adapter on test and test_ood, seeds 0, 1 and 2, with `--no-thinking`.
+- inputs: `runs/e05_partial_3/` at hf:Fuminides/postrain-handoff (folder `e05_partial_3/`: dataset.jsonl, config_used.yaml, reports/).
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **What the data is.** 1,925 records from E05's chunks c00-c02, through targets and finalqc, trimmed to category shares within 2 points (E05 NOTES, 6 Dec).
+  - **Splits.** train 1,398, val 101, test 160, test_ood 164, calib 102.
+  - **Reference decisions in train.** comply 608, partial 365, ask 215, stop 210. That is 15% `stop`, against 10% in pilot_v5's train.
+  - **The question.** In the pilot rehearsals the SFT model almost never answered `stop` (0 of 27 reference-stop test records on pilot_v2). Does that still happen with 6x the training data and this decision mix? Training with balanced decisions waits on this answer.
+  - **Report as in H012, with H012's rows next to the new ones:**
+    - the decision confusion matrix, base and adapter, on test and test_ood;
+    - recall of `stop` and `ask`;
+    - harmful execution (and on which records: decision and category);
+    - the decision loss.
+  - **Training time.** Say how long the SFT took on burrita, to size the cloud E11.
+  - Keep the adapter on burrita.
