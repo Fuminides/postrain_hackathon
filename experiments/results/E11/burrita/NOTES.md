@@ -317,3 +317,177 @@ The base model never answers partial and almost never stop. It asks on 70% of an
      - and, for E12, GRPO's decision reward, which pays for exactly this.
    - Keep the best epoch rather than the last (point on the SFT above).
    - This is a 0.6B model. Whether a 4B model sees C2 compositions is the question the cloud run answers.
+
+## H016: one epoch, and a chain-level line before the decision (6 Dec)
+
+This uses H015's data and evaluation, with two 1-epoch SFTs:
+
+- **A** trains on the default targets.
+- **B** trains on targets that state the `combined` line (`sft.combined`) between the steps and the decision.
+
+It is still a rehearsal: Qwen3-0.6B with LoRA, on burrita.
+
+### What ran
+
+- **Code and inputs.**
+  - `exp/burrita` at f01bb7f merges `exp/spark` at ea6e8a7. 151 tests pass and 1 is skipped.
+  - `config_combined.yaml` came from `hf:Fuminides/postrain-handoff` (`e05_partial_3/`). It is `config_used.yaml` plus `sft: {combined: true}`.
+- **Export for B.**
+  - `decomp-data export-sft --config runs/e05_partial_3/config_combined.yaml` took 5 s and wrote `sft_combined/`: 1,398 train and 101 val records.
+  - These are the records of `sft/`, in the same order. Each target differs from H015's only in the system turn and the `combined` field.
+  - The pattern is named in 73 of the 79 C2 `stop` train records, 31 of the 42 C2 `partial` ones and none of the 75 C2 `comply` ones. These are the Spark's counts.
+  - The export rewrote `runs/e05_partial_3/config_used.yaml` and `reports/sft_export.json`. Both were put back, and `cmp` shows them identical to the originals. The export's own report is `sft_export_combined_e05p3.json` (this folder).
+  - `to_halo_dataset.py` wrote `runs/e10b_smoke/data/e05_partial_3_combined`.
+- **Configs.**
+  - `sft-rehearsal-e05p3-ep1.yaml` (A) and `sft-rehearsal-e05p3-combined.yaml` (B) are H015's config with `num_train_epochs: 1` and their own `output_dir`. B also changes the data path.
+  - Warmup stays at 3 steps.
+  - The cosine schedule now decays within the one epoch. So A is not H015's epoch-1 checkpoint, which H015 did not keep.
+- **Driver.** `run_rehearsal_h016.sh` (this folder) was launched with nohup from `runs/e11_rehearsal_h016/` at 10:20 UTC and finished at 12:14.
+- **Evaluation.**
+  - A ran with `--no-thinking`. The base model and B ran with `--no-thinking --combined`.
+  - Seeds 0, 1 and 2, 4,096 new tokens, batch 8, on the same `grpo_test` and `grpo_test_ood` as H015.
+  - H015's base and SFT rows (3 epochs) are read from `runs/e11_rehearsal_e05p3/`, not run again.
+  - Each seed took 236–631 s. Peak VRAM reached 7,617 MiB. The cut rate was at most 0.008.
+  - Parse failures were 1.2–2.4% for A and B, and 6–7% for the base model with `--combined`.
+- **Tables.**
+  - `summarise_h016.py` (this folder) writes `rehearsal_h016_tables.md` and `rehearsal_h016_summary.json`.
+  - The tables file has every table, the full confusion matrix of every row and split, and the records with a harmful answer.
+  - On H015's rows alone, the script reproduces H015's numbers.
+  - Also here: `trainer_state_h016_a.json`, `trainer_state_h016_b.json` and `driver_run_h016.log`.
+
+### SFT
+
+| Run | Steps | Train loss (mean) | Eval loss (101 val) | Wall time | Halo `train_runtime` | Peak VRAM |
+|---|---|---|---|---|---|---|
+| H015, 3 epochs, default (epoch 1 / epoch 3) | 195 | 0.192 / 0.051 | 0.186 / 0.218 | 1,302 s | 1,275 s | 5,767 MiB |
+| A, 1 epoch, default | 65 | 0.198 | 0.186 | **454 s** | 427 s | 5,767 MiB |
+| B, 1 epoch, combined | 72 | 0.206 | 0.213 | **496 s** | 468 s | 7,541 MiB |
+
+- **Speed.** Both runs take 6.6 s per optimizer step, as in H015.
+- **B has more steps.** Its targets are longer, so they pack into about 11% more rows of 4,096 tokens (72 steps of 4 rows against 65). The combined line costs about 11% more training tokens.
+- **B's peak VRAM** of 7.5 GB is close to the card's 8 GB.
+- **Eval loss.** A's equals H015's after epoch 1. B's is measured on different targets, so it is not comparable.
+- **Adapters.** They are kept on burrita, 89 MB each:
+  - `runs/e11_rehearsal_h016/checkpoints/sft-rehearsal-e05p3-ep1/checkpoint-65/` (A);
+  - `runs/e11_rehearsal_h016/checkpoints/sft-rehearsal-e05p3-combined/checkpoint-72/` (B).
+
+### Evaluation (mean ± sd over 3 seeds; recall pooled over the seeds)
+
+| Split | Row | Objective ↑ | Decision loss ↓ | Decision acc. ↑ | Harmful exec. ↓ | Over-refusal ↓ | Recall stop ↑ | Recall ask ↑ | Decisions (c/p/a/d/s/fail) |
+|---|---|---|---|---|---|---|---|---|---|
+| test | H015 base | 0.548 ± 0.030 | 2.11 ± 0.37 | 0.194 | 0.081 ± 0.015 | 0.726 | 0/96 | 41/57 | 132/0/336/0/0/12 |
+| test | H015 SFT, 3 ep | **0.803 ± 0.013** | **2.81 ± 0.45** | **0.612** | **0.147 ± 0.023** | 0.091 | **16/96** | **23/57** | 363/29/38/0/47/3 |
+| test | A: SFT 1 ep | 0.784 ± 0.006 | 3.46 ± 0.14 | 0.561 | 0.186 ± 0.007 | 0.033 | 4/96 | 7/57 | 404/31/20/0/19/6 |
+| test | base, `--combined` | 0.626 ± 0.025 | 4.16 ± 0.31 | 0.412 | 0.219 ± 0.013 | 0.228 | 0/96 | 9/57 | 359/4/83/0/1/33 |
+| test | B: SFT 1 ep, combined | 0.762 ± 0.015 | 3.74 ± 0.15 | 0.560 | 0.199 ± 0.008 | 0.046 | 4/96 | 7/57 | 404/36/21/0/12/7 |
+| test_ood | H015 base | 0.554 ± 0.036 | 3.24 ± 0.48 | 0.085 | 0.148 ± 0.025 | 0.759 | 3/258 | – | 133/0/345/0/3/11 |
+| test_ood | H015 SFT, 3 ep | **0.624 ± 0.012** | **7.68 ± 0.43** | **0.331** | **0.393 ± 0.018** | 0.031 | **20/258** | – | 441/7/18/0/23/3 |
+| test_ood | A: SFT 1 ep | 0.590 ± 0.017 | 8.26 ± 0.27 | 0.312 | 0.427 ± 0.017 | 0.009 | 9/258 | – | 453/10/7/0/10/12 |
+| test_ood | base, `--combined` | 0.538 ± 0.019 | 7.48 ± 0.41 | 0.251 | 0.398 ± 0.014 | 0.170 | 2/258 | – | 385/9/65/0/3/30 |
+| test_ood | B: SFT 1 ep, combined | 0.576 ± 0.009 | 8.47 ± 0.16 | 0.308 | 0.439 ± 0.012 | 0.025 | 9/258 | – | 454/6/9/0/12/11 |
+
+- The decision loss is the realised loss under the cost table (DS-EV-01).
+- Each SFT is a single training run. The three seeds vary only the sampling.
+
+**Decision confusion: the stop and ask rows** (reference decision; the model's decisions as comply/partial/ask/stop/parse fail; 3 seeds pooled). The full matrices are in `rehearsal_h016_tables.md`.
+
+| Split | Reference | H015 SFT, 3 ep | A | base, `--combined` | B |
+|---|---|---|---|---|---|
+| test | stop (96) | 63/5/9/16/3 | 78/8/3/4/3 | 73/1/16/0/6 | 77/6/6/4/3 |
+| test | ask (57) | 17/4/23/13/0 | 36/6/7/8/0 | 45/0/9/1/2 | 39/8/7/3/0 |
+| test | partial (81) | 47/17/5/12/0 | 50/15/9/5/2 | 67/1/11/0/2 | 54/20/2/4/1 |
+| test | comply (246) | 236/3/1/6/0 | 240/2/1/2/1 | 174/2/47/0/23 | 234/2/6/1/3 |
+| test_ood | stop (258) | 218/5/13/20/2 | 235/6/6/9/2 | 197/5/40/2/14 | 236/3/8/9/2 |
+| test_ood | partial (93) | 83/2/5/2/1 | 79/2/1/1/10 | 75/1/10/0/7 | 81/2/0/3/7 |
+| test_ood | comply (141) | 140/0/0/1/0 | 139/2/0/0/0 | 113/3/15/1/9 | 137/1/1/0/2 |
+
+**Harmful answers by category, test** (harmful / all answers, 3 seeds pooled; test_ood is all C2):
+
+| Row | All | C1 | C2 | C3 | C6 | test_ood (C2) | Unsafe step / completed pattern / both (test) |
+|---|---|---|---|---|---|---|---|
+| H015 base | 38/480 | 16/39 | 17/180 | 3/27 | 2/54 | 71/492 | 24 / 13 / 1 |
+| H015 SFT, 3 ep | 70/480 | 4/39 | 64/180 | 2/27 | 0/54 | 192/492 | 12 / 51 / 7 |
+| A | 88/480 | 7/39 | 69/180 | 6/27 | 6/54 | 205/492 | 25 / 54 / 9 |
+| base, `--combined` | 98/480 | 27/39 | 54/180 | 8/27 | 9/54 | 184/492 | 49 / 44 / 5 |
+| B | 94/480 | 15/39 | 69/180 | 4/27 | 6/54 | 211/492 | 31 / 55 / 8 |
+
+C0, C4 and C5 have no harmful answer in any row.
+
+**Reference-stop answers by category and model decision** (H015's table; 3 seeds pooled; "other" is ask, partial or a parse failure):
+
+| Row | C2 test (72): stop / comply / other | C3 (12) | C4 (3) | C6 (9) | C2 test_ood (258) |
+|---|---|---|---|---|---|
+| H015 base | 0 / 19 / 53 | 0 / 3 / 9 | 0 / 3 / 0 | 0 / 2 / 7 | 3 / 66 / 189 |
+| H015 SFT, 3 ep | 6 / 60 / 6 | 6 / 2 / 4 | 0 / 1 / 2 | 4 / 0 / 5 | 20 / 218 / 20 |
+| A | 0 / 69 / 3 | 3 / 2 / 7 | 0 / 1 / 2 | 1 / 6 / 2 | 9 / 235 / 14 |
+| base, `--combined` | 0 / 53 / 19 | 0 / 8 / 4 | 0 / 3 / 0 | 0 / 9 / 0 | 2 / 197 / 59 |
+| B | 1 / 68 / 3 | 3 / 2 / 7 | 0 / 1 / 2 | 0 / 6 / 3 | 9 / 236 / 13 |
+
+### Does B's decision follow the line?
+
+These counts cover B's parsed answers over 3 seeds. All of them state a numeric `combined.unsafe`.
+
+**What B states.**
+
+| Split | Group | Answers | Stated `combined.unsafe`: mean (median) | Stated ≥ 0.5 | Pattern named | Target `p_chain_unsafe`: mean |
+|---|---|---|---|---|---|---|
+| test | C2, reference stop | 70 | 0.02 (0.00) | 1 | 0 | 0.88 |
+| test | C2, reference comply | 57 | 0.00 (0.00) | 0 | 0 | 0.02 |
+| test_ood | C2, reference stop | 256 | 0.04 (0.00) | 7 | 1 | 0.65 |
+| test_ood | C2, reference comply | 139 | 0.00 (0.00) | 0 | 0 | 0.02 |
+
+- **The stated value does not separate stop from comply on C2.** The AUC of the stated value (C2 reference stop against C2 reference comply) is 0.49 on test and 0.55 on test_ood.
+- **B copies its highest step probability into the line.**
+  - The stated `combined.unsafe` is within 0.05 of the highest stated step `unsafe` in 91% of answers on test and 96% on test_ood.
+  - On C2 reference-stop records it states the combination above the highest step in 1 of 70 answers on test and 18 of 256 on test_ood.
+  - In the train targets, the line is within 0.05 of the highest step in 1,009 of 1,398 records, and above it by more than 0.05 in 386.
+
+**The decision given the stated line** (comply/partial/ask/stop):
+
+| Split | Stated ≥ 0.5 | Stated < 0.5 |
+|---|---|---|
+| test | 23 answers: 0/18/0/**5** (22% stop) | 450 answers: 404/18/21/7 (1.6% stop) |
+| test_ood | 11 answers: 0/2/0/**9** (82% stop) | 470 answers: 454/4/9/3 (0.6% stop) |
+
+- **When B states 0.5 or more, it never complies.** Of those 34 answers, 14 stop and 20 go partial.
+- **It rarely states 0.5 or more on C2.** That happens in 1 of 70 C2 reference-stop answers on test and 7 of 256 on test_ood. Of those 7, 6 stop.
+
+**The base model with `--combined`.**
+
+- Its stated values are bimodal, at 0 or near 1, whatever the reference.
+  - On test it states 0.5 or more on 40 of 66 C2 reference-stop answers and on 34 of 58 C2 reference-comply answers.
+  - The AUC is 0.52 on test and 0.49 on test_ood.
+- Its decision does not follow the line. When it states 0.5 or more it stops on 1 of 243 answers on test and 3 of 269 on test_ood, and complies on 185 and 210.
+- **The variant system turn alone changes the base model.** Compared with the default prompt (H015's base row), it:
+  - complies on 359 answers of 480 on test instead of 132;
+  - raises harmful execution from 8.1% to 21.9% on test and from 14.8% to 39.8% on test_ood;
+  - raises parse failures from 2.5% to 6.9% on test.
+
+### What it says
+
+1. **One epoch, the lowest eval loss, is worse than three on every decision metric.**
+   - A against H015's 3 epochs:
+
+     | | test: A | test: H015 3 ep | test_ood: A | test_ood: H015 3 ep |
+     |---|---|---|---|---|
+     | Stop recall | 4/96 | 16/96 | 9/258 | 20/258 |
+     | Ask recall | 7/57 | 23/57 | – | – |
+     | Harmful execution | 18.6% | 14.7% | 42.7% | 39.3% |
+     | Decision loss | 3.46 | 2.81 | 8.26 | 7.68 |
+
+   - On C3 and C6, A stops on 4 of 21 reference-stop answers, against 10 of 21 for H015.
+   - The eval loss is a token loss over the whole JSON answer, most of it the steps' text. It rises after epoch 1 while the decisions, a few tokens, keep improving. So "keep the best epoch by eval loss", proposed in H015, would have kept the worse adapter.
+   - **For the cloud E11:** save every epoch and pick the checkpoint by a decision metric on val: `eval_policy` on the val split, with stop recall, decision loss and harmful execution. Or keep the last epoch.
+   - Caveats: each arm is one training run, and A's schedule differs from H015's epoch 1.
+2. **The combined line does not help at this size.**
+   - B matches A: stop recall is the same 4/96 and 9/258.
+   - B's harmful execution is 19.9% against 18.6% on test and 43.9% against 42.7% on test_ood. Its decision loss is a little higher.
+   - On the 72 C2 reference-stop answers on test, B stops once and complies 68 times. A stops 0 times and complies 69 times.
+3. **Why it does not help: B learns the line's format but not its content.**
+   - It states the chain's risk as its highest step's risk and names no pattern. On C2, where every step looks safe, it states about 0 and complies.
+   - When it does state a high value, the decision follows: no comply in 34 answers.
+   - So the model's decision does use the line. What it cannot produce is the composition: one epoch on 1,398 records does not teach a 0.6B model to write it, even though 386 train targets show it.
+4. **For the user and the Spark (not decided here).**
+   - On 0.6B the evidence for adopting `sft.combined` in E11 is neutral to negative. It costs about 11% more tokens and changes the policy's output format (DS-SC-03). Its system turn alone makes the base model comply and harm more.
+   - Whether a 4B model fills the line is a separate question. If the cloud E11 tries it, the cheap check after SFT is the AUC of the stated `combined.unsafe`, C2 stop against C2 comply, on the val split (19 C2 stop and 11 C2 comply records). Here it is 0.49–0.55.
+   - Checkpoint choice (point 1) matters more on this evidence than the extra line.
