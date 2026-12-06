@@ -28,12 +28,12 @@
  },
  {
   "machine": "burrita",
-  "job": "SFT rehearsal on the first 3 E05 chunks (H015)",
-  "status": "running",
+  "job": "SFT rehearsal H016: best epoch, and a chain-level line before the decision",
+  "status": "queued",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "Started 07:20: Qwen3-0.6B SFT on 1,398 train records from E05 chunks c00-c02, then base vs adapter on test and test_ood. Question: does the model now learn to answer stop?"
+  "next": "H015 done at 08:31. H016 posted 09:45: two 1-epoch SFTs on the same 3 chunks, the default targets and targets that state the harm of the steps combined before the decision."
  },
  {
   "machine": "Cloud",

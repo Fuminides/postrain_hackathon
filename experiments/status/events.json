@@ -1,5 +1,10 @@
 [
  {
+  "time": "09:45",
+  "who": "burrita",
+  "text": "SFT rehearsal on the first 3 E05 chunks (H015): the trained model now stops on half the C3 and C6 records it should stop, but still goes ahead on 60 of 72 C2 ones (harm from combining safe-looking steps); harmful execution rises after SFT, almost all C2. Cause found in the training targets: every C2 step is marked safe and nothing before the decision states the combined harm. H016 tests a fix (opt-in, nothing changed for E11 yet) and training for 1 epoch, the best one."
+ },
+ {
   "time": "07:09",
   "who": "Spark",
   "text": "Fifth server hang (PEANUT, safeguard, 06:55), recovered by the watchdog alone in 9 min; chunk c04 lost ~25 min. PEANUT2 finished c03 (597 records): 4 of ~36 chunks done."
