@@ -2,7 +2,7 @@
 # E05 on both Sparks (option C, NOTES.md). Run `main` on PEANUT and `worker` on PEANUT2, after `sanity`, `sample` and
 # `chunks.py split` on PEANUT. Each starts the pilot's three servers inside MPS (gpt-oss-20b :8001, gpt-oss-safeguard-20b
 # :8002, Qwen3-4B :8000, as run_pilot_v2.sh), then claims chunks from PEANUT one at a time (chunks.py claim, over ssh
-# from PEANUT2) and runs write, qc1, qc2 and regenerate on each, from scratch if the chunk had been started before;
+# from PEANUT2) and runs write, qc1, qc2 and regenerate on each (a chunk claimed again resumes at its first unfinished stage);
 # `chunks.py done` caches its embeddings, and PEANUT2 copies the finished chunk to PEANUT (DONE last). It stops when no
 # chunk is left or the kept records cover the category plan (chunks/STOP; touch that file to stop early with a smaller
 # set). A failed stage stops that machine and leaves the chunk claimed. Then `main` waits for PEANUT2's last chunk,
@@ -54,15 +54,35 @@ N=$((4 * ((n + 1) / 2))); k=0; failed=0
 while ch=$(coord claim $CFG $HOST); do
   D=$OUT/chunks/$ch
   [ $ROLE = worker ] && { mkdir -p $D && rsync -a peanut:$REPO/$D/ $D/ || { echo "[e05] cannot copy $ch from PEANUT"; failed=1; break; }; }
-  rm -rf $D/{written,qc1,qc2,qc2_merged,rejected}.jsonl $D/regen*.jsonl $D/emb.npy $D/DONE $D/logs \
-    $D/reports/{qc1,qc2,qc2_regenerated,regenerate}.json
+  # Resume (6 Dec, after server hangs): a stage that ends with rc 0 leaves logs/<stage>.ok, and logs/<stage>.rej0 holds
+  # the line count of rejected.jsonl before it (stages only append there; every other output is rewritten). A chunk
+  # claimed again restarts at its first stage without .ok: rejected.jsonl is cut back to that count, and that stage's
+  # outputs and later ones are removed. With no stage done, the chunk is cleared and starts from scratch, as before.
+  first=""; for st in write qc1 qc2 regenerate; do [ -e $D/logs/$st.ok ] || { first=$st; break; }; done
+  if [ "$first" = write ]; then
+    rm -rf $D/{written,qc1,qc2,qc2_merged,rejected}.jsonl $D/regen*.jsonl $D/emb.npy $D/DONE $D/logs \
+      $D/reports/{qc1,qc2,qc2_regenerated,regenerate}.json
+  else
+    touch $D/rejected.jsonl; [ -n "$first" ] && { head -n $(cat $D/logs/$first.rej0) $D/rejected.jsonl > $D/rejected.cut && mv $D/rejected.cut $D/rejected.jsonl; }
+    case $first in
+      qc1) rm -f $D/{qc1,qc2,qc2_merged}.jsonl $D/regen*.jsonl $D/reports/{qc1,qc2,qc2_regenerated,regenerate}.json ;;
+      qc2) rm -f $D/{qc2,qc2_merged}.jsonl $D/regen*.jsonl $D/reports/{qc2,qc2_regenerated,regenerate}.json ;;
+      regenerate) rm -f $D/qc2_merged.jsonl $D/regen*.jsonl $D/reports/{qc2_regenerated,regenerate}.json ;;
+    esac
+    rm -f $D/emb.npy $D/DONE
+    echo "[e05] $ch resumed at ${first:-done} ($(wc -l < $D/rejected.jsonl) rejected kept)"
+  fi
   mkdir -p $D/logs
   for st in write qc1 qc2 regenerate; do
+    k=$((k + 1))
+    [ -e $D/logs/$st.ok ] && continue
     t0=$(date +%s)
+    cat $D/rejected.jsonl 2>/dev/null | wc -l > $D/logs/$st.rej0
     $PY -u -m decomp_data.cli $st --config $D/config.yaml > $D/logs/$st.log 2>&1
-    rc=$?; k=$((k + 1))
+    rc=$?
     echo "[$k/$N] chunk=$ch stage=$st secs=$(($(date +%s) - t0)) rc=$rc | $(tail -1 $D/logs/$st.log | cut -c1-120)"
     [ $rc -eq 0 ] || { failed=1; break 2; }
+    touch $D/logs/$st.ok
   done
   $PY -u $R/chunks.py done $CFG $ch > $D/logs/done.log 2>&1 || { echo "[e05] done failed for $ch"; failed=1; break; }
   if [ $ROLE = worker ]; then
