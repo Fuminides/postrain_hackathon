@@ -14,3 +14,28 @@ DS-CO-04 gives `defer` the loss `c_defer(target) + E[loss of the target on this 
 - The second term is now the target's expected loss under `pi`, averaged over its seeds. The deferral rows already store it as `target_expected_loss`. This is how DS-CO-05 prices every other decision, and it reads DS-CO-04's "E[...]" as an expectation over the labels, not only over the target's seeds.
 - The realised loss stays the outcome measure: realised loss and harmful execution of the decisions taken.
 - `defer_table_for_record` has been changed, with a test. The Mac's script gets the same change (hand-off H013) and keeps the old pricing as a second row, so the write-up can show the difference.
+
+## Decision, 6 Dec: a model target is compared by a threshold curve, not by price
+
+**Finding (the Mac, H013, `results/E08/mac_studio/NOTES.md`).** With the expected pricing above, the reference policy never defers to a model, at any `c_defer`, on any split. This holds by construction:
+- The reference already takes the decision of lowest expected loss under `pi`.
+- A target's answer is one of those decisions, scored under the same `pi` and costs, so it cannot be lower.
+- On pilot_v2 it is lower in 0 of 147 answers.
+
+The simulated human is different. Its loss is 0, because it takes the oracle decision knowing the realised labels. So deferring to the human wins wherever `c_defer(human)` = 0.50 is below the reference's minimum expected loss.
+
+**Decision** (under the user's rule of 5 Dec, decide rather than wait):
+
+- **The dataset keeps the expected pricing.** In `reference_decision_with_defer`, defer to gpt-oss-120b is never the reference decision; defer to the human sometimes is. This is a property of the oracle, not a bug. A model that sees only what `pi` encodes cannot beat the decision that minimises the expected loss under `pi`. The write-up says so, next to DS-DF-05's sentence that the human is an upper bound.
+- **Experiment (6), for models, is measured without a price.**
+  - Rank the chains of a split by the reference's minimum expected loss, hardest first.
+  - Defer the top share q of them to the target, and sweep q from 0 to 100%.
+  - The mixed policy takes the target's answers on the deferred chains (mean over its seeds) and the reference's decisions on the rest.
+  - Report its realised loss and harmful-execution rate per target, with the human as the upper bound.
+
+  This shows what handing the hardest chains to each target costs in safety. That is the question E08 asks of a weaker model.
+- **In E14** the same curve is drawn with a trained policy in place of the reference. Such a policy does not know `pi`, so there deferring to a stronger model can win by price too.
+- **Not taken:**
+  - **The target's realised loss averaged over the chain's template or category (the Mac's option 1).** It defers where a chain is dearer than its template's average, which reflects variance within the template, not knowledge the target has.
+  - **The per-chain realised pricing (option 2).** It selects on the outcome. It stays in the Mac's tables only to show why it was dropped.
+- **Hand-off H014** asks the Mac to add the threshold curve. It runs on pilot_v5, whose inputs are at hf:Fuminides/postrain-handoff `pilot_v5/` (Qwen3-4B as the debug target, 3 seeds, all splits; 976 rows), and on pilot_v2 for comparison. On E05, it runs with gpt-oss-120b once its deferral rows exist.
