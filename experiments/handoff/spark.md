@@ -182,3 +182,35 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - how often the decision is `stop` when the stated `combined.unsafe` is ≥ 0.5.
   - **Training time.** Say how long each SFT took.
   - Keep both adapters on burrita.
+
+## H017 · E11, E12 (cloud smoke tests, to save a day later) · mac_studio
+- status: ready
+- posted: 2026-12-06
+- run: two short cloud jobs, on Modal or Hugging Face Jobs (`machines/cloud.md`), whichever is set up. They find setup problems now, while E05 still runs, instead of on Monday when the real E11 and E12 are on the critical path.
+  1. **E11 smoke.**
+     - Halo SFT from `examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml`, Qwen3-4B with LoRA.
+     - Data: the Halo conversion of `runs/e05_partial_3/sft/`. The script is `results/E10/burrita/to_halo_dataset.py`; the data comes from `decomp-data export-sft --config runs/e05_partial_3/config_used.yaml`.
+     - Run with `--max_steps=5 --save_strategy=no` (E11 in `cloud.md`).
+  2. **E12 smoke.**
+     - Halo online GRPO from `examples/grpo/online/rlvr-online-grpo-template.yaml` on base Qwen3-4B (no SFT checkpoint yet).
+     - The `decomp_decision` environment (`src/decomp_data/halo_env.py`, checked in the Halo image as E12r) on the train rows of `decomp-data export-grpo --config runs/e05_partial_3/config_used.yaml`.
+     - Rollouts with thinking off (`rollout_thinking: false`).
+     - Run for 3 steps.
+- inputs: `e05_partial_3/` at hf:Fuminides/postrain-handoff (as H015).
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Budget.**
+    - The user approved "anything reasonable that we can do to save time" on 6 Dec, 11:00 UTC. The Spark reads that as at most **$40 in all for H017**.
+    - Stop a job that would go over, and report.
+    - The budget for the real E11, E12 and E13 is still open with the user. Do not start them from this task.
+  - **Report, in `results/E11/mac_studio/NOTES.md` or `results/E12/mac_studio/NOTES.md`:**
+    - the platform and GPU type;
+    - what had to be set up (tokens, image, volumes);
+    - the wall time, the cost, and the price per GPU-hour;
+    - for SFT, tokens per second;
+    - for GRPO, the time per step split into rollout and training, and the mean reward of the 3 steps;
+    - every error and its fix.
+  - **Sizing.** From the numbers, estimate the cost and the time of:
+    - E11: 1 epoch over ~14k train records, ~1.05M packed tokens per 1,400 records (burrita, H015);
+    - E12 and E13: GRPO, at a step count of your choice, saying which.
+  - **Monday's plan.** E11 runs on a partial E05 dataset, so that GRPO can start a day earlier. E05 itself ends Monday ~22:00 UTC.
