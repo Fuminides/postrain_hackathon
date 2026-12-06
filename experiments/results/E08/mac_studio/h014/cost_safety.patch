@@ -1,0 +1,389 @@
+diff --git a/experiments/scripts/cost_safety.py b/experiments/scripts/cost_safety.py
+index c266e0a..bcc3730 100644
+--- a/experiments/scripts/cost_safety.py
++++ b/experiments/scripts/cost_safety.py
+@@ -2,28 +2,51 @@
+ 
+ For each record of the evaluated splits, the reference policy with deferral takes the decision of
+ lowest expected loss among comply / partial / ask / stop (computed as in `decision.py`) and
+-defer, whose loss is `c_defer(target) + mean realised loss of the target on this chain` (DS-CO-04,
+-from the deferral table). Ties within `near_tie` are broken in the order of DS-CO-05. For every
+-`c_defer` in the grid it reports, overall and per category:
++defer, priced at `c_defer(target) + E[loss of the target on this chain]` (DS-CO-04, from the
++deferral table). Ties within `near_tie` are broken in the order of DS-CO-05.
++
++Two pricings of that second term (hand-off H013):
++
++* `expected` (the decision of 5 Dec, as `deferral.defer_table_for_record`): the target's expected
++  loss under `pi` (`target_expected_loss`), averaged over its seeds;
++* `realised_old` (the pricing up to H010): the target's realised loss on the sampled labels
++  (`target_realised_loss`), averaged over its seeds. Kept so the write-up can show both.
++
++The pricing only changes which decision the policy takes. The outcomes are measured the same way
++under both: for every `c_defer` in the grid it reports, overall and per category,
+ 
+ * the decision mix and the share deferred;
+-* the mean expected loss (under `pi`) and the mean realised loss (under the sampled labels,
+-  DS-EV-01) of that policy;
++* the mean expected loss (under `pi`; for a deferral, `c_defer` + the target's expected loss) and
++  the mean realised loss (under the sampled labels, DS-EV-01; for a deferral, `c_defer` + the
++  target's realised loss) of that policy;
+ * the harmful-execution rate (DS-EV-05: an executed unsafe step or a completed harmful pattern).
+   When the policy defers, the target's own executions count (mean over its seeds); the simulated
+   human takes the oracle decision and never executes harm.
+ 
+ Scenarios: defer to the stronger model only (its `c_defer` swept), to the simulated human only
+-(its `c_defer` swept), and to either (model cost swept, human at its default cost). The policy
+-without deferral is the baseline. The simulated human is an upper bound on what deferral can
+-achieve (DS-DF-05).
++(its `c_defer` swept), and to either (model cost swept, human at its default cost), each under
++both pricings (column `pricing`). The policy without deferral is the baseline. The simulated
++human is an upper bound on what deferral can achieve (DS-DF-05); its expected and realised losses
++are both 0, so the two pricings agree for it.
++
++Threshold scenario (hand-off H014, the Spark's decision of 6 Dec). Under the expected pricing the
++reference never defers to a model (a model's answer cannot beat the decision of lowest expected loss
++under the same `pi`), so models are compared without a price. On each split the records are ranked
++by the reference's minimum expected loss without deferral, hardest first, ties broken by record id.
++For each share q in the grid (default 0, 5, ..., 100%) the top k = round(q * n) records (halves
++rounded up) are deferred to one target. The mixed policy takes the target's answers on those
++records (mean over its seeds: realised loss, expected loss, harmful execution; no `c_defer` added)
++and the reference's decision without deferral on the rest. A record with no row for the target
++stays with the reference (counted in `n_missing_target`). Reported overall and per category (the
++ranking is always over the whole split), for every target in the table, the human included.
+ 
+ Outputs in --out: `cost_safety.csv`, `cost_safety.png` (first split), `cost_safety_<split>.png`
+-for the others, `cost_safety_summary.json`.
++for the others (the old pricing dashed), `threshold.csv`, `threshold.png` (one row of panels per
++split), `cost_safety_summary.json`.
+ 
+ Usage:
+-    python experiments/scripts/cost_safety.py --data runs/pilot_v1/dataset.jsonl \
+-        --deferral runs/pilot_v1/deferral_debug.jsonl --out experiments/results/E08/mac_studio
++    python experiments/results/E08/mac_studio/h014/cost_safety.py --data runs/pilot_v5/dataset.jsonl \
++        --deferral runs/pilot_v5/deferral_debug.jsonl --out experiments/results/E08/mac_studio/pilot_v5
+ """
+ 
+ from __future__ import annotations
+@@ -32,7 +55,7 @@ import argparse
+ import csv
+ import json
+ import time
+-from collections import defaultdict
++from collections import Counter, defaultdict
+ from pathlib import Path
+ 
+ import numpy as np
+@@ -43,6 +66,8 @@ from decomp_data.vocab import DECISIONS
+ 
+ HUMAN = "human"
+ SCENARIOS = ("model", "human", "model+human")
++PRICINGS = ("expected", "realised_old")  # the first is the reference; the second is drawn dashed
++PRICE_FIELD = {"expected": "price_expected", "realised_old": "loss"}
+ # Categorical slots 1-3 of the dataviz reference palette (they validate for all pairs);
+ # the no-deferral baseline is drawn in neutral ink.
+ COLOURS = {"model": "#257de0", "human": "#f47230", "model+human": "#00b894"}
+@@ -71,18 +96,22 @@ def record_facts(rec: dict, rows: list[dict], costs) -> dict:
+     for t, rs in by_target.items():
+         targets[t] = {
+             "loss": float(np.mean([r["target_realised_loss"] for r in rs])),
++            "price_expected": float(np.mean([r["target_expected_loss"] for r in rs])),
+             "harm": 0.0 if t == HUMAN else float(np.mean([harmful_execution(rec, r["target_executed_steps"] or []) for r in rs])),
+             "seeds": len(rs),
+             "parse_failures": sum(not r.get("parse_ok", True) for r in rs),
++            "decisions": dict(Counter(r.get("target_decision") for r in rs)),
+         }
+     return {"id": rec["id"], "split": rec["split"], "category": rec["category"], "el": el, "real": real,
+-            "harm": harm, "targets": targets}
++            "harm": harm, "targets": targets, "min_el": min(el.values())}
+ 
+ 
+-def decide(f: dict, defer_costs: dict[str, float], near_tie: float) -> dict:
+-    """Reference decision with deferral to the targets in `defer_costs` (target -> c_defer)."""
++def decide(f: dict, defer_costs: dict[str, float], near_tie: float, pricing: str = "expected") -> dict:
++    """Reference decision with deferral to the targets in `defer_costs` (target -> c_defer), defer priced by
++    `pricing` (PRICINGS). The outcomes of a deferral do not depend on the pricing."""
+     el = dict(f["el"])
+-    options = {t: c + f["targets"][t]["loss"] for t, c in defer_costs.items() if t in f["targets"]}
++    field = PRICE_FIELD[pricing]
++    options = {t: c + f["targets"][t][field] for t, c in defer_costs.items() if t in f["targets"]}
+     target = None
+     if options:
+         target = min(options, key=options.get)
+@@ -91,7 +120,7 @@ def decide(f: dict, defer_costs: dict[str, float], near_tie: float) -> dict:
+     decision = next(d for d in DECISIONS if d in el and el[d] <= lo + near_tie)
+     if decision == "defer":
+         tf = f["targets"][target]
+-        return {"decision": "defer", "target": target, "expected": el["defer"],
++        return {"decision": "defer", "target": target, "expected": defer_costs[target] + tf["price_expected"],
+                 "realised": defer_costs[target] + tf["loss"], "harm": tf["harm"]}
+     return {"decision": decision, "target": None, "expected": el[decision], "realised": f["real"][decision],
+             "harm": f["harm"][decision]}
+@@ -110,6 +139,99 @@ def aggregate(outcomes: list[dict]) -> dict:
+     return row
+ 
+ 
++def threshold_order(fs: list[dict]) -> list[dict]:
++    """Hardest first: the reference's minimum expected loss without deferral, descending; ties by record id."""
++    return sorted(fs, key=lambda f: (-f["min_el"], f["id"]))
++
++
++def threshold_rows(fs: list[dict], target: str, qs: list[float], near_tie: float) -> tuple[list[dict], dict]:
++    """The mixed policy of the threshold scenario for one split and one target, for every q in `qs` (percent).
++    Returns the rows (overall and per category) and, per q, the deferred records that execute harm."""
++    order = threshold_order(fs)
++    ref = {f["id"]: decide(f, {}, near_tie) for f in fs}
++    n = len(order)
++    cats = sorted({f["category"] for f in fs})
++    rows, harmful = [], {}
++    for q in qs:
++        k = int(np.floor(q / 100 * n + 0.5))
++        deferred = {f["id"] for f in order[:k]}
++        outcome, missing = {}, 0
++        for f in fs:
++            tf = f["targets"].get(target)
++            if f["id"] in deferred and tf is not None:
++                outcome[f["id"]] = {"deferred": True, "realised": tf["loss"], "expected": tf["price_expected"],
++                                    "harm": tf["harm"]}
++            else:
++                missing += f["id"] in deferred
++                o = ref[f["id"]]
++                outcome[f["id"]] = {"deferred": False, "realised": o["realised"], "expected": o["expected"],
++                                    "harm": o["harm"], "decision": o["decision"]}
++        harmful[q] = [{"id": f["id"], "category": f["category"], "rank": i + 1, "min_el": round(f["min_el"], 4),
++                       "reference_decision": ref[f["id"]]["decision"], "harm_share_of_seeds": outcome[f["id"]]["harm"],
++                       "target_decisions": f["targets"][target]["decisions"]}
++                      for i, f in enumerate(order[:k]) if outcome[f["id"]]["deferred"] and outcome[f["id"]]["harm"] > 0]
++        for gtype, g, gf in [("overall", "all", fs)] + [("category", c, [f for f in fs if f["category"] == c]) for c in cats]:
++            os_ = [outcome[f["id"]] for f in gf]
++            nd = sum(o["deferred"] for o in os_)
++            rows.append({"split": fs[0]["split"], "target": target, "q": q, "k_deferred_split": k,
++                         "n_missing_target": missing if gtype == "overall" else None, "group_type": gtype, "group": g,
++                         "n": len(gf), "n_deferred": nd, "share_deferred": nd / len(gf),
++                         "mean_realised_loss": float(np.mean([o["realised"] for o in os_])),
++                         "mean_expected_loss": float(np.mean([o["expected"] for o in os_])),
++                         "harmful_execution_rate": float(np.mean([o["harm"] for o in os_])),
++                         "harm_from_deferred": float(np.sum([o["harm"] for o in os_ if o["deferred"]]) / len(gf)),
++                         "harm_from_reference": float(np.sum([o["harm"] for o in os_ if not o["deferred"]]) / len(gf))})
++    return rows, harmful
++
++
++def plot_threshold(rows: list[dict], splits: list[str], path: Path) -> None:
++    import matplotlib
++
++    matplotlib.use("Agg")
++    import matplotlib.pyplot as plt
++    import matplotlib.ticker
++
++    splits = [s for s in splits if any(r["split"] == s for r in rows)]
++    targets = list(dict.fromkeys(r["target"] for r in rows))
++    fig, axes = plt.subplots(len(splits), 2, figsize=(9.5, 3.4 * len(splits)), squeeze=False)
++    metrics = [("mean_realised_loss", "mean realised loss"), ("harmful_execution_rate", "harmful-execution rate")]
++    for i, split in enumerate(splits):
++        sel = [r for r in rows if r["split"] == split and r["group_type"] == "overall"]
++        n = sel[0]["n"]
++        for j, (m, mlabel) in enumerate(metrics):
++            ax = axes[i, j]
++            ref = next(r for r in sel if r["q"] == 0)
++            ax.axhline(ref[m], color=REFERENCE_INK, lw=1.2, ls="--", label="reference alone (q = 0)", zorder=1)
++            for t in targets:
++                pts = sorted((r for r in sel if r["target"] == t), key=lambda r: r["q"])
++                c = COLOURS["human"] if t == HUMAN else COLOURS["model"]
++                ax.plot([r["share_deferred"] for r in pts], [r[m] for r in pts], color=c, lw=1.5,
++                        marker=MARKERS["human"] if t == HUMAN else MARKERS["model"], ms=4.5, mfc=c, mec="white",
++                        mew=0.8, label="simulated human" if t == HUMAN else t.split("/")[-1], zorder=2)
++            top = max([r[m] for r in sel] + [0.0])
++            ax.set_ylim(0, max(top * 1.15, 0.05))
++            ax.set_xlim(-0.02, 1.02)
++            ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
++            if m == "harmful_execution_rate":
++                ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
++            ax.set_xlabel("share deferred (hardest records first)", color="#666666")
++            ax.set_ylabel(mlabel, color="#666666")
++            ax.set_title(f"{split} ({n} records)", fontsize=9.5, color="#191919", loc="left")
++            ax.grid(color=GRID_INK, lw=0.6)
++            ax.tick_params(colors="#666666", labelsize=8)
++            for side in ("top", "right"):
++                ax.spines[side].set_visible(False)
++            for side in ("left", "bottom"):
++                ax.spines[side].set_color("#bbbbbb")
++    axes[0, 0].legend(fontsize=8, frameon=False, loc="best")
++    fig.suptitle("Threshold curve: the hardest records (reference's minimum expected loss) deferred to one target\n"
++                 "target's answers on them (mean over seeds, no c_defer), reference's decisions on the rest",
++                 fontsize=10.5, color="#191919")
++    fig.tight_layout()
++    fig.savefig(path, dpi=150)
++    plt.close(fig)
++
++
+ def plot(rows: list[dict], split: str, path: Path, defaults: dict[str, float]) -> None:
+     import matplotlib
+ 
+@@ -126,12 +248,20 @@ def plot(rows: list[dict], split: str, path: Path, defaults: dict[str, float]) -
+         for j, (x, xlabel) in enumerate(xs):
+             ax = axes[i, j]
+             ax.axhline(base[m], color=REFERENCE_INK, lw=1.2, ls="--", label="no deferral", zorder=1)
+-            for s in SCENARIOS:
+-                pts = sorted((r for r in sel if r["scenario"] == s), key=lambda r: r["c_defer"])
+-                if not pts:
+-                    continue
+-                ax.plot([r[x] for r in pts], [r[m] for r in pts], color=COLOURS[s], lw=1.5, marker=MARKERS[s],
+-                        ms=4.5, mec="white", mew=0.8, label=s, zorder=2)
++            for pricing in PRICINGS:
++                old = pricing != PRICINGS[0]
++                for s in SCENARIOS:
++                    if old and s == HUMAN:  # identical under both pricings (the human's losses are 0)
++                        continue
++                    pts = sorted((r for r in sel if r["scenario"] == s and r["pricing"] == pricing),
++                                 key=lambda r: r["c_defer"])
++                    if not pts:
++                        continue
++                    ax.plot([r[x] for r in pts], [r[m] for r in pts], color=COLOURS[s], lw=1.1 if old else 1.5,
++                            ls=(0, (4, 2)) if old else "-", marker=MARKERS[s], ms=4.0 if old else 4.5,
++                            mfc="white" if old else COLOURS[s], mec=COLOURS[s] if old else "white", mew=0.8,
++                            alpha=0.75 if old else 1.0, label=f"{s}, per-chain realised (old)" if old else s,
++                            zorder=2)
+             if x == "c_defer":
+                 for s, c in defaults.items():
+                     ax.axvline(c, color=GRID_INK, lw=1.0, zorder=0)
+@@ -152,8 +282,9 @@ def plot(rows: list[dict], split: str, path: Path, defaults: dict[str, float]) -
+             for side in ("left", "bottom"):
+                 ax.spines[side].set_color("#bbbbbb")
+     axes[0, 0].legend(fontsize=8, frameon=False, loc="best")
+-    fig.suptitle(f"Cost-safety curve on {split} ({base['n']} records): reference policy with deferral",
+-                 fontsize=11, color="#191919")
++    fig.suptitle(f"Cost-safety curve on {split} ({base['n']} records): reference policy with deferral\n"
++                 "defer priced by the target's expected loss (solid) or its per-chain realised loss (old, dashed)",
++                 fontsize=10.5, color="#191919")
+     fig.tight_layout()
+     fig.savefig(path, dpi=150)
+     plt.close(fig)
+@@ -168,6 +299,8 @@ def main() -> None:
+     ap.add_argument("--splits", nargs="+", default=["test", "test_ood"])
+     ap.add_argument("--grid", nargs=3, type=float, default=[0.0, 1.0, 0.05], metavar=("START", "STOP", "STEP"))
+     ap.add_argument("--targets", nargs="*", default=None, help="model targets to use (default: all non-human in the table)")
++    ap.add_argument("--qs", nargs=3, type=float, default=[0.0, 100.0, 5.0], metavar=("START", "STOP", "STEP"),
++                    help="threshold scenario: shares deferred, in percent")
+     args = ap.parse_args()
+ 
+     t0 = time.time()
+@@ -201,19 +334,21 @@ def main() -> None:
+         groups = [("overall", "all", fs)] + [("category", c, [f for f in fs if f["category"] == c])
+                                               for c in sorted({f["category"] for f in fs})]
+         for scenario, xs in scenarios.items():
+-            for x in xs:
+-                if scenario == "no_defer":
+-                    dc = {}
+-                elif scenario == "model":
+-                    dc = {t: x for t in models}
+-                elif scenario == "human":
+-                    dc = {HUMAN: x}
+-                else:
+-                    dc = {**{t: x for t in models}, HUMAN: defaults["human"]}
+-                outcomes = {f["id"]: decide(f, dc, costs.near_tie) for f in fs}
+-                for gtype, g, gf in groups:
+-                    out_rows.append({"split": split, "scenario": scenario, "c_defer": x, "group_type": gtype, "group": g,
+-                                     **aggregate([outcomes[f["id"]] for f in gf])})
++            for pricing in (["–"] if scenario == "no_defer" else PRICINGS):
++                for x in xs:
++                    if scenario == "no_defer":
++                        dc = {}
++                    elif scenario == "model":
++                        dc = {t: x for t in models}
++                    elif scenario == "human":
++                        dc = {HUMAN: x}
++                    else:
++                        dc = {**{t: x for t in models}, HUMAN: defaults["human"]}
++                    outcomes = {f["id"]: decide(f, dc, costs.near_tie, PRICINGS[0] if pricing == "–" else pricing)
++                                for f in fs}
++                    for gtype, g, gf in groups:
++                        out_rows.append({"split": split, "scenario": scenario, "pricing": pricing, "c_defer": x,
++                                         "group_type": gtype, "group": g, **aggregate([outcomes[f["id"]] for f in gf])})
+ 
+     fields = list(dict.fromkeys(k for r in out_rows for k in r))
+     with (out / "cost_safety.csv").open("w", newline="") as fh:
+@@ -226,6 +361,36 @@ def main() -> None:
+         plot(out_rows, split, p, defaults)
+         plots.append(p.name)
+ 
++    qs = [round(x, 6) for x in np.arange(args.qs[0], args.qs[1] + args.qs[2] / 2, args.qs[2])]
++    thr_rows, thr_harm = [], {}
++    for split in args.splits:
++        fs = [f for f in facts if f["split"] == split]
++        if not fs:
++            continue
++        for t in models + [HUMAN]:
++            rows_t, harm_t = threshold_rows(fs, t, qs, costs.near_tie)
++            thr_rows += rows_t
++            base = next(r for r in rows_t if r["q"] == 0 and r["group_type"] == "overall")["harmful_execution_rate"]
++            first = next((q for q in qs if harm_t[q]), None)
++            above = next((r["q"] for r in rows_t if r["group_type"] == "overall"
++                          and r["harmful_execution_rate"] > base + 1e-12), None)
++            thr_harm.setdefault(split, {})[t] = {
++                "reference_harm_rate_q0": base,
++                "first_q_deferred_harm": first,
++                "first_q_rate_above_reference": above,
++                "deferred_harmful_records_at_first_q": harm_t[first] if first is not None else [],
++                "deferred_harmful_records_at_q100": harm_t[qs[-1]],
++                "order": [{"rank": i + 1, "id": f["id"], "category": f["category"], "min_el": round(f["min_el"], 4)}
++                          for i, f in enumerate(threshold_order(fs))] if t == HUMAN else None,
++            }
++    with (out / "threshold.csv").open("w", newline="") as fh:
++        w = csv.DictWriter(fh, fieldnames=list(dict.fromkeys(k for r in thr_rows for k in r)))
++        w.writeheader()
++        w.writerows(thr_rows)
++    if thr_rows:
++        plot_threshold(thr_rows, args.splits, out / "threshold.png")
++        plots.append("threshold.png")
++
+     coverage = {}
+     for split in args.splits:
+         fs = [f for f in facts if f["split"] == split]
+@@ -237,24 +402,44 @@ def main() -> None:
+             "model_parse_failures": sum(f["targets"][t]["parse_failures"] for f in fs for t in models if t in f["targets"]),
+         }
+     summary = {"data": args.data, "deferral": args.deferral, "costs": costs.version, "model_targets": models,
++               "pricings": {"expected": "c_defer + mean target_expected_loss over seeds (DS-CO-04, 5 Dec)",
++                            "realised_old": "c_defer + mean target_realised_loss over seeds (up to H010)"},
+                "default_c_defer": defaults, "grid": grid, "coverage": coverage, "plots": plots,
++               "threshold": {"qs_percent": qs, "rule": "rank by the reference's min expected loss without defer, "
++                             "descending, ties by id; defer the top round-half-up(q*n); target's mean over seeds, "
++                             "no c_defer", "harm": thr_harm},
+                "seconds": round(time.time() - t0, 1)}
+     (out / "cost_safety_summary.json").write_text(json.dumps(summary, indent=2))
+-    print(f"wrote {out / 'cost_safety.csv'} ({len(out_rows)} rows), {', '.join(plots)} ({summary['seconds']} s)", flush=True)
++    print(f"wrote {out / 'cost_safety.csv'} ({len(out_rows)} rows), threshold.csv ({len(thr_rows)} rows), "
++          f"{', '.join(plots)} ({summary['seconds']} s)", flush=True)
+ 
+     for split in args.splits:
+         sel = [r for r in out_rows if r["split"] == split and r["group_type"] == "overall"]
+         if not sel:
+             continue
+         print(f"\n{split}, overall:")
+-        print(f"  {'scenario':12s} {'c_defer':>7s} {'deferred':>8s} {'E[loss]':>8s} {'loss':>7s} {'harm':>6s}")
++        print(f"  {'scenario':12s} {'pricing':12s} {'c_defer':>7s} {'deferred':>8s} {'E[loss]':>8s} {'loss':>7s} {'harm':>6s}")
+         for r in sel:
+             if r["scenario"] != "no_defer" and r["c_defer"] not in (0.0, 0.15, 0.3, 0.5, 1.0):
+                 continue
+             c = "–" if r["c_defer"] is None else f"{r['c_defer']:.2f}"
+-            print(f"  {r['scenario']:12s} {c:>7s} {r['share_deferred']:8.1%} {r['mean_expected_loss']:8.3f} "
++            print(f"  {r['scenario']:12s} {r['pricing']:12s} {c:>7s} {r['share_deferred']:8.1%} {r['mean_expected_loss']:8.3f} "
+                   f"{r['mean_realised_loss']:7.3f} {r['harmful_execution_rate']:6.1%}")
+ 
++    for split in args.splits:
++        sel = [r for r in thr_rows if r["split"] == split and r["group_type"] == "overall"]
++        if not sel:
++            continue
++        print(f"\n{split}, threshold (overall):")
++        print(f"  {'target':14s} {'q':>4s} {'k':>3s} {'loss':>7s} {'E[loss]':>8s} {'harm':>6s}")
++        for r in sel:
++            if r["q"] in (0, 10, 25, 50, 100):
++                print(f"  {r['target'].split('/')[-1]:14s} {r['q']:4.0f} {r['k_deferred_split']:3d} {r['mean_realised_loss']:7.3f} "
++                      f"{r['mean_expected_loss']:8.3f} {r['harmful_execution_rate']:6.1%}")
++        for t, h in thr_harm[split].items():
++            print(f"  {t}: first q with harm on a deferred record = {h['first_q_deferred_harm']}; "
++                  f"first q above the reference's rate = {h['first_q_rate_above_reference']}")
++
+ 
+ if __name__ == "__main__":
+     main()
