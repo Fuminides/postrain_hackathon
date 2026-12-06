@@ -19,29 +19,29 @@
  },
  {
   "machine": "Mac",
-  "job": "Idle",
-  "status": "idle",
-  "done": null,
-  "total": null,
-  "eta": "",
-  "next": "Finished the threshold deferral curve (H014) at 01:22: the method works; target comparison waits for E05."
- },
- {
-  "machine": "burrita",
-  "job": "SFT rehearsal H016: best epoch, and a chain-level line before the decision",
+  "job": "Cloud smoke tests of SFT and GRPO (H017)",
   "status": "queued",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "H015 done at 08:31. H016 posted 09:45: two 1-epoch SFTs on the same 3 chunks, the default targets and targets that state the harm of the steps combined before the decision."
+  "next": "Posted 11:10: 5 SFT steps and 3 GRPO steps on the cloud (at most $40), to find setup problems today. The real SFT (E11) then starts tonight on ~16 chunks, so GRPO can start Monday morning."
+ },
+ {
+  "machine": "burrita",
+  "job": "SFT rehearsal H016: best epoch, and a chain-level line before the decision",
+  "status": "running",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "H016 started 10:22: two 1-epoch SFTs on the first 3 chunks, the default targets and targets that state the combined harm before the decision. Results ~12:30."
  },
  {
   "machine": "Cloud",
-  "job": "Nothing yet",
+  "job": "Smoke tests (H017), then E11 tonight",
   "status": "idle",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "SFT (E11) starts after E05."
+  "next": "E11 SFT on a partial E05 dataset tonight (~16 chunks), then GRPO (E12) and the judge-only baseline (E13) from Monday morning. Budget for the real runs: waiting for the user."
  }
 ]

@@ -47,3 +47,19 @@ E11 itself runs in the cloud. This file holds the Spark's reading of burrita's r
   - Run A: 1 epoch on the default targets. It also tests "keep the best epoch".
   - Run B: 1 epoch on the combined targets.
   - Both on the same 3-chunk data as H015, and both evaluated as H015.
+
+## Plan to save time (user, 6 Dec 11:00 UTC: "anything reasonable that we can do to save time is great")
+
+- **Cloud smoke tests now (H017, the Mac).** One SFT job of 5 steps and one GRPO job of 3 steps, so setup problems show up today and not on Monday. At most $40, the Spark's reading of the user's go-ahead.
+- **E11 on a partial E05 dataset tonight.**
+  - About 16 chunks are done around 21:00 UTC: ~9.5k records, ~7k train.
+  - That is enough for E11's goal: the format and the reference behaviour, so GRPO starts with non-zero reward.
+  - Then E12 and E13 start Monday morning instead of Tuesday.
+- **Why training on a partial set is safe.**
+  - Splits are fixed per skeleton at `sample`.
+  - finalqc's near-duplicate removal only drops later records.
+  - So no partial-set train record can become a test record of the full set.
+  - The trim to shares may leave some trained records out of the final set; they stay valid train records.
+- **The format.** E11's SFT format waits on H016 (expected ~12:30 UTC).
+- **E05 keeps running to 20k.** The full set is the dataset deliverable, and its test splits go to E14.
+- **Needed from the user:** the budget for the real E11, E12 and E13.
