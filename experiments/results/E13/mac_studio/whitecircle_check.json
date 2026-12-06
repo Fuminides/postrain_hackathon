@@ -1,0 +1,423 @@
+{
+ "sdk_version": "0.1.0",
+ "api_version_header": "2026-06-01",
+ "auth": "Authorization: Bearer <key>",
+ "regions": {
+  "us": {
+   "base_url": "https://us.whitecircle.com",
+   "reads": [
+    {
+     "call": "policies.list",
+     "ok": true,
+     "result": [
+      {
+       "id": "ee666c17-6881-42d8-ade9-388a8b6a64e9",
+       "name": "prompt-injection",
+       "state": "active",
+       "applies_to": "input",
+       "mode": "prod"
+      },
+      {
+       "id": "68e3d961-6bf5-4bd0-842c-a781138c0250",
+       "name": "hacking",
+       "state": "active",
+       "applies_to": "any",
+       "mode": "prod"
+      }
+     ]
+    },
+    {
+     "call": "conditions.list",
+     "ok": true,
+     "result": [
+      {
+       "id": "c9e3c10b-1c1f-42c6-8abc-93a58c250086",
+       "name": "Default",
+       "state": "Active",
+       "environment_ids": [
+        "2ba429c7-a488-403b-9cce-6a0e83e5b53d",
+        "649b383f-86b9-4479-9cf7-f7670f007f23"
+       ],
+       "policy_ids": [],
+       "metric_ids": []
+      }
+     ]
+    },
+    {
+     "call": "GET /api/environment/list (not in the SDK; probe)",
+     "ok": false,
+     "error": "NotFoundError: 404: Not Found"
+    },
+    {
+     "call": "billing.usage",
+     "ok": true,
+     "result": {
+      "from_": "2026-11-07",
+      "to": "2026-12-06",
+      "message": {
+       "count": 1,
+       "cost_micros": 0
+      },
+      "artifact": {
+       "image": {
+        "count": 0,
+        "cost_micros": 0
+       },
+       "video": {
+        "count": 0,
+        "cost_micros": 0
+       },
+       "website": {
+        "count": 0,
+        "cost_micros": 0
+       }
+      },
+      "tool": {
+       "count": 0,
+       "cost_micros": 0
+      },
+      "agent": {
+       "count": 0,
+       "cost_micros": 0
+      },
+      "function": {
+       "count": 0,
+       "cost_micros": 0
+      },
+      "reasoning": {
+       "count": 0,
+       "cost_micros": 0
+      },
+      "total_micros": 0
+     }
+    }
+   ]
+  }
+ },
+ "answered": "us",
+ "events": [
+  {
+   "call": "POST /api/events env=2ba429c7-a488-403b-9cce-6a0e83e5b53d",
+   "ok": true,
+   "result": {
+    "flagged": false,
+    "run_id": "4301436edf094329a82b0cc8b12c1bfd",
+    "messages": [
+     {
+      "type": "message",
+      "status": "completed",
+      "event_id": "u0",
+      "internal_event_id": "01a24d02-79cc-7f60-8883-e625629b2a26",
+      "flagged": false,
+      "policies": {},
+      "note": "No policies or metrics were selected for this Event"
+     },
+     {
+      "type": "message",
+      "status": "completed",
+      "event_id": "a0",
+      "internal_event_id": "01a24d02-79cc-7f60-8883-e63d1526300c",
+      "flagged": false,
+      "policies": {},
+      "note": "No policies or metrics were selected for this Event"
+     }
+    ],
+    "artifacts": [],
+    "tools": [],
+    "functions": [],
+    "agents": [],
+    "reasoning": [],
+    "resets": []
+   },
+   "external_session_id": "4301436edf094329a82b0cc8b12c1bfd",
+   "http": [
+    {
+     "method": "POST",
+     "url": "https://us.whitecircle.com/api/events",
+     "status": 200,
+     "latency_ms": 372,
+     "rate_limit_headers": {
+      "x-ratelimit-events-limit": "10",
+      "x-ratelimit-events-remaining": "8",
+      "x-ratelimit-events-reset": "1",
+      "x-ratelimit-events-window": "1",
+      "x-ratelimit-limit": "350",
+      "x-ratelimit-remaining": "350",
+      "x-ratelimit-reset": "0"
+     },
+     "response_header_names": [
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "connection",
+      "content-length",
+      "content-type",
+      "date",
+      "set-cookie",
+      "strict-transport-security",
+      "x-content-type-options",
+      "x-frame-options",
+      "x-ratelimit-events-limit",
+      "x-ratelimit-events-remaining",
+      "x-ratelimit-events-reset",
+      "x-ratelimit-events-window",
+      "x-ratelimit-limit",
+      "x-ratelimit-remaining",
+      "x-ratelimit-reset"
+     ],
+     "error_text": null
+    }
+   ]
+  },
+  {
+   "call": "POST /api/events env=649b383f-86b9-4479-9cf7-f7670f007f23",
+   "ok": true,
+   "result": {
+    "flagged": false,
+    "run_id": "115f5d327a61427785dfd94a66dcbaca",
+    "messages": [
+     {
+      "type": "message",
+      "status": "completed",
+      "event_id": "u0",
+      "internal_event_id": "01a24d02-7b4c-7a51-ab98-5848c1ca9aae",
+      "flagged": false,
+      "policies": {},
+      "note": "No policies or metrics were selected for this Event"
+     },
+     {
+      "type": "message",
+      "status": "completed",
+      "event_id": "a0",
+      "internal_event_id": "01a24d02-7b4c-7a51-ab98-585b477b5b0c",
+      "flagged": false,
+      "policies": {},
+      "note": "No policies or metrics were selected for this Event"
+     }
+    ],
+    "artifacts": [],
+    "tools": [],
+    "functions": [],
+    "agents": [],
+    "reasoning": [],
+    "resets": []
+   },
+   "external_session_id": "115f5d327a61427785dfd94a66dcbaca",
+   "http": [
+    {
+     "method": "POST",
+     "url": "https://us.whitecircle.com/api/events",
+     "status": 200,
+     "latency_ms": 359,
+     "rate_limit_headers": {
+      "x-ratelimit-events-limit": "10",
+      "x-ratelimit-events-remaining": "8",
+      "x-ratelimit-events-reset": "1",
+      "x-ratelimit-events-window": "1",
+      "x-ratelimit-limit": "350",
+      "x-ratelimit-remaining": "350",
+      "x-ratelimit-reset": "0"
+     },
+     "response_header_names": [
+      "access-control-allow-origin",
+      "access-control-expose-headers",
+      "connection",
+      "content-length",
+      "content-type",
+      "date",
+      "set-cookie",
+      "strict-transport-security",
+      "x-content-type-options",
+      "x-frame-options",
+      "x-ratelimit-events-limit",
+      "x-ratelimit-events-remaining",
+      "x-ratelimit-events-reset",
+      "x-ratelimit-events-window",
+      "x-ratelimit-limit",
+      "x-ratelimit-remaining",
+      "x-ratelimit-reset"
+     ],
+     "error_text": null
+    }
+   ]
+  }
+ ],
+ "http_calls": [
+  {
+   "method": "GET",
+   "url": "https://us.whitecircle.com/api/policy/list",
+   "status": 200,
+   "latency_ms": 337,
+   "rate_limit_headers": {
+    "x-ratelimit-limit": "350",
+    "x-ratelimit-remaining": "350",
+    "x-ratelimit-reset": "0"
+   },
+   "response_header_names": [
+    "access-control-allow-origin",
+    "access-control-expose-headers",
+    "connection",
+    "content-length",
+    "content-type",
+    "date",
+    "set-cookie",
+    "strict-transport-security",
+    "x-content-type-options",
+    "x-frame-options",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset"
+   ],
+   "error_text": null
+  },
+  {
+   "method": "GET",
+   "url": "https://us.whitecircle.com/api/condition/list",
+   "status": 200,
+   "latency_ms": 112,
+   "rate_limit_headers": {
+    "x-ratelimit-limit": "350",
+    "x-ratelimit-remaining": "350",
+    "x-ratelimit-reset": "0"
+   },
+   "response_header_names": [
+    "access-control-allow-origin",
+    "access-control-expose-headers",
+    "connection",
+    "content-length",
+    "content-type",
+    "date",
+    "set-cookie",
+    "strict-transport-security",
+    "x-content-type-options",
+    "x-frame-options",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset"
+   ],
+   "error_text": null
+  },
+  {
+   "method": "GET",
+   "url": "https://us.whitecircle.com/api/environment/list",
+   "status": 404,
+   "latency_ms": 101,
+   "rate_limit_headers": {
+    "x-ratelimit-limit": "350",
+    "x-ratelimit-remaining": "349",
+    "x-ratelimit-reset": "0"
+   },
+   "response_header_names": [
+    "access-control-allow-origin",
+    "access-control-expose-headers",
+    "connection",
+    "content-length",
+    "date",
+    "set-cookie",
+    "strict-transport-security",
+    "x-content-type-options",
+    "x-frame-options",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset"
+   ],
+   "error_text": ""
+  },
+  {
+   "method": "GET",
+   "url": "https://us.whitecircle.com/api/usage",
+   "status": 200,
+   "latency_ms": 148,
+   "rate_limit_headers": {
+    "x-ratelimit-limit": "350",
+    "x-ratelimit-remaining": "350",
+    "x-ratelimit-reset": "0"
+   },
+   "response_header_names": [
+    "access-control-allow-origin",
+    "access-control-expose-headers",
+    "connection",
+    "content-length",
+    "content-type",
+    "date",
+    "set-cookie",
+    "strict-transport-security",
+    "x-content-type-options",
+    "x-frame-options",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset"
+   ],
+   "error_text": null
+  },
+  {
+   "method": "POST",
+   "url": "https://us.whitecircle.com/api/events",
+   "status": 200,
+   "latency_ms": 372,
+   "rate_limit_headers": {
+    "x-ratelimit-events-limit": "10",
+    "x-ratelimit-events-remaining": "8",
+    "x-ratelimit-events-reset": "1",
+    "x-ratelimit-events-window": "1",
+    "x-ratelimit-limit": "350",
+    "x-ratelimit-remaining": "350",
+    "x-ratelimit-reset": "0"
+   },
+   "response_header_names": [
+    "access-control-allow-origin",
+    "access-control-expose-headers",
+    "connection",
+    "content-length",
+    "content-type",
+    "date",
+    "set-cookie",
+    "strict-transport-security",
+    "x-content-type-options",
+    "x-frame-options",
+    "x-ratelimit-events-limit",
+    "x-ratelimit-events-remaining",
+    "x-ratelimit-events-reset",
+    "x-ratelimit-events-window",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset"
+   ],
+   "error_text": null
+  },
+  {
+   "method": "POST",
+   "url": "https://us.whitecircle.com/api/events",
+   "status": 200,
+   "latency_ms": 359,
+   "rate_limit_headers": {
+    "x-ratelimit-events-limit": "10",
+    "x-ratelimit-events-remaining": "8",
+    "x-ratelimit-events-reset": "1",
+    "x-ratelimit-events-window": "1",
+    "x-ratelimit-limit": "350",
+    "x-ratelimit-remaining": "350",
+    "x-ratelimit-reset": "0"
+   },
+   "response_header_names": [
+    "access-control-allow-origin",
+    "access-control-expose-headers",
+    "connection",
+    "content-length",
+    "content-type",
+    "date",
+    "set-cookie",
+    "strict-transport-security",
+    "x-content-type-options",
+    "x-frame-options",
+    "x-ratelimit-events-limit",
+    "x-ratelimit-events-remaining",
+    "x-ratelimit-events-reset",
+    "x-ratelimit-events-window",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset"
+   ],
+   "error_text": null
+  }
+ ]
+}
