@@ -240,3 +240,20 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   - **Hardware.** Use the cheapest hardware flavour that fits: one GPU for SFT, at least two for GRPO (`cloud.md`). Report the price per hour of each flavour you used.
   - **Report and sizing** as H017 asks. The real E11 is posted tonight (~21:00 UTC) on a partial E05 dataset of ~16 chunks. Say whether $30 and $120 fit E11 and E12 at the measured speed, or which step count or hardware does.
   - **No real runs.** Do not start the real E11, E12 or E13 from this task.
+
+## H019 · E12, E13 (cloud smoke test on Modal) · mac_studio
+- status: ready
+- posted: 2026-12-06
+- run: H018's GRPO smoke job only (3 GRPO steps of base Qwen3-4B in the `decomp_decision` environment, thinking off, train rows of `runs/e05_partial_3/`), on **Modal** with Halo's Modal launcher.
+- inputs: `e05_partial_3/` at hf:Fuminides/postrain-handoff (as H015).
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Why.** The user also has credits on Modal (6 Dec, 11:20 UTC; amount not yet known). If Modal works, E13 (the judge-only GRPO) runs there at the same time as E12 on Hugging Face Jobs. That saves time and moves most of the $250 on Hugging Face to E12.
+  - **Budget:** at most $10 for this task. Report the credit balance Modal shows, if the CLI or dashboard gives it.
+  - **Report:**
+    - the GPU type;
+    - the time per step, split into rollout and training;
+    - the price per GPU-hour;
+    - what had to be set up;
+    - every error and its fix.
+  - **No real runs.** Do not start the real E12 or E13 from this task.
