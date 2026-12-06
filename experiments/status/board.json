@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 14:55 UTC",
-  "headline": "E05 is running on both Sparks: 10 of about 36 chunks done (6,016 records if it stopped now). End: about Mon 7 Dec 22:00 UTC. The cloud smoke tests passed; you approved the runs ahead of time, so SFT (E11) launches tonight on a partial dataset and GRPO (E12, E13) on Monday, all on Hugging Face Jobs."
+  "updated": "2026-12-06 17:00 UTC",
+  "headline": "E05 is running on both Sparks: 12 of about 36 chunks done (about 7,200 records before the final checks). End: about Mon 7 Dec 22:00 UTC. SFT (E11) goes to the cloud tonight at ~21:30 on 16 chunks; GRPO (E12, E13) on Monday. You approved the cloud runs."
  }
 ]

@@ -3,19 +3,19 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 5,
+  "done": 6,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "5 chunks done (c00, c02, c04, c06, c08). c10 is in qc2. Final stages on PEANUT once the chunks cover the plan."
+  "next": "6 chunks done (c00-c10 even). Servers and MPS restarted at 15:35 after c10's qc2 took 81 min (the 65-min rule); c10 finished on fresh servers at the usual pace. c12 is running."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 5,
+  "done": 6,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "5 chunks done (c01, c03, c05, c07, c09). c11 is writing."
+  "next": "6 chunks done (c01-c11 odd), all at the usual pace. c13 is running."
  },
  {
   "machine": "Mac",
@@ -23,7 +23,7 @@
   "status": "waiting",
   "done": null,
   "total": null,
-  "eta": "E11 posted about 21:00 UTC",
+  "eta": "E11 posted about 21:30 UTC",
   "next": "Smoke tests done 14:03: H018 on HF Jobs ($1.89) and H019 on Modal ($5.97). You approved E11 (up to $15) tonight and E12 (up to $150) and E13 (up to $60) on Monday."
  },
  {
