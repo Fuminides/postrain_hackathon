@@ -4,7 +4,7 @@ stage waited on it. Killing a hung engine under MPS also kills the other engines
 
 Every minute it reads the last stats line of runs/vllm_<tag>_{gptoss,safeguard,qwen}.log. A server is hung when that line
 has Running > 0 and is older than --stall minutes. Then it kills the runner (run_e05.sh, or runs/e05/resume_*.sh) and its
-chunk stage, then every vLLM server, and launches run_e05.sh <role> again, which starts the servers and redoes the
+chunk stage, then E05's three vLLM servers and their engines, and launches run_e05.sh <role> again, which starts the servers and redoes the
 chunk it had claimed. If no server comes up and no other process uses MPS, it restarts MPS (systemctl --user restart
 nvidia-mps, as on 5 Dec 20:55) once and launches again. Each action is printed with a [watchdog] prefix; it stops when
 run_e05.sh is no longer running and no server is up (the run has ended), or after --max-restarts restarts.
@@ -20,6 +20,8 @@ from datetime import datetime
 from pathlib import Path
 
 STATS = re.compile(r"INFO (\d\d-\d\d \d\d:\d\d:\d\d) \[loggers\.py:\d+\] Engine \d+: .*Running: (\d+) reqs")
+# E05's three servers only ([v] so the pattern never matches the shell that runs pgrep); other sessions' vLLM is left alone
+SERVERS = "[v]llm serve (openai/gpt-oss-20b|Qwen/Qwen3-4B|\\S*gpt-oss-safeguard-20b) "
 
 
 def say(msg: str) -> None:
@@ -60,7 +62,8 @@ def kill_all() -> None:
     sh("pkill -f '[d]ecomp_data.cli (write|qc1|qc2|regenerate|targets|finalqc|calibration|sensitivity|audit|deferral|concepts|report) '")
     sh("pkill -f '[e]xperiments/results/E02/spark/run_stages.py'")
     time.sleep(5)
-    sh("pkill -9 -f '[v]llm serve'; pkill -9 -f 'VLLM::[E]ngineCore'")
+    for pid in sh(f"pgrep -f '{SERVERS}'").split():  # each server's engine process is its child
+        sh(f"pkill -9 -P {pid}; kill -9 {pid}")
     time.sleep(20)
 
 
@@ -83,7 +86,7 @@ def main() -> None:
     while True:
         time.sleep(60)
         runner = running("bash experiments/results/E05/spark/[r]un_e05.sh") or running("bash runs/e05/[r]esume_")
-        if not runner and not running("[v]llm serve"):
+        if not runner and not running(SERVERS):
             say("no runner and no server: the run has ended; watchdog stops")
             return
         now = datetime.utcnow()
