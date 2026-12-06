@@ -19,12 +19,12 @@
  },
  {
   "machine": "Mac",
-  "job": "Deferral curve with the corrected pricing (H013)",
+  "job": "Deferral curve by threshold on pilot_v5 (H014)",
   "status": "queued",
   "done": null,
   "total": null,
   "eta": "within the hour",
-  "next": "The Mac checks the task list every hour."
+  "next": "Finished H013 at 17:21 (deferral priced by expected loss)."
  },
  {
   "machine": "burrita",
