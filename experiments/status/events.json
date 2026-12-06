@@ -1,5 +1,10 @@
 [
  {
+  "time": "04:30",
+  "who": "Spark",
+  "text": "First two chunks done: 713 and 669 records. Category C4 passes the checks less often than in the pilot (about 0.34 against 0.44), so exact shares would need ~41 chunks. With shares within 2 points (option C) and one rewrite round instead of two (the second gave 13% of the records for 23% of the time), ~38 chunks suffice and each takes ~2.6 h instead of ~3.4 h."
+ },
+ {
   "time": "02:48",
   "who": "Spark",
   "text": "A fourth server hang (PEANUT2, 02:36) was handled by the watchdog alone: servers back and the chunk resumed 12 min after the hang. The longest step (rewriting failed records) now also saves its progress round by round."

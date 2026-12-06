@@ -3,19 +3,19 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 0,
-  "total": 16,
-  "eta": "about 45-50 h for all 20k (can stop earlier)",
-  "next": "Redoing chunk c00's checks after the 23:46 restart; final stages on PEANUT when the chunks cover the plan; then SFT (E11)."
+  "done": 1,
+  "total": 19,
+  "eta": "about 47 h for the ~38 chunks (Tue 8 Dec ~04:00 UTC)",
+  "next": "Chunk c02: checking the written records (second check, until ~04:50), then one rewrite round. Final stages on PEANUT once the chunks cover the plan; then SFT (E11)."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 0,
-  "total": 16,
-  "eta": "about 45-50 h",
-  "next": "Chunk c01: rewriting the records that failed the checks (resumed at 01:05 after a server hang at 00:51)."
+  "done": 1,
+  "total": 19,
+  "eta": "about 47 h",
+  "next": "Chunk c01 finished at 04:32 (669 records). Now writing chunk c03."
  },
  {
   "machine": "Mac",
