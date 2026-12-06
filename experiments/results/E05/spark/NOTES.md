@@ -221,3 +221,10 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - The Mac and burrita are idle.
   - A second rehearsal at 8 chunks costs only another `build_partial.sh` run, if the answer needs more data.
   - Inputs: hf:Fuminides/postrain-handoff `e05_partial_3/`.
+- **Fifth hang (PEANUT, 6 Dec, 06:55).** gpt-oss-safeguard-20b went silent with 6 requests running, during c04's qc2.
+  - The watchdog recovered on its own in 9 min:
+    - 07:00: noticed the hang and killed the servers;
+    - 07:00:51: restarted MPS;
+    - 07:09: c04 resumed at qc2. Lost: ~25 min of qc2.
+  - No stack dump: PEANUT's servers dated from 00:09, before the hook. The relaunched ones have it (checked: PYTHONPATH in the safeguard server's environment).
+  - Five hangs in ~14 machine-hours, all in gpt-oss-architecture engines (safeguard 3, gpt-oss-20b 2).

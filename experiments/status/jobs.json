@@ -6,16 +6,16 @@
   "done": 2,
   "total": 17,
   "eta": "about 43 h for the ~37 chunks (Tue 8 Dec ~01:00 UTC)",
-  "next": "Chunk c02 finished at 06:07 (600 records, 2.85 h); taking the next chunk. Final stages on PEANUT once the chunks cover the plan; then SFT (E11)."
+  "next": "Chunk c04: second check, resumed at 07:09 after a server hang. Final stages on PEANUT once the chunks cover the plan; then SFT (E11)."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 1,
+  "done": 2,
   "total": 20,
   "eta": "about 43 h",
-  "next": "Chunk c03: rewriting the records that failed the checks (one round). PEANUT2 runs chunks ~15% faster than PEANUT, so it takes more of them."
+  "next": "Chunk c03 finished at 06:54 (597 records, 2.3 h); next chunk started."
  },
  {
   "machine": "Mac",

@@ -1,5 +1,10 @@
 [
  {
+  "time": "07:09",
+  "who": "Spark",
+  "text": "Fifth server hang (PEANUT, safeguard, 06:55), recovered by the watchdog alone in 9 min; chunk c04 lost ~25 min. PEANUT2 finished c03 (597 records): 4 of ~36 chunks done."
+ },
+ {
   "time": "06:55",
   "who": "Spark",
   "text": "Built a dataset from the first 3 chunks: 1,925 records. It showed that the final checks dropped a record whenever its minimal-pair twin had failed earlier, which would have cost ~10% of C3 and stopped E05 short of 20k. Those records now stay, unpaired; ~36 chunks reach 20k. The set went to burrita for an SFT rehearsal (H015)."
