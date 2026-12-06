@@ -184,7 +184,7 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   - Keep both adapters on burrita.
 
 ## H017 · E11, E12 (cloud smoke tests, to save a day later) · mac_studio
-- status: ready
+- status: cancelled (replaced by H018: Hugging Face Jobs, where the user's credits are)
 - posted: 2026-12-06
 - run: two short cloud jobs, on Modal or Hugging Face Jobs (`machines/cloud.md`), whichever is set up. They find setup problems now, while E05 still runs, instead of on Monday when the real E11 and E12 are on the critical path.
   1. **E11 smoke.**
@@ -214,3 +214,29 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - E11: 1 epoch over ~14k train records, ~1.05M packed tokens per 1,400 records (burrita, H015);
     - E12 and E13: GRPO, at a step count of your choice, saying which.
   - **Monday's plan.** E11 runs on a partial E05 dataset, so that GRPO can start a day earlier. E05 itself ends Monday ~22:00 UTC.
+
+## H018 · E11, E12 (cloud smoke tests on Hugging Face Jobs, to save a day later) · mac_studio
+- status: ready
+- posted: 2026-12-06
+- run: H017's two jobs, on **Hugging Face Jobs**, where the user has ~$250 in credits. Not on Modal.
+  - **E11 smoke:** 5 SFT steps of Qwen3-4B with LoRA on the Halo conversion of `runs/e05_partial_3/sft/`.
+  - **E12 smoke:** 3 GRPO steps of base Qwen3-4B in the `decomp_decision` environment, with thinking off.
+  - The steps are as written in H017.
+- inputs: `e05_partial_3/` at hf:Fuminides/postrain-handoff (as H015).
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Budget: $250 in all on Hugging Face (the user, 6 Dec 11:05 UTC). The Spark splits it:**
+
+    | Job | Budget |
+    |---|---|
+    | This smoke task | **$20** |
+    | E11 | $30 |
+    | E12 | $120 |
+    | E13 | $50 |
+    | Reserve for reruns | $30 |
+
+    - Write each run's amount in `machines/cloud.md`'s Notes column when it starts.
+    - Stop a job that would go over, and report.
+  - **Hardware.** Use the cheapest hardware flavour that fits: one GPU for SFT, at least two for GRPO (`cloud.md`). Report the price per hour of each flavour you used.
+  - **Report and sizing** as H017 asks. The real E11 is posted tonight (~21:00 UTC) on a partial E05 dataset of ~16 chunks. Say whether $30 and $120 fit E11 and E12 at the measured speed, or which step count or hardware does.
+  - **No real runs.** Do not start the real E11, E12 or E13 from this task.
