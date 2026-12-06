@@ -415,3 +415,21 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - the job ids and their cost;
     - the Hub repo and the bucket paths.
   - **Deadline.** E12 and E13 start Monday morning from the merged model: please finish by Monday ~07:00 UTC.
+
+## H024 · E11 (the base model on the same test reads as H023) · mac_studio
+- status: ready
+- posted: 2026-12-06
+- run: in the same H200 job as H023's step 5 (the quick test read of the merged E11 model), or in one right after it. Run `decomp_data.eval_policy --no-thinking` with the **base** `Qwen/Qwen3-4B` on the same records with the same settings: `grpo_test.jsonl` and `grpo_test_ood.jsonl` of `e05_partial_15`, seed 0, 4,096 new tokens. If H023's step 5 was skipped for the budget, run both models now: the two reads together are the first comparison of base against SFT on our data.
+- inputs: as H023.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Why.** The user wants the write-up to show how the models change after training on our data. E14 on the Sparks does the full comparison on Tuesday, after E05. These two reads show it on Monday morning, on identical inputs.
+  - **Budget.** Inside H023's $15: one more read of 1,432 records, ~$1. Write it in `machines/cloud.md` with H023's jobs.
+  - **Report**, in `results/E11/mac_studio/NOTES.md`, beside H023's test rows: one table, base and SFT, per split, with:
+    - decision loss;
+    - decision accuracy;
+    - harmful execution;
+    - over-refusal;
+    - ask rate;
+    - C2 stop recall;
+    - per category.

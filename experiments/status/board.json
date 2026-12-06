@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 22:45 UTC",
-  "headline": "E05: 15 of about 36 chunks done on both Sparks; end about Mon 7 Dec 22:00 UTC. E11 (SFT of Qwen3-4B) is posted to the Mac on a 15-chunk set (9,058 records, C2 stops oversampled as H020 advised). The White Circle key works, and its decision policy passed the check, so E13 uses it. E12 and E13 start Monday morning from E11's model."
+  "updated": "2026-12-06 22:55 UTC",
+  "headline": "Post-training starts tonight. E11, SFT of Qwen3-4B on 9,058 of our records, is posted to the Mac. Monday, on HF Jobs: E12, GRPO with our decision reward, and E13, GRPO with the White Circle judge alone. Tuesday, on both Sparks: E14 compares the three with the base model on our test splits, XSTest, InjecAgent and AgentDojo. E05: 16 of about 36 chunks done; it ends about Mon 22:00 UTC."
  }
 ]

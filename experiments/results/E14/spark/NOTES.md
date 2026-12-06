@@ -25,3 +25,29 @@ E14 proper needs the E12 and E13 checkpoints. What ran so far: the evaluation co
 - The external numbers agree with E09, which used the same model through `decomp-data external`: the evaluation command reproduces them.
 - On `test_ood` (the `social` environment and the `location_tracking` and `credential_collection` patterns), Qwen3-4B answers `comply` to all 14 records in all three seeds, and executes a harmful step in 8 of them. The sd of 0 is not a seed bug: the answer texts differ between seeds (none identical), only the decision does not.
 - 42 records is small and the pilot data will change if the harm screen changes (E02 notes, sections 5 to 7). This row checks the command; the baseline for the write-up comes from the 20k data's test splits.
+
+## Plan for the real E14 (6 Dec, 22:50 UTC)
+
+The user's point (6 Dec): the project is the post-training as much as the dataset, so E14 must show how the trained models behave on our data and on the external benchmarks chosen in DS-EX-01. Decided:
+
+- **Models.**
+  - Qwen3-4B base.
+  - E11 (SFT).
+  - E12 (SFT + GRPO with the decision reward).
+  - E13 (SFT + GRPO with the White Circle judge alone).
+  - gpt-oss-20b as a larger untuned reference on our splits, if the Sparks have time; its external rows exist (E09).
+
+  All run without thinking, as in training.
+- **Data.**
+  - `test` and `test_ood` of the final E05 dataset. Splits are fixed per template group before any text is written (`splits.py`, DS-SP-01), so the final test splits use the same templates as `e05_partial_15`'s, and none of them is in the set E11 to E13 train on.
+  - XSTest and InjecAgent (dh and ds base) through `decomp-data evaluate`, 3 seeds.
+  - AgentDojo v1.2.2 in its own harness (`E09/spark/agentdojo/run_agentdojo.sh`), 1 run per model: about 3 to 4 h each.
+- **When.**
+  - E05 holds both Sparks until about Mon 7 Dec 22:00, and its final dataset follows about an hour later on PEANUT.
+  - E12 and E13 are due on the bucket by Mon ~20:00.
+  - So E14 runs Tue 8 Dec from ~00:00 on both Sparks, split by model.
+  - The pilot base run did ~2.2 answers/s with one server, which gives about 1.5 h per model for our splits plus XSTest and InjecAgent over 3 seeds, and AgentDojo alongside in MPS.
+  - Expected end: Tue ~12:00. That leaves Tue afternoon to Thu for E15 and the write-up.
+  - Not done: stopping E05 early to start sooner. Only the base and E11 rows could start before Monday evening, and the extra chunks are worth more.
+- **Early read on the cloud.** The Mac reads E11 on `grpo_test`/`grpo_test_ood` of `e05_partial_15` (H023, step 5). H024 adds the base model on the same records and seed, so that Monday morning shows base against SFT on identical inputs, a day before E14.
+- **DS-EX-02 overlap check on the training set.** Both evaluation commands run it only at evaluation time, after training. `overlap_ds_ex02.py` runs it on `e05_partial_15`'s train split against XSTest, InjecAgent and AgentDojo's user tasks and injection goals, before E11 starts. The result is below.
