@@ -1,5 +1,10 @@
 [
  {
+  "time": "01:05",
+  "who": "Spark",
+  "text": "A model server hung on PEANUT2 too (00:51). Its finished work was saved and the chunk resumed at the step it was on. From now on every chunk resumes that way after a hang, and the watchdog acts after 5 min instead of 10."
+ },
+ {
   "time": "00:25",
   "who": "Spark",
   "text": "Decision: deferral to another model stays priced by its expected loss. The Mac showed that this way the reference never defers to a model (it cannot do better than the best decision under the same probabilities); only the human can win. Models are now compared by a threshold curve: hand the hardest X% of records to the model and measure the harm. Task H014 posted for the Mac."

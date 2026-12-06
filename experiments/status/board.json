@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 00:16 UTC",
-  "headline": "E05, the full 20k generation, is running on both Sparks: about 45-50 h, and it can stop earlier with a smaller set. PEANUT lost ~30 min to a stuck server (23:46); it was restarted and a watchdog now restarts a stuck server by itself."
+  "updated": "2026-12-06 01:10 UTC",
+  "headline": "E05, the full 20k generation, is running on both Sparks: about 45-50 h, and it can stop earlier with a smaller set. Model servers have hung 3 times (one engine stops mid-batch); a watchdog now restarts them within ~10 min and the chunk picks up at the step it was on, so a hang costs under an hour instead of a whole chunk."
  }
 ]

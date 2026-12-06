@@ -15,7 +15,7 @@
   "done": 0,
   "total": 16,
   "eta": "about 45-50 h",
-  "next": "Chunk c01: written (1,603) and checked once; the second check is running."
+  "next": "Chunk c01: rewriting the records that failed the checks (resumed at 01:05 after a server hang at 00:51)."
  },
  {
   "machine": "Mac",
