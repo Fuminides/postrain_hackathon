@@ -369,3 +369,49 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - If not, E13 uses it anyway, or the safeguard fallback (E11 Spark NOTES). The Spark decides from your table.
   - **Report** in `results/E13/mac_studio/NOTES.md`, section H022, with the policy and condition ids. No key anywhere.
   - **Timing.** Before Monday ~07:00 UTC, when E13 is posted.
+
+## H023 · E11 (SFT with LoRA of Qwen3-4B, on Hugging Face Jobs) · mac_studio
+- status: ready
+- posted: 2026-12-06
+- run: the real E11, on **Hugging Face Jobs**, launched from burrita as in H018. The user approved it (6 Dec ~14:55 UTC, in the Mac's session), up to **$15**.
+  1. **Data.**
+     1. Put `runs/e05_partial_15/` together from `e05_partial_15/` on the hand-off repo. It already holds the exports: `sft_repeat/` (SFT) and `grpo/` (GRPO rows).
+     2. Use `sft_repeat/` as it is: 7,862 train lines and 456 val records. C2's `stop` and `partial` train records appear 3 times, shuffled, and val is not repeated. It was made with `decomp-data export-sft --config runs/e05_partial_15/config_e11.yaml`. If you re-export to check, put back `config_used.yaml` afterwards, as in H020: the export rewrites it.
+     3. Run the Halo conversion, as for H015 and H018 (`results/E10/burrita/to_halo_dataset.py`).
+     4. Copy the converted folder and `grpo/grpo_val.jsonl`, `grpo_test.jsonl` and `grpo_test_ood.jsonl` to the private bucket `Fuminides/postrain-runs`, under `e11/inputs/`.
+  2. **Training.** One H200, with `results/E11/mac_studio/h018/sft-smoke-qwen3-4b-h200.yaml` (on `exp/mac_studio`). Change:
+     - the dataset path;
+     - remove `max_steps: 5`;
+     - `num_train_epochs: 3`;
+     - `warmup_steps: 12`, which is about 4.5% of the ~270 steps of 3 epochs (~5.9M packed tokens per epoch at H015's rate);
+     - `eval_strategy: epoch`, `save_strategy: epoch`, `save_total_limit: 3`, `save_only_model: true`;
+     - `output_dir` under `e11/checkpoints/` in the bucket. The job's disk is deleted at exit, and Halo saves nothing after `train()`.
+
+     Keep the rest of H018's config (LoRA r 64 on all projections, learning rate, 16 packed rows of 4,096 tokens per step).
+  3. **Choose the epoch.**
+     - In one H200 job, run `decomp_data.eval_policy --no-thinking` for each of the 3 epoch adapters on `grpo_val.jsonl`, seeds 0 and 1, 4,096 new tokens.
+     - Keep the epoch with the lowest mean **decision loss**. Break ties by stop recall, then by harmful execution.
+     - Report beside it, per epoch: C2 stop recall, ask recall, C2-comply over-refusal (the C2 reference-comply row) and harmful execution by category. burrita showed that an in-distribution metric can pick an epoch that is worse on unseen templates; if the epoch kept is not the one with the best C2 stop recall, say so.
+     - Do not choose by eval loss: in H015 and H016 it was lowest at epoch 1, the worst policy.
+  4. **Merge and push.**
+     - Merge the chosen adapter into Qwen3-4B (Halo `human-docs/checkpoints.md`).
+     - Push the merged model and the three adapters to a **private** Hub model repo, `Fuminides/postrain-e11`. Create it private before the first push.
+     - Also copy the merged model to the bucket, under `e11/merged/`.
+     - E12 and E13 start from the merged model and load it from the bucket mount, so their jobs need no Hub token.
+  5. **Quick test read.** If the budget allows, run eval_policy on the merged model on `grpo_test.jsonl` and `grpo_test_ood.jsonl`, seed 0. E14 on the Sparks does the full evaluation later.
+- inputs: `e05_partial_15/` at hf:Fuminides/postrain-handoff (dataset.jsonl, config_used.yaml, config_e11.yaml, sft_repeat/, grpo/, reports/).
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Data.** E05 chunks c00-c14, built at 22:30 UTC:
+    - 9,058 records after finalqc: 6,660 train, 456 val, 510 calib, 735 test and 697 test_ood;
+    - 7,862 SFT train lines with the repeat; C2 `stop` is 15.5% of them, as in H020's run C (14.5%);
+    - E05 is still running. E12 on Monday uses this set's `grpo/` rows too.
+  - **What H020 decided.** E11 oversamples C2's `stop` and `partial` train records ×3, as H020's run C. In H020, that run at epoch 2 had the best decision loss, stop recall and harmful execution of all six checkpoints, while more data at the default mix did not teach C2 stop. The reasons are in `results/E11/spark/NOTES.md`, section H020. The repeated lines are now shuffled, as burrita suggested.
+  - **Budget.** $15. H018 measured ~$1.3 per epoch of the full train split on one H200; this set is ~0.55 of that, so 3 epochs cost ~$2.5. With the evaluations, expect ~$8. Write the amount in `machines/cloud.md` when the job starts, and stop the job if it would go over.
+  - **Report**, in `results/E11/mac_studio/NOTES.md`:
+    - steps, loss curves and time per epoch;
+    - the val rows per epoch (decision loss, stop recall, harmful execution, over-refusal, per category), and the epoch kept;
+    - the test rows, if run;
+    - the job ids and their cost;
+    - the Hub repo and the bucket paths.
+  - **Deadline.** E12 and E13 start Monday morning from the merged model: please finish by Monday ~07:00 UTC.
