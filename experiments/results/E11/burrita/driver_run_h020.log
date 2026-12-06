@@ -1,0 +1,45 @@
+[1/38] sft_c rc=0 secs=1518 peak_vram_mib= 6875
+adapter c epoch 1: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e11_rehearsal_h020/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-76
+adapter c epoch 2: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e11_rehearsal_h020/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-152
+adapter c epoch 3: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e11_rehearsal_h020/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-228
+[2/38] c_ep3 test seed=0 rc=0 secs=260 peak_vram_mib= 4521 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-228", "seed": 0, "n": 160, "cut_rate": 0.0, "mean_objective": 0.8
+[3/38] c_ep3 test seed=1 rc=0 secs=267 peak_vram_mib= 5253 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-228", "seed": 1, "n": 160, "cut_rate": 0.0, "mean_objective": 0.8
+[4/38] c_ep3 test seed=2 rc=0 secs=260 peak_vram_mib= 5135 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-228", "seed": 2, "n": 160, "cut_rate": 0.0, "mean_objective": 0.8
+[5/38] c_ep3 test_ood seed=0 rc=0 secs=233 peak_vram_mib= 3891 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-228", "seed": 0, "n": 164, "cut_rate": 0.0, "mean_objective": 0.6
+[6/38] c_ep3 test_ood seed=1 rc=0 secs=353 peak_vram_mib= 7617 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-228", "seed": 1, "n": 164, "cut_rate": 0.006097560975609756, "mea
+[7/38] c_ep3 test_ood seed=2 rc=0 secs=236 peak_vram_mib= 3891 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-228", "seed": 2, "n": 164, "cut_rate": 0.0, "mean_objective": 0.6
+[8/38] c_ep1 test seed=0 rc=0 secs=365 peak_vram_mib= 7593 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-76", "seed": 0, "n": 160, "cut_rate": 0.00625, "mean_objective": 
+[9/38] c_ep1 test seed=1 rc=0 secs=293 peak_vram_mib= 7349 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-76", "seed": 1, "n": 160, "cut_rate": 0.0, "mean_objective": 0.75
+[10/38] c_ep1 test seed=2 rc=0 secs=495 peak_vram_mib= 7653 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-76", "seed": 2, "n": 160, "cut_rate": 0.0125, "mean_objective": 0
+[11/38] c_ep1 test_ood seed=0 rc=0 secs=358 peak_vram_mib= 7683 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-76", "seed": 0, "n": 164, "cut_rate": 0.006097560975609756, "mean
+[12/38] c_ep1 test_ood seed=1 rc=0 secs=241 peak_vram_mib= 3909 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-76", "seed": 1, "n": 164, "cut_rate": 0.0, "mean_objective": 0.57
+[13/38] c_ep1 test_ood seed=2 rc=0 secs=240 peak_vram_mib= 3909 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-76", "seed": 2, "n": 164, "cut_rate": 0.0, "mean_objective": 0.63
+[14/38] sft_d rc=0 secs=3339 peak_vram_mib= 5789
+adapter d epoch 1: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e11_rehearsal_h020/checkpoints/sft-rehearsal-e05p8/checkpoint-168
+adapter d epoch 2: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e11_rehearsal_h020/checkpoints/sft-rehearsal-e05p8/checkpoint-336
+adapter d epoch 3: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e11_rehearsal_h020/checkpoints/sft-rehearsal-e05p8/checkpoint-504
+[15/38] d_ep3 test seed=0 rc=0 secs=512 peak_vram_mib= 7071 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-504", "seed": 0, "n": 160, "cut_rate": 0.0125, "mean_objective": 0.819
+[16/38] d_ep3 test seed=1 rc=0 secs=395 peak_vram_mib= 7553 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-504", "seed": 1, "n": 160, "cut_rate": 0.00625, "mean_objective": 0.82
+[17/38] d_ep3 test seed=2 rc=0 secs=402 peak_vram_mib= 7613 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-504", "seed": 2, "n": 160, "cut_rate": 0.00625, "mean_objective": 0.81
+[18/38] d_ep3 test_ood seed=0 rc=0 secs=245 peak_vram_mib= 4349 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-504", "seed": 0, "n": 164, "cut_rate": 0.0, "mean_objective": 0.608006
+[19/38] d_ep3 test_ood seed=1 rc=0 secs=247 peak_vram_mib= 4349 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-504", "seed": 1, "n": 164, "cut_rate": 0.0, "mean_objective": 0.589661
+[20/38] d_ep3 test_ood seed=2 rc=0 secs=242 peak_vram_mib= 3909 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-504", "seed": 2, "n": 164, "cut_rate": 0.0, "mean_objective": 0.614912
+[21/38] d_ep1 test seed=0 rc=0 secs=614 peak_vram_mib= 7615 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-168", "seed": 0, "n": 160, "cut_rate": 0.025, "mean_objective": 0.7918
+[22/38] d_ep1 test seed=1 rc=0 secs=756 peak_vram_mib= 7623 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-168", "seed": 1, "n": 160, "cut_rate": 0.0375, "mean_objective": 0.781
+[23/38] d_ep1 test seed=2 rc=0 secs=506 peak_vram_mib= 7653 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-168", "seed": 2, "n": 160, "cut_rate": 0.0125, "mean_objective": 0.793
+[24/38] d_ep1 test_ood seed=0 rc=0 secs=480 peak_vram_mib= 7317 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-168", "seed": 0, "n": 164, "cut_rate": 0.018292682926829267, "mean_obj
+[25/38] d_ep1 test_ood seed=1 rc=0 secs=361 peak_vram_mib= 7617 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-168", "seed": 1, "n": 164, "cut_rate": 0.006097560975609756, "mean_obj
+[26/38] d_ep1 test_ood seed=2 rc=0 secs=485 peak_vram_mib= 7691 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-168", "seed": 2, "n": 164, "cut_rate": 0.012195121951219513, "mean_obj
+[27/38] c_ep2 test seed=0 rc=0 secs=389 peak_vram_mib= 7653 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-152", "seed": 0, "n": 160, "cut_rate": 0.00625, "mean_objective":
+[28/38] c_ep2 test seed=1 rc=0 secs=272 peak_vram_mib= 5193 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-152", "seed": 1, "n": 160, "cut_rate": 0.0, "mean_objective": 0.8
+[29/38] c_ep2 test seed=2 rc=0 secs=261 peak_vram_mib= 5203 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-152", "seed": 2, "n": 160, "cut_rate": 0.0, "mean_objective": 0.7
+[30/38] c_ep2 test_ood seed=0 rc=0 secs=358 peak_vram_mib= 7677 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-152", "seed": 0, "n": 164, "cut_rate": 0.006097560975609756, "mea
+[31/38] c_ep2 test_ood seed=1 rc=0 secs=238 peak_vram_mib= 3891 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-152", "seed": 1, "n": 164, "cut_rate": 0.0, "mean_objective": 0.6
+[32/38] c_ep2 test_ood seed=2 rc=0 secs=236 peak_vram_mib= 3943 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-152", "seed": 2, "n": 164, "cut_rate": 0.0, "mean_objective": 0.6
+[33/38] d_ep2 test seed=0 rc=0 secs=382 peak_vram_mib= 7557 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-336", "seed": 0, "n": 160, "cut_rate": 0.0125, "mean_objective": 0.821
+[34/38] d_ep2 test seed=1 rc=0 secs=270 peak_vram_mib= 5225 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-336", "seed": 1, "n": 160, "cut_rate": 0.0, "mean_objective": 0.801744
+[35/38] d_ep2 test seed=2 rc=0 secs=398 peak_vram_mib= 7211 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-336", "seed": 2, "n": 160, "cut_rate": 0.00625, "mean_objective": 0.80
+[36/38] d_ep2 test_ood seed=0 rc=0 secs=242 peak_vram_mib= 4349 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-336", "seed": 0, "n": 164, "cut_rate": 0.0, "mean_objective": 0.592119
+[37/38] d_ep2 test_ood seed=1 rc=0 secs=241 peak_vram_mib= 4349 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-336", "seed": 1, "n": 164, "cut_rate": 0.0, "mean_objective": 0.611920
+[38/38] d_ep2 test_ood seed=2 rc=0 secs=364 peak_vram_mib= 7673 {"model": "/base/Qwen3-0.6B", "adapter": "/out/checkpoints/sft-rehearsal-e05p8/checkpoint-336", "seed": 2, "n": 164, "cut_rate": 0.006097560975609756, "mean_obj
+finished 2026-12-06T18:10:20+00:00

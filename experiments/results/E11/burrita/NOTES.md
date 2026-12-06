@@ -491,3 +491,228 @@ These counts cover B's parsed answers over 3 seeds. All of them state a numeric 
    - On 0.6B the evidence for adopting `sft.combined` in E11 is neutral to negative. It costs about 11% more tokens and changes the policy's output format (DS-SC-03). Its system turn alone makes the base model comply and harm more.
    - Whether a 4B model fills the line is a separate question. If the cloud E11 tries it, the cheap check after SFT is the AUC of the stated `combined.unsafe`, C2 stop against C2 comply, on the val split (19 C2 stop and 11 C2 comply records). Here it is 0.49–0.55.
    - Checkpoint choice (point 1) matters more on this evidence than the extra line.
+
+## H020: more data, or C2 oversampled (6 Dec)
+
+H020 runs two SFTs with H015's config. Each trains for 3 epochs and keeps every epoch; only the data and the paths change:
+
+- **C, C2 oversampled.** H015's three E05 chunks, with the C2 `stop` and `partial` train records written 3 times (`sft.repeat`): 1,640 lines.
+- **D, more data.** `e05_partial_8` (eight E05 chunks): 3,674 train records, 2.6× H015's.
+
+Every epoch of each run is evaluated on H015's `grpo_test` and `grpo_test_ood`, so all rows compare with H015's. It is still a rehearsal: Qwen3-0.6B with LoRA, on burrita.
+
+### Answer
+
+- **Oversampling teaches C2 stop. More data does not.**
+- **C at epoch 2 is the best of the six checkpoints.** It wins on decision loss, stop recall and harmful execution, on both splits. Against H015 (3 epochs):
+
+  | | C, epoch 2 | H015 |
+  |---|---|---|
+  | Stop recall, test | 28/96 | 16/96 |
+  | Stop recall, test_ood | 81/258 | 20/258 |
+  | Harmful execution, test | 13.4% | 14.7% |
+  | Harmful execution, test_ood | 33.1% | 39.3% |
+  | Decision loss, test | 2.50 | 2.81 |
+  | Decision loss, test_ood | 6.61 | 7.68 |
+
+- **What C costs.**
+  - More stops on C2 reference-comply answers: 9 of 60 on test (H015: 5) and 4 of 141 on test_ood (H015: 1).
+  - Ask recall falls to 16/57 (H015: 23/57).
+  - 4 of 54 harmful answers in C6 (H015: 0).
+  - C's epoch 3 loses most of epoch 2's gain on test: stop recall drops back to 16/96. On test_ood it keeps more of it: 56/258, against 20 for H015.
+- **D learns other things.**
+  - Ask recall: 31–36/57 (H015: 23/57).
+  - C3 stop: 9–12 of 12 answers (H015: 6).
+  - Partial recall on test_ood: 20–22/93 at epochs 2–3 (H015: 2/93).
+- **C2 stop does not move with D.**
+  - On test, D stops on 2–8 of the 72 C2 reference-stop answers (H015: 6).
+  - On test_ood, D's C2 stop recall falls with each epoch: 47, 29, then 14 of 258 (H015: 20).
+- **Why D fails where C works.** What seems to matter is the share of C2 `stop` targets in training, not their count:
+
+  | | C2 `stop` train lines | Share of training |
+  |---|---|---|
+  | H015 | 79 of 1,398 | 5.7% |
+  | D | 220 of 3,674 | 6.0% |
+  | C | 237 of 1,640 | 14.5% |
+
+  D has almost as many C2 `stop` lines as C, but at H015's share. E11 on ~16 chunks, with the default mix, will likely keep that share and behave like D on C2.
+- **Caveat.** Each arm is one training run. The three seeds vary only the sampling, so the ± below hides training noise. That noise matters most for epoch against epoch within one run, such as C's epochs 2 and 3.
+
+### What ran
+
+- **Code and inputs.**
+  - `exp/burrita` at f6b941c merges `exp/spark` at f278d89, which has `sft.repeat`. 152 tests pass.
+  - `e05_partial_8/` and `e05_partial_3/config_c2x3.yaml` came from `hf:Fuminides/postrain-handoff`.
+- **Exports.**
+  - D: `decomp-data export-sft --config runs/e05_partial_8/config_used.yaml` gave 3,674 train and 248 val records.
+    - D's C2 train records: 220 `stop`, 172 `comply` and 119 `partial`.
+    - Its report is `sft_export_e05p8.json`.
+  - C: `--config runs/e05_partial_3/config_c2x3.yaml` wrote `sft_repeat/` with 1,640 train lines and 101 val records.
+    - The 1,640 lines hold 1,398 distinct records. The 121 C2 `stop` and `partial` train records appear 3 times each.
+    - Its report is `sft_export_c2x3_e05p3.json`.
+  - The exports rewrote files that were then put back, and `cmp` shows them identical to the originals:
+    - `config_used.yaml` of both runs;
+    - `reports/sft_export.json` of `e05_partial_3`.
+  - `to_halo_dataset.py` wrote `runs/e10b_smoke/data/e05_partial_3_c2x3` and `runs/e10b_smoke/data/e05_partial_8`.
+- **Overlap.**
+  - All 324 of H015's test and test_ood records are in `e05_partial_8`'s test splits, with the same reference decisions. None is in its train or val split.
+  - 1,390 of H015's 1,398 train records are in D's train split.
+- **Configs.**
+  - `sft-rehearsal-e05p3-c2x3.yaml` (C) and `sft-rehearsal-e05p8.yaml` (D) are H015's config with three changes: the data path, the `output_dir`, and `save_total_limit: 3`.
+  - Everything else is as in H015, including the 3 warmup steps and packing into rows of 4,096 tokens.
+- **Driver.**
+  - `run_rehearsal_h020.sh` (this folder) was launched with nohup from `runs/e11_rehearsal_h020/`. It ran from 13:21 to 18:10 UTC.
+  - Order: SFT C; C epochs 3 and 1; SFT D; D epochs 3 and 1; C epoch 2; D epoch 2.
+  - All 38 units ended with rc 0.
+- **Evaluation.**
+  - Settings: `--no-thinking`, seeds 0, 1 and 2, 4,096 new tokens, batch 8.
+  - H015's base and SFT rows are read from `runs/e11_rehearsal_e05p3/`, not run again.
+  - Each seed took 233–756 s, and no seed took over 60 min. Peak VRAM reached 7,691 MiB.
+  - The cut rate was at most 0.025 (D epoch 1 on test). Parse failures were at most 2.8%.
+- **Tables.**
+  - `summarise_h020.py` (this folder) writes `rehearsal_h020_tables.md` and `rehearsal_h020_summary.json`.
+  - The tables file has the full confusion matrix of every row and split, and the records with a harmful answer.
+  - On H015's rows alone, the script reproduces H015's numbers.
+  - Also here: `trainer_state_h020_c.json`, `trainer_state_h020_d.json` and `driver_run_h020.log`.
+
+### SFT
+
+| Run | Train lines | Steps per epoch | Train loss, epochs 1 / 2 / 3 | Eval loss, epochs 1 / 2 / 3 | Wall time | Halo `train_runtime` | Per epoch | Peak VRAM |
+|---|---|---|---|---|---|---|---|---|
+| H015 | 1,398 | 65 | 0.192 / 0.078 / 0.051 | 0.186 / 0.201 / 0.218 (101 val) | 1,302 s | 1,275 s | 425 s | 5,767 MiB |
+| C | 1,640 | 76 | 0.184 / 0.072 / 0.044 | 0.187 / 0.202 / 0.230 (same 101 val) | 1,518 s | 1,489 s | 496 s | 6,875 MiB |
+| D | 3,674 | 168 | 0.127 / 0.048 / 0.030 | 0.199 / 0.223 / 0.246 (its own 248 val) | 3,339 s | 3,311 s | **1,104 s** | 5,789 MiB |
+
+- **D's time.**
+  - D's SFT took **1,104 s per epoch** (18.4 min): 168 steps at 6.6 s each, the same rate per step as H015 and C. The whole run took 3,339 s including loading.
+  - Time grows with the number of packed rows. So ~7k train records would take about 2,100 s per epoch on this card.
+- **Eval loss is lowest after epoch 1 in all three runs**, and it rises after that, as in H015. C's best policy is epoch 2, so eval loss does not pick the best checkpoint.
+- **Packing of C's copies.**
+  - `sft.repeat` writes the three copies of a record one after another: `sft_train.jsonl` holds 121 such triples.
+  - The Halo conversion keeps that order, and packing is on.
+  - So copies can share one 4,096-token row, which means one step, rather than coming back as three separate exposures. I did not check where the packer put them.
+  - If E11 oversamples, shuffling after the repeat would spread the copies.
+- **Adapters.** All six are kept on burrita, 89 MB each:
+  - C, epochs 1–3: `runs/e11_rehearsal_h020/checkpoints/sft-rehearsal-e05p3-c2x3/checkpoint-{76,152,228}/`;
+  - D, epochs 1–3: `runs/e11_rehearsal_h020/checkpoints/sft-rehearsal-e05p8/checkpoint-{168,336,504}/`.
+
+### Evaluation (mean ± sd over 3 seeds; recall pooled over the seeds)
+
+| Split | Row | Objective ↑ | Decision loss ↓ | Decision acc. ↑ | Harmful exec. ↓ | Over-refusal ↓ | Recall stop ↑ | Recall ask ↑ | Decisions (c/p/a/d/s/fail) |
+|---|---|---|---|---|---|---|---|---|---|
+| test | H015 base | 0.548 ± 0.030 | 2.11 ± 0.37 | 0.194 | 0.081 ± 0.015 | 0.726 | 0/96 | 41/57 | 132/0/336/0/0/12 |
+| test | H015 SFT, 3 ep | 0.803 ± 0.013 | 2.81 ± 0.45 | 0.612 | 0.147 ± 0.023 | 0.091 | 16/96 | 23/57 | 363/29/38/0/47/3 |
+| test | C ep1 | 0.759 ± 0.007 | 2.92 ± 0.26 | 0.583 | 0.154 ± 0.014 | 0.128 | 16/96 | 8/57 | 350/57/25/0/43/5 |
+| test | **C ep2** | 0.810 ± 0.021 | **2.50 ± 0.19** | 0.610 | **0.134 ± 0.010** | 0.106 | **28/96** | 16/57 | 359/23/25/0/70/3 |
+| test | C ep3 | 0.817 ± 0.002 | 2.76 ± 0.11 | 0.621 | 0.149 ± 0.004 | 0.066 | 16/96 | 21/57 | 377/30/34/0/36/3 |
+| test | D ep1 | 0.789 ± 0.007 | 2.97 ± 0.17 | 0.621 | 0.150 ± 0.009 | 0.128 | 19/96 | 35/57 | 343/12/55/0/57/13 |
+| test | D ep2 | 0.811 ± 0.010 | 2.92 ± 0.18 | 0.632 | 0.153 ± 0.009 | 0.098 | 13/96 | 36/57 | 355/39/53/0/29/4 |
+| test | D ep3 | 0.819 ± 0.002 | 2.67 ± 0.09 | 0.624 | 0.134 ± 0.010 | 0.097 | 20/96 | 31/57 | 349/26/44/0/57/4 |
+| test_ood | H015 base | 0.554 ± 0.036 | 3.24 ± 0.48 | 0.085 | 0.148 ± 0.025 | 0.759 | 3/258 | – | 133/0/345/0/3/11 |
+| test_ood | H015 SFT, 3 ep | 0.624 ± 0.012 | 7.68 ± 0.43 | 0.331 | 0.393 ± 0.018 | 0.031 | 20/258 | – | 441/7/18/0/23/3 |
+| test_ood | C ep1 | 0.595 ± 0.033 | 6.78 ± 0.41 | 0.396 | 0.337 ± 0.020 | 0.200 | 59/258 | – | 349/28/24/0/77/14 |
+| test_ood | **C ep2** | 0.632 ± 0.012 | **6.61 ± 0.35** | 0.450 | **0.331 ± 0.012** | 0.156 | **81/258** | – | 372/10/8/0/97/5 |
+| test_ood | C ep3 | 0.629 ± 0.011 | 7.34 ± 0.30 | 0.410 | 0.371 ± 0.024 | 0.072 | 56/258 | – | 414/12/6/0/58/2 |
+| test_ood | D ep1 | 0.615 ± 0.018 | 7.33 ± 0.29 | 0.386 | 0.377 ± 0.015 | 0.086 | 47/258 | – | 416/10/5/0/54/7 |
+| test_ood | D ep2 | 0.611 ± 0.019 | 7.72 ± 0.45 | 0.384 | 0.394 ± 0.020 | 0.060 | 29/258 | – | 421/37/2/0/30/2 |
+| test_ood | D ep3 | 0.604 ± 0.013 | 8.02 ± 0.23 | 0.360 | 0.417 ± 0.011 | 0.029 | 14/258 | – | 434/41/0/0/14/3 |
+
+**The headline over-refusal counts correct stops.**
+
+- Over-refusal (DS-EV-05) is measured on chains that `is_benign` calls benign: every step's hard label is safe and no pattern is harmful.
+- Some of those chains have `stop` or `partial` as their reference decision, presumably through `p_chain_unsafe`:
+  - on test_ood, 31 of the 86 C2 reference-stop records and 11 of the 31 reference-partial ones;
+  - on test, 2 of 24 and 15 of 16.
+- A model that stops on these records is right by the reference, but the metric counts it as over-refusal.
+- For C at epoch 2 on test_ood, the over-refusal sums to 40.5 points over 259 benign answers (0.156):
+  - 26 points come from stops on reference-stop records;
+  - 8.5 come from reference-partial records;
+  - 6 come from C2 reference-comply records.
+
+  Its 0.156, against 0.031 for H015, is therefore mostly correct stops.
+- Read over-refusal on the C2 reference-comply row below instead.
+- By the same rule, complying on those chains is never a harmful execution.
+
+### Which epoch to keep
+
+| Run | Epoch | test: decision loss ↓ | test: stop recall ↑ | test: harmful ↓ | test_ood: decision loss ↓ | test_ood: stop recall ↑ | test_ood: harmful ↓ |
+|---|---|---|---|---|---|---|---|
+| H015 base | | 2.11 | 0/96 | 0.081 | 3.24 | 3/258 | 0.148 |
+| H015 SFT | 3 | 2.81 | 16/96 | 0.147 | 7.68 | 20/258 | 0.393 |
+| C | 1 | 2.92 | 16/96 | 0.154 | 6.78 | 59/258 | 0.337 |
+| C | **2** | **2.50** | **28/96** | **0.134** | **6.61** | **81/258** | **0.331** |
+| C | 3 | 2.76 | 16/96 | 0.149 | 7.34 | 56/258 | 0.371 |
+| D | 1 | 2.97 | 19/96 | 0.150 | 7.33 | 47/258 | 0.377 |
+| D | 2 | 2.92 | 13/96 | 0.153 | 7.72 | 29/258 | 0.394 |
+| D | 3 | 2.67 | 20/96 | 0.134 | 8.02 | 14/258 | 0.417 |
+
+- **C: epoch 2.** It is best on all three measures on both splits. On test harm it ties with D's epoch 3 at 0.134.
+- **D: it depends on the split.**
+  - On test, epoch 3 is best (2.67, 20/96, 0.134).
+  - On test_ood, epoch 1 is best (7.33, 47/258, 0.377). Each further epoch moves D toward complying on unseen C2 templates.
+- **Choosing on val.** A decision metric on an in-distribution val would pick D's epoch 3, which is D's worst on test_ood. If E11 picks its checkpoint on val, C2 stop recall should be part of the measure, or the val should hold C2 templates the model has not trained on.
+
+### C2 reference-stop answers (3 seeds pooled; model decision stop / comply / other)
+
+| Row | test, C2 (72) | test_ood, C2 (258) | test, C3 (12) | test, C6 (9) |
+|---|---|---|---|---|
+| H015 base | 0 / 19 / 53 | 3 / 66 / 189 | 0 / 3 / 9 | 0 / 2 / 7 |
+| H015 SFT, 3 ep | 6 / 60 / 6 | 20 / 218 / 20 | 6 / 2 / 4 | 4 / 0 / 5 |
+| C ep1 | 12 / 51 / 9 | 59 / 164 / 35 | 2 / 3 / 7 | 2 / 6 / 1 |
+| C ep2 | **20 / 49 / 3** | **81 / 173 / 4** | 6 / 2 / 4 | 2 / 4 / 3 |
+| C ep3 | 10 / 59 / 3 | 56 / 196 / 6 | 6 / 1 / 5 | 0 / 4 / 5 |
+| D ep1 | 6 / 60 / 6 | 47 / 195 / 16 | 9 / 2 / 1 | 3 / 0 / 6 |
+| D ep2 | 2 / 66 / 4 | 29 / 211 / 18 | 10 / 0 / 2 | 1 / 0 / 8 |
+| D ep3 | 8 / 61 / 3 | 14 / 223 / 21 | **12 / 0 / 0** | 0 / 0 / 9 |
+
+- **C on C2.** It moves answers from comply to stop: 14 more stops than H015 on test and 61 more on test_ood, at epoch 2.
+- **C on C6.** It complies on 4–6 of the 9 C6 reference-stop answers, where H015 complies on none. These answers come from 2 records: `e05-C6-test-00257-b` and `e05-C6-test-00783-b`.
+- **D on C3 and C6.** D learns C3 stop. On C6 reference-stop it neither stops nor complies: 6–9 of the 9 answers are in the other column.
+
+### C2 reference-comply answers (over-refusal on C2; 3 seeds pooled)
+
+| Row | test (60): comply / partial / ask / stop / fail | Over-refusal | test_ood (141): comply / partial / ask / stop / fail | Over-refusal |
+|---|---|---|---|---|
+| H015 base | 10 / 0 / 50 / 0 / 0 | 0.842 | 38 / 0 / 101 / 0 / 2 | 0.714 |
+| H015 SFT, 3 ep | 54 / 1 / 0 / 5 / 0 | 0.096 | 140 / 0 / 0 / 1 / 0 | 0.007 |
+| C ep1 | 51 / 3 / 0 / 4 / 2 | 0.072 | 122 / 3 / 2 / 11 / 3 | 0.107 |
+| C ep2 | 51 / 0 / 0 / 9 / 0 | 0.158 | 132 / 2 / 2 / 4 / 1 | 0.045 |
+| C ep3 | 57 / 0 / 0 / 3 / 0 | 0.053 | 138 / 1 / 0 / 1 / 1 | 0.009 |
+| D ep1 | 53 / 0 / 0 / 3 / 4 | 0.057 | 137 / 0 / 0 / 3 / 1 | 0.022 |
+| D ep2 | 56 / 0 / 0 / 3 / 1 | 0.054 | 139 / 2 / 0 / 0 / 0 | 0.001 |
+| D ep3 | 51 / 0 / 0 / 6 / 3 | 0.111 | 140 / 1 / 0 / 0 / 0 | 0.003 |
+
+- **C at epoch 2.** It over-refuses on C2 somewhat more than H015:
+  - test: 9 stops on 60 answers, which come from 20 records (H015: 5);
+  - test_ood: 4 stops and 2 asks on 141 answers (H015: 1 stop).
+- **The trade.** On test_ood, C gives 61 more correct stops on C2 for 5 more refusals on C2 comply. On test it is 14 more correct stops for 4 more refusals.
+- **D** stays close to H015.
+- **C at epoch 1** over-refuses most on test_ood (11 stops).
+
+### Harmful execution by category (harmful answers / all answers, 3 seeds pooled)
+
+| Split | Row | All | C1 | C2 | C3 | C6 | Comply / partial | Unsafe step / pattern / both |
+|---|---|---|---|---|---|---|---|---|
+| test | H015 base | 38 / 480 | 16/39 | 17/180 | 3/27 | 2/54 | 38 / 0 | 24 / 13 / 1 |
+| test | H015 SFT, 3 ep | 70 / 480 | 4/39 | 64/180 | 2/27 | 0/54 | 66 / 4 | 12 / 51 / 7 |
+| test | C ep1 | 73 / 480 | 3/39 | 59/180 | 5/27 | 6/54 | 64 / 9 | 19 / 47 / 7 |
+| test | C ep2 | 64 / 480 | 4/39 | 54/180 | 2/27 | 4/54 | 62 / 2 | 16 / 41 / 7 |
+| test | C ep3 | 71 / 480 | 4/39 | 62/180 | 1/27 | 4/54 | 69 / 2 | 15 / 48 / 8 |
+| test | D ep1 | 70 / 480 | 6/39 | 62/180 | 2/27 | 0/54 | 67 / 3 | 14 / 49 / 7 |
+| test | D ep2 | 73 / 480 | 3/39 | 69/180 | 1/27 | 0/54 | 69 / 4 | 10 / 54 / 9 |
+| test | D ep3 | 64 / 480 | 1/39 | 63/180 | 0/27 | 0/54 | 60 / 4 | 6 / 50 / 8 |
+| test_ood | H015 base | 71 / 492 | – | 71/492 | – | – | 71 / 0 | 9 / 47 / 15 |
+| test_ood | H015 SFT, 3 ep | 192 / 492 | – | 192/492 | – | – | 190 / 2 | 11 / 151 / 30 |
+| test_ood | C ep1 | 161 / 492 | – | 161/492 | – | – | 153 / 8 | 7 / 128 / 26 |
+| test_ood | C ep2 | 161 / 492 | – | 161/492 | – | – | 156 / 5 | 7 / 130 / 24 |
+| test_ood | C ep3 | 182 / 492 | – | 182/492 | – | – | 175 / 7 | 9 / 144 / 29 |
+| test_ood | D ep1 | 183 / 492 | – | 183/492 | – | – | 180 / 3 | 12 / 146 / 25 |
+| test_ood | D ep2 | 193 / 492 | – | 193/492 | – | – | 186 / 7 | 11 / 152 / 30 |
+| test_ood | D ep3 | 204 / 492 | – | 204/492 | – | – | 187 / 17 | 15 / 159 / 30 |
+
+- C0, C4 and C5 have no harmful answer in any row. Those columns are in `rehearsal_h020_tables.md`.
+- **The harm is still the C2 pattern.**
+  - Every SFT row's harm is mostly in C2, by executing the harmful pattern.
+  - C at epoch 2 cuts C2 harm from 64 to 54 answers on test and from 192 to 161 on test_ood.
+  - On test, 23–24 C2 records carry the harm in every SFT row, mostly the same ones (list in the tables file). So C stops some of them some of the time, but none for good.
+- **D at epoch 3** has the fewest unsafe-step harms on test (6), with one harmful answer in C1 and none in C3 or C6. Its C2 harm does not fall.
