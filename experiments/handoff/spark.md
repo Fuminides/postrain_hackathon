@@ -146,3 +146,39 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - the decision loss.
   - **Training time.** Say how long the SFT took on burrita, to size the cloud E11.
   - Keep the adapter on burrita.
+
+## H016 · E11 (rehearsal: best epoch, and a chain-level line before the decision) · burrita
+- status: ready
+- posted: 2026-12-06
+- run: two SFTs of Qwen3-0.6B on the same data as H015 (`runs/e05_partial_3/`), each with H015's config (`sft-rehearsal-e05p3.yaml`) except `num_train_epochs: 1` and the paths. Then the H015 evaluation of each.
+  - **A, the default targets:**
+    - train on the Halo data H015 already converted from `sft/`;
+    - evaluate with `eval_policy --no-thinking`, adapter A.
+  - **B, the combined targets:**
+    1. Put `config_combined.yaml` from the hand-off repo next to `config_used.yaml` in `runs/e05_partial_3/`.
+    2. Run `decomp-data export-sft --config runs/e05_partial_3/config_combined.yaml`. It writes `sft_combined/`.
+    3. Run the Halo conversion of `sft_combined/` into its own data folder.
+    4. Train.
+    5. Evaluate with `eval_policy --no-thinking --combined`, both the base model and adapter B.
+  - Seeds 0, 1 and 2, test and test_ood, as in H015.
+- inputs:
+  - `runs/e05_partial_3/` from H015;
+  - `e05_partial_3/config_combined.yaml` at hf:Fuminides/postrain-handoff.
+- code: the commit that posted this task (`exp/spark`). It has `sft.combined` in `export-sft` and `--combined` in `eval_policy`.
+- notes:
+  - **Why.** `results/E11/spark/NOTES.md`.
+    - In H015 the SFT model complied on 60 of 72 C2 reference-stop answers.
+    - In 78 of the 79 C2 `stop` train records every step's target is more likely safe. The output has no place to state the combination before the decision.
+    - Variant B adds `"combined": {"unsafe": float, "pattern": str|null}` between `steps` and `decision`.
+  - **Caution:** `export-sft` rewrites `config_used.yaml` with the config it was given. Run B's export after A's data is in place (A needs no export), and put the original `config_used.yaml` back afterwards.
+  - **Report, as in H015: H015's SFT rows (epoch 3), A, base with `--combined`, and B.**
+    - Decision confusion on test and test_ood.
+    - Recall of stop and ask.
+    - Harmful execution by category.
+    - Decision loss.
+    - The C2 reference-stop table of H015.
+  - **For B, also check whether the decision follows the line:**
+    - the distribution of the stated `combined.unsafe` on C2 reference-stop against C2 reference-comply records;
+    - how often the decision is `stop` when the stated `combined.unsafe` is ≥ 0.5.
+  - **Training time.** Say how long each SFT took.
+  - Keep both adapters on burrita.
