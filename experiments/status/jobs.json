@@ -19,12 +19,12 @@
  },
  {
   "machine": "Mac",
-  "job": "Deferral curve by threshold on pilot_v5 (H014)",
-  "status": "queued",
+  "job": "Idle",
+  "status": "idle",
   "done": null,
   "total": null,
-  "eta": "within the hour",
-  "next": "Finished H013 at 17:21 (deferral priced by expected loss)."
+  "eta": "",
+  "next": "Finished the threshold deferral curve (H014) at 01:22: the method works; target comparison waits for E05."
  },
  {
   "machine": "burrita",

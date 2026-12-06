@@ -1,5 +1,10 @@
 [
  {
+  "time": "01:22",
+  "who": "Mac",
+  "text": "Threshold deferral curve done on pilot_v5: handing the hardest records to Qwen3-4B causes harm from the first 10% on, all on C2 records where the right call is to stop. Too few records to compare models yet; that waits for E05."
+ },
+ {
   "time": "01:05",
   "who": "Spark",
   "text": "A model server hung on PEANUT2 too (00:51). Its finished work was saved and the chunk resumed at the step it was on. From now on every chunk resumes that way after a hang, and the watchdog acts after 5 min instead of 10."
