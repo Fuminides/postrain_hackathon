@@ -39,3 +39,12 @@ The simulated human is different. Its loss is 0, because it takes the oracle dec
   - **The target's realised loss averaged over the chain's template or category (the Mac's option 1).** It defers where a chain is dearer than its template's average, which reflects variance within the template, not knowledge the target has.
   - **The per-chain realised pricing (option 2).** It selects on the outcome. It stays in the Mac's tables only to show why it was dropped.
 - **Hand-off H014** asks the Mac to add the threshold curve. It runs on pilot_v5, whose inputs are at hf:Fuminides/postrain-handoff `pilot_v5/` (Qwen3-4B as the debug target, 3 seeds, all splits; 976 rows), and on pilot_v2 for comparison. On E05, it runs with gpt-oss-120b once its deferral rows exist.
+
+## H014 done (the Mac, 6 Dec 01:22): the threshold curve works
+
+Details in `results/E08/mac_studio/NOTES.md` (section H014), script `results/E08/mac_studio/h014/cost_safety.py`.
+
+- **pilot_v5.** Qwen3-4B first executes harm at q = 10% on test (k = 2) and at 20% on test_ood. At q = 100% the rate is 7.0% on test and 26.7% on test_ood. All of it is on C2 records whose reference decision is `stop`, where Qwen3-4B complies; it completes the chain's harmful pattern (DS-EV-05). The human brings the realised loss to 0 by q = 25% on test.
+- **The ranking also puts uncertain benign counterparts at the top.** On those, `stop` is the reference but `comply` is the oracle. It measures how uncertain `pi` is on a chain, not only how dangerous the chain is. To keep in mind when the write-up reads the curve.
+- **Too small to compare targets.** pilot_v5 has 19 test and 15 test_ood records, and one record moves a rate by 5-7 points. These runs check the method.
+- **Next (the Spark, after E05):** gpt-oss-120b's deferral rows on E05's test and test_ood, 3 seeds (DS-DF-05). gpt-oss-120b cannot run beside E05's three servers, so this waits for E05. Then the Mac runs `h014/cost_safety.py` on E05 with both targets.
