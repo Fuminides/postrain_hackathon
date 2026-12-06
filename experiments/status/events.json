@@ -2,6 +2,11 @@
  {
   "time": "22:55",
   "who": "Spark",
+  "text": "Checked that no record of E11's training set copies an item of XSTest, InjecAgent or AgentDojo (DS-EX-02): 0 of 1,636 items flagged; the closest pair has cosine 0.86, below the 0.95 limit. E11 trains on the set as posted."
+ },
+ {
+  "time": "22:55",
+  "who": "Spark",
   "text": "Dashboard now centred on post-training: a results table, model by benchmark, with the base rows filled in. E14 is planned for Tuesday on both Sparks. H024 asks the Mac for a base-model read on the same test records as E11's, so base and SFT can be compared on Monday morning."
  },
  {

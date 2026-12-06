@@ -287,3 +287,19 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
     - MPS was restarted.
   - c14 resumed at regenerate at 21:07, a few minutes lost.
   - **Slow qc2 so far.** It happened on servers aged ~0 h (PEANUT, 00:09 set), 8 h (PEANUT c10) and 20 h (PEANUT2 c14). Server age does not explain it.
+- **What the stack dumps do and do not show (6 Dec, 22:55; asked by the user).**
+  - **Where the engine waits.** `async_utils.py`: the copy stream first waits for the main stream (`copy_stream.wait_stream(main_stream)`), then copies the sampled tokens to the host and records `copy_event`.
+    - So the event never firing means that the step's own GPU work (forward pass and sampling) never finished. The few-kilobyte copy is very unlikely to be what hangs.
+    - With asynchronous scheduling off, the CPU would wait for that same work at another line. The dump says "the GPU stopped", not "asynchronous scheduling broke".
+  - **Evidence against asynchronous scheduling as the whole cause:**
+    - vLLM 0.32 turns it on by default (`config/vllm.py`), so the Qwen3-4B servers ran with it too, and none of them ever hung. All 7 hangs are in the two gpt-oss engines.
+    - PEANUT2, the control with it still on, has had no hang since 02:36, about 20 h.
+    - PEANUT, with it off, has had none for 4.5 h. That is about the usual gap between hangs, so it is not evidence yet.
+    - Hangs per machine so far: PEANUT 4, PEANUT2 2.
+  - **Working guess (not confirmed): a gpt-oss kernel that can wait forever under MPS.** The gpt-oss engines run their MoE layers with the Marlin MXFP4 kernels (`Using 'MARLIN' Mxfp4 MoE backend` in the log). Marlin's thread blocks pass partial sums along by spinning on locks in GPU memory. Such a kernel never ends if a block it waits for never runs or a lock is left set. That fits three facts: only gpt-oss hangs, the step's GPU work never finishes, and MPS is left broken afterwards ("illegal instruction" at the next engine's start until MPS restarts). Asynchronous scheduling, which keeps two steps queued, may make it more likely without being needed for it.
+  - **What would settle it, after E05** (hangs come every few hours, so each arm needs many hours):
+    - E05's own comparison: PEANUT with the flag off against PEANUT2 with it on, until the end of E05;
+    - gpt-oss-20b under the same MPS load with another MXFP4 MoE backend, or outside MPS (`gpu-solo`).
+  - **What it changes now.**
+    - E14's trained models are all Qwen3-4B, which never hung.
+    - E08 serves gpt-oss-120b, which uses the same Marlin MoE path. It runs alone, so it can run outside MPS (`gpu-solo`).

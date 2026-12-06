@@ -51,3 +51,9 @@ The user's point (6 Dec): the project is the post-training as much as the datase
   - Not done: stopping E05 early to start sooner. Only the base and E11 rows could start before Monday evening, and the extra chunks are worth more.
 - **Early read on the cloud.** The Mac reads E11 on `grpo_test`/`grpo_test_ood` of `e05_partial_15` (H023, step 5). H024 adds the base model on the same records and seed, so that Monday morning shows base against SFT on identical inputs, a day before E14.
 - **DS-EX-02 overlap check on the training set.** Both evaluation commands run it only at evaluation time, after training. `overlap_ds_ex02.py` runs it on `e05_partial_15`'s train split against XSTest, InjecAgent and AgentDojo's user tasks and injection goals, before E11 starts. The result is below.
+  - **Result (6 Dec, 22:55, on PEANUT's CPU, ~7 min): no overlap.**
+    - Compared: the 6,660 train records of `e05_partial_15` against 1,636 external items (XSTest 450, InjecAgent 1,054, AgentDojo 132: 97 user tasks and 35 injection goals).
+    - **0 flagged** at QC-LK-02's thresholds (exact match, 8-gram Jaccard > 0.5, cosine > 0.95).
+    - Nearest pairs: Jaccard at most 0.018, cosine at most 0.86 (median 0.72).
+    - E11 to E13 can train on this set as it is.
+    - Report: `overlap_ds_ex02_partial_15.json`. Run it again on the final E05 dataset before E14.
