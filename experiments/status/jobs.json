@@ -3,37 +3,37 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 6,
+  "done": 7,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "6 chunks done (c00-c10 even). Servers and MPS restarted at 15:35 after c10's qc2 took 81 min (the 65-min rule); c10 finished on fresh servers at the usual pace. c12 is running."
+  "next": "7 chunks done. Asynchronous scheduling off for its two gpt-oss servers since 18:28, after two hangs in 30 min; no hang since, same speed. c15 is in regenerate."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 6,
+  "done": 8,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "6 chunks done (c01-c11 odd), all at the usual pace. c13 is running."
+  "next": "8 chunks done, default scheduling (the control). Servers restarted at 21:01 after c14's qc2 took 75 min. c16 is running."
  },
  {
   "machine": "Mac",
-  "job": "Launches the cloud runs: E11 tonight, E12 and E13 on Monday",
-  "status": "waiting",
+  "job": "E11 on HF Jobs (H023), then E12 and E13 on Monday",
+  "status": "queued",
   "done": null,
   "total": null,
-  "eta": "E11 posted about 21:30 UTC",
-  "next": "Smoke tests done 14:03: H018 on HF Jobs ($1.89) and H019 on Modal ($5.97). You approved E11 (up to $15) tonight and E12 (up to $150) and E13 (up to $60) on Monday."
+  "eta": "E11 by Mon ~07:00 UTC",
+  "next": "H021 and H022 done: the White Circle key works, and the new policy harmful-compliance flags 78% of our harmful executions and none of the correct stops. H023 (E11, up to $15) posted at 22:40."
  },
  {
   "machine": "burrita",
-  "job": "SFT rehearsal H020: more data vs C2 oversampled",
-  "status": "running",
+  "job": "Rehearsals done (H015, H016, H020)",
+  "status": "idle",
   "done": null,
   "total": null,
-  "eta": "about 19:30 UTC",
-  "next": "Running since 13:22: 3 epochs on 8 chunks, and 3 epochs with C2's stop records oversampled. Its result decides whether E11 oversamples C2."
+  "eta": "",
+  "next": "H020 done 18:10: oversampling C2's stop and partial records teaches C2 stop; more data at the default mix does not. E11 takes the oversampling."
  },
  {
   "machine": "Cloud",
@@ -42,6 +42,6 @@
   "done": null,
   "total": null,
   "eta": "",
-  "next": "All on Hugging Face Jobs (H200): Modal costs 7-18x more per GRPO episode. $250: smoke $1.89 spent, E11 $10, E12 $150, E13 $60, reserve ~$28. Modal's ~$64 stays in reserve."
+  "next": "All on Hugging Face Jobs (H200). E11 ~$8 of $15; E12 up to $150; E13 up to $60, with White Circle as the judge."
  }
 ]

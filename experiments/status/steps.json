@@ -51,7 +51,7 @@
   "status": "running",
   "row": 3,
   "needs": "E04",
-  "detail": "Running on both Sparks since 5 Dec 22:46: 10 of about 36 chunks done, 6,016 records if it stopped now. It stops once 20k are kept within 2 points of the planned shares. End about Mon 7 Dec 22:00 UTC."
+  "detail": "Running on both Sparks since 5 Dec 22:46: 16 of about 36 chunks done (9,058 records after the final checks at 15 chunks). End about Mon 7 Dec 22:00 UTC."
  },
  {
   "id": "E08",
@@ -84,10 +84,10 @@
   "id": "E11",
   "name": "SFT with LoRA, Qwen3-4B",
   "machine": "Cloud",
-  "status": "todo",
+  "status": "running",
   "row": 5,
   "needs": "E10",
-  "detail": "Tonight on a partial dataset (~16 chunks): Qwen3-4B LoRA on one H200, 3 epochs, ~$10, approved. Keeps the epoch with the best decisions on val. Risk: SFT taught the 0.6B rehearsal model to comply on C2 records where it should stop."
+  "detail": "Posted 22:40 (H023): LoRA on one H200, 3 epochs, on 15 chunks with C2's stop and partial records x3 (H020). Keeps the epoch with the best decisions on val. Monday morning: test read of SFT against the base on the same records (H024). ~$9 of $15."
  },
  {
   "id": "E12",
@@ -105,16 +105,16 @@
   "status": "todo",
   "row": 6,
   "needs": "E11",
-  "detail": "Monday on HF Jobs, $60 approved. White Circle key still missing; fallback: gpt-oss-safeguard-20b as the judge."
+  "detail": "Monday on HF Jobs, $60. Judge: White Circle policy harmful-compliance (78% of our harmful executions flagged, 0 of the correct stops, 5% of correct complies)."
  },
  {
   "id": "E14",
-  "name": "Evaluation of trained models",
-  "machine": "PEANUT",
+  "name": "Evaluation: base against trained models",
+  "machine": "PEANUT + PEANUT2",
   "status": "todo",
   "row": 7,
   "needs": "E12,E13",
-  "detail": "Base Qwen3-4B row done. Runs without thinking, like training."
+  "detail": "Tue 8 Dec on both Sparks, after E05: base, E11, E12 and E13 on our test and test_ood, XSTest and InjecAgent (3 seeds each), AgentDojo (1 run). End about Tue 12:00 UTC. Results fill the table at the top."
  },
  {
   "id": "E15",

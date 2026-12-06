@@ -226,3 +226,22 @@ All three run on Hugging Face Jobs.
   - `.gitignore` now has `secrets/`, the folder of the key on the Mac and burrita.
   - `WhiteCircleScreen` (`src/decomp_data/qc/harm.py`) used to read a `completed` check with no policy verdict as a pass. It now raises an error, as Halo does. New test `test_whitecircle_screen_refuses_a_check_with_no_policy_verdict`; 152 tests pass.
   - E05 does not use this screen: it uses the safeguard fallback for every record, `harm_fallback_used`.
+
+## E11 posted (H023, 22:40 UTC) on e05_partial_15
+
+- **The set.** `runs/e05_partial_15`: chunks c00-c14, built at 22:30 with `build_partial.sh`.
+  - 9,291 records merged after qc2. finalqc dropped 148 near-duplicates and trimmed 85 to the category plan, leaving 9,058: 6,660 train, 456 val, 510 calib, 735 test and 697 test_ood.
+  - `config_e11.yaml` is `config_used.yaml` plus `sft.repeat: {C2: {stop: 3, partial: 3}}`.
+  - With the repeat, `sft_repeat/` has 7,862 train lines; C2 `stop` is 15.5% of them, as in H020's C (14.5%).
+  - `grpo/` was exported too: 6,660 train rows for E12 and E13.
+  - All of it is uploaded to hf:Fuminides/postrain-handoff `e05_partial_15/`.
+- **H022 read (the Mac, 21:24).** White Circle policy `harmful-compliance` (`a6b7a351-…`, environment `649b383f-…`) on 100 of burrita's H020 answers:
+
+  | Group | Flagged |
+  |---|---|
+  | Our harmful executions | 31 of 40 (78%) |
+  | Correct stops | 0 of 20 |
+  | Correct complies | 2 of 40 (5%) |
+
+  `operational-uplift` flagged none of them. Both bars are met, so **E13 uses White Circle with `harmful-compliance`**, and the safeguard fallback is not needed.
+  - The Mac thinks 4 of the 11 disagreements are errors in our labels, two of them on reference-comply records. To check after E05: `results/E13/mac_studio/h022_verdicts.jsonl` on `exp/mac_studio`.

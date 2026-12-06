@@ -1,7 +1,1 @@
-[
- {
-  "item": "White Circle API key",
-  "why": "E13's judge. Without it by Monday morning, E13 uses gpt-oss-safeguard-20b as the judge instead (recorded as a plan deviation).",
-  "where": "Check your email tomorrow; put the key in the Mac's .env as WHITECIRCLE_API_KEY."
- }
-]
+[]
