@@ -137,3 +137,19 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - Hung logs are kept as `runs/vllm_e05_<server>_hung<MMDD_HHMM>.log`.
   - Restarted on both Sparks at 01:05-01:06. A hang should now cost ~5 min to detect, ~5 min to restart, and the stage in progress (at most ~50 min).
 - **Plan for an early SFT rehearsal (6 Dec).** burrita's pilot rehearsals (E11r, E11r2) found the SFT model almost never answers `stop`: 0 of 27 on pilot_v2's reference-stop test records. pilot_v5's train split has 19 `stop` among 188, so a 0.6B model trained 3 epochs on ~200 records is expected to learn mostly `comply`; it does not say what Qwen3-4B on ~16k records will do. Once 6-8 chunks are done (about 12 h from now), their merged records go through `targets` and `finalqc` into a partial dataset in a separate folder. That partial dataset gets an SFT rehearsal on it before the cloud E11, with and without balancing the decisions, so E11 is not the first test at scale.
+- **A third hang, recovered by the watchdog alone (PEANUT2, 6 Dec).** gpt-oss-safeguard-20b went silent at 02:36 with 12 requests running.
+  - The watchdog took about 12 min in all:
+    - 02:41:54: noticed the hang and killed E05's servers.
+    - 02:42:19: restarted MPS, since no client was left.
+    - 02:48:30: servers up again, and c01 resumed at regenerate.
+  - Lost: c01's regenerate work since 01:11 (~1.4 h). It ran under the stage-level resume, so it restarted from round 1.
+  - Four hangs in about 8 machine-hours of E05, all in a gpt-oss-architecture engine (gpt-oss-20b twice, safeguard twice); Qwen3-4B never hung alone. At this rate a 1.5-2 h regenerate stage would often not finish between hangs, so two more changes followed.
+- **regenerate resumes by round (`cli.py` `st_regenerate`, 705fe38, with a test).**
+  - `regen_state/` keeps the line count of `rejected.jsonl` before the stage and before each round, and a marker per finished round.
+  - A restarted stage reads only the rejects from before the stage, reuses the finished rounds, and cuts `rejected.jsonl` back to where the unfinished round began.
+  - `run_e05.sh` leaves that to the stage when `regen_state/` exists, and falls back to the old cut when it does not (chunks started before the change).
+  - The mock test checks that a rerun after an interrupted round gives the same `rejected.jsonl`, `qc2_merged.jsonl` and round outputs, up to the writers' timestamps.
+  - c01 uses it since 02:48.
+- **Stack dumps of hung servers (235e608).** `vllm_hooks/sitecustomize.py` is on the servers' PYTHONPATH (set in `run_e05.sh`'s `serve`). It makes SIGUSR1 print every thread's stack to the server's log. Before killing, the watchdog sends SIGUSR1 to the hung server and its engine and waits 5 s. ptrace is limited to descendants here, so py-spy cannot do this.
+  - It applies to servers started after 02:49. The ones running now die from the signal instead of dumping, which the kill that follows would have done anyway.
+  - The next hung log (`runs/vllm_e05_<server>_hung<MMDD_HHMM>.log`) should show where the engine waits, and so which setting to change: attention backend, CUDA graphs, async scheduling or structured output.
