@@ -240,7 +240,7 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - Rule from now on: if a chunk's qc2 takes over ~65 min on either Spark, restart E05's servers between chunks on that Spark.
   - With both Sparks at ~2.35 h per chunk (~0.85 chunks/h), the ~32 chunks left end about Mon 7 Dec 22:00 UTC if no server hangs.
 - **Planned restart on PEANUT, 6 Dec 15:35, under the 65-min rule.** c10's qc2 took 81 min. The servers dated from 07:01 and had done c04, c06 and c08 in 50-51 min each.
-  - **Steps.** I stopped the watchdog, then ran its own restart steps (`scratchpad restart_peanut.py`, which imports `e05_watchdog.kill_all`):
+  - **Steps.** I stopped the watchdog, then ran its own restart steps (`restart_servers.py <watchdog pid>` on PEANUT, which imports `e05_watchdog.kill_all`):
     1. Killed the runner, its stage and the three servers.
     2. Kept the server logs as `runs/vllm_e05_*_restart1206_1535.log`.
     3. Restarted MPS: no other client was on it.
