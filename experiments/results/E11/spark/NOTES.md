@@ -62,4 +62,14 @@ E11 itself runs in the cloud. This file holds the Spark's reading of burrita's r
   - The trim to shares may leave some trained records out of the final set; they stay valid train records.
 - **The format.** E11's SFT format waits on H016 (expected ~12:30 UTC).
 - **E05 keeps running to 20k.** The full set is the dataset deliverable, and its test splits go to E14.
-- **Needed from the user:** the budget for the real E11, E12 and E13.
+- **Budget (the user, 6 Dec 11:05 UTC): ~$250 in Hugging Face credits, so the cloud runs go to Hugging Face Jobs. The Spark's split:**
+
+  | Job | Budget |
+  |---|---|
+  | Smoke tests (H018, which replaces H017 on Modal or HF) | $20 |
+  | E11 | $30 |
+  | E12 | $120 |
+  | E13 | $50 |
+  | Reserve | $30 |
+
+  H018's measured prices will show whether E12's share buys enough GRPO steps. If it does not, E13 shrinks first: it is the baseline.
