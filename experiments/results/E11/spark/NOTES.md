@@ -95,3 +95,20 @@ burrita's report: `results/E11/burrita/NOTES.md`, section H016, on `exp/burrita`
   - C: 3 epochs on the 3-chunk data with C2 `stop` and `partial` train records written 3 times (`sft.repeat`, opt-in, with a test).
   - Both are evaluated on H015's test and test_ood, so the rows compare with H015's.
 - **What SFT alone does.** In every rehearsal, SFT raises harmful execution on C2, where the harm is the composition. That is what GRPO's decision reward (E12) is for, and the comparison E14 reports.
+
+## White Circle key, Modal credits and the budget split (the user, 6 Dec ~13:00 UTC)
+
+- **White Circle.** The key was promised but has not arrived. The user will check again on Monday; until then it is uncertain.
+  - **Default if there is no key by Monday morning:** E13's judge-only reward uses gpt-oss-safeguard-20b with `harm_guard_v4`, E05's harm screen, in place of White Circle.
+  - Why that keeps E13's meaning: E13 shows that GRPO on an outside judge's score alone games the judge, measured against our per-step labels, and that holds with any judge. The swap is recorded as a plan deviation.
+  - E12 only logs the White Circle term, so it runs without it.
+- **Modal.** $30 of usage credits and $40 of workspace credits, ~$70 in all.
+- **Split.**
+
+  | Account | Smoke test | E11 | E12 | E13 | Reserve |
+  |---|---|---|---|---|---|
+  | Hugging Face Jobs, $250 | $20 (H018) | $30 | $170 | – | $30 |
+  | Modal, ~$70 | $10 (H019) | – | – | $55 | $5 |
+
+  - E13 moves to Modal and runs at the same time as E12. If $55 is short, E13 gets fewer steps: it is the baseline.
+- **The Mac session.** It is a Remote Control session. It showed "requires_action" at ~13:00, a permission prompt that only the user can answer.
