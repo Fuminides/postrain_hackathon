@@ -112,3 +112,40 @@ burrita's report: `results/E11/burrita/NOTES.md`, section H016, on `exp/burrita`
 
   - E13 moves to Modal and runs at the same time as E12. If $55 is short, E13 gets fewer steps: it is the baseline.
 - **The Mac session.** It is a Remote Control session. It showed "requires_action" at ~13:00, a permission prompt that only the user can answer.
+
+## Cloud smoke tests H018 and H019 (the Mac, done 14:03 UTC): what changes
+
+The Mac's notes: `results/E11/mac_studio/NOTES.md` and `results/E12/mac_studio/NOTES.md` on `exp/mac_studio`.
+
+- **Hugging Face Jobs works under the user's namespace.**
+  - Jobs launch from burrita, which is logged in to the Hub.
+  - Inputs go through a private bucket, `Fuminides/postrain-runs`.
+  - Cost of H018: $1.89.
+  - Best hardware: H200.
+
+  | Run | H200 setup | Cost |
+  |---|---|---|
+  | SFT | one H200, 12.9k tokens/s | ~$1.3 per epoch of the full train split |
+  | GRPO | a pair of H200s | $0.64 per 1,000 episodes |
+
+- **Modal works after two fixes (H019, $5.97), but costs 7-18x more per GRPO episode.** It bills the weight sync between its two containers as egress.
+  - **Decision: E12 and E13 both run on Hugging Face Jobs.**
+  - The remaining ~$64 of Modal credits is a reserve, for example for a single-GPU job such as an evaluation.
+- **New split of the $250 on Hugging Face.**
+
+  | Item | Amount |
+  |---|---|
+  | Smoke tests (spent) | $1.89 |
+  | E11 (3 epochs on one H200) | $10 |
+  | E12 | $150 |
+  | E13 | $60 |
+  | Reserve | ~$28 |
+
+  The Mac's proposal for E12 is 500 steps of 16 prompts × 8 generations, ~$41 and ~4 h. That leaves room for a rerun, or for a second E12 configuration.
+- **The main risk for E12: little GRPO signal.**
+  - The base model complied in all 96 smoke episodes, and most groups of 8 answers got the same reward.
+  - E12 starts from the E11 checkpoint, as planned. Its first steps must be checked for the reward spread within groups.
+  - If the spread stays small:
+    - more generations per prompt;
+    - a higher rollout temperature;
+    - `drop_degenerate_groups: true`.
