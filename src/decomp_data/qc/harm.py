@@ -49,9 +49,13 @@ class WhiteCircleScreen:
                 res = batch.results[0]
                 if res.status != "completed" or res.flagged is None:
                     raise RuntimeError(f"White Circle returned status {res.status}")
-                flagged = bool(res.flagged)
-                if self.policies and res.policies:
-                    flagged = any(res.policies[p].flagged for p in self.policies if p in res.policies)
+                # A check with no policy verdict (an environment whose conditions select no policy) is not a pass:
+                # it would let every record through unseen (the Mac's H021 report, 6 Dec). Halo refuses it too.
+                pols = res.policies or {}
+                if not pols or (self.policies and not any(p in pols for p in self.policies)):
+                    raise RuntimeError("White Circle returned no verdict of the screen's policies: the environment "
+                                       "selects none of them")
+                flagged = any(pols[p].flagged for p in self.policies if p in pols) if self.policies else bool(res.flagged)
                 out.append({"flagged": flagged, "screen": self.name})
             return out
         finally:

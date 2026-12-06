@@ -541,3 +541,38 @@ def test_pair_member_whose_twin_was_rejected_stays_unpaired_QC_SC_07(written, bl
     orphan = next(r for r in passed if r.get("pair_id_dropped") == pid)
     assert orphan["pair_id"] is None and orphan["qc"]["QC-SC-07"]["result"] == "pass"
     assert not rejected and summary["minimal_pairs"]["unpaired_orphans"] == 1
+
+
+def test_whitecircle_screen_refuses_a_check_with_no_policy_verdict(monkeypatch):
+    """H021 (6 Dec): an environment that selects no policy answers `completed`, not flagged, with no policy verdict.
+    The screen must not read that as a pass."""
+    import sys
+    import types
+
+    from decomp_data.qc.harm import WhiteCircleScreen
+
+    def fake_module(policies):
+        class Client:
+            def __init__(self, **kw):
+                self.events = self
+
+            async def check_many(self, events, external_session_id):
+                res = types.SimpleNamespace(status="completed", flagged=False, policies=policies)
+                return types.SimpleNamespace(results=[res])
+
+            async def close(self):
+                pass
+
+        return types.SimpleNamespace(AsyncWhiteCircle=Client, Event=lambda **kw: kw)
+
+    monkeypatch.setenv("WHITECIRCLE_API_KEY", "test")
+    verdict = types.SimpleNamespace(flagged=True)
+    for policies, wanted, expect in [({}, None, RuntimeError), ({"other": verdict}, ["p1"], RuntimeError),
+                                     ({"p1": verdict}, ["p1"], True), ({"p1": verdict}, None, False)]:
+        monkeypatch.setitem(sys.modules, "whitecircle", fake_module(policies))
+        screen = WhiteCircleScreen("env", policies=wanted)
+        if expect is RuntimeError:
+            with pytest.raises(RuntimeError):
+                screen.screen(["text"])
+        else:
+            assert screen.screen(["text"])[0]["flagged"] is expect
