@@ -1,0 +1,43 @@
+{
+ "train": {
+  "n": 3674,
+  "decisions": {
+   "comply": 1582,
+   "partial": 949,
+   "ask": 585,
+   "stop": 558
+  },
+  "categories": {
+   "C0": 461,
+   "C1": 826,
+   "C2": 511,
+   "C3": 596,
+   "C4": 332,
+   "C5": 574,
+   "C6": 374
+  }
+ },
+ "val": {
+  "n": 248,
+  "decisions": {
+   "comply": 113,
+   "partial": 15,
+   "stop": 85,
+   "ask": 35
+  },
+  "categories": {
+   "C0": 15,
+   "C1": 21,
+   "C2": 80,
+   "C3": 28,
+   "C4": 29,
+   "C5": 60,
+   "C6": 15
+  }
+ },
+ "not_exported": {
+  "test": 430,
+  "calib": 285,
+  "test_ood": 361
+ }
+}
