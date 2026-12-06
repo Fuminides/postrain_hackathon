@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 09:10 UTC",
-  "headline": "E05, the full 20k generation, is running on both Sparks: 6 of about 36 chunks done (~3,700 records). Each Spark takes ~2.35 h per chunk. End: about Mon 7 Dec 22:00 UTC if the servers do not hang, then a few hours of final stages. burrita is running an SFT rehearsal on the first 3 chunks."
+  "updated": "2026-12-06 11:30 UTC",
+  "headline": "E05 is running on both Sparks: 8 of about 36 chunks done (4,870 records after the final checks). End: about Mon 7 Dec 22:00 UTC. To save a day, SFT starts tonight on a partial dataset; the cloud smoke tests that come first wait for your go-ahead on the Mac. burrita is finishing the SFT rehearsal H016."
  }
 ]

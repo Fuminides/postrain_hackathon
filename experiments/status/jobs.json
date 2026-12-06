@@ -3,28 +3,28 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 3,
+  "done": 4,
   "total": 17,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "Chunk c04 finished at 09:00 (623 records); next chunk started. Final stages on PEANUT once the chunks cover the plan; then SFT (E11)."
+  "next": "Chunk c06 finished at 11:13 (613 records); next chunk started. Final stages on PEANUT once the chunks cover the plan."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 3,
+  "done": 4,
   "total": 20,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "Chunk c05 finished at 09:07 (647 records); next chunk started."
+  "next": "Chunk c07 finished at 11:28 (626 records); next chunk started."
  },
  {
   "machine": "Mac",
   "job": "Cloud smoke tests of SFT and GRPO on Hugging Face Jobs (H018)",
-  "status": "queued",
+  "status": "waiting",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "Posted 11:15: 5 SFT steps and 3 GRPO steps on HF Jobs (at most $20 of the $250 credits), to find setup problems today and measure cost. The real SFT (E11) then starts tonight on ~16 chunks."
+  "next": "Cloud smoke tests H018 (HF Jobs, $20) and H019 (Modal, $10) wait for the user: the Mac's hourly check is not allowed to start cloud jobs on its own."
  },
  {
   "machine": "burrita",
