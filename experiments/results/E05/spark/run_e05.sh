@@ -26,7 +26,8 @@ esac
 
 serve () {  # serve <name> <port> <model path or id> <served name> <gpu-mem-fraction>, then wait until it answers
   curl -s -m 3 localhost:$2/v1/models | grep -q "\"$4\"" && { echo "[e05] $4 already answers on :$2"; return 0; }
-  ( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda OMP_NUM_THREADS=4
+  ( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda OMP_NUM_THREADS=4 \
+      PYTHONPATH=$REPO/$R/vllm_hooks  # SIGUSR1 prints the threads' stacks to the log (vllm_hooks/sitecustomize.py)
     setsid nohup vllm serve "$3" --served-model-name "$4" --port "$2" --gpu-memory-utilization "$5" --max-model-len 16384 \
       > runs/vllm_${TAG}_$1.log 2>&1 < /dev/null & )
   for i in $(seq 90); do

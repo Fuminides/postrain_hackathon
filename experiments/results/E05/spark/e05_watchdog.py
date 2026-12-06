@@ -23,6 +23,8 @@ from pathlib import Path
 STATS = re.compile(r"INFO (\d\d-\d\d \d\d:\d\d:\d\d) \[loggers\.py:\d+\] Engine \d+: .*Running: (\d+) reqs")
 # E05's three servers only ([v] so the pattern never matches the shell that runs pgrep); other sessions' vLLM is left alone
 SERVERS = "[v]llm serve (openai/gpt-oss-20b|Qwen/Qwen3-4B|\\S*gpt-oss-safeguard-20b) "
+ONE = {"gptoss": "[v]llm serve openai/gpt-oss-20b ", "safeguard": "[v]llm serve \\S*gpt-oss-safeguard-20b ",
+       "qwen": "[v]llm serve Qwen/Qwen3-4B "}
 
 
 def say(msg: str) -> None:
@@ -61,6 +63,15 @@ def servers_up() -> bool:
     return all(sh(f"curl -s -m 3 -o /dev/null -w '%{{http_code}}' localhost:{p}/v1/models") == "200" for p in (8000, 8001, 8002))
 
 
+def dump_stacks(names: list[str]) -> None:
+    """SIGUSR1 to each hung server and its children: with vllm_hooks/sitecustomize.py loaded they print every thread's
+    stack to the server's log (a server started without it dies, as it would a moment later anyway)."""
+    for n in names:
+        for pid in sh(f"pgrep -f '{ONE[n]}'").split():
+            sh(f"pkill -USR1 -P {pid}; kill -USR1 {pid}")
+    time.sleep(5)
+
+
 def kill_all() -> None:
     # clients first (runner, then its chunk stage), then the servers; patterns use [x] so they never match this process
     sh("pkill -f 'bash experiments/results/E05/spark/[r]un_e05.sh'; pkill -f 'bash runs/e05/[r]esume_'")
@@ -94,11 +105,12 @@ def main() -> None:
             say("no runner and no server: the run has ended; watchdog stops")
             return
         now = datetime.utcnow()
-        hung = []
+        hung, hung_names = [], []
         for n, log in logs.items():
             st = last_stats(log)
             if st and st[1] > 0 and (now - st[0]).total_seconds() > 60 * a.stall:
                 hung.append(f"{n} (Running: {st[1]}, silent since {st[0]:%H:%M:%S})")
+                hung_names.append(n)
         if not hung:
             continue
         if restarts >= a.max_restarts:
@@ -106,6 +118,7 @@ def main() -> None:
             return
         restarts += 1
         say(f"hung: {'; '.join(hung)}; killing the runner, its stage and E05's servers, then relaunching ({restarts})")
+        dump_stacks(hung_names)
         for n, log in logs.items():  # keep the hung logs for later reading
             if log.exists():
                 log.rename(log.with_name(f"{log.stem}_hung{now:%m%d_%H%M}{log.suffix}"))
