@@ -199,3 +199,20 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - What is the same on both: chunk configs, server flags, MPS limits (100% threads, 100G).
   - What I checked on PEANUT: no throttling, no swapping, and the desktop's GPU contexts use no SM time (`nvidia-smi pmon`). The cause is not found.
   - Combined, the two Sparks do about 0.77 chunks/h, so E05 should end about Tue 8 Dec 01:00 UTC if no server hangs, before the final stages.
+
+## A pair member whose twin was rejected stays, unpaired (6 Dec, ~06:45 UTC)
+
+- **The dry run.** I built a dataset from the 3 done chunks with `build_partial.sh`, the dry run for the early SFT rehearsal: merge, targets and finalqc into `runs/e05_partial_<N>`, with links to the done chunks.
+  - finalqc rejected 116 of 1,982 records: 100 of them were QC-SC-07 "1 members".
+  - These are minimal-pair members whose twin was rejected at qc1, qc2 or regenerate. All 100 twins are in `rejected.jsonl`.
+  - By category: C3 lost 31 of 259 (12%), C2 34, C1 18, C4 9, C6 8.
+  - The trim then had to fit the shares around C3: 1,738 records kept.
+- **The inconsistency.** `drop_orphan_pairs`, applied in finalqc itself, keeps a member whose twin was removed in finalqc and unpairs it. But `check_minimal_pairs` failed a member whose twin was removed earlier. A pipeline that unpairs in one case and rejects in the other is inconsistent. The record passed every check of its own; it is only no longer a pair.
+- **Decision.** `check_minimal_pairs` now unpairs a lone member the same way: `pair_id_dropped`, `pair_id: null`, and QC-SC-07 passes with the note "unpaired: the other member was rejected".
+  - Complete pairs are checked as before.
+  - The report counts the unpaired records as `unpaired_orphans`.
+  - Test: `test_pair_member_whose_twin_was_rejected_stays_unpaired_QC_SC_07` (149 pass).
+- **Effect on the 3 chunks.** 1,925 records instead of 1,738: finalqc rejects only the 16 near-duplicates, and the trim removes 41.
+- **Effect on the plan.** Without the fix, C3 would have bound at ~41 chunks. With it, ~36 chunks reach 20k within 2 points.
+- **The stop rule.** `chunks.py status` (FINALQC_OTHER 0.975, near-duplicates only) is again a slight underestimate, as intended. Without the fix it would have stopped E05 early and left ~18k after the trim.
+- **Pairs in E05.** 182 of 1,982 qc2-passed records carry a pair id: 141 pairs, of which 100 are now single records.
