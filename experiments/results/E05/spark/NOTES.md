@@ -216,3 +216,26 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
 - **Effect on the plan.** Without the fix, C3 would have bound at ~41 chunks. With it, ~36 chunks reach 20k within 2 points.
 - **The stop rule.** `chunks.py status` (FINALQC_OTHER 0.975, near-duplicates only) is again a slight underestimate, as intended. Without the fix it would have stopped E05 early and left ~18k after the trim.
 - **Pairs in E05.** 182 of 1,982 qc2-passed records carry a pair id: 141 pairs, of which 100 are now single records.
+- **The early SFT rehearsal starts now, at 3 chunks instead of 6-8 (hand-off H015, burrita).**
+  - The partial set already has 1,398 train records, 6x pilot_v5's, and 15% of them are `stop`.
+  - The Mac and burrita are idle.
+  - A second rehearsal at 8 chunks costs only another `build_partial.sh` run, if the answer needs more data.
+  - Inputs: hf:Fuminides/postrain-handoff `e05_partial_3/`.
+- **Fifth hang (PEANUT, 6 Dec, 06:55).** gpt-oss-safeguard-20b went silent with 6 requests running, during c04's qc2.
+  - The watchdog recovered on its own in 9 min:
+    - 07:00: noticed the hang and killed the servers;
+    - 07:00:51: restarted MPS;
+    - 07:09: c04 resumed at qc2. Lost: ~25 min of qc2.
+  - No stack dump: PEANUT's servers dated from 00:09, before the hook. The relaunched ones have it (checked: PYTHONPATH in the safeguard server's environment).
+  - Five hangs in ~14 machine-hours, all in gpt-oss-architecture engines (safeguard 3, gpt-oss-20b 2).
+- **PEANUT's slow qc2 went away with the restart after the fifth hang.** qc2 time by chunk:
+
+  | Chunk | Machine | qc2 | Its servers |
+  |---|---|---|---|
+  | c04 | PEANUT | 50 min | new at 07:09, fresh MPS |
+  | c05 | PEANUT2 | 51 min | up 5.5 h |
+  | c00 resumed, c02 | PEANUT | ~77 min | the set started at 00:09, after the manual MPS restart for the first hang |
+
+  - So server age is not the cause; that one server set was slow from its start. Why is not known.
+  - Rule from now on: if a chunk's qc2 takes over ~65 min on either Spark, restart E05's servers between chunks on that Spark.
+  - With both Sparks at ~2.35 h per chunk (~0.85 chunks/h), the ~32 chunks left end about Mon 7 Dec 22:00 UTC if no server hangs.

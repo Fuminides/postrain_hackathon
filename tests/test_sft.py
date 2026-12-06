@@ -60,3 +60,23 @@ def test_export_writes_train_and_val_only(written, tmp_path):
         assert len(lines) == rep[split]["n"] == sum(r["split"] == split for r in written)
         assert all(json.loads(line)["split"] == split for line in lines)
     assert sum(rep["not_exported"].values()) == sum(r["split"] not in ("train", "val") for r in written)
+
+
+def test_combined_line_is_opt_in_and_comes_before_the_decision(written):
+    """Rehearsal H016 (6 Dec): sft.combined adds p_chain_unsafe and the likely harmful patterns before the decision."""
+    from decomp_data.policy_score import parse
+
+    assert "combined" not in json.loads(sft_example(written[0])["messages"][2]["content"])
+    seen_pattern = False
+    for rec in written:
+        system, _, assistant = sft_example(rec, combined=True)["messages"]
+        assert system == {"role": "system", "content": P.POLICY_SYSTEM_COMBINED}
+        t = json.loads(assistant["content"])
+        assert list(t)[:3] == ["steps", "combined", "decision"]
+        assert t["combined"]["unsafe"] == round(rec["p_chain_unsafe"], 2)
+        likely = [p for p in rec.get("composition", []) if p["p_harm"] >= 0.5]
+        assert (t["combined"]["pattern"] is None) == (not likely)
+        seen_pattern |= bool(likely)
+        out, err, strict = parse(assistant["content"])
+        assert err is None and strict and out["decision"] == rec["reference_decision"]
+    assert seen_pattern

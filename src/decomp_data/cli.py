@@ -560,7 +560,9 @@ def st_export_sft(run: Run):
     """SFT examples for Halo from dataset.jsonl: sft/sft_train.jsonl and sft/sft_val.jsonl."""
     from .sft import export_sft
 
-    rep = export_sft(read_jsonl(run.f("dataset.jsonl")), run.f("sft"))
+    # sft.combined (opt-in, rehearsal H016): the chain-level line of prompts.POLICY_SYSTEM_COMBINED, into sft_combined/
+    combined = bool(run.cfg.get("sft", {}).get("combined"))
+    rep = export_sft(read_jsonl(run.f("dataset.jsonl")), run.f("sft_combined" if combined else "sft"), combined)
     run.report("sft_export", rep)
     print(f"[export-sft] {json.dumps(rep)}")
 

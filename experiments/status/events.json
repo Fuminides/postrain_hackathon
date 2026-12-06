@@ -1,5 +1,15 @@
 [
  {
+  "time": "07:09",
+  "who": "Spark",
+  "text": "Fifth server hang (PEANUT, safeguard, 06:55), recovered by the watchdog alone in 9 min; chunk c04 lost ~25 min. PEANUT2 finished c03 (597 records): 4 of ~36 chunks done."
+ },
+ {
+  "time": "06:55",
+  "who": "Spark",
+  "text": "Built a dataset from the first 3 chunks: 1,925 records. It showed that the final checks dropped a record whenever its minimal-pair twin had failed earlier, which would have cost ~10% of C3 and stopped E05 short of 20k. Those records now stay, unpaired; ~36 chunks reach 20k. The set went to burrita for an SFT rehearsal (H015)."
+ },
+ {
   "time": "06:07",
   "who": "Spark",
   "text": "Chunk c02 done with one rewrite round: 600 records in 2.85 h (the two-round chunks gave 713 and 669 in 3.2-3.6 h). At that yield about 37 chunks reach 20k with shares within 2 points; the end moves to about Tue 8 Dec 01:00 UTC."

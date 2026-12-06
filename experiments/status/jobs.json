@@ -3,19 +3,19 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 2,
+  "done": 3,
   "total": 17,
-  "eta": "about 43 h for the ~37 chunks (Tue 8 Dec ~01:00 UTC)",
-  "next": "Chunk c02 finished at 06:07 (600 records, 2.85 h); taking the next chunk. Final stages on PEANUT once the chunks cover the plan; then SFT (E11)."
+  "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
+  "next": "Chunk c04 finished at 09:00 (623 records); next chunk started. Final stages on PEANUT once the chunks cover the plan; then SFT (E11)."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 1,
+  "done": 3,
   "total": 20,
-  "eta": "about 43 h",
-  "next": "Chunk c03: rewriting the records that failed the checks (one round). PEANUT2 runs chunks ~15% faster than PEANUT, so it takes more of them."
+  "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
+  "next": "Chunk c05 finished at 09:07 (647 records); next chunk started."
  },
  {
   "machine": "Mac",
@@ -28,12 +28,12 @@
  },
  {
   "machine": "burrita",
-  "job": "Idle",
-  "status": "idle",
+  "job": "SFT rehearsal on the first 3 E05 chunks (H015)",
+  "status": "running",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "Finished the SFT rehearsal on pilot_v2 (H012) at 16:48."
+  "next": "Started 07:20: Qwen3-0.6B SFT on 1,398 train records from E05 chunks c00-c02, then base vs adapter on test and test_ood. Question: does the model now learn to answer stop?"
  },
  {
   "machine": "Cloud",
