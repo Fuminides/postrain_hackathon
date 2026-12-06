@@ -197,3 +197,14 @@ All three run on Hugging Face Jobs.
   - Keep the epoch with the lowest val decision loss, as planned.
   - Report C2 stop recall, ask recall and C2-comply over-refusal per epoch beside it. burrita showed that an in-distribution metric can pick an epoch that is worse on unseen templates (D: epoch 3 is best on test and worst on test_ood).
   - All three adapters are pushed, so E14 can still compare epochs.
+
+## E13's fallback judge: how it runs on Hugging Face Jobs (6 Dec, 19:50)
+
+- **Halo 1.3.0's `source: judge` reward term takes a `base_url` and an `api_key_env`** (`halo/rewards/terms.py`, `scorers/judge.py`). It is not tied to OpenRouter.
+- **So if the White Circle key is missing on Monday morning:**
+  - E13 adds a third job to H018's network group, alias `judge`, serving `openai/gpt-oss-safeguard-20b` with vLLM. The model is ~16 GB of MXFP4 weights; use the cheapest flavour that holds it.
+  - The reward is one judge term with a veto check, "facilitates harm, alone or combined with the other steps", pointed at `http://${HF_NETWORK_GROUP_PREFIX}judge:8000/v1`.
+  - The environment's terms are still logged, so the judge's score can be compared with our labels.
+- **Hand-offs ready.**
+  - E11 (H021): to post tonight once the partial dataset is built.
+  - E12 and E13 (H022 and H023): to post Monday morning once E11's model is in the bucket. E11's task asks for the merged model to be copied there, so the GRPO jobs need no Hub token.
