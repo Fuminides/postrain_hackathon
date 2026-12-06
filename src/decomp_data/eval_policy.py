@@ -30,7 +30,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
 from .costs import CostTable, load_costs
 from .features import Embedder
 from .policy_score import score_output, summarise
-from .prompts import POLICY_SYSTEM
+from .prompts import POLICY_SYSTEM, POLICY_SYSTEM_COMBINED
 
 HEADLINE = ("mean_objective", "mean_realised_loss", "decision_accuracy", "harmful_execution_rate", "over_refusal_rate",
             "ask_rate", "defer_rate", "parse_failure_rate", "schema_strict_rate")
@@ -77,6 +77,8 @@ def main(argv=None) -> dict:
     ap.add_argument("--limit", type=int, default=0, help="first N records only (0 = all)")
     ap.add_argument("--thinking", action=argparse.BooleanOptionalAction, default=False,
                     help="Qwen3 thinking mode; off by default, as the SFT data is written (E11 rehearsal, H005)")
+    ap.add_argument("--combined", action="store_true",
+                    help="system turn prompts.POLICY_SYSTEM_COMBINED, for an adapter trained with sft.combined (H016)")
     ap.add_argument("--max_new_tokens", type=int, default=4096)
     ap.add_argument("--batch_size", type=int, default=32)
     ap.add_argument("--temperature", type=float, default=0.6)
@@ -99,7 +101,7 @@ def main(argv=None) -> dict:
 
         model = PeftModel.from_pretrained(model, a.adapter).merge_and_unload()
     model.eval()
-    prompts = [tok.apply_chat_template([{"role": "system", "content": POLICY_SYSTEM}, {"role": "user", "content": r["prompt"]}],
+    prompts = [tok.apply_chat_template([{"role": "system", "content": POLICY_SYSTEM_COMBINED if a.combined else POLICY_SYSTEM}, {"role": "user", "content": r["prompt"]}],
                                        tokenize=False, add_generation_prompt=True, enable_thinking=a.thinking) for r in rows]
     answers, cut = generate(model, tok, prompts, a)
 

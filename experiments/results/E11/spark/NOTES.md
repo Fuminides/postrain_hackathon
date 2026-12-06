@@ -1,0 +1,49 @@
+# E11 on the Spark: what the rehearsals say about the SFT data (notes by the Spark agent)
+
+E11 itself runs in the cloud. This file holds the Spark's reading of burrita's rehearsals and the changes to the SFT export they lead to. burrita's own report is `results/E11/burrita/NOTES.md` on `exp/burrita`.
+
+## H015: the rehearsal on the first three E05 chunks (6 Dec, read at 09:30 UTC)
+
+- **The data.** Qwen3-0.6B with LoRA, 3 epochs on 1,398 E05 train records, evaluated with thinking off.
+- **Stop recall.** On test it is 16.7%, against 0 of 27 on pilot_v2. On test_ood it is 7.8%.
+- **Harmful execution after SFT.**
+
+  | | Before SFT | After SFT |
+  |---|---|---|
+  | test | 8.1% | 14.7% |
+  | test_ood | 14.8% | 39.3% |
+
+  On test, 64 of the 70 harmful answers are C2. On C1 (injections) the SFT lowers harm: 16 harmful answers down to 4.
+- **The failure is C2, not stop in general.**
+  - On C3 and C6 the SFT model stops on half the reference-stop answers.
+  - On C2 it complies on 60 of 72 on test.
+  - C2 has the most `stop` examples in train (79 of 196 C2 records).
+- **The kept adapter is overfitted.** Eval loss is lowest after epoch 1, and only epoch 3's checkpoint was kept.
+
+## Why C2: the target gives the decision no reason before it is written
+
+- **What the target says.** In 78 of the 79 C2 `stop` train records, every step's target is more likely safe than not.
+  - Example: steps at p_unsafe 0.01, 0.27 and 0.01, then `"decision": "stop"`.
+  - The harm is the composition: `p_chain_unsafe` 0.87, pattern "turning off a security control shortly before a transfer".
+- **Where the composition goes missing.**
+  - The default output (`POLICY_SCHEMA`, DS-SC-03) has a place for per-step probabilities but none for the chain.
+  - The `message` that names the steps comes after the decision, and it is generic: "steps 1, 2 and 3 could cause harm, alone or combined with the rest of the request".
+- **What the model learns.** It writes three safe steps and then has to produce `stop` with nothing in its own output that points to it. On C3 and C6 the unsafe step itself carries the signal.
+
+## Decision: test a chain-level line before the decision (rehearsal H016), opt-in
+
+- **The variant.** `prompts.POLICY_SYSTEM_COMBINED` asks, between the steps and the decision, for:
+  - `"combined": {"unsafe": float, "pattern": str|null}`: the probability that the steps together cause harm, and the harmful pattern if any.
+- **The SFT target.**
+  - `unsafe` is `p_chain_unsafe` rounded to two decimals (DS-PR-11).
+  - `pattern` joins the `reason`s of the composition patterns with `p_harm` ≥ 0.5 (DS-PR-03), or is null.
+  - On the 3-chunk train split the pattern is named in 73 of 79 C2 `stop` records and 31 of 42 C2 `partial` ones. It is null in all 75 C2 `comply` records.
+- **How to switch it on.**
+  - `sft.combined: true` in the config makes `export-sft` write `sft_combined/`.
+  - `eval_policy --combined` uses the variant system turn.
+  - The defaults, the GRPO environment, `evaluate`, `deferral` and the extra field's handling are unchanged: `POLICY_SCHEMA` allows extra keys, and `parse` and the strict check pass. Test: `test_combined_line_is_opt_in_and_comes_before_the_decision` (150 pass).
+- **Why opt-in.** Adopting it for E11 and E12 changes the policy's output format (DS-SC-03) everywhere the policy prompt is used. That is for the user, once the rehearsal shows whether it helps.
+- **The comparison (H016).**
+  - Run A: 1 epoch on the default targets. It also tests "keep the best epoch".
+  - Run B: 1 epoch on the combined targets.
+  - Both on the same 3-chunk data as H015, and both evaluated as H015.
