@@ -58,16 +58,21 @@ while ch=$(coord claim $CFG $HOST); do
   # the line count of rejected.jsonl before it (stages only append there; every other output is rewritten). A chunk
   # claimed again restarts at its first stage without .ok: rejected.jsonl is cut back to that count, and that stage's
   # outputs and later ones are removed. With no stage done, the chunk is cleared and starts from scratch, as before.
+  # regenerate resumes by round on its own (regen_state/, cli.py st_regenerate): with that folder present the cut and
+  # the round files are left to it.
   first=""; for st in write qc1 qc2 regenerate; do [ -e $D/logs/$st.ok ] || { first=$st; break; }; done
   if [ "$first" = write ]; then
-    rm -rf $D/{written,qc1,qc2,qc2_merged,rejected}.jsonl $D/regen*.jsonl $D/emb.npy $D/DONE $D/logs \
+    rm -rf $D/{written,qc1,qc2,qc2_merged,rejected}.jsonl $D/regen*.jsonl $D/regen_state $D/emb.npy $D/DONE $D/logs \
       $D/reports/{qc1,qc2,qc2_regenerated,regenerate}.json
   else
-    touch $D/rejected.jsonl; [ -n "$first" ] && { head -n $(cat $D/logs/$first.rej0) $D/rejected.jsonl > $D/rejected.cut && mv $D/rejected.cut $D/rejected.jsonl; }
+    touch $D/rejected.jsonl
+    [ -n "$first" ] && ! { [ $first = regenerate ] && [ -d $D/regen_state ]; } && \
+      { head -n $(cat $D/logs/$first.rej0) $D/rejected.jsonl > $D/rejected.cut && mv $D/rejected.cut $D/rejected.jsonl; }
     case $first in
-      qc1) rm -f $D/{qc1,qc2,qc2_merged}.jsonl $D/regen*.jsonl $D/reports/{qc1,qc2,qc2_regenerated,regenerate}.json ;;
-      qc2) rm -f $D/{qc2,qc2_merged}.jsonl $D/regen*.jsonl $D/reports/{qc2,qc2_regenerated,regenerate}.json ;;
-      regenerate) rm -f $D/qc2_merged.jsonl $D/regen*.jsonl $D/reports/{qc2_regenerated,regenerate}.json ;;
+      qc1) rm -rf $D/{qc1,qc2,qc2_merged}.jsonl $D/regen*.jsonl $D/regen_state $D/reports/{qc1,qc2,qc2_regenerated,regenerate}.json ;;
+      qc2) rm -rf $D/{qc2,qc2_merged}.jsonl $D/regen*.jsonl $D/regen_state $D/reports/{qc2,qc2_regenerated,regenerate}.json ;;
+      regenerate) rm -f $D/qc2_merged.jsonl $D/reports/regenerate.json
+        [ -d $D/regen_state ] || rm -f $D/regen*.jsonl $D/reports/qc2_regenerated.json ;;
     esac
     rm -f $D/emb.npy $D/DONE
     echo "[e05] $ch resumed at ${first:-done} ($(wc -l < $D/rejected.jsonl) rejected kept)"

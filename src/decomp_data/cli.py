@@ -248,8 +248,29 @@ def st_regenerate(run: Run):
     """Rewrite records rejected for text reasons (not template reasons) with a new seed, then
     re-run Layers 1 and 2 on them (QC-PS-01). A record whose harm screen failed is never repaired
     by editing (QC-HA-03): it is rewritten from its skeleton like any other text failure, and the
-    template is listed for review."""
-    rej = read_jsonl(run.f("rejected.jsonl"))
+    template is listed for review.
+
+    Resumable by round (E05, 6 Dec: a vLLM server hang cost the whole stage). `regen_state/` keeps the line count of
+    rejected.jsonl before the stage and before each round, and a marker per finished round. A stage started again
+    reads the rejects from before the stage only, reuses the outputs of finished rounds, and cuts rejected.jsonl back
+    to where the first unfinished round began (stages only append there). Remove `regen_state/` to start afresh."""
+    state = run.f("regen_state")
+    state.mkdir(exist_ok=True)
+    rej_path = run.f("rejected.jsonl")
+    rej_path.touch()
+
+    def n_rejected() -> int:
+        with rej_path.open() as f:
+            return sum(1 for _ in f)
+
+    def cut_rejected(n: int) -> None:
+        with rej_path.open() as f:
+            keep = [line for _, line in zip(range(n), f)]
+        rej_path.write_text("".join(keep))
+
+    if not (state / "rej0").exists():
+        (state / "rej0").write_text(str(n_rejected()))
+    rej = read_jsonl(rej_path)[: int((state / "rej0").read_text())]
     done = {r["id"] for r in read_jsonl(run.f("qc2.jsonl"))}
     rounds = int(run.cfg["qc"].get("regenerate_rounds", 1))
     harm_templates = sorted({r["template_id"] for r in rej if r.get("qc", {}).get("QC-HA-01", {}).get("result") == "fail"
@@ -269,9 +290,18 @@ def st_regenerate(run: Run):
     for k in range(1, rounds + 1):
         if not todo:
             break
-        written = st_write(run, todo, attempt=k, out_name=f"regen{k}_written.jsonl")
-        p1 = st_qc1(run, written, out_name=f"regen{k}_qc1.jsonl")
-        p2 = st_qc2(run, p1, out_name=f"regen{k}_qc2.jsonl")
+        if (state / f"round{k}.done").exists():
+            written, p2 = read_jsonl(run.f(f"regen{k}_written.jsonl")), read_jsonl(run.f(f"regen{k}_qc2.jsonl"))
+            print(f"[regenerate] round {k} already done: {len(p2)}/{len(todo)} passed")
+        else:
+            if (state / f"round{k}.rej0").exists():
+                cut_rejected(int((state / f"round{k}.rej0").read_text()))
+            else:
+                (state / f"round{k}.rej0").write_text(str(n_rejected()))
+            written = st_write(run, todo, attempt=k, out_name=f"regen{k}_written.jsonl")
+            p1 = st_qc1(run, written, out_name=f"regen{k}_qc1.jsonl")
+            p2 = st_qc2(run, p1, out_name=f"regen{k}_qc2.jsonl")
+            (state / f"round{k}.done").touch()
         passed_all += p2
         ok = {r["id"] for r in p2}
         todo = [json.loads(json.dumps(skeletons[r["id"]])) for r in written if r["id"] not in ok]
