@@ -1,0 +1,27 @@
+[write] 50/223
+[write] 100/223
+[write] 150/223
+[write] 200/223
+[write] 223/223
+[write] 223 written, 0 failed
+[qc1] 219 passed, 4 rejected
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 13369.42it/s]
+[layer2] 50/219
+[layer2] 100/219
+[layer2] 150/219
+[layer2] 200/219
+[layer2] 219/219
+[qc2] 48 passed, 171 rejected
+[write] 50/175
+[write] 100/175
+[write] 150/175
+[write] 175/175
+[write] 175 written, 0 failed
+[qc1] 172 passed, 3 rejected
+[layer2] 50/172
+[layer2] 100/172
+[layer2] 150/172
+[layer2] 172/172
+[qc2] 19 passed, 153 rejected
+[regenerate] 67/223 recovered; total 260

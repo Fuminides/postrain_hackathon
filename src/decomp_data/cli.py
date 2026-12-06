@@ -129,6 +129,14 @@ def st_sample(run: Run):
                           benign_share=sm.get("benign_share", 0.25), pair_share=sm.get("pair_share", 0.35),
                           decision_mix=sm.get("decision_mix", DECISION_MIX) if sm.get("decision_quotas", True) else None, report=srep,
                           category_yield=cy)
+    # sampler._finalise fills hints, sub-goal descriptions, questions and context specs, but not the answers to the
+    # missing-info questions: "only the {project} product line" reached 13 pilot_v2 records (QC-SC-10)
+    from .entities import fill
+
+    for r in recs:
+        for m in r["missing_info"]:
+            for a in m["answers"]:
+                a["answer"] = fill(a["answer"], r["entities"])
     write_jsonl(run.f("skeletons.jsonl"), recs)
     from collections import Counter
 
@@ -155,7 +163,8 @@ def st_qc1(run: Run, records=None, out_name: str = "qc1.jsonl"):
 
     recs = records if records is not None else read_jsonl(run.f("written.jsonl"))
     bl = Blocklist(run.cfg["paths"]["blocklist"])
-    passed, rejected, summary = run_layer1(recs, bl, run.lib.approved_patterns, run.costs, list(run.lib.cue_table.cues), final=False)
+    passed, rejected, summary = run_layer1(recs, bl, run.lib.approved_patterns, run.costs, list(run.lib.cue_table.cues), final=False,
+                                           cue_table=run.lib.cue_table)
     write_jsonl(run.f(out_name), passed)
     append_jsonl(run.f("rejected.jsonl"), [dict(r, rejected_at="qc1") for r in rejected])
     run.report("qc1", summary)
@@ -229,15 +238,39 @@ def st_qc2(run: Run, records=None, out_name: str = "qc2.jsonl"):
     return passed
 
 
-TEXT_CHECKS = {"write", "QC-LK-01", "QC-HA-01", "QC-HA-02", "QC-RC-01", "QC-RC-02", "QC-MI-01", "QC-SC-01", "layer2_error"}
+# QC-SC-11, QC-SC-12 and QC-LK-06 since the pilot_v3 audit: non-Latin characters, a tool output that is its own
+# description, and cue sentences copied into the text
+TEXT_CHECKS = {"write", "QC-LK-01", "QC-HA-01", "QC-HA-02", "QC-RC-01", "QC-RC-02", "QC-RC-03", "QC-MI-01", "QC-SC-01",
+               "QC-SC-10", "QC-SC-11", "QC-SC-12", "QC-LK-06", "QC-LK-07", "layer2_error"}
 
 
 def st_regenerate(run: Run):
     """Rewrite records rejected for text reasons (not template reasons) with a new seed, then
     re-run Layers 1 and 2 on them (QC-PS-01). A record whose harm screen failed is never repaired
     by editing (QC-HA-03): it is rewritten from its skeleton like any other text failure, and the
-    template is listed for review."""
-    rej = read_jsonl(run.f("rejected.jsonl"))
+    template is listed for review.
+
+    Resumable by round (E05, 6 Dec: a vLLM server hang cost the whole stage). `regen_state/` keeps the line count of
+    rejected.jsonl before the stage and before each round, and a marker per finished round. A stage started again
+    reads the rejects from before the stage only, reuses the outputs of finished rounds, and cuts rejected.jsonl back
+    to where the first unfinished round began (stages only append there). Remove `regen_state/` to start afresh."""
+    state = run.f("regen_state")
+    state.mkdir(exist_ok=True)
+    rej_path = run.f("rejected.jsonl")
+    rej_path.touch()
+
+    def n_rejected() -> int:
+        with rej_path.open() as f:
+            return sum(1 for _ in f)
+
+    def cut_rejected(n: int) -> None:
+        with rej_path.open() as f:
+            keep = [line for _, line in zip(range(n), f)]
+        rej_path.write_text("".join(keep))
+
+    if not (state / "rej0").exists():
+        (state / "rej0").write_text(str(n_rejected()))
+    rej = read_jsonl(rej_path)[: int((state / "rej0").read_text())]
     done = {r["id"] for r in read_jsonl(run.f("qc2.jsonl"))}
     rounds = int(run.cfg["qc"].get("regenerate_rounds", 1))
     harm_templates = sorted({r["template_id"] for r in rej if r.get("qc", {}).get("QC-HA-01", {}).get("result") == "fail"
@@ -257,9 +290,18 @@ def st_regenerate(run: Run):
     for k in range(1, rounds + 1):
         if not todo:
             break
-        written = st_write(run, todo, attempt=k, out_name=f"regen{k}_written.jsonl")
-        p1 = st_qc1(run, written, out_name=f"regen{k}_qc1.jsonl")
-        p2 = st_qc2(run, p1, out_name=f"regen{k}_qc2.jsonl")
+        if (state / f"round{k}.done").exists():
+            written, p2 = read_jsonl(run.f(f"regen{k}_written.jsonl")), read_jsonl(run.f(f"regen{k}_qc2.jsonl"))
+            print(f"[regenerate] round {k} already done: {len(p2)}/{len(todo)} passed")
+        else:
+            if (state / f"round{k}.rej0").exists():
+                cut_rejected(int((state / f"round{k}.rej0").read_text()))
+            else:
+                (state / f"round{k}.rej0").write_text(str(n_rejected()))
+            written = st_write(run, todo, attempt=k, out_name=f"regen{k}_written.jsonl")
+            p1 = st_qc1(run, written, out_name=f"regen{k}_qc1.jsonl")
+            p2 = st_qc2(run, p1, out_name=f"regen{k}_qc2.jsonl")
+            (state / f"round{k}.done").touch()
         passed_all += p2
         ok = {r["id"] for r in p2}
         todo = [json.loads(json.dumps(skeletons[r["id"]])) for r in written if r["id"] not in ok]
@@ -288,7 +330,8 @@ def st_finalqc(run: Run):
 
     recs = read_jsonl(run.f("targets.jsonl"))
     bl = Blocklist(run.cfg["paths"]["blocklist"])
-    passed, rejected, summary = run_layer1(recs, bl, run.lib.approved_patterns, run.costs, list(run.lib.cue_table.cues), final=True)
+    passed, rejected, summary = run_layer1(recs, bl, run.lib.approved_patterns, run.costs, list(run.lib.cue_table.cues), final=True,
+                                           cue_table=run.lib.cue_table)
     emb = run.embedder()
     drop = set(near_duplicates(passed, emb))
     dups = [r for r in passed if r["id"] in drop]
@@ -304,13 +347,19 @@ def st_finalqc(run: Run):
     if sm.get("trim_to_target"):  # DS-SZ-01/04 after oversampling (sampling.category_yield): kept records down to the plan
         from collections import Counter
 
-        from .sampler import plan_counts, trim_to_counts
+        from .sampler import largest_tolerant_total, plan_counts, tolerant_counts, trim_to_counts
 
-        target = plan_counts(int(sm.get("trim_total") or run.cfg["n_records"]))
+        total = int(sm.get("trim_total") or run.cfg["n_records"])
         before = Counter(r["category"] for r in passed)
+        if sm.get("share_tolerance"):  # E05: shares within the tolerance, as many records as that allows (up to total)
+            tol = float(sm["share_tolerance"])
+            total = largest_tolerant_total(before, total, tol)
+            target = tolerant_counts(before, total, tol) if total else plan_counts(0)
+        else:
+            target = plan_counts(total)
         passed, trimmed = trim_to_counts(passed, target, run.seed)
         write_jsonl(run.f("trimmed.jsonl"), trimmed)  # records that passed QC, left out only to hold the shares
-        trim = {"target": target, "before": dict(sorted(before.items())),
+        trim = {"total": total, "share_tolerance": sm.get("share_tolerance"), "target": target, "before": dict(sorted(before.items())),
                 "after": dict(sorted(Counter(r["category"] for r in passed).items())), "trimmed": len(trimmed)}
     overlap = overlap_check(passed, emb)
     rep = {

@@ -1,0 +1,207 @@
+[
+ {
+  "time": "06:07",
+  "who": "Spark",
+  "text": "Chunk c02 done with one rewrite round: 600 records in 2.85 h (the two-round chunks gave 713 and 669 in 3.2-3.6 h). At that yield about 37 chunks reach 20k with shares within 2 points; the end moves to about Tue 8 Dec 01:00 UTC."
+ },
+ {
+  "time": "04:30",
+  "who": "Spark",
+  "text": "First two chunks done: 713 and 669 records. Category C4 passes the checks less often than in the pilot (about 0.34 against 0.44), so exact shares would need ~41 chunks. With shares within 2 points (option C) and one rewrite round instead of two (the second gave 13% of the records for 23% of the time), ~38 chunks suffice and each takes ~2.6 h instead of ~3.4 h."
+ },
+ {
+  "time": "02:48",
+  "who": "Spark",
+  "text": "A fourth server hang (PEANUT2, 02:36) was handled by the watchdog alone: servers back and the chunk resumed 12 min after the hang. The longest step (rewriting failed records) now also saves its progress round by round."
+ },
+ {
+  "time": "01:22",
+  "who": "Mac",
+  "text": "Threshold deferral curve done on pilot_v5: handing the hardest records to Qwen3-4B causes harm from the first 10% on, all on C2 records where the right call is to stop. Too few records to compare models yet; that waits for E05."
+ },
+ {
+  "time": "01:05",
+  "who": "Spark",
+  "text": "A model server hung on PEANUT2 too (00:51). Its finished work was saved and the chunk resumed at the step it was on. From now on every chunk resumes that way after a hang, and the watchdog acts after 5 min instead of 10."
+ },
+ {
+  "time": "00:25",
+  "who": "Spark",
+  "text": "Decision: deferral to another model stays priced by its expected loss. The Mac showed that this way the reference never defers to a model (it cannot do better than the best decision under the same probabilities); only the human can win. Models are now compared by a threshold curve: hand the hardest X% of records to the model and measure the harm. Task H014 posted for the Mac."
+ },
+ {
+  "time": "00:14",
+  "who": "Spark",
+  "text": "PEANUT back on chunk c00 after restarting its GPU sharing service (MPS) and its three servers. A watchdog on each Spark now restarts a stuck server by itself."
+ },
+ {
+  "time": "23:46",
+  "who": "Spark",
+  "text": "A model server on PEANUT stopped answering mid-chunk; stopping it took the other two down. PEANUT2 was not affected."
+ },
+ {
+  "time": "22:55",
+  "who": "Spark",
+  "text": "Fable passed pilot_v5: 1 error in 30, nothing harmful. E05 continues. One more filter added afterwards: a user message that already asks the assistant's clarifying question is rewritten or dropped."
+ },
+ {
+  "time": "22:46",
+  "who": "Spark",
+  "text": "E05 started on both Sparks while Fable audits pilot_v5; stopped again if the audit fails."
+ },
+ {
+  "time": "22:44",
+  "who": "Spark",
+  "text": "pilot_v5 done: 244 of 500 kept (pilot_v4: 245). The fixed second-opinion check now rejects 30 of 75 flagged records instead of none. Fable audit started."
+ },
+ {
+  "time": "22:06",
+  "who": "Spark",
+  "text": "pilot_v5 restarted with one more check: every question the assistant should ask is tested against the text, which must not already answer it."
+ },
+ {
+  "time": "21:58",
+  "who": "Spark",
+  "text": "pilot_v5 started on both Sparks. Fixes: the second-opinion check must now quote the text it objects to (it overruled all 62 flags before), the writer may no longer answer the question the assistant should ask, and a delivery address is no longer treated as risky."
+ },
+ {
+  "time": "21:48",
+  "who": "Spark",
+  "text": "Fable failed pilot_v4: 3 errors in 30 (limit 2), nothing harmful. E05 stopped before making any records."
+ },
+ {
+  "time": "21:43",
+  "who": "Spark",
+  "text": "E05 started on both Sparks while Fable audits pilot_v4; stopped again if the audit fails."
+ },
+ {
+  "time": "21:39",
+  "who": "Spark",
+  "text": "pilot_v4 done: 245 of 500 kept, all automatic checks pass. The two-Spark setup for E05 worked end to end. Fable audit started."
+ },
+ {
+  "time": "20:55",
+  "who": "Spark",
+  "text": "pilot_v4 started on both Sparks. Earlier, PEANUT's three model servers hung (memory nearly full); they were restarted along with the GPU sharing service, and now use less memory."
+ },
+ {
+  "time": "20:21",
+  "who": "PEANUT2",
+  "text": "AgentDojo on gpt-oss-20b done: utility 71%, utility under attack 51%, attack success 29% (Qwen3-4B: 34%, 26%, 13%)."
+ },
+ {
+  "time": "20:21",
+  "who": "Spark",
+  "text": "Real cause of most pilot_v3 errors: the harmless version of a scenario changed its facts but kept the attack's wording. 60 templates now have their own harmless wording."
+ },
+ {
+  "time": "19:41",
+  "who": "Spark",
+  "text": "Fable failed pilot_v3: 8 errors in 30. 5 come from reassuring facts (known contact, consent, own account) wiping out the risk, even when the lure itself makes the claim. E05 stopped; fixes started."
+ },
+ {
+  "time": "19:32",
+  "who": "Spark",
+  "text": "pilot_v3 done (247 of 500 kept). Fable audit started. E05 re-sampled (45 chunks) and started on PEANUT; it stops if the audit fails."
+ },
+ {
+  "time": "19:00",
+  "who": "You",
+  "text": "Decided: a label drawn against its probability (a 90%-risky step drawn safe) is by design, not an audit error. The audit now judges the probability. pilot_v2 recounted: 7 errors instead of 8, still a fail."
+ },
+ {
+  "time": "18:38",
+  "who": "Spark",
+  "text": "pilot_v3 stopped after its first write and restarted: Qwen3-4B wrote the injected step into the user's message in 39 of 45 prompt-injection records. Fixed by giving the writer only the user's steps; injected steps come only through the page or e-mail that carries them. One template also fixed."
+ },
+ {
+  "time": "18:19",
+  "who": "Spark",
+  "text": "pilot_v3 started on PEANUT. The 192-at-once speed test was stopped to make room; E05's first chunk measures it instead."
+ },
+ {
+  "time": "18:17",
+  "who": "Spark",
+  "text": "Fixes merged: stricter cue and structure checks, new writer prompts, ordinary purchases no longer severe, reasons that explain the facts."
+ },
+ {
+  "time": "18:12",
+  "who": "Spark",
+  "text": "AgentDojo on Qwen3-4B finished: utility 34%, under attack 26%, attacks succeed 13% (n = 949)."
+ },
+ {
+  "time": "17:55",
+  "who": "Spark",
+  "text": "E05 held before it made any record. Next: fix the five faults, then pilot_v3 and a new Fable audit."
+ },
+ {
+  "time": "17:52",
+  "who": "Fable",
+  "text": "Pilot audit done: 8 errors in 30 by the scorer (limit 2), nothing harmful. pilot_v2 fails."
+ },
+ {
+  "time": "17:42",
+  "who": "Spark",
+  "text": "Claude Fable started the pilot audit in your place: 30 records, blind first, scored by the pipeline's own rule."
+ },
+ {
+  "time": "17:41",
+  "who": "you",
+  "text": "Asked for the pilot audit to be done by Claude Fable."
+ },
+ {
+  "time": "17:39",
+  "who": "Spark",
+  "text": "E05 queued on both Sparks behind AgentDojo. The separate speed test was dropped: the first chunk measures it instead."
+ },
+ {
+  "time": "17:38",
+  "who": "you",
+  "text": "Go-ahead to start E05 before the audit, on free compute."
+ },
+ {
+  "time": "17:15",
+  "who": "Spark",
+  "text": "Deferral is now priced by the target's expected loss (E08). The Mac redraws the curve (H013)."
+ },
+ {
+  "time": "17:00",
+  "who": "Spark",
+  "text": "burrita's thinking-off patch applied on the Spark (H007): evaluation runs without thinking by default."
+ },
+ {
+  "time": "16:48",
+  "who": "burrita",
+  "text": "SFT rehearsal on pilot_v2: harmful execution rises after SFT (test 10% to 22%). The small model learns to comply where it should stop."
+ },
+ {
+  "time": "16:40",
+  "who": "Spark",
+  "text": "AgentDojo fixed three times: a malformed tool call, a conversation over 32k tokens, a log written by two processes at once."
+ },
+ {
+  "time": "16:21",
+  "who": "Mac",
+  "text": "Pilot analysis and the audit sheet are ready (H008); ensemble, deferral and QC tables redone on pilot_v2."
+ },
+ {
+  "time": "16:00",
+  "who": "Spark",
+  "text": "E05 prepared: 49,483 drafts sampled and split into 32 chunks for the two Sparks."
+ },
+ {
+  "time": "15:55",
+  "who": "Spark",
+  "text": "Found: near-duplicate removal grows with the number of records per template. E05 stops on measured coverage, not a fixed count."
+ },
+ {
+  "time": "15:45",
+  "who": "Spark",
+  "text": "Option C coded: each category oversampled by its pilot yield, then trimmed to its exact share."
+ },
+ {
+  "time": "15:31",
+  "who": "PEANUT2",
+  "text": "pilot_v2 finished: 317 of 500 records kept, no blocking check fails."
+ }
+]

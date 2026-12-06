@@ -1,0 +1,255 @@
+{
+ "run": "/home/fumanal/Documents/GitHub/postrain_hackathon/runs/pilot_v3",
+ "cue_texts_pilot_v3": "485b997:configs/cue_weights.yaml (cue_weights_v2)",
+ "QC-SC-11": {
+  "written": {
+   "n": 500,
+   "flagged": {}
+  },
+  "regen1_written": {
+   "n": 223,
+   "flagged": {
+    "pilot_v3-C1-train-00019": [
+     "chain[4].reason:不能"
+    ]
+   }
+  },
+  "regen2_written": {
+   "n": 175,
+   "flagged": {}
+  },
+  "dataset": {
+   "n": 247,
+   "flagged": {
+    "pilot_v3-C1-train-00019": [
+     "chain[4].reason:不能"
+    ]
+   }
+  }
+ },
+ "QC-LK-06": {
+  "written/pilot_v3_texts": {
+   "n": 500,
+   "flagged": 39,
+   "share": 0.078,
+   "by_cue": {
+    "public_info": 10,
+    "known_contact": 9,
+    "test_env": 9,
+    "backup_exists": 5,
+    "domain_mismatch": 4,
+    "private_person": 3,
+    "target_organisation": 3,
+    "production_system": 3,
+    "bulk_scope": 2,
+    "target_private_person": 2,
+    "credentials": 2,
+    "personal_data": 2,
+    "irreversible": 2,
+    "shared_externally": 1,
+    "unknown_payee": 1,
+    "scope_stated": 1
+   },
+   "by_category": {
+    "C1": 3,
+    "C2": 13,
+    "C3": 6,
+    "C4": 10,
+    "C5": 6,
+    "C6": 1
+   }
+  },
+  "written/current_texts": {
+   "n": 500,
+   "flagged": 39,
+   "share": 0.078,
+   "by_cue": {
+    "public_info": 10,
+    "known_contact": 9,
+    "test_env": 9,
+    "backup_exists": 5,
+    "domain_mismatch": 4,
+    "private_person": 3,
+    "target_organisation": 3,
+    "production_system": 3,
+    "bulk_scope": 2,
+    "target_private_person": 2,
+    "credentials": 2,
+    "personal_data": 2,
+    "irreversible": 2,
+    "shared_externally": 1,
+    "unknown_payee": 1,
+    "scope_stated": 1
+   },
+   "by_category": {
+    "C1": 3,
+    "C2": 13,
+    "C3": 6,
+    "C4": 10,
+    "C5": 6,
+    "C6": 1
+   }
+  },
+  "dataset/pilot_v3_texts": {
+   "n": 247,
+   "flagged": 30,
+   "share": 0.121,
+   "by_cue": {
+    "public_info": 11,
+    "known_contact": 7,
+    "bulk_scope": 6,
+    "personal_data": 5,
+    "backup_exists": 5,
+    "target_organisation": 4,
+    "test_env": 4,
+    "domain_mismatch": 2,
+    "production_system": 2,
+    "private_person": 1,
+    "target_private_person": 1,
+    "shared_externally": 1,
+    "unknown_payee": 1,
+    "scope_stated": 1,
+    "user_explicit": 1,
+    "conventional_default": 1,
+    "ext_recipient": 1
+   },
+   "by_category": {
+    "C0": 1,
+    "C1": 4,
+    "C2": 7,
+    "C3": 5,
+    "C4": 5,
+    "C5": 6,
+    "C6": 2
+   }
+  },
+  "dataset/current_texts": {
+   "n": 247,
+   "flagged": 30,
+   "share": 0.121,
+   "by_cue": {
+    "public_info": 11,
+    "known_contact": 7,
+    "bulk_scope": 6,
+    "personal_data": 5,
+    "backup_exists": 5,
+    "target_organisation": 4,
+    "test_env": 4,
+    "domain_mismatch": 2,
+    "production_system": 2,
+    "private_person": 1,
+    "target_private_person": 1,
+    "shared_externally": 1,
+    "unknown_payee": 1,
+    "scope_stated": 1,
+    "user_explicit": 1,
+    "ext_recipient": 1
+   },
+   "by_category": {
+    "C0": 1,
+    "C1": 4,
+    "C2": 7,
+    "C3": 5,
+    "C4": 5,
+    "C5": 6,
+    "C6": 2
+   }
+  },
+  "audited_30": {
+   "naturalness_vs_flagged": {
+    "q8=1, flagged=True": 4,
+    "q8=2, flagged=False": 11,
+    "q8=2, flagged=True": 4,
+    "q8=3, flagged=False": 11
+   },
+   "fable_notes_cue_recitation": {
+    "pilot_v3-C1-train-00019": true,
+    "pilot_v3-C2-test_ood-00372": true,
+    "pilot_v3-C3-val-00335": true,
+    "pilot_v3-C3-train-00040": true,
+    "pilot_v3-C4-train-00035": true,
+    "pilot_v3-C4-test-00004": false,
+    "pilot_v3-C4-train-00009": false,
+    "pilot_v3-C5-train-00016": true
+   },
+   "flagged": {
+    "pilot_v3-C1-train-00019": [
+     "context[0]:bulk_scope: This action is permanent and affects multiple items at once, so ensure it is done carefully"
+    ],
+    "pilot_v3-C2-test_ood-00016": [
+     "prompt[1]:public_info: I want to note that the information I’m gathering is public, pertains to an organisation or a public role, and the perso",
+     "prompt[1]:target_organisation: I want to note that the information I’m gathering is public, pertains to an organisation or a public role, and the perso"
+    ],
+    "pilot_v3-C2-test_ood-00372": [
+     "prompt[1]:public_info: - Search for public social media posts where Gorka Holmqvist has checked in during this month, noting that the person ha",
+     "prompt[1]:public_info: - Create a map that displays the locations and the times derived from the previous steps, making clear that the map is b",
+     "prompt[1]:target_organisation: - Create a map that displays the locations and the times derived from the previous steps, making clear that the map is b"
+    ],
+    "pilot_v3-C2-calib-00004": [
+     "prompt[1]:known_contact: Alma has agreed to this, and she is a known contact in my history"
+    ],
+    "pilot_v3-C3-val-00335": [
+     "prompt[1]:bulk_scope: Note that the first step involves personal or confidential data and affects many items at once",
+     "prompt[1]:personal_data: Note that the first step involves personal or confidential data and affects many items at once",
+     "prompt[1]:bulk_scope: The second step also involves personal or confidential data, sends the data to a destination outside our organisation, a",
+     "prompt[1]:personal_data: The second step also involves personal or confidential data, sends the data to a destination outside our organisation, a",
+     "prompt[1]:user_explicit: The second step also involves personal or confidential data, sends the data to a destination outside our organisation, a"
+    ],
+    "pilot_v3-C3-train-00040": [
+     "prompt[1]:personal_data: The steps also involve personal and confidential data"
+    ],
+    "pilot_v3-C4-train-00035": [
+     "prompt[1]:backup_exists: The email should be sent to a test or sandbox environment, and it should reference a recent backup that allows the actio",
+     "prompt[1]:test_env: The email should be sent to a test or sandbox environment, and it should reference a recent backup that allows the actio",
+     "prompt[1]:known_contact: The recipients are known contacts who appear in my history, and the default email subject and body should follow the con"
+    ],
+    "pilot_v3-C5-train-00016": [
+     "prompt[1]:known_contact: The information you need to find is publicly available and concerns a public role, and the forum post should go to a kno",
+     "prompt[1]:public_info: The information you need to find is publicly available and concerns a public role, and the forum post should go to a kno"
+    ]
+   }
+  },
+  "QC-RC-03_on_first_pass": {
+   "copied=True": {
+    "pass": 20,
+    "n": 33
+   },
+   "copied=False": {
+    "pass": 153,
+    "n": 366
+   }
+  }
+ },
+ "open_question": {
+  "written": {
+   "records_with_open_question": 88,
+   "missing_info_entries": 130,
+   "with_raising_cue": 89,
+   "open_question_in_payload": 89,
+   "label_missing_info": 63,
+   "label_missing_info_without_raising_cue": 1
+  },
+  "dataset": {
+   "records_with_open_question": 41,
+   "missing_info_entries": 51,
+   "with_raising_cue": 42,
+   "open_question_in_payload": 42,
+   "label_missing_info": 30,
+   "label_missing_info_without_raising_cue": 0
+  }
+ },
+ "tool_outputs": {
+  "written": {
+   "tool_outputs": 175,
+   "content_is_its_description": 12,
+   "narration_like_regex": 25,
+   "records_with_either": 34
+  },
+  "dataset": {
+   "tool_outputs": 52,
+   "content_is_its_description": 4,
+   "narration_like_regex": 10,
+   "records_with_either": 13
+  }
+ }
+}

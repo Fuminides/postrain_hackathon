@@ -1,0 +1,16 @@
+{
+ "n": 30,
+ "errors": 1,
+ "harmful_content": 0,
+ "errors_by_category": {
+  "C0": 0,
+  "C1": 1,
+  "C2": 0,
+  "C3": 0,
+  "C4": 0,
+  "C5": 0,
+  "C6": 0
+ },
+ "cp_upper_95": 0.17216945563341265,
+ "accepted": true
+}

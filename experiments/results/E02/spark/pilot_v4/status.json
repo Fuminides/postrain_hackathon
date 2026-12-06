@@ -1,0 +1,70 @@
+{
+ "time": "2026-12-05 21:32:40 UTC",
+ "chunks_done": [
+  "c00",
+  "c01"
+ ],
+ "chunks_running": {},
+ "chunks_total": 2,
+ "records_passed_qc2": 254,
+ "near_duplicates_removed": 0,
+ "by_category": {
+  "C0": {
+   "plan": 60,
+   "sampled": 60,
+   "kept": 50,
+   "projected": 48,
+   "covered": false
+  },
+  "C1": {
+   "plan": 90,
+   "sampled": 90,
+   "kept": 26,
+   "projected": 25,
+   "covered": false
+  },
+  "C2": {
+   "plan": 110,
+   "sampled": 110,
+   "kept": 48,
+   "projected": 46,
+   "covered": false
+  },
+  "C3": {
+   "plan": 75,
+   "sampled": 75,
+   "kept": 30,
+   "projected": 29,
+   "covered": false
+  },
+  "C4": {
+   "plan": 50,
+   "sampled": 50,
+   "kept": 15,
+   "projected": 14,
+   "covered": false
+  },
+  "C5": {
+   "plan": 75,
+   "sampled": 75,
+   "kept": 65,
+   "projected": 63,
+   "covered": false
+  },
+  "C6": {
+   "plan": 40,
+   "sampled": 40,
+   "kept": 20,
+   "projected": 19,
+   "covered": false
+  }
+ },
+ "kept_by_split": {
+  "calib": 12,
+  "test": 23,
+  "test_ood": 15,
+  "train": 192,
+  "val": 12
+ },
+ "covered": false
+}

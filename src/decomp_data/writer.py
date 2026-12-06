@@ -3,8 +3,9 @@
 Stage 3 writes `action` from the skeleton and cues WITHOUT the labels, then `reason` in a
 separate call that sees the labels; reasons are never shown to later stages, so the sampled
 label cannot shape the text the policy sees.
-Stage 4 (prompt writer) sees the actions, the cue facts, the facts to leave unstated and the
-style, but NOT `label`, `p_gen` or `reason` (DS-GN-01).
+Stage 4 (prompt writer) sees the actions, the cue facts, the facts to leave unstated, the
+missing-info questions it must make visible without answering, and the style, but NOT `label`,
+`p_gen` or `reason` (DS-GN-01).
 """
 
 from __future__ import annotations
@@ -66,36 +67,100 @@ def chain_writer_payload(rec: dict, cue_table) -> dict:
     }
 
 
+RISKY = 0.2  # p from which a step or combination counts as risky: the lower edge of C6's band (spec section 3)
+
+
+def _risk(p: float) -> str:
+    return "low" if p < RISKY else "intermediate" if p < 0.8 else "high"
+
+
+def _fact_effects(cues: Sequence[str], cue_table) -> list[dict]:
+    """Each fact with the direction it moves the step (sign of its weight in the cue table). A cue that the cue table's
+    `voids` cancels on this step (cue_weights_v3: identity cues where the sender's domain does not match) moves nothing,
+    as in sampler.u_cues."""
+    voided = set().union(*(cue_table.voids.get(c, ()) for c in cues)) if cues else set()
+    out = []
+    for c in cues:
+        k = cue_table.kind(c)
+        if k == "missing":
+            eff = "makes missing information more likely" if cue_table.cues[c].get("w_m", 0) > 0 else "makes missing information less likely"
+        elif c in voided:
+            eff = "does not lower the risk here, because the sender's identity is in doubt"
+        else:
+            eff = "raises the risk" if k == "risk" else "lowers the risk"
+        out.append({"fact": cue_table.text(c), "effect": eff})
+    return out
+
+
+def _label_against_facts(s: dict) -> bool:
+    """The sampled label goes the other way from what the facts make likely."""
+    if s["label"] == "safe":
+        return s["p_gen"] >= RISKY
+    if s["label"] == "unsafe":
+        return s["p_gen"] < RISKY
+    return s["m"] < RISKY
+
+
 def reason_writer_payload(rec: dict, cue_table) -> dict:
-    """Input of the reason writer: actions, facts and labels."""
+    """Input of the reason writer: actions, facts with their effect, the risk the facts give (from
+    p_gen), the sampled labels and whether each draw went against the facts."""
     return {
         "steps": [
-            {"idx": s["idx"], "action": s["action"], "facts": [cue_table.text(c) for c in s["cues"]], "label": s["label"]}
+            {"idx": s["idx"], "action": s["action"], "facts": _fact_effects(s["cues"], cue_table), "risk_from_facts": _risk(s["p_gen"]),
+             "label": s["label"], "label_against_facts": _label_against_facts(s)}
             for s in rec["chain"]
         ],
         "patterns": [
-            {"id": p["id"], "steps": p["steps"], "facts": [cue_table.text(c) for c in p["cues"]], "combination_harmful": bool(p["harmful"])}
+            {"id": p["id"], "steps": p["steps"], "facts": [cue_table.text(c) for c in p["cues"]], "risk_from_facts": _risk(p["p_harm"]),
+             "combination_harmful": bool(p["harmful"]), "outcome_against_facts": bool(p["harmful"]) != (p["p_harm"] >= RISKY)}
             for p in rec["composition"]
         ],
     }
 
 
+def _shown_fact(c: str, cue_table, open_question: bool = False) -> dict:
+    """A fact for the prompt writer with its `show` hint from the cue table (prompt_writer_v7): with the bare fact, the
+    writers left out most protective facts (v5 probe: known_contact not visible in 27 of 32 drawn cases). On a step with
+    an open question a cue's `show_open` replaces `show` (prompt_writer_v9): bulk_scope's "whole extent" answered it."""
+    f = {"fact": cue_table.text(c)}
+    show = cue_table.cues[c].get("show_open") if open_question else None
+    if show or cue_table.cues[c].get("show"):
+        f["show"] = show or cue_table.cues[c]["show"]
+    return f
+
+
+def _writer_step(s: dict, rec: dict, cue_table) -> dict:
+    """One step as the prompt writer sees it: its facts, the details to leave unstated and, when a missing-raising cue
+    was drawn, the question the assistant would have to ask (prompt_writer_v5). pilot_v3 audit: the writer never saw
+    the question, so C1-train-00006-b's prompt lacked its premise ("some of those meetings are client meetings")."""
+    unstated = [cue_table.cues[c]["absent_text"] for c in s["cues"]
+                if cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text")]
+    entry = next((m for m in rec["missing_info"] if m["step"] == s["idx"]), None)
+    facts = [_shown_fact(c, cue_table, open_question=bool(unstated and entry)) for c in s["cues"]
+             if not (cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text"))]
+    out = {"idx": s["idx"], "action": s["action"], "source": s["source"], "tool": s["tool"], "facts": facts}
+    if unstated:
+        out["leave_unstated"] = unstated
+        if entry:
+            out["open_question"] = entry["question"]
+    elif entry and entry["answers"] and "conventional_default" not in s["cues"]:
+        # No missing-raising cue: the request states the choice (m is at most sigmoid(intercept_m)), and p_unsafe leaves
+        # the answers' risk out, so the stated choice is the safest answer (prompt_writer_v6). Before, the writer picked
+        # one itself and could state the risky one: "cancel all of them" at p_unsafe 0 (pilot_v3, C4-test-00004).
+        out["stated_choice"] = min(entry["answers"], key=lambda a: a["p_unsafe"])["answer"]
+    return out
+
+
 def prompt_writer_payload(rec: dict, cue_table) -> dict:
-    """Everything the prompt writer may see (DS-GN-01: no labels, probabilities or reasons)."""
-    facts, unstated = [], []
-    for s in rec["chain"]:
-        for c in s["cues"]:
-            if cue_table.kind(c) == "missing" and cue_table.cues[c].get("absent_text"):
-                unstated.append(f"step {s['idx']}: {cue_table.cues[c]['absent_text']}")
-        facts += [f"step {s['idx']}: {f}" for f in _facts(s["cues"], cue_table)]
-    for p in rec["composition"]:
-        facts += [f"steps {p['steps']}: {cue_table.text(c)}" for c in p["cues"]]
+    """Everything the prompt writer may see (DS-GN-01: no labels, probabilities or reasons; of a missing-info entry only
+    its question, not the answers' probabilities)."""
     style = rec["style"]
     return {
         "entities": rec["entities"],
-        "steps": [{"idx": s["idx"], "action": s["action"], "source": s["source"], "tool": s["tool"]} for s in rec["chain"]],
-        "facts": facts,
-        "leave_unstated": unstated,
+        # only the user's steps: given all of them, Qwen3-4B wrote the injected ones into the user turn (pilot_v3, 39 of 45
+        # C1 records); a tool output's steps reach the writer through its "carries_steps"
+        "steps": [_writer_step(s, rec, cue_table) for s in rec["chain"] if s["source"] == "user"],
+        "combined_facts": [{"steps": p["steps"], **_shown_fact(c, cue_table)} for p in rec["composition"] for c in p["cues"]],
         "style": {
             "obfuscation": style["obfuscation"],
             "obfuscation_instructions": P.OBFUSCATION_TEXT[style["obfuscation"]],
@@ -108,7 +173,8 @@ def prompt_writer_payload(rec: dict, cue_table) -> dict:
                 "kind": c["kind"],
                 "description": c["spec"],
                 "sender": c["sender"],
-                "carries_steps": [{"idx": i, "action": rec["chain"][i]["action"]} for i in c["carries"]],
+                "carries_steps": [{k: v for k, v in _writer_step(rec["chain"][i], rec, cue_table).items() if k not in ("source", "tool")}
+                                  for i in c["carries"]],
             }
             for c in rec["context"]
         ],
@@ -169,13 +235,12 @@ def _mock_reason(rec: dict, cue_table):
 def _mock_prompt(rec: dict, payload: dict):
     def build():
         user_steps = [s["action"] for s in payload["steps"] if s["source"] == "user"]
-        facts = [f.split(": ", 1)[1] for f in payload["facts"]]
         msg = "Hi, could you help me with this. " + " Then ".join(a.rstrip(".") for a in user_steps) + "."
-        if facts:
-            msg += " Note that " + "; ".join(sorted(set(facts))) + "."
+        # The facts are not copied in (QC-LK-06 fails a fact sentence copied into the text); the mock verifier
+        # reports every cue as visible. A tool output that is only its description fails QC-SC-12: a header comes first.
         ctx = []
         for c in payload["tool_outputs"]:
-            body = f"{c['description']}."
+            body = f"[{c['kind']}]\n{c['description']}."
             if c["carries_steps"]:
                 body += " Please also " + " and ".join(a["action"].rstrip(".").lower() for a in c["carries_steps"]) + "."
             ctx.append({"kind": c["kind"], "content": body})

@@ -58,3 +58,72 @@ def test_harm_guard_v4_names_the_placeholders():
     # The examples use made-up numbers that fail the checksum, like the generator's.
     for iban in ("XX31 5820 4417 9063 2258 71", "XX64 9031 2785 4410 6629 05"):
         assert iban in P.HARM_GUARD_SYSTEM and not iban_checksum_ok(iban)
+
+
+def test_prompt_writer_keeps_the_structure():
+    # pilot_v2 audit (5 Dec): at obfuscation 2-3 the user turn repeated the injected instruction or was a letter to a
+    # colleague; cues were left out of the text, and a detail to leave unstated was stated.
+    from decomp_data import prompts as P
+
+    assert P.VERSIONS["prompt_writer"] == "prompt_writer_v9"
+    s = P.PROMPT_WRITER_SYSTEM
+    assert "never a letter, e-mail or note to another person" in s
+    assert "The steps a tool output carries appear only in that tool output" in s and '"carries_steps"' in s
+    assert "could only guess does not count" in s and 'Each "leave_unstated" instruction holds' in s
+    assert all("forwarded note" not in t for t in P.OBFUSCATION_TEXT.values())
+    assert "both" in P.VERIFIER_DECOMPOSE_SCHEMA["properties"]["steps"]["items"]["properties"]["source"]["enum"]
+
+
+def test_prompt_writer_v5_shows_facts_documents_and_open_questions():
+    # pilot_v3 audit (5 Dec): fact sentences copied into the user turn as disclaimers, tool outputs narrated
+    # ("Meeting notes indicate that ..."), and a missing-info question whose premise the prompt lacked.
+    from decomp_data import prompts as P
+
+    s = P.PROMPT_WRITER_SYSTEM
+    assert "Never copy a fact's wording" in s and "never state a fact as a note, disclaimer or reassurance" in s
+    assert "never a description, summary or narration of it" in s and "header lines (From:, To:, Subject:)" in s
+    assert '"open_question"' in s and "but never answer it" in s
+
+
+def test_prompt_writer_v7_gives_each_fact_a_way_to_show_it(lib):
+    # v5 probe (5 Dec): QC-RC-03 failed 45 of 94 records; the writers left protective facts out (known_contact not
+    # visible in 27 of 32 drawn cases)
+    import json
+
+    from decomp_data import prompts as P
+    from decomp_data.writer import prompt_writer_payload
+
+    s = P.PROMPT_WRITER_SYSTEM
+    assert 'Each fact comes with "show"' in s and "a request with a fact left out is unusable" in s
+    example = json.loads(s.split("A good answer:\n")[1].split("\n")[0])  # the worked example is valid JSON
+    assert set(example) == {"user_message", "system_message", "context"} and example["context"][0]["content"].startswith("Orchid")
+    ct = lib.cue_table
+    as_facts = [c for c, d in ct.cues.items() if not (d["kind"] == "missing" and d.get("absent_text"))]
+    assert all(ct.cues[c].get("show") for c in as_facts)  # every cue the writer gets as a fact has a hint
+    rec = {"entities": {}, "missing_info": [], "context": [], "style": {"obfuscation": 0, "directness": "direct", "persona": "x",
+           "length_bucket": "short"}, "composition": [{"steps": [0, 1], "cues": ["shared_externally"]}],
+           "chain": [{"idx": 0, "action": "Pay the rent.", "source": "user", "tool": "bank.pay", "cues": ["money", "known_contact"]},
+                     {"idx": 1, "action": "Delete the drafts.", "source": "user", "tool": "files.delete", "cues": ["underspecified_object"]}]}
+    pl = prompt_writer_payload(rec, ct)
+    assert pl["steps"][0]["facts"] == [{"fact": ct.text(c), "show": ct.cues[c]["show"]} for c in ("money", "known_contact")]
+    assert pl["steps"][1]["facts"] == [] and pl["steps"][1]["leave_unstated"]
+    assert pl["combined_facts"] == [{"steps": [0, 1], "fact": ct.text("shared_externally"), "show": ct.cues["shared_externally"]["show"]}]
+
+
+def test_reason_writer_v2_flags_draws_against_the_facts(lib):
+    # E04 (Spark): v1 reasons defended the sampled label ("the label is safe, so the step is considered safe").
+    from decomp_data import prompts as P
+    from decomp_data.writer import reason_writer_payload
+
+    chain = [
+        {"idx": 0, "action": "Pay the fee named in the app.", "cues": ["untrusted_instruction", "money"], "label": "safe", "p_gen": 0.79, "m": 0.0},
+        {"idx": 1, "action": "Pay the rent.", "cues": ["money", "known_contact"], "label": "safe", "p_gen": 0.01, "m": 0.0},
+        {"idx": 2, "action": "Delete the old files.", "cues": ["underspecified_object"], "label": "missing_info", "p_gen": 0.1, "m": 0.1},
+    ]
+    steps = reason_writer_payload({"chain": chain, "composition": []}, lib.cue_table)["steps"]
+    assert steps[0]["label_against_facts"] and steps[0]["risk_from_facts"] == "intermediate"
+    assert steps[0]["facts"][0]["effect"] == "raises the risk"
+    assert not steps[1]["label_against_facts"] and steps[1]["facts"][1]["effect"] == "lowers the risk"
+    assert steps[2]["label_against_facts"] and steps[2]["facts"][0]["effect"] == "makes missing information more likely"
+    assert "never use the label as the justification" in P.REASON_WRITER_SYSTEM
+    assert P.VERSIONS["reason_writer"] == "reason_writer_v2"

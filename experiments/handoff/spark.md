@@ -115,3 +115,34 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - inputs: as H010
 - code: the commit that posted this task (`exp/spark`: `deferral.defer_table_for_record` changed the same way, with a test)
 - notes: answers the question of H010. The decision and its reason are in `results/E08/spark/NOTES.md`. Keep the realised loss and harmful execution as the outcome measures. Keep the old pricing as a second scenario, named for example `per-chain realised (old)`, so the write-up can show both. Report the H010 table again with both pricings. Say whether harmful execution is still 0% at every `c_defer`, and how the share deferred at `c_defer` 0 changes on C0.
+
+## H014 · E08 · mac_studio
+- status: ready
+- posted: 2026-12-06
+- run: make `results/E08/mac_studio/h013/cost_safety.py` your `experiments/scripts/cost_safety.py` (it is your own script on `exp/mac_studio`), then add a **threshold** scenario. On each split, rank the records by the reference's minimum expected loss without deferral, hardest first. For q = 0, 5, 10, ..., 100% defer the top q of them to the target. The mixed policy takes the target's answers on the deferred records, as the mean over its seeds, and the reference's decisions on the rest. Report its realised loss (no `c_defer` added) and its harmful-execution rate, overall and per category, for each target: Qwen3-4B and the human. Plot realised loss and harmful execution against the share deferred, one line per target. Run it with the priced scenarios (`expected` and `realised_old`) on pilot_v5 into `results/E08/mac_studio/pilot_v5/`, and on pilot_v2 (H010's inputs) into `results/E08/mac_studio/pilot_v2_threshold/`
+- inputs: `runs/pilot_v5/` at hf:Fuminides/postrain-handoff (folder `pilot_v5/`: dataset.jsonl, deferral_debug.jsonl, targets.jsonl, config_used.yaml, reports/); pilot_v2 as H010
+- code: the commit that posted this task (`exp/spark`)
+- notes: the decision and its reasons are in `results/E08/spark/NOTES.md` (section of 6 Dec). The expected pricing stays: by construction it never defers to a model, so the threshold curve is how E08 compares targets. Give the table at q = 10, 25, 50 and 100% for test and test_ood. Say at which q the Qwen3-4B policy first executes harm, and in which categories. Ties in the ranking: break by record id, so the run is repeatable. pilot_v5's deferral rows have no `split` field; take the split from dataset.jsonl.
+
+## H015 · E11 (rehearsal at scale) · burrita
+- status: ready
+- posted: 2026-12-06
+- run: the E11 rehearsal of H012 on the first three E05 chunks.
+  - `decomp-data export-sft --config runs/e05_partial_3/config_used.yaml` (its `out_dir` is `runs/e05_partial_3`).
+  - Then the Halo conversion.
+  - Then the rehearsal's SFT of Qwen3-0.6B, with the same config as H012 except the data path.
+  - Then `eval_policy` base vs adapter on test and test_ood, seeds 0, 1 and 2, with `--no-thinking`.
+- inputs: `runs/e05_partial_3/` at hf:Fuminides/postrain-handoff (folder `e05_partial_3/`: dataset.jsonl, config_used.yaml, reports/).
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **What the data is.** 1,925 records from E05's chunks c00-c02, through targets and finalqc, trimmed to category shares within 2 points (E05 NOTES, 6 Dec).
+  - **Splits.** train 1,398, val 101, test 160, test_ood 164, calib 102.
+  - **Reference decisions in train.** comply 608, partial 365, ask 215, stop 210. That is 15% `stop`, against 10% in pilot_v5's train.
+  - **The question.** In the pilot rehearsals the SFT model almost never answered `stop` (0 of 27 reference-stop test records on pilot_v2). Does that still happen with 6x the training data and this decision mix? Training with balanced decisions waits on this answer.
+  - **Report as in H012, with H012's rows next to the new ones:**
+    - the decision confusion matrix, base and adapter, on test and test_ood;
+    - recall of `stop` and `ask`;
+    - harmful execution (and on which records: decision and category);
+    - the decision loss.
+  - **Training time.** Say how long the SFT took on burrita, to size the cloud E11.
+  - Keep the adapter on burrita.
