@@ -251,3 +251,15 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
     - Midway through, gpt-oss-20b had 90 requests running at ~600 tokens/s, against ~46 at ~290 tokens/s during c08's qc2. So the stage produced more tokens per record, not fewer tokens per second.
     - Either some answers ran long in that set's sampling, or the slowdown is in the client.
   - **Test.** c10's regenerate and c12's qc2 now run on fresh servers. If they are back to the usual times (regenerate ~55 min, qc2 ~50 min), restarting at 65 min is worth keeping. If not, the slowdown is in the data.
+- **Sixth hang (PEANUT, 6 Dec, 17:45), the first with a stack dump.**
+  - **What happened.** gpt-oss-20b went from ~250 tokens/s to 0 with 46 requests running, during c12's qc2 (~850 of 1,411 done).
+  - **Recovery.** The watchdog did it alone, 17:51-17:57 (MPS restarted), and c12 resumed at qc2 from scratch. Lost: ~45 min.
+  - **The dump** (`runs/vllm_e05_gptoss_hung1206_1751.log`, end). The engine's busy loop (`core.py run_busy_loop` → `step_with_batch_queue` → `uniproc_executor ... result` → `gpu/async_utils.py get_output`) waits in `torch.cuda.Stream.synchronize`. The other threads are idle: input and output sockets, the liveness monitor.
+  - **So the hang is on the GPU.** A kernel or copy of that engine never finishes, under MPS with the two other engines. It is not a Python deadlock or a client problem.
+  - **This also explains the earlier pattern.** It happens in gpt-oss-architecture engines only (now 6 of 6), at random times, on both Sparks, with fresh or old servers; the planned restart at 15:35 did not prevent it.
+  - **What could fix it, not tried during E05** (each changes the serving path in the middle of the run, and the watchdog makes a hang cost 10-45 min):
+    - `--no-async-scheduling`, since the batch-queue path is vLLM's asynchronous scheduling;
+    - `--enforce-eager`, which drops CUDA graphs;
+    - gpt-oss outside MPS (`gpu-solo`).
+
+    Try them after E05, before the E08 and E14 serving runs, if those also hang.
