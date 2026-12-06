@@ -120,3 +120,19 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - if no server comes up and MPS has no other client, restarts MPS once and tries again.
   
   It gives up after 6 restarts. It stops when the run has ended. Its log is `runs/e05_watchdog.log`. Launched on PEANUT2 at 00:10 and on PEANUT at 00:14, after c00 resumed at 00:13.
+
+- **A second hang, on PEANUT2 (6 Dec, 00:51).** gpt-oss-20b went from ~300 tokens/s to zero between two stats lines, with 50 requests running, during c01's regenerate. Safeguard and Qwen3-4B were idle, waiting on it. So it is one engine hanging, not the GPU. vLLM logs an interval with no throughput at debug level, so silence with requests running means no tokens at all.
+  - The watchdog caught it at 01:02. Killing the engine raised an Xid 31 MMU fault and again left MPS unusable: gpt-oss did not start, and the relaunched runner stopped.
+  - MPS was restarted on PEANUT2 by hand at 01:03; no other process used the GPU.
+  - c01's finished stages (write, qc1, qc2: ~1.5 h) had been copied to `runs/e05/c01_saved_0102` before the runner could clear them. c01 resumed at regenerate at 01:05.
+- **Resume by stage (`run_e05.sh`, 7b4bc49).** Three hangs in four hours of E05 (one per machine every few hours) made "redo the claimed chunk from scratch" too costly.
+  - A stage that ends with rc 0 now leaves `logs/<stage>.ok`. `logs/<stage>.rej0` holds the line count of `rejected.jsonl` before that stage; stages only append there, and every other output is rewritten.
+  - A chunk claimed again restarts at its first stage without `.ok`. `rejected.jsonl` is cut back to that count, and that stage's outputs and later ones are removed.
+  - Tested on a copy of c01: resumed at regenerate, 1,150 rejects kept (qc1 188 + qc2 962), and the partial round-1 files were removed.
+  - c00 and c01 were given the markers of the stages they had finished.
+- **Watchdog changes (7b4bc49).**
+  - Stall threshold 5 min. A running request always yields tokens, so 5 min at zero is a hang.
+  - After the kill it restarts MPS at once when no other client remains (the kill broke MPS all three times).
+  - It stops waiting if the relaunched runner exits.
+  - Hung logs are kept as `runs/vllm_e05_<server>_hung<MMDD_HHMM>.log`.
+  - Restarted on both Sparks at 01:05-01:06. A hang should now cost ~5 min to detect, ~5 min to restart, and the stage in progress (at most ~50 min).
