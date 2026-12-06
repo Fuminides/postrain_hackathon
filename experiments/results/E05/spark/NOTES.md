@@ -239,3 +239,15 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - So server age is not the cause; that one server set was slow from its start. Why is not known.
   - Rule from now on: if a chunk's qc2 takes over ~65 min on either Spark, restart E05's servers between chunks on that Spark.
   - With both Sparks at ~2.35 h per chunk (~0.85 chunks/h), the ~32 chunks left end about Mon 7 Dec 22:00 UTC if no server hangs.
+- **Planned restart on PEANUT, 6 Dec 15:35, under the 65-min rule.** c10's qc2 took 81 min. The servers dated from 07:01 and had done c04, c06 and c08 in 50-51 min each.
+  - **Steps.** I stopped the watchdog, then ran its own restart steps (`scratchpad restart_peanut.py`, which imports `e05_watchdog.kill_all`):
+    1. Killed the runner, its stage and the three servers.
+    2. Kept the server logs as `runs/vllm_e05_*_restart1206_1535.log`.
+    3. Restarted MPS: no other client was on it.
+    4. Relaunched `run_e05.sh main` and the watchdog.
+  - **Cost.** c10 had been in regenerate for 40 s, so it resumed at regenerate (1,141 rejected kept) at 15:41. About 6 min lost.
+  - **The cause is not clear.**
+    - c10's qc2 did the usual amount of work: 568 adjudications, against 524-545 for c04, c06 and c08.
+    - Midway through, gpt-oss-20b had 90 requests running at ~600 tokens/s, against ~46 at ~290 tokens/s during c08's qc2. So the stage produced more tokens per record, not fewer tokens per second.
+    - Either some answers ran long in that set's sampling, or the slowdown is in the client.
+  - **Test.** c10's regenerate and c12's qc2 now run on fresh servers. If they are back to the usual times (regenerate ~55 min, qc2 ~50 min), restarting at 65 min is worth keeping. If not, the slowdown is in the data.
