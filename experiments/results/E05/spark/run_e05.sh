@@ -28,7 +28,7 @@ serve () {  # serve <name> <port> <model path or id> <served name> <gpu-mem-frac
   curl -s -m 3 localhost:$2/v1/models | grep -q "\"$4\"" && { echo "[e05] $4 already answers on :$2"; return 0; }
   ( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda OMP_NUM_THREADS=4 \
       PYTHONPATH=$REPO/$R/vllm_hooks  # SIGUSR1 prints the threads' stacks to the log (vllm_hooks/sitecustomize.py)
-    setsid nohup vllm serve "$3" --served-model-name "$4" --port "$2" --gpu-memory-utilization "$5" --max-model-len 16384 \
+    setsid nohup vllm serve "$3" --served-model-name "$4" --port "$2" --gpu-memory-utilization "$5" --max-model-len 16384 ${6:-} \
       > runs/vllm_${TAG}_$1.log 2>&1 < /dev/null & )
   for i in $(seq 90); do
     curl -s -m 3 localhost:$2/v1/models > /dev/null && { echo "[e05] $4 up on :$2"; return 0; }
@@ -44,8 +44,9 @@ stop_servers () {
 }
 # Memory: 0.28 + 0.22 + 0.22 of 121 GB (~87 GB). At 0.30 + 0.25 + 0.25 (~97 GB) PEANUT had 2 GB free when other
 # processes ran beside the servers, and all three hung mid-request with MPS left unusable (5 Dec, 20:37).
-serve gptoss 8001 openai/gpt-oss-20b openai/gpt-oss-20b 0.28 \
-  && serve safeguard 8002 $HOME/models/gpt-oss-safeguard-20b openai/gpt-oss-safeguard-20b 0.22 \
+# E05_OSS_FLAGS: extra flags for the two gpt-oss servers (6 Dec, after two hangs in 30 min on PEANUT; NOTES)
+serve gptoss 8001 openai/gpt-oss-20b openai/gpt-oss-20b 0.28 "${E05_OSS_FLAGS:-}" \
+  && serve safeguard 8002 $HOME/models/gpt-oss-safeguard-20b openai/gpt-oss-safeguard-20b 0.22 "${E05_OSS_FLAGS:-}" \
   && serve qwen 8000 Qwen/Qwen3-4B Qwen/Qwen3-4B 0.22 \
   || { stop_servers; echo "[e05] a server did not start; servers stopped"; exit 1; }
 
