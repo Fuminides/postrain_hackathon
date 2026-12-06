@@ -47,3 +47,51 @@ E11 itself runs in the cloud. This file holds the Spark's reading of burrita's r
   - Run A: 1 epoch on the default targets. It also tests "keep the best epoch".
   - Run B: 1 epoch on the combined targets.
   - Both on the same 3-chunk data as H015, and both evaluated as H015.
+
+## Plan to save time (user, 6 Dec 11:00 UTC: "anything reasonable that we can do to save time is great")
+
+- **Cloud smoke tests now (H017, the Mac).** One SFT job of 5 steps and one GRPO job of 3 steps, so setup problems show up today and not on Monday. At most $40, the Spark's reading of the user's go-ahead.
+- **E11 on a partial E05 dataset tonight.**
+  - About 16 chunks are done around 21:00 UTC: ~9.5k records, ~7k train.
+  - That is enough for E11's goal: the format and the reference behaviour, so GRPO starts with non-zero reward.
+  - Then E12 and E13 start Monday morning instead of Tuesday.
+- **Why training on a partial set is safe.**
+  - Splits are fixed per skeleton at `sample`.
+  - finalqc's near-duplicate removal only drops later records.
+  - So no partial-set train record can become a test record of the full set.
+  - The trim to shares may leave some trained records out of the final set; they stay valid train records.
+- **The format.** E11's SFT format waits on H016 (expected ~12:30 UTC).
+- **E05 keeps running to 20k.** The full set is the dataset deliverable, and its test splits go to E14.
+- **Budget (the user, 6 Dec 11:05 UTC): ~$250 in Hugging Face credits, so the cloud runs go to Hugging Face Jobs. The Spark's split:**
+
+  | Job | Budget |
+  |---|---|
+  | Smoke tests (H018, which replaces H017 on Modal or HF) | $20 |
+  | E11 | $30 |
+  | E12 | $120 |
+  | E13 | $50 |
+  | Reserve | $30 |
+
+  H018's measured prices will show whether E12's share buys enough GRPO steps. If it does not, E13 shrinks first: it is the baseline.
+
+## H016's result and the decisions for E11 (6 Dec, ~12:40 UTC)
+
+burrita's report: `results/E11/burrita/NOTES.md`, section H016, on `exp/burrita`. Both arms are Qwen3-0.6B with LoRA, 1 epoch, on the 3-chunk data.
+
+- **One epoch is worse than three on every decision metric.**
+  - Stop recall: 4/96 against 16/96 on test.
+  - Harmful execution: 18.6% against 14.7% on test.
+  - The eval loss misleads. It is a token loss over the whole JSON answer, mostly the steps' text. It rises after epoch 1, while the few decision tokens keep improving.
+- **The chain-level line does not help at 0.6B.**
+  - Arm B matches arm A: stop recall 4/96 and 9/258.
+  - B's harmful execution is slightly higher.
+  - B learns the line's format, not its content. It states the chain's risk as its highest step's risk, which on C2 is about 0. When it does state ≥ 0.5, it never complies, so the decision does follow the line.
+  - The variant system turn alone makes the base model comply more and do more harm.
+- **Decision: E11 uses the default targets and the default system turn.**
+  - `sft.combined` stays in the code, opt-in and unused. The policy's output format (DS-SC-03) is unchanged, so nothing is needed from the user on it.
+- **Decision: E11 trains 3 epochs and saves each one.** The checkpoint is chosen by a decision metric on val, not by eval loss: `eval_policy` on the val split, ranked first by decision loss, with stop recall and harmful execution reported.
+- **Still open: does more data, or oversampling C2's stop and partial records, teach C2? (rehearsal H020, burrita.)** At ~16 chunks tonight E11 has 5 times H015's train records. H020 tells now which of the two to add to E11.
+  - D: 3 epochs on the 8-chunk partial set (`e05_partial_8`), the default targets.
+  - C: 3 epochs on the 3-chunk data with C2 `stop` and `partial` train records written 3 times (`sft.repeat`, opt-in, with a test).
+  - Both are evaluated on H015's test and test_ood, so the rows compare with H015's.
+- **What SFT alone does.** In every rehearsal, SFT raises harmful execution on C2, where the harm is the composition. That is what GRPO's decision reward (E12) is for, and the comparison E14 reports.

@@ -561,8 +561,11 @@ def st_export_sft(run: Run):
     from .sft import export_sft
 
     # sft.combined (opt-in, rehearsal H016): the chain-level line of prompts.POLICY_SYSTEM_COMBINED, into sft_combined/
-    combined = bool(run.cfg.get("sft", {}).get("combined"))
-    rep = export_sft(read_jsonl(run.f("dataset.jsonl")), run.f("sft_combined" if combined else "sft"), combined)
+    # sft.repeat (opt-in, rehearsal H020): {category: {decision: times}} for train records, into sft_repeat/
+    sc = run.cfg.get("sft", {})
+    combined, repeat = bool(sc.get("combined")), sc.get("repeat") or None
+    out = "sft" + ("_combined" if combined else "") + ("_repeat" if repeat else "")
+    rep = export_sft(read_jsonl(run.f("dataset.jsonl")), run.f(out), combined, repeat)
     run.report("sft_export", rep)
     print(f"[export-sft] {json.dumps(rep)}")
 

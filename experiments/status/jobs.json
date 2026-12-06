@@ -3,45 +3,45 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 3,
+  "done": 4,
   "total": 17,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "Chunk c04 finished at 09:00 (623 records); next chunk started. Final stages on PEANUT once the chunks cover the plan; then SFT (E11)."
+  "next": "Chunk c06 finished at 11:13 (613 records); next chunk started. Final stages on PEANUT once the chunks cover the plan."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 3,
+  "done": 4,
   "total": 20,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "Chunk c05 finished at 09:07 (647 records); next chunk started."
+  "next": "Chunk c07 finished at 11:28 (626 records); next chunk started."
  },
  {
   "machine": "Mac",
-  "job": "Idle",
-  "status": "idle",
+  "job": "Cloud smoke tests of SFT and GRPO on Hugging Face Jobs (H018)",
+  "status": "waiting",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "Finished the threshold deferral curve (H014) at 01:22: the method works; target comparison waits for E05."
+  "next": "Cloud smoke tests H018 (HF Jobs, $20) and H019 (Modal, $10) wait for the user: the Mac's hourly check is not allowed to start cloud jobs on its own."
  },
  {
   "machine": "burrita",
-  "job": "SFT rehearsal on the first 3 E05 chunks (H015)",
+  "job": "SFT rehearsal H016: best epoch, and a chain-level line before the decision",
   "status": "running",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "Started 07:20: Qwen3-0.6B SFT on 1,398 train records from E05 chunks c00-c02, then base vs adapter on test and test_ood. Question: does the model now learn to answer stop?"
+  "next": "H016 started 10:22: two 1-epoch SFTs on the first 3 chunks, the default targets and targets that state the combined harm before the decision. Results ~12:30."
  },
  {
   "machine": "Cloud",
-  "job": "Nothing yet",
+  "job": "Smoke tests (H017), then E11 tonight",
   "status": "idle",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "SFT (E11) starts after E05."
+  "next": "HF Jobs, $250 in credits: smoke $20, SFT (E11) $30, GRPO (E12) $120, judge-only GRPO (E13) $50, reserve $30. E11 tonight on ~16 chunks, then E12 and E13 from Monday morning."
  }
 ]
