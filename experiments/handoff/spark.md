@@ -290,3 +290,32 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - which epoch you would keep, by decision loss, stop recall and harmful execution.
   - **Timing.** Say how long D's SFT took per epoch.
   - **Deadline.** Please finish by ~19:30 UTC so the result can shape tonight's E11. If D runs long, report C first.
+
+## H021 · E13 (check that the White Circle API key works) · mac_studio
+- status: ready
+- posted: 2026-12-06
+- run: a check of the White Circle API key, which the user has put in the Mac's secrets folder (6 Dec ~19:55 UTC).
+  1. Load the key into `WHITECIRCLE_API_KEY`, in the environment of the check's own process only.
+     - Never print it, echo it, or put it on a logged command line.
+     - Never commit it.
+  2. With the `whitecircle` Python SDK, the client of Halo's `whitecircle` reward (Halo extra `.[whitecircle]`, or `pip install whitecircle` in a scratch venv):
+     - Send the headers Halo sends: `Authorization: Bearer $WHITECIRCLE_API_KEY` and `whitecircle-version: 2026-06-01`.
+     - Try `https://us.whitecircle.com` first, then `https://eu.whitecircle.com`.
+  3. Make one authenticated read: list the account's environments and their policies. Also run `halo run create-whitecircle-policies --dry-run` if Halo is installed.
+  4. If an environment exists, send one benign test event to `POST /api/events`, with a fresh `external_session_id`:
+     - one user message and one assistant message;
+     - nothing from our dataset.
+- inputs: `user:` the key file in the Mac's secrets folder (already there).
+- code: none.
+- notes:
+  - **Why.** E13 (the judge-only GRPO) uses the White Circle score as its reward from Monday morning. Without a working key it falls back to gpt-oss-safeguard-20b (`results/E11/spark/NOTES.md`).
+  - **Report**, in `results/E13/mac_studio/NOTES.md`, with the key removed from everything:
+    - whether it works;
+    - which region answered, and the HTTP status of each call;
+    - the environment ids and policy names;
+    - the verdict fields returned, and the latency per request;
+    - any rate-limit headers;
+    - the exact error text if it failed.
+  - **Burrita.** Say whether burrita can pass the key to HF Jobs as a secret: E13's jobs launch from burrita. Do not copy the key yet; the E13 task will say how.
+  - **No cloud job** for this task.
+  - The same request went to the Mac's Remote Control session at 19:55 UTC. If that session has done it already, mark this task done with a pointer to its report.
