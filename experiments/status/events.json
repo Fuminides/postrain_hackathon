@@ -1,5 +1,10 @@
 [
  {
+  "time": "06:07",
+  "who": "Spark",
+  "text": "Chunk c02 done with one rewrite round: 600 records in 2.85 h (the two-round chunks gave 713 and 669 in 3.2-3.6 h). At that yield about 37 chunks reach 20k with shares within 2 points; the end moves to about Tue 8 Dec 01:00 UTC."
+ },
+ {
   "time": "04:30",
   "who": "Spark",
   "text": "First two chunks done: 713 and 669 records. Category C4 passes the checks less often than in the pilot (about 0.34 against 0.44), so exact shares would need ~41 chunks. With shares within 2 points (option C) and one rewrite round instead of two (the second gave 13% of the records for 23% of the time), ~38 chunks suffice and each takes ~2.6 h instead of ~3.4 h."

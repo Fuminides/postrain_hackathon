@@ -185,3 +185,17 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - Without it, C3 and C4 lose most: ~19 and ~6 records per chunk. So ~38 chunks are needed instead of 33. The sample has 47.
   - At ~2.6 h per chunk instead of ~3.4 h, that is ~99 machine-hours instead of ~112: about 6-7 h sooner on two Sparks, with less exposure to server hangs.
   - Round 1 stays. Without it C4 would need ~57 chunks, more than the sample holds.
+- **c02, the first chunk with one rewrite round (6 Dec, 06:07):**
+  - 600 records kept (C0 71, C1 117, C2 146, C3 72, C4 52, C5 87, C6 55); the rewrite round recovered 143 of 941.
+  - It took 2.85 h on PEANUT: write 41 min, qc2 78 min, regenerate 53 min.
+  - With its per-category yield, and the 0.973 that dedup and finalqc keep, 20k within 2 points needs **37 chunks**.
+  - Chunks are slower on PEANUT than on PEANUT2:
+
+    | | PEANUT (c00 resumed, c02) | PEANUT2 (c01, c03) |
+    |---|---|---|
+    | qc2 | ~77 min | 50-52 min |
+    | write | 40 min | 35-36 min |
+
+  - What is the same on both: chunk configs, server flags, MPS limits (100% threads, 100G).
+  - What I checked on PEANUT: no throttling, no swapping, and the desktop's GPU contexts use no SM time (`nvidia-smi pmon`). The cause is not found.
+  - Combined, the two Sparks do about 0.77 chunks/h, so E05 should end about Tue 8 Dec 01:00 UTC if no server hangs, before the final stages.

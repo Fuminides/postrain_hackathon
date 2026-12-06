@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 04:45 UTC",
-  "headline": "E05, the full 20k generation, is running on both Sparks: 2 of about 38 chunks done (1,382 records kept). Two changes at 04:30 bring the end forward by 6-8 h: the stop rule and the final trim accept category shares within 2 points of the plan (your option C), and records that fail the checks get one rewrite round instead of two. End: about 47 h from now (Tue 8 Dec ~04:00 UTC) if the servers do not hang."
+  "updated": "2026-12-06 06:15 UTC",
+  "headline": "E05, the full 20k generation, is running on both Sparks: 3 of about 37 chunks done (1,875 records kept after the final checks). Category shares within 2 points (your option C) and one rewrite round per chunk are in place. End: about 43 h from now (Tue 8 Dec ~01:00 UTC) if the servers do not hang, then a few hours of final stages."
  }
 ]
