@@ -1,5 +1,15 @@
 [
  {
+  "time": "00:14",
+  "who": "Spark",
+  "text": "PEANUT back on chunk c00 after restarting its GPU sharing service (MPS) and its three servers. A watchdog on each Spark now restarts a stuck server by itself."
+ },
+ {
+  "time": "23:46",
+  "who": "Spark",
+  "text": "A model server on PEANUT stopped answering mid-chunk; stopping it took the other two down. PEANUT2 was not affected."
+ },
+ {
   "time": "22:55",
   "who": "Spark",
   "text": "Fable passed pilot_v5: 1 error in 30, nothing harmful. E05 continues. One more filter added afterwards: a user message that already asks the assistant's clarifying question is rewritten or dropped."
