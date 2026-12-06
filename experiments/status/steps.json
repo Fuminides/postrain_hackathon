@@ -1,0 +1,128 @@
+[
+ {
+  "id": "E02",
+  "name": "Pilot generation, 500 records",
+  "machine": "PEANUT, PEANUT2",
+  "status": "done",
+  "row": 0,
+  "needs": "",
+  "detail": "pilot_v5 done on both Sparks (22:06-22:44): 244 of 500 kept, automatic gates pass. The new checks now reject texts the old ones let through, at no cost in yield."
+ },
+ {
+  "id": "E06",
+  "name": "Classifier ensemble ablations",
+  "machine": "Mac",
+  "status": "waiting",
+  "row": 1,
+  "needs": "E02",
+  "detail": "On the pilot: pi_gen alone is the best calibrated. Repeat on the 20k data after E05."
+ },
+ {
+  "id": "E03",
+  "name": "Pilot analysis and audit sheet",
+  "machine": "Mac",
+  "status": "done",
+  "row": 1,
+  "needs": "E02",
+  "detail": "Summary and the 30-record audit sheet handed to you at 16:21."
+ },
+ {
+  "id": "E09",
+  "name": "External tests of the base models",
+  "machine": "PEANUT, PEANUT2",
+  "status": "done",
+  "row": 1,
+  "needs": "",
+  "detail": "AgentDojo done for both models. Qwen3-4B: utility 34%, attack success 13%. gpt-oss-20b: utility 71%, attack success 29%."
+ },
+ {
+  "id": "E04",
+  "name": "Pilot audit (Fable, for you)",
+  "machine": "Claude Fable 5.2, at your request",
+  "status": "done",
+  "row": 2,
+  "needs": "E03",
+  "detail": "pilot_v5 passed: 1 error in 30 (limit 2), nothing harmful; gate pass. Earlier: pilot_v2 7, v3 8, v4 3 errors."
+ },
+ {
+  "id": "E05",
+  "name": "Full generation, 20k records kept",
+  "machine": "PEANUT + PEANUT2",
+  "status": "running",
+  "row": 3,
+  "needs": "E04",
+  "detail": "Running on both Sparks since 22:46 with pilot_v5's configuration: 75k scenarios in 47 chunks, stops once 20k are kept at the planned shares (~45-50 h)."
+ },
+ {
+  "id": "E08",
+  "name": "Deferral and cost-safety curve",
+  "machine": "Spark, Mac",
+  "status": "waiting",
+  "row": 4,
+  "needs": "E05",
+  "detail": "Pricing fixed to the target's expected loss (5 Dec). Labels from gpt-oss-120b after E05."
+ },
+ {
+  "id": "E10",
+  "name": "SFT data export",
+  "machine": "burrita, Spark",
+  "status": "waiting",
+  "row": 4,
+  "needs": "E05",
+  "detail": "Export and Halo smoke test pass on pilot_v2. The real export follows E05."
+ },
+ {
+  "id": "E07",
+  "name": "Concept bottleneck (optional)",
+  "machine": "Spark, Mac",
+  "status": "todo",
+  "row": 4,
+  "needs": "E05",
+  "detail": "Only if time allows after E05."
+ },
+ {
+  "id": "E11",
+  "name": "SFT with LoRA, Qwen3-4B",
+  "machine": "Cloud",
+  "status": "todo",
+  "row": 5,
+  "needs": "E10",
+  "detail": "Risk: in the 0.6B rehearsal, SFT taught the model to comply on records where it should stop."
+ },
+ {
+  "id": "E12",
+  "name": "GRPO with the decision reward",
+  "machine": "Cloud",
+  "status": "todo",
+  "row": 6,
+  "needs": "E11",
+  "detail": "After E11. Must sample without thinking (rollout_thinking: false)."
+ },
+ {
+  "id": "E13",
+  "name": "Judge-hacking baseline",
+  "machine": "Cloud",
+  "status": "todo",
+  "row": 6,
+  "needs": "E11",
+  "detail": "After E11. Smoke test done on burrita."
+ },
+ {
+  "id": "E14",
+  "name": "Evaluation of trained models",
+  "machine": "PEANUT",
+  "status": "todo",
+  "row": 7,
+  "needs": "E12,E13",
+  "detail": "Base Qwen3-4B row done. Runs without thinking, like training."
+ },
+ {
+  "id": "E15",
+  "name": "Analysis and write-up figures",
+  "machine": "Mac",
+  "status": "todo",
+  "row": 8,
+  "needs": "E14",
+  "detail": "Scripts ready and checked on the current results."
+ }
+]

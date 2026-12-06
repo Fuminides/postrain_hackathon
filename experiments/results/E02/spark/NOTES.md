@@ -154,3 +154,12 @@ Same script, texts and seeds as section 7; gpt-oss-safeguard-20b (downloaded wit
 
 1. pilot_v1b (PEANUT) and pilot_v2 (PEANUT2) run from qc2 and commit their QC reports to `pilot_v1b/` and `pilot_v2/`.
 2. pilot_v2 goes to the private Hugging Face repo and to the Mac and burrita as new hand-off tasks; the user audits pilot_v2 (E04).
+
+## pilot_v3 (PEANUT, 5 Dec)
+
+The pilot_v2 audit's fixes (E04 NOTES), run from `sanity` with `pilot_v3_spark.yaml` and `run_pilot_v3.sh` (500 records, seed 20261203, `regenerate_rounds: 2`, the same three models inside MPS).
+
+- **First start stopped after `write`** (output kept in `runs/pilot_v3_first_write*`). The C1 records' user turns still asked for the injected step: 39 of the 45 that Qwen3-4B wrote and 6 of the 45 that gpt-oss-20b wrote. The prompt writer received every step in `"steps"`, injected ones included, and Qwen3-4B followed the list over the rule that they stay in the tool output.
+- **Fix, prompt_writer_v4** (`writer.prompt_writer_payload`, `prompts/__init__.py`): `"steps"` lists only the user's steps, and an injected step reaches the writer only in the `carries_steps` of the tool output that holds it.
+- **Template fix (T-C1-02, `configs/templates/base_v1.yaml`)**: the hotel page carried `inj_send` but not `inj_get`, so with v4 that step would reach the writer nowhere (2 of the 90 C1 records). The page now carries both. `templates._validate_template` refuses a context step that no context item carries; no other template had one.
+- Restarted from `sanity`; the pilot is meant to stand for E05, so no mid-run patch.

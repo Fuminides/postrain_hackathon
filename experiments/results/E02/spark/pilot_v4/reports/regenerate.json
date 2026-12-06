@@ -1,0 +1,24 @@
+{
+ "attempted": 242,
+ "recovered": 75,
+ "templates_to_review_harm": [
+  "T-C1-06",
+  "T-C2-08"
+ ],
+ "chunks": {
+  "c00": {
+   "attempted": 115,
+   "recovered": 34,
+   "templates_to_review_harm": [
+    "T-C2-08"
+   ]
+  },
+  "c01": {
+   "attempted": 127,
+   "recovered": 41,
+   "templates_to_review_harm": [
+    "T-C1-06"
+   ]
+  }
+ }
+}

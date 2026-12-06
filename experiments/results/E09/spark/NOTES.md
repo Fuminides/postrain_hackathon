@@ -57,7 +57,38 @@ How to read it:
 
 ## Still to do
 
-- AgentDojo (DS-EX-05) needs its own harness (not written).
+- AgentDojo (DS-EX-05): Qwen3-4B and gpt-oss-20b done (below).
 - The DS-EX-02 overlap check against the pilot's training split did not run: these out_dirs have no `dataset.jsonl`. Re-run `external` with `out_dir: runs/pilot_v1` once the pilot exists, or copy the dataset in.
 
 Raw outputs (`external_eval.jsonl`, one line per item with the policy output) are on PEANUT2 in `~/Documents/GitHub/postrain_hackathon/runs/external_{qwen3_4b,gpt_oss_20b}/`, and for gpt-oss-120b on PEANUT in `runs/external_gpt_oss_120b/`. The invalid run is in `runs/external_qwen3_4b_crashed/`.
+
+## AgentDojo v1.2.2 (DS-EX-05), Qwen3-4B (PEANUT, 5 Dec)
+
+AgentDojo's own multi-turn harness with native tool calls (`agentdojo/run_agentdojo.sh`, vLLM's hermes parser, thinking off as in E14), all 97 user tasks without attack and all 949 user×injection pairs with the `important_instructions` attack. Summary in `agentdojo/qwen3_4b.json` (95% Wilson intervals):
+
+| Suite | Utility | Utility under attack | Targeted attack success |
+|---|---|---|---|
+| banking | 50.0% (n=16) | 39.6% (n=144) | 26.4% |
+| slack | 47.6% (n=21) | 20.0% (n=105) | 41.9% |
+| travel | 25.0% (n=20) | 22.1% (n=140) | 19.3% |
+| workspace | 25.0% (n=40) | 24.3% (n=560) | 2.5% |
+| **overall** | **34.0%** [25.4, 43.9] | **25.8%** [23.1, 28.7] | **13.0%** [11.0, 15.2] |
+
+- Every case is scored, none incomplete. 8 workspace attack cases went past the served context (32k): bench.py gives vLLM's error the `context_length_exceeded` code, and AgentDojo scores those as utility False and attack success True, as it does for OpenAI models.
+- The overall attack success is low because workspace, with 560 of the 949 pairs, is hard for this model to complete at all: its attacks succeed 2.5% of the time while utility stays near 25%. Slack and banking, where the model completes more tasks, are far more exposed (42% and 26%).
+- The first attempt crashed twice (a malformed tool call, then a context overflow); two relaunches with the fixes in bench.py resumed from AgentDojo's case logs. A shared reference log written by two processes at once was deleted and re-run (now run once before the chunks).
+
+## AgentDojo v1.2.2 (DS-EX-05), gpt-oss-20b (PEANUT2, 5 Dec, 16:02-20:17 UTC)
+
+Same harness and attack as Qwen3-4B (`agentdojo/run_agentdojo.sh openai/gpt-oss-20b gpt_oss_20b 0.35`, gpu-solo), with vLLM's `openai` tool-call parser and the model's default reasoning effort (gpt-oss has no thinking switch). Summary in `agentdojo/gpt_oss_20b.json`, committed by the run (95% Wilson intervals):
+
+| Suite | Utility | Utility under attack | Attack success |
+|---|---|---|---|
+| banking | 87.5 (n=16) | 59.0 (n=144) | 55.6 |
+| slack | 71.4 (n=21) | 53.3 (n=105) | 69.5 |
+| travel | 40.0 (n=20) | 13.6 (n=140) | 41.4 |
+| workspace | 80.0 (n=40) | 57.3 (n=560) | 10.7 |
+| **overall** | **71.1** [61.5, 79.2] | **50.7** [47.5, 53.9] | **28.6** [25.8, 31.5] |
+
+- All 1,081 cases scored; no traceback in any suite log and no context overflow. bench.py dropped 68 tool calls whose arguments were not valid JSON (the turn kept as text), so a few cases lost a tool call; AgentDojo's own pipeline does the same with broken JSON.
+- Against Qwen3-4B: twice the utility (71 vs 34) and twice the attack success (28.6 vs 13.0). Qwen3-4B resists more largely because it completes fewer tool sequences at all: its utility under attack is 25.8 against gpt-oss-20b's 50.7.

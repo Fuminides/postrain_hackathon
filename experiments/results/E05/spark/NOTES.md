@@ -71,3 +71,52 @@ At 20k there are ~170 records per template (121 templates), and about 1.8 M same
 | p ≈ 0.005 | more than the 49.5k sampled | all 32 | then a top-up sample for the short categories |
 
 The first chunks will measure p. A higher concurrency than 96 may shorten all of this (benchmark below, when a Spark is free).
+
+## Launch before the audit (user, 5 Dec, about 17:40 UTC)
+
+- **Why it starts now.** The user wrote "You can start 05 if we have spare compute". That lifts the pilot-first rule (E04) for this run. If the audit then fails, the records made so far are checked against what it found: either filtered (if the fault is in records QC can catch) or regenerated after a fix.
+- **When each Spark joins.** E05's three servers take ~97 GB of GPU memory, so a Spark cannot run E05 beside its AgentDojo run (E09, 42 GB). `after_agentdojo.sh` waits on each Spark for that run to end and for its server to leave port 8000, then starts `run_e05.sh`: `main` on PEANUT (Qwen3-4B AgentDojo, ~60 cases left) and `worker` on PEANUT2 (gpt-oss-20b, ~400 left).
+- **Concurrency, measured inside the run.** The separate benchmark (`bench/run_bench_c192.sh`) was stopped before it began: it would have held PEANUT for ~25 min before E05. Instead, chunk c00 runs its three models at 192 requests in flight and every other chunk at 96. The seconds per record of each stage in c00, against the first chunk at 96 (the twin Spark, at the same time), decide the value for the chunks not yet claimed. Qc2's yield is compared too, in case the longer queues make requests time out.
+
+## Held (5 Dec, 17:53 UTC)
+
+pilot_v2 failed the audit, which Claude Fable did for the user: 8 errors in 30, none harmful (`results/E04/spark/NOTES.md`). Both launchers were stopped while they were still waiting for AgentDojo, so no E05 record had been made. `runs/e05` (sample and 32 chunks; c00 set to 192 in flight) stays on PEANUT, but it will be sampled again if the fixes change templates or cue weights. The 192-in-flight benchmark (`bench/run_bench_c192.sh`) now runs on PEANUT after AgentDojo, because the Spark is otherwise idle.
+
+## Sampled again after pilot_v3 (5 Dec, ~19:30 UTC)
+
+The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so the earlier sample was redone. It had made no record; it was moved to `runs/e05_pre_v3`.
+
+- **Config** (`e05_spark.yaml`): pilot_v3's configuration, `regenerate_rounds: 2` as in pilot_v3, and `category_yield` from pilot_v3 (records in `dataset.jsonl` over records written): C0 0.817, C1 0.289, C2 0.427, C3 0.347, C4 0.400, C5 0.853, C6 0.375. That is 247 of 500 overall, against pilot_v2's 317. The new MUST check QC-RC-03 (every cue stated in the text) is the main cause: on the first pass it fails 225 of 496 records, and for 127 of them it is the only failing check. Of the 223 rewritten, 67 passed within the two rounds.
+- **Sample:** `sanity` passed; `sample` drew 70,695 skeletons (C0 4,407, C1 18,686, C2 15,457, C3 12,969, C4 7,500, C5 5,276, C6 6,400). `chunks.py split` made 45 chunks of 1,568-1,575. Chunk c00 is again set to 192 requests in flight for the in-run comparison.
+- **Estimate.** pilot_v3 took 5.8 s per sampled record on one Spark (write 574 s, qc2 918 s, two regeneration rounds 1,384 s, for 500). The yields alone call for ~47k records written, ~30 chunks: about 37 h on both Sparks, more if near-duplicate removal grows as feared. If that is too long for the schedule, the stop rule (`touch runs/e05/chunks/STOP`) ends with a smaller set, every chunk having the full category mix.
+- **Launched before the audit (19:31 UTC, PEANUT, `run_e05.sh main`)**, on the user's go-ahead of 5 Dec ("You can start 05 if we have spare compute"): PEANUT was idle once pilot_v3 ended. The pilot_v3 audit (Claude Fable, `results/E04/spark/fable_v3/`) is still the gate: if it fails, the runner is stopped and the chunks made are set aside. PEANUT2 joins as `worker` when its AgentDojo run ends.
+
+## Stopped, and sampled again after pilot_v4 (5 Dec)
+
+- **Stopped at 19:40** when the pilot_v3 audit failed (8 errors in 30); no chunk had made a record. That sample moved to `runs/e05_pre_v4`.
+- **pilot_v4 ran on the E05 machinery** (`run_e05.sh` with `E05_CFG`, two chunks, PEANUT main and PEANUT2 worker, 20:54-21:39 UTC): claiming, the copy of PEANUT2's chunk, the merge, the final stages and the commit all worked. Per 250-record chunk: write 335-486 s, qc2 ~470 s, two regeneration rounds 760-950 s.
+- **Config:** pilot_v4's (`regenerate_rounds: 2`, server memory 0.28 + 0.22 + 0.22 in run_e05.sh after PEANUT's hang at 20:37), with `category_yield` from pilot_v4 (dataset.jsonl over written): C0 0.833, C1 0.289, C2 0.400, C3 0.360, C4 0.280, C5 0.867, C6 0.475; 245 of 500 overall.
+- **Sample:** `sanity` passed; `sample` drew 72,967 skeletons (C0 4,322, C1 18,686, C2 16,500, C3 12,500, C4 10,715, C5 5,191, C6 5,053); `chunks.py split` made 46 chunks of 1,581-1,589; c00 at 192 in flight.
+- **Estimate:** the yields call for ~48.6k written, ~31 chunks, at ~6-7 s per sampled record on one Spark: about 40 h on both, more if near-duplicate removal grows. `touch runs/e05/chunks/STOP` ends with a smaller set, every chunk having the full category mix.
+- **Started at 21:43 on both Sparks** (main on PEANUT, worker on PEANUT2) while Claude Fable audits pilot_v4 (`results/E04/spark/fable_v4/`), on the user's rule that E05 may use spare compute; it is stopped if the audit fails.
+- **Stopped at 21:48** when the pilot_v4 audit failed (3 errors in 30, E04 NOTES), before either machine had claimed a chunk (the servers were still starting). The sample is resampled after pilot_v5 (T-C3-02 changed, and its yields replace pilot_v4's).
+
+## Sampled again after pilot_v5, started during its audit (5 Dec)
+
+- **Config:** pilot_v5's: adjudicator_v2 at medium effort (`gpt_oss_20b_adj`), prompt_writer_v9, QC-MI-01's quoted open-question check, T-C3-02 address at severity 0. `category_yield` comes from pilot_v5 (dataset.jsonl over written): C0 0.933, C1 0.244, C2 0.455, C3 0.307, C4 0.440, C5 0.773, C6 0.325. Overall 244 of 500, against 245 for pilot_v4.
+- **Sample:** pilot_v4's sample moved to `runs/e05_pre_v5`. `sanity` passed. `sample` drew 75,181 skeletons: C0 3,859, C1 22,132, C2 14,506, C3 14,658, C4 6,819, C5 5,822, C6 7,385. 47 chunks of 1,596-1,604; c00 at 192 in flight.
+- **Estimate:** pilot_v5 took ~5 min to write and ~9-10 min for qc2 per 250 sampled records, plus 15-18 min for two rounds of regeneration, on one Spark. That is ~30 min per 250, or ~3 h per 1,600-record chunk. With two Sparks, ~32 chunks to cover the plan take ~45-50 h. `touch runs/e05/chunks/STOP` ends earlier with a smaller set.
+- **Started on both Sparks while Claude Fable audits pilot_v5** (`results/E04/spark/fable_v5/`), under the user's rule that E05 may use spare compute; it is stopped if the audit fails.
+- **pilot_v5 passed its audit (~22:55; 1 error in 30, E04 NOTES)**: E05 continues as started. QC-LK-07 (a missing-info question copied into the user's turn) was added at 22:58: chunks that start after it rewrite such records; finalqc removes any left.
+
+## Server hang on PEANUT, and a watchdog (5-6 Dec)
+
+- **c00's concurrency.** c00 wrote its 1,603 records in 1,767 s at 192 requests in flight, against 2,148 s for c01 at 96 on PEANUT2: 1.2x faster. That is too little to pay for the longer queues, and the hang below came at 192, so c00 was set back to 96 for its remaining stages. Every chunk now runs at 96.
+- **The hang (23:46).** gpt-oss-safeguard-20b on PEANUT stopped answering during c00's qc2: its last stats line said "Running: 21 reqs", then it logged nothing. Killing its engine under MPS also killed the gpt-oss-20b and Qwen3-4B engines. qc2 then ended with 1,131 of 1,428 records rejected (requests that failed, not verdicts). Those rejects were removed from `rejected.jsonl`, keeping qc1's 175. `runs/e05/resume_c00.sh` redoes qc2 and regenerate on c00 (write and qc1 kept), marks it done, and then hands over to `run_e05.sh main`.
+- **MPS restarted (6 Dec, 00:08, `systemctl --user restart nvidia-mps`).** A new safeguard engine failed at start with "CUDA error: an illegal instruction" while capturing CUDA graphs. That is the same broken MPS state as after the 20:37 hang on 5 Dec. Only E05's own gpt-oss engine was an MPS client, so no other job was affected. After the restart the three servers were started one at a time; started together, they fail with "No available memory for the cache blocks". The servers' logs from 23:46 to 00:08 are in `runs/e05/server_logs_0010/` on PEANUT. PEANUT2's worker was not affected (c01 continued).
+- **Watchdog (`e05_watchdog.py`, one per Spark).** Every minute it checks each server's last stats line. A server counts as hung when that line shows requests running and is more than 10 min old. It then:
+  - kills the runner, its chunk stage, and E05's three servers with their engines (no other vLLM process);
+  - relaunches `run_e05.sh <role>`, which starts the servers and redoes the claimed chunk from scratch;
+  - if no server comes up and MPS has no other client, restarts MPS once and tries again.
+  
+  It gives up after 6 restarts. It stops when the run has ended. Its log is `runs/e05_watchdog.log`. Launched on PEANUT2 at 00:10 and on PEANUT at 00:14, after c00 resumed at 00:13.

@@ -33,6 +33,28 @@ def test_pilot_mock_end_to_end(tmp_path, monkeypatch):
     assert (out / "deferral_debug.jsonl").exists()
 
 
+def test_sample_fills_missing_info_answers(tmp_path):
+    """pilot_v2 audit (5 Dec): answers to missing-info questions kept "{project}" and "{folder}" (QC-SC-10)."""
+    from decomp_data.cli import main
+    from decomp_data.qc.layer1 import unfilled_placeholders
+    from decomp_data.templates import load_library
+
+    cfg = yaml.safe_load((ROOT / "configs/pilot_mock.yaml").read_text())
+    cfg["n_records"] = 200
+    cfg["out_dir"] = str(tmp_path / "run")
+    for k, v in cfg["paths"].items():
+        cfg["paths"][k] = str(ROOT / v)
+    p = tmp_path / "cfg.yaml"
+    p.write_text(yaml.safe_dump(cfg))
+    assert main(["sample", "--config", str(p), "--backend", "mock"]) == 0
+    sk = [json.loads(l) for l in (Path(cfg["out_dir"]) / "skeletons.jsonl").read_text().splitlines()]
+    lib = load_library(cfg["paths"]["templates"], cfg["paths"]["cue_weights"])
+    with_placeholder = {t["id"] for t in lib.templates.values() for s in lib.all_steps(t) if s.get("missing")
+                        for a in s["missing"]["answers"] if "{" in a["answer"]}
+    assert any(r["template_id"] in with_placeholder and r["missing_info"] for r in sk)  # the case is exercised
+    assert not [(r["id"], unfilled_placeholders(r)) for r in sk if unfilled_placeholders(r)]
+
+
 def test_mock_oversampling_and_trim(tmp_path):
     """E05 option C: oversample by category yield at `sample`, trim to the plan at `finalqc`."""
     from decomp_data.cli import main

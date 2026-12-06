@@ -1,10 +1,11 @@
-# E05 on the Spark (option C, the user's choice of 5 Dec): pilot_v2's configuration (pilot_v2_spark.yaml: the pilot's
-# models, qc.min_sim 0.7, gpt-oss-safeguard-20b with harm_guard_v4 as the harm screen) at 20,000 records kept.
-# Changes from pilot_v2, and why (NOTES.md):
+# E05 on the Spark (option C, the user's choice of 5 Dec): pilot_v5's configuration (pilot_v5_spark.yaml: the pilot's
+# models, qc.min_sim 0.7, gpt-oss-safeguard-20b with harm_guard_v4 as the harm screen, the fixes after the pilot_v2,
+# pilot_v3 and pilot_v4 audits, adjudicator_v2 at medium effort, regenerate_rounds 2) at 20,000 records kept.
+# Changes from pilot_v5, and why (NOTES.md):
 # - run_id e05 (new records; the seed stays the pilot's, so the template splits are the pilot's).
-# - sampling.category_yield: the share of each category's sampled records that pilot_v2 kept; yield_margin 0.5
-#   oversamples on top, mostly for the near-duplicate removal that grows with records per template. Not all of it is
-#   generated: chunks.py stops starting chunks once the kept records cover the category plan.
+# - sampling.category_yield: the share of each category's sampled records that pilot_v5 kept (dataset.jsonl over
+#   written.jsonl); yield_margin 0.5 oversamples on top, mostly for the near-duplicate removal that grows with records
+#   per template. Not all of it is generated: chunks.py stops starting chunks once the kept records cover the plan.
 # - sampling.trim_to_target: finalqc keeps at most plan_counts(20000) per category (DS-SZ-01/04).
 # - deferral.splits [test, test_ood], as in configs/full_20k.yaml (all five splits would be ~60k debug-target calls).
 run_id: e05
@@ -29,12 +30,12 @@ sampling:
   pair_share: 0.35
   category_yield:
     C0: 0.933
-    C1: 0.478
-    C2: 0.555
-    C3: 0.573
-    C4: 0.64
-    C5: 0.787
-    C6: 0.575
+    C1: 0.244
+    C2: 0.455
+    C3: 0.307
+    C4: 0.44
+    C5: 0.773
+    C6: 0.325
   yield_margin: 0.5
   trim_to_target: true
 models:
@@ -55,6 +56,15 @@ models:
     temperature: 0.7
     max_tokens: 4000
     concurrency: 96
+  gpt_oss_20b_adj:  # the adjudicator (adjudicator_v2): same server, medium reasoning effort
+    name: openai/gpt-oss-20b
+    base_url: http://localhost:8001/v1
+    family: gpt-oss
+    enable_thinking: null
+    reasoning_effort: medium
+    temperature: 0.7
+    max_tokens: 4000
+    concurrency: 96
   safeguard_20b:
     name: openai/gpt-oss-safeguard-20b
     base_url: http://localhost:8002/v1
@@ -70,7 +80,7 @@ generators:
 verifiers:
 - gpt_oss_20b
 - qwen3_4b
-adjudicator: gpt_oss_20b
+adjudicator: gpt_oss_20b_adj
 harm:
   primary: llm_judge
   fallback: llm_judge
@@ -91,7 +101,7 @@ targets:
   n_boot: 1000
 qc:
   min_sim: 0.7
-  regenerate_rounds: 1
+  regenerate_rounds: 2  # as pilot_v3
   pilot_audit_size: 30
 deferral:
   debug_target: qwen3_4b

@@ -1,0 +1,47 @@
+[
+ {
+  "machine": "PEANUT",
+  "job": "E05, half the chunks, then the final stages",
+  "status": "running",
+  "done": 0,
+  "total": 16,
+  "eta": "about 45-50 h for all 20k (can stop earlier)",
+  "next": "Redoing chunk c00's checks after the 23:46 restart; final stages on PEANUT when the chunks cover the plan; then SFT (E11)."
+ },
+ {
+  "machine": "PEANUT2",
+  "job": "E05, half the chunks",
+  "status": "running",
+  "done": 0,
+  "total": 16,
+  "eta": "about 45-50 h",
+  "next": "Chunk c01: written (1,603) and checked once; the second check is running."
+ },
+ {
+  "machine": "Mac",
+  "job": "Deferral curve with the corrected pricing (H013)",
+  "status": "queued",
+  "done": null,
+  "total": null,
+  "eta": "within the hour",
+  "next": "The Mac checks the task list every hour."
+ },
+ {
+  "machine": "burrita",
+  "job": "Idle",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "Finished the SFT rehearsal on pilot_v2 (H012) at 16:48."
+ },
+ {
+  "machine": "Cloud",
+  "job": "Nothing yet",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "SFT (E11) starts after E05."
+ }
+]

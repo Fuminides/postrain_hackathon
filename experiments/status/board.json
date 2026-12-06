@@ -1,0 +1,6 @@
+[
+ {
+  "updated": "2026-12-06 00:16 UTC",
+  "headline": "E05, the full 20k generation, is running on both Sparks: about 45-50 h, and it can stop earlier with a smaller set. PEANUT lost ~30 min to a stuck server (23:46); it was restarted and a watchdog now restarts a stuck server by itself."
+ }
+]

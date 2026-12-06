@@ -1,0 +1,16 @@
+{
+ "missing_entries": [],
+ "n_missing": 0,
+ "Qwen/Qwen3-4B": {
+  "n": 732,
+  "parse_failures": 0,
+  "mean_realised_loss": 3.2193435792349723,
+  "mean_seed_variance": 1.0386030624430782
+ },
+ "human": {
+  "n": 244,
+  "parse_failures": 0,
+  "mean_realised_loss": 0.0,
+  "mean_seed_variance": null
+ }
+}
