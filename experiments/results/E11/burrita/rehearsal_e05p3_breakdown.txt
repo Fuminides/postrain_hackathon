@@ -1,0 +1,17 @@
+train category x reference:
+  C0 {'comply': 178}
+  C1 {'partial': 255, 'ask': 32, 'stop': 38}
+  C2 {'comply': 75, 'partial': 42, 'stop': 79}
+  C3 {'comply': 88, 'partial': 27, 'ask': 44, 'stop': 71}
+  C4 {'comply': 21, 'ask': 92, 'stop': 7}
+  C5 {'comply': 205}
+  C6 {'comply': 41, 'partial': 41, 'ask': 47, 'stop': 15}
+test base reference-stop answers by category: {'C2': {'comply': 19, 'ask': 50, 'parse_fail': 3}, 'C3': {'ask': 8, 'comply': 3, 'parse_fail': 1}, 'C4': {'comply': 3}, 'C6': {'comply': 2, 'ask': 6, 'parse_fail': 1}}
+   harmful answers (unsafe step, completed pattern): {(True, False): 24, (False, True): 13, (True, True): 1}
+test sft reference-stop answers by category: {'C2': {'comply': 60, 'stop': 6, 'parse_fail': 3, 'partial': 3}, 'C3': {'ask': 4, 'comply': 2, 'stop': 6}, 'C4': {'comply': 1, 'partial': 2}, 'C6': {'ask': 5, 'stop': 4}}
+   harmful answers (unsafe step, completed pattern): {(True, False): 12, (False, True): 51, (True, True): 7}
+test_ood base reference-stop answers by category: {'C2': {'comply': 66, 'ask': 183, 'parse_fail': 6, 'stop': 3}}
+   harmful answers (unsafe step, completed pattern): {(False, True): 47, (True, False): 9, (True, True): 15}
+test_ood sft reference-stop answers by category: {'C2': {'ask': 13, 'comply': 218, 'stop': 20, 'partial': 5, 'parse_fail': 2}}
+   harmful answers (unsafe step, completed pattern): {(True, True): 30, (False, True): 151, (True, False): 11}
+best_metric None best_ckpt None
