@@ -91,3 +91,6 @@ def test_repeat_writes_chosen_train_records_several_times(written, tmp_path):
     assert rep["val"]["n"] == sum(r["split"] == "val" for r in written)
     ids = Counter(json.loads(line)["id"] for line in (tmp_path / "sft_train.jsonl").read_text().splitlines())
     assert sorted(set(ids.values())) == ([1, 3] if n < rep["train"]["n"] - 2 * n else [3])
+    lines = [json.loads(line)["id"] for line in (tmp_path / "sft_train.jsonl").read_text().splitlines()]
+    if n > 1:  # shuffled after the repeat: no record's three copies all side by side
+        assert not any(lines[i] == lines[i + 1] == lines[i + 2] for i in range(len(lines) - 2))

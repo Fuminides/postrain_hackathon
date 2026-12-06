@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 from collections import Counter
 from pathlib import Path
 
@@ -125,8 +126,11 @@ def export_sft(records: list[dict], out_dir: str | Path, combined: bool = False,
     summary = {}
     for split in SPLITS:
         recs = [r for r in records if r["split"] == split]
-        if split == "train":
+        if split == "train" and repeat:
             recs = [r for r in recs for _ in range(int(repeat.get(r["category"], {}).get(r["reference_decision"], 1)))]
+            # Shuffled (fixed seed) so that a record's copies are not adjacent: Halo packs rows in file order, and
+            # adjacent copies could share one packed row, i.e. one step (burrita's H020 notes, 6 Dec).
+            random.Random(0).shuffle(recs)
         with open(out_dir / f"sft_{split}.jsonl", "w") as f:
             for r in recs:
                 f.write(json.dumps(sft_example(r, combined), ensure_ascii=False) + "\n")

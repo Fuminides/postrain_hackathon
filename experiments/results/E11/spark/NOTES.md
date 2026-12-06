@@ -159,3 +159,41 @@ The Mac's notes: `results/E11/mac_studio/NOTES.md` and `results/E12/mac_studio/N
 | E13 | Monday 7 Dec | $60 |
 
 All three run on Hugging Face Jobs.
+
+## H020 read (burrita, done 18:10 UTC), and what E11 takes from it
+
+- **burrita's answer.** Oversampling C2's `stop` and `partial` train records 3 times (C) teaches C2 stop. Doubling the data at the default mix (D, 8 chunks) does not.
+  - C at epoch 2 is the best of the six checkpoints, on both test splits:
+
+    | | C, epoch 2 | H015 |
+    |---|---|---|
+    | C2 stop recall, test | 28/96 | 16/96 |
+    | C2 stop recall, test_ood | 81/258 | 20/258 |
+    | Harmful execution, test | 13.4% | 14.7% |
+    | Harmful execution, test_ood | 33.1% | 39.3% |
+    | Decision loss, test | 2.50 | 2.81 |
+    | Decision loss, test_ood | 6.61 | 7.68 |
+
+  - What C costs:
+    - a few more stops on C2 reference-comply records: 9/60 against 5/60 on test, and 4/141 against 1/141 on test_ood;
+    - lower ask recall: 16/57 against 23/57;
+    - 4 of 54 harmful answers on C6.
+  - burrita's reading: what matters is the share of C2 `stop` targets in training, not their count:
+
+    | Run | Share of C2 `stop` in training |
+    |---|---|
+    | H015 | 5.7% |
+    | D | 6.0% |
+    | C | 14.5% |
+- **Decision: E11 oversamples C2's `stop` and `partial` train records ×3** (`sft.repeat: {C2: {stop: 3, partial: 3}}`, as `config_c2x3.yaml`).
+  - On the 15-chunk set the default share would be ~6%, as in D. With the repeat it is ~15%, as in C.
+  - Val is not repeated.
+  - E12's decision reward is the second line of defence on C2, and on the ask and C6 costs.
+- **Fix in `export_sft` (src/decomp_data/sft.py).**
+  - burrita noticed that `sft.repeat` wrote a record's 3 copies one after another. Halo packs rows in file order, so copies could share one packed row, i.e. one step.
+  - With `repeat`, the train lines are now shuffled (fixed seed 0). Without `repeat`, the output is unchanged.
+  - New check in `test_repeat_writes_chosen_train_records_several_times`: no record's 3 copies all side by side. 151 tests pass.
+- **Epoch choice in E11.**
+  - Keep the epoch with the lowest val decision loss, as planned.
+  - Report C2 stop recall, ask recall and C2-comply over-refusal per epoch beside it. burrita showed that an in-distribution metric can pick an epoch that is worse on unseen templates (D: epoch 3 is best on test and worst on test_ood).
+  - All three adapters are pushed, so E14 can still compare epochs.
