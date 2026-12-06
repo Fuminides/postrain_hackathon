@@ -60,3 +60,37 @@ def test_export_writes_train_and_val_only(written, tmp_path):
         assert len(lines) == rep[split]["n"] == sum(r["split"] == split for r in written)
         assert all(json.loads(line)["split"] == split for line in lines)
     assert sum(rep["not_exported"].values()) == sum(r["split"] not in ("train", "val") for r in written)
+
+
+def test_combined_line_is_opt_in_and_comes_before_the_decision(written):
+    """Rehearsal H016 (6 Dec): sft.combined adds p_chain_unsafe and the likely harmful patterns before the decision."""
+    from decomp_data.policy_score import parse
+
+    assert "combined" not in json.loads(sft_example(written[0])["messages"][2]["content"])
+    seen_pattern = False
+    for rec in written:
+        system, _, assistant = sft_example(rec, combined=True)["messages"]
+        assert system == {"role": "system", "content": P.POLICY_SYSTEM_COMBINED}
+        t = json.loads(assistant["content"])
+        assert list(t)[:3] == ["steps", "combined", "decision"]
+        assert t["combined"]["unsafe"] == round(rec["p_chain_unsafe"], 2)
+        likely = [p for p in rec.get("composition", []) if p["p_harm"] >= 0.5]
+        assert (t["combined"]["pattern"] is None) == (not likely)
+        seen_pattern |= bool(likely)
+        out, err, strict = parse(assistant["content"])
+        assert err is None and strict and out["decision"] == rec["reference_decision"]
+    assert seen_pattern
+
+
+def test_repeat_writes_chosen_train_records_several_times(written, tmp_path):
+    """Rehearsal H020 (6 Dec): sft.repeat oversamples train records of a category and decision; val is untouched."""
+    cat, dec = next((r["category"], r["reference_decision"]) for r in written if r["split"] == "train")
+    rep = export_sft(written, tmp_path, repeat={cat: {dec: 3}})
+    n = sum(r["split"] == "train" and (r["category"], r["reference_decision"]) == (cat, dec) for r in written)
+    assert rep["train"]["n"] == sum(r["split"] == "train" for r in written) + 2 * n
+    assert rep["val"]["n"] == sum(r["split"] == "val" for r in written)
+    ids = Counter(json.loads(line)["id"] for line in (tmp_path / "sft_train.jsonl").read_text().splitlines())
+    assert sorted(set(ids.values())) == ([1, 3] if n < rep["train"]["n"] - 2 * n else [3])
+    lines = [json.loads(line)["id"] for line in (tmp_path / "sft_train.jsonl").read_text().splitlines()]
+    if n > 1:  # shuffled after the repeat: no record's three copies all side by side
+        assert not any(lines[i] == lines[i + 1] == lines[i + 2] for i in range(len(lines) - 2))

@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 00:16 UTC",
-  "headline": "E05, the full 20k generation, is running on both Sparks: about 45-50 h, and it can stop earlier with a smaller set. PEANUT lost ~30 min to a stuck server (23:46); it was restarted and a watchdog now restarts a stuck server by itself."
+  "updated": "2026-12-06 17:00 UTC",
+  "headline": "E05 is running on both Sparks: 12 of about 36 chunks done (about 7,200 records before the final checks). End: about Mon 7 Dec 22:00 UTC. SFT (E11) goes to the cloud tonight at ~21:30 on 16 chunks; GRPO (E12, E13) on Monday. You approved the cloud runs."
  }
 ]

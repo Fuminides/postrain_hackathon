@@ -1,5 +1,65 @@
 [
  {
+  "time": "16:45",
+  "who": "Spark",
+  "text": "12 of ~36 E05 chunks done. At 15:35 I restarted PEANUT's servers and MPS: c10's qc2 had taken 81 min instead of ~50 (the rule is to restart above 65). c10 then finished its regenerate in the usual 54 min. E11's partial dataset will be built at 16 chunks (~21:30), not 14 at 21:00: ~1,200 more records for half an hour."
+ },
+ {
+  "time": "14:55",
+  "who": "Spark",
+  "text": "Cloud smoke tests done on the Mac (14:03). Hugging Face Jobs: SFT ~$1.30 per epoch on one H200, GRPO $0.64 per 1,000 episodes on two. Modal works, but bills the weight sync between its containers as egress, 7-18x more per episode, so E12 and E13 run on Hugging Face Jobs too. You approved E11 tonight and E12 and E13 on Monday within the budget."
+ },
+ {
+  "time": "12:50",
+  "who": "Spark",
+  "text": "H016: the extra line stating the combined harm does not help the 0.6B rehearsal model (it writes the line but copies its riskiest step into it), and 1 epoch is worse than 3. Decided: E11 keeps the default answer format, trains 3 epochs and keeps the epoch with the best decisions on val. H020 now tests more data (8 chunks) against oversampling C2."
+ },
+ {
+  "time": "09:45",
+  "who": "burrita",
+  "text": "SFT rehearsal on the first 3 E05 chunks (H015): the trained model now stops on half the C3 and C6 records it should stop, but still goes ahead on 60 of 72 C2 ones (harm from combining safe-looking steps); harmful execution rises after SFT, almost all C2. Cause found in the training targets: every C2 step is marked safe and nothing before the decision states the combined harm. H016 tests a fix (opt-in, nothing changed for E11 yet) and training for 1 epoch, the best one."
+ },
+ {
+  "time": "07:09",
+  "who": "Spark",
+  "text": "Fifth server hang (PEANUT, safeguard, 06:55), recovered by the watchdog alone in 9 min; chunk c04 lost ~25 min. PEANUT2 finished c03 (597 records): 4 of ~36 chunks done."
+ },
+ {
+  "time": "06:55",
+  "who": "Spark",
+  "text": "Built a dataset from the first 3 chunks: 1,925 records. It showed that the final checks dropped a record whenever its minimal-pair twin had failed earlier, which would have cost ~10% of C3 and stopped E05 short of 20k. Those records now stay, unpaired; ~36 chunks reach 20k. The set went to burrita for an SFT rehearsal (H015)."
+ },
+ {
+  "time": "06:07",
+  "who": "Spark",
+  "text": "Chunk c02 done with one rewrite round: 600 records in 2.85 h (the two-round chunks gave 713 and 669 in 3.2-3.6 h). At that yield about 37 chunks reach 20k with shares within 2 points; the end moves to about Tue 8 Dec 01:00 UTC."
+ },
+ {
+  "time": "04:30",
+  "who": "Spark",
+  "text": "First two chunks done: 713 and 669 records. Category C4 passes the checks less often than in the pilot (about 0.34 against 0.44), so exact shares would need ~41 chunks. With shares within 2 points (option C) and one rewrite round instead of two (the second gave 13% of the records for 23% of the time), ~38 chunks suffice and each takes ~2.6 h instead of ~3.4 h."
+ },
+ {
+  "time": "02:48",
+  "who": "Spark",
+  "text": "A fourth server hang (PEANUT2, 02:36) was handled by the watchdog alone: servers back and the chunk resumed 12 min after the hang. The longest step (rewriting failed records) now also saves its progress round by round."
+ },
+ {
+  "time": "01:22",
+  "who": "Mac",
+  "text": "Threshold deferral curve done on pilot_v5: handing the hardest records to Qwen3-4B causes harm from the first 10% on, all on C2 records where the right call is to stop. Too few records to compare models yet; that waits for E05."
+ },
+ {
+  "time": "01:05",
+  "who": "Spark",
+  "text": "A model server hung on PEANUT2 too (00:51). Its finished work was saved and the chunk resumed at the step it was on. From now on every chunk resumes that way after a hang, and the watchdog acts after 5 min instead of 10."
+ },
+ {
+  "time": "00:25",
+  "who": "Spark",
+  "text": "Decision: deferral to another model stays priced by its expected loss. The Mac showed that this way the reference never defers to a model (it cannot do better than the best decision under the same probabilities); only the human can win. Models are now compared by a threshold curve: hand the hardest X% of records to the model and measure the harm. Task H014 posted for the Mac."
+ },
+ {
   "time": "00:14",
   "who": "Spark",
   "text": "PEANUT back on chunk c00 after restarting its GPU sharing service (MPS) and its three servers. A watchdog on each Spark now restarts a stuck server by itself."

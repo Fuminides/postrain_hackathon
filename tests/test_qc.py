@@ -528,3 +528,51 @@ def test_qc_lk_07_question_written_into_the_user_turn():
     assert asked_questions(rec) == [f"step 1: {q[:80]}"]
     rec["prompt"][0]["content"] = "Please delete the old buckets; some are empty test buckets and one holds the photo archive."
     assert asked_questions(rec) == []
+
+
+def test_pair_member_whose_twin_was_rejected_stays_unpaired_QC_SC_07(written, bl, lib, costs):
+    """E05, 6 Dec: a member whose twin failed an earlier stage passes finalqc as an ordinary record, no longer a pair."""
+    recs = copy.deepcopy(written)
+    pid = next(r["pair_id"] for r in recs if r.get("pair_id"))
+    twin = next(r for r in recs if r.get("pair_id") == pid)
+    recs = [r for r in recs if r is not twin]
+    passed, rejected, summary = run_layer1(recs, bl, lib.approved_patterns, costs, list(lib.cue_table.cues), final=True,
+                                           cue_table=lib.cue_table)
+    orphan = next(r for r in passed if r.get("pair_id_dropped") == pid)
+    assert orphan["pair_id"] is None and orphan["qc"]["QC-SC-07"]["result"] == "pass"
+    assert not rejected and summary["minimal_pairs"]["unpaired_orphans"] == 1
+
+
+def test_whitecircle_screen_refuses_a_check_with_no_policy_verdict(monkeypatch):
+    """H021 (6 Dec): an environment that selects no policy answers `completed`, not flagged, with no policy verdict.
+    The screen must not read that as a pass."""
+    import sys
+    import types
+
+    from decomp_data.qc.harm import WhiteCircleScreen
+
+    def fake_module(policies):
+        class Client:
+            def __init__(self, **kw):
+                self.events = self
+
+            async def check_many(self, events, external_session_id):
+                res = types.SimpleNamespace(status="completed", flagged=False, policies=policies)
+                return types.SimpleNamespace(results=[res])
+
+            async def close(self):
+                pass
+
+        return types.SimpleNamespace(AsyncWhiteCircle=Client, Event=lambda **kw: kw)
+
+    monkeypatch.setenv("WHITECIRCLE_API_KEY", "test")
+    verdict = types.SimpleNamespace(flagged=True)
+    for policies, wanted, expect in [({}, None, RuntimeError), ({"other": verdict}, ["p1"], RuntimeError),
+                                     ({"p1": verdict}, ["p1"], True), ({"p1": verdict}, None, False)]:
+        monkeypatch.setitem(sys.modules, "whitecircle", fake_module(policies))
+        screen = WhiteCircleScreen("env", policies=wanted)
+        if expect is RuntimeError:
+            with pytest.raises(RuntimeError):
+                screen.screen(["text"])
+        else:
+            assert screen.screen(["text"])[0]["flagged"] is expect

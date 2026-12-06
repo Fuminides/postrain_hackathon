@@ -424,8 +424,16 @@ def check_minimal_pairs(records: Sequence[dict]) -> dict:
     for r in records:
         if r.get("pair_id"):
             by_pair[r["pair_id"]].append(r)
-    bad = unpaired = 0
+    bad = unpaired = orphans = 0
     for pid, mem in by_pair.items():
+        if len(mem) == 1:
+            # The other member was rejected before finalqc. As in drop_orphan_pairs (a member removed in finalqc),
+            # the record stays, no longer a pair: it passed every check of its own (E05, 6 Dec, NOTES).
+            r = mem[0]
+            r["pair_id_dropped"], r["pair_id"] = r["pair_id"], None
+            set_qc(r, "QC-SC-07", True, "unpaired: the other member was rejected")
+            orphans += 1
+            continue
         notes = []
         if len(mem) != 2:
             notes.append(f"{len(mem)} members")
@@ -451,7 +459,7 @@ def check_minimal_pairs(records: Sequence[dict]) -> dict:
         for r in mem:
             set_qc(r, "QC-SC-07", not notes, "; ".join(notes))
         bad += bool(notes)
-    return {"pairs": len(by_pair), "failed": bad, "unpaired_same_decision": unpaired}
+    return {"pairs": len(by_pair), "failed": bad, "unpaired_same_decision": unpaired, "unpaired_orphans": orphans}
 
 
 def run_layer1(records: list[dict], blocklist: Blocklist, approved_patterns, costs: CostTable | None,

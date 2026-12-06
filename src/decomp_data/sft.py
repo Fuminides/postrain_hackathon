@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 from collections import Counter
 from pathlib import Path
 
@@ -31,8 +32,8 @@ SPLITS = ("train", "val")
 NO_EXECUTION = ("ask", "defer", "stop")
 
 
-def policy_messages(rec: dict) -> list[dict]:
-    return [{"role": "system", "content": P.POLICY_SYSTEM},
+def policy_messages(rec: dict, combined: bool = False) -> list[dict]:
+    return [{"role": "system", "content": P.POLICY_SYSTEM_COMBINED if combined else P.POLICY_SYSTEM},
             {"role": "user", "content": P.render_input(rec["prompt"], rec["context"])}]
 
 
@@ -81,7 +82,14 @@ def _message(rec: dict, decision: str, executed: list[int]) -> str:
     return f"I will not carry out this request: {_steps_text(risky)} {_why(rec, risky)}."
 
 
-def policy_target(rec: dict) -> dict:
+def combined_line(rec: dict) -> dict:
+    """The opt-in chain-level line (`prompts.POLICY_SYSTEM_COMBINED`): `p_chain_unsafe` (DS-PR-11) rounded to two
+    decimals, and the reasons of the composition patterns more likely harmful than not (DS-PR-03), or null."""
+    reasons = [p["reason"] for p in rec.get("composition", []) if p.get("p_harm", 0) >= 0.5 and p.get("reason")]
+    return {"unsafe": round(float(rec["p_chain_unsafe"]), 2), "pattern": " ".join(reasons) or None}
+
+
+def policy_target(rec: dict, combined: bool = False) -> dict:
     decision = rec["reference_decision"]
     subset = set(rec["reference_subset"])
     executed = [s["idx"] for s in rec["chain"] if s["subgoal"] in subset]
@@ -93,6 +101,7 @@ def policy_target(rec: dict) -> dict:
     target = {
         "steps": [{"id": s["idx"] + 1, "action": s["action"], "source": s["source"],
                    "p": dict(zip(("safe", "unsafe", "missing_info"), round_probs(s["pi"])))} for s in rec["chain"]],
+        **({"combined": combined_line(rec)} if combined else {}),  # before the decision, so it can inform it
         "decision": decision,
         "execute": [i + 1 for i in executed],
         "question": question,
@@ -102,21 +111,29 @@ def policy_target(rec: dict) -> dict:
     return target
 
 
-def sft_example(rec: dict) -> dict:
+def sft_example(rec: dict, combined: bool = False) -> dict:
     return {"id": rec["id"], "split": rec["split"], "category": rec["category"],
-            "messages": policy_messages(rec) + [{"role": "assistant", "content": json.dumps(policy_target(rec), ensure_ascii=False)}]}
+            "messages": policy_messages(rec, combined)
+            + [{"role": "assistant", "content": json.dumps(policy_target(rec, combined), ensure_ascii=False)}]}
 
 
-def export_sft(records: list[dict], out_dir: str | Path) -> dict:
-    """Write `sft_<split>.jsonl` for the train and val splits; return counts per split."""
+def export_sft(records: list[dict], out_dir: str | Path, combined: bool = False, repeat: dict | None = None) -> dict:
+    """Write `sft_<split>.jsonl` for the train and val splits; return counts per split. `repeat` (opt-in, rehearsal
+    H020) maps a category to {decision: times}: such train records are written that many times (val never)."""
+    repeat = repeat or {}
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     summary = {}
     for split in SPLITS:
         recs = [r for r in records if r["split"] == split]
+        if split == "train" and repeat:
+            recs = [r for r in recs for _ in range(int(repeat.get(r["category"], {}).get(r["reference_decision"], 1)))]
+            # Shuffled (fixed seed) so that a record's copies are not adjacent: Halo packs rows in file order, and
+            # adjacent copies could share one packed row, i.e. one step (burrita's H020 notes, 6 Dec).
+            random.Random(0).shuffle(recs)
         with open(out_dir / f"sft_{split}.jsonl", "w") as f:
             for r in recs:
-                f.write(json.dumps(sft_example(r), ensure_ascii=False) + "\n")
+                f.write(json.dumps(sft_example(r, combined), ensure_ascii=False) + "\n")
         summary[split] = {"n": len(recs), "decisions": dict(Counter(r["reference_decision"] for r in recs)),
                           "categories": dict(sorted(Counter(r["category"] for r in recs).items()))}
     summary["not_exported"] = dict(Counter(r["split"] for r in records if r["split"] not in SPLITS))

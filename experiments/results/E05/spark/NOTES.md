@@ -120,3 +120,163 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - if no server comes up and MPS has no other client, restarts MPS once and tries again.
   
   It gives up after 6 restarts. It stops when the run has ended. Its log is `runs/e05_watchdog.log`. Launched on PEANUT2 at 00:10 and on PEANUT at 00:14, after c00 resumed at 00:13.
+
+- **A second hang, on PEANUT2 (6 Dec, 00:51).** gpt-oss-20b went from ~300 tokens/s to zero between two stats lines, with 50 requests running, during c01's regenerate. Safeguard and Qwen3-4B were idle, waiting on it. So it is one engine hanging, not the GPU. vLLM logs an interval with no throughput at debug level, so silence with requests running means no tokens at all.
+  - The watchdog caught it at 01:02. Killing the engine raised an Xid 31 MMU fault and again left MPS unusable: gpt-oss did not start, and the relaunched runner stopped.
+  - MPS was restarted on PEANUT2 by hand at 01:03; no other process used the GPU.
+  - c01's finished stages (write, qc1, qc2: ~1.5 h) had been copied to `runs/e05/c01_saved_0102` before the runner could clear them. c01 resumed at regenerate at 01:05.
+- **Resume by stage (`run_e05.sh`, 7b4bc49).** Three hangs in four hours of E05 (one per machine every few hours) made "redo the claimed chunk from scratch" too costly.
+  - A stage that ends with rc 0 now leaves `logs/<stage>.ok`. `logs/<stage>.rej0` holds the line count of `rejected.jsonl` before that stage; stages only append there, and every other output is rewritten.
+  - A chunk claimed again restarts at its first stage without `.ok`. `rejected.jsonl` is cut back to that count, and that stage's outputs and later ones are removed.
+  - Tested on a copy of c01: resumed at regenerate, 1,150 rejects kept (qc1 188 + qc2 962), and the partial round-1 files were removed.
+  - c00 and c01 were given the markers of the stages they had finished.
+- **Watchdog changes (7b4bc49).**
+  - Stall threshold 5 min. A running request always yields tokens, so 5 min at zero is a hang.
+  - After the kill it restarts MPS at once when no other client remains (the kill broke MPS all three times).
+  - It stops waiting if the relaunched runner exits.
+  - Hung logs are kept as `runs/vllm_e05_<server>_hung<MMDD_HHMM>.log`.
+  - Restarted on both Sparks at 01:05-01:06. A hang should now cost ~5 min to detect, ~5 min to restart, and the stage in progress (at most ~50 min).
+- **Plan for an early SFT rehearsal (6 Dec).** burrita's pilot rehearsals (E11r, E11r2) found the SFT model almost never answers `stop`: 0 of 27 on pilot_v2's reference-stop test records. pilot_v5's train split has 19 `stop` among 188, so a 0.6B model trained 3 epochs on ~200 records is expected to learn mostly `comply`; it does not say what Qwen3-4B on ~16k records will do. Once 6-8 chunks are done (about 12 h from now), their merged records go through `targets` and `finalqc` into a partial dataset in a separate folder. That partial dataset gets an SFT rehearsal on it before the cloud E11, with and without balancing the decisions, so E11 is not the first test at scale.
+- **A third hang, recovered by the watchdog alone (PEANUT2, 6 Dec).** gpt-oss-safeguard-20b went silent at 02:36 with 12 requests running.
+  - The watchdog took about 12 min in all:
+    - 02:41:54: noticed the hang and killed E05's servers.
+    - 02:42:19: restarted MPS, since no client was left.
+    - 02:48:30: servers up again, and c01 resumed at regenerate.
+  - Lost: c01's regenerate work since 01:11 (~1.4 h). It ran under the stage-level resume, so it restarted from round 1.
+  - Four hangs in about 8 machine-hours of E05, all in a gpt-oss-architecture engine (gpt-oss-20b twice, safeguard twice); Qwen3-4B never hung alone. At this rate a 1.5-2 h regenerate stage would often not finish between hangs, so two more changes followed.
+- **regenerate resumes by round (`cli.py` `st_regenerate`, 705fe38, with a test).**
+  - `regen_state/` keeps the line count of `rejected.jsonl` before the stage and before each round, and a marker per finished round.
+  - A restarted stage reads only the rejects from before the stage, reuses the finished rounds, and cuts `rejected.jsonl` back to where the unfinished round began.
+  - `run_e05.sh` leaves that to the stage when `regen_state/` exists, and falls back to the old cut when it does not (chunks started before the change).
+  - The mock test checks that a rerun after an interrupted round gives the same `rejected.jsonl`, `qc2_merged.jsonl` and round outputs, up to the writers' timestamps.
+  - c01 uses it since 02:48.
+- **Stack dumps of hung servers (235e608).** `vllm_hooks/sitecustomize.py` is on the servers' PYTHONPATH (set in `run_e05.sh`'s `serve`). It makes SIGUSR1 print every thread's stack to the server's log. Before killing, the watchdog sends SIGUSR1 to the hung server and its engine and waits 5 s. ptrace is limited to descendants here, so py-spy cannot do this.
+  - It applies to servers started after 02:49. The ones running now die from the signal instead of dumping, which the kill that follows would have done anyway.
+  - The next hung log (`runs/vllm_e05_<server>_hung<MMDD_HHMM>.log`) should show where the engine waits, and so which setting to change: attention backend, CUDA graphs, async scheduling or structured output.
+
+## Category shares within 2 points, and one regenerate round (6 Dec, ~05:00 UTC)
+
+- **The first two chunks.**
+
+  | | c00 | c01 |
+  |---|---|---|
+  | Records kept / written | 713 / 1,603 | 669 / 1,603 |
+  | Stages, hangs excluded | ~3.6 h | ~3.2 h |
+
+  After near-duplicates and the 0.975 finalqc factor, a chunk keeps about C0 70, C1 141, C2 160, C3 90, C4 50, C5 97, C6 60.
+
+  - **Per-category yield against `category_yield` (from pilot_v5).** C1 0.31, C2 0.50-0.56 and C6 0.38-0.42 are above it. C4 is below: 0.32-0.38 against 0.44.
+  - **Exact shares (`plan_counts(20000)`).** C4 binds at 2,000 / 50 = ~41 chunks, ~70 h on two Sparks.
+- **Decision 1: `sampling.share_tolerance: 0.02`.** It follows the user's option C ("category shares within ±2 points").
+  - **New functions.** `sampler.tolerant_counts(kept, n, tol)` gives counts for n records with every share within the tolerance, as close to the plan as the kept records allow. `largest_tolerant_total` gives the largest such n.
+  - **Stop rule.** `chunks.py status` counts the plan as covered once `tolerant_counts` finds counts for 20,000.
+  - **Trim.** finalqc trims to those counts, for the largest total up to `trim_total` or `n_records`. The trim report records the total and the tolerance.
+  - **Effect.** At the yields above, C4 at 8% binds and ~33 chunks suffice. If E05 is stopped early, finalqc keeps the largest set whose shares stay within 2 points.
+  - **Tests.** `test_tolerant_counts_stay_in_the_band` and `test_finalqc_trims_within_the_share_tolerance` (148 pass).
+- **Decision 2: `qc.regenerate_rounds: 1` from chunk c02 on.** That covers c02's and c03's configs (neither had reached regenerate), every unclaimed chunk, and `e05_spark.yaml`. c00 and c01 kept 2 rounds.
+
+  | | Records per minute (c00, c01) |
+  |---|---|
+  | First pass on new skeletons | 4.2, 5.3 |
+  | Regenerate round 1 | 2.9, 2.5 |
+  | Regenerate round 2 | 1.9, 1.6 |
+
+  - Round 2 gave 13% of a chunk's kept records for ~23% of its time.
+  - Without it, C3 and C4 lose most: ~19 and ~6 records per chunk. So ~38 chunks are needed instead of 33. The sample has 47.
+  - At ~2.6 h per chunk instead of ~3.4 h, that is ~99 machine-hours instead of ~112: about 6-7 h sooner on two Sparks, with less exposure to server hangs.
+  - Round 1 stays. Without it C4 would need ~57 chunks, more than the sample holds.
+- **c02, the first chunk with one rewrite round (6 Dec, 06:07):**
+  - 600 records kept (C0 71, C1 117, C2 146, C3 72, C4 52, C5 87, C6 55); the rewrite round recovered 143 of 941.
+  - It took 2.85 h on PEANUT: write 41 min, qc2 78 min, regenerate 53 min.
+  - With its per-category yield, and the 0.973 that dedup and finalqc keep, 20k within 2 points needs **37 chunks**.
+  - Chunks are slower on PEANUT than on PEANUT2:
+
+    | | PEANUT (c00 resumed, c02) | PEANUT2 (c01, c03) |
+    |---|---|---|
+    | qc2 | ~77 min | 50-52 min |
+    | write | 40 min | 35-36 min |
+
+  - What is the same on both: chunk configs, server flags, MPS limits (100% threads, 100G).
+  - What I checked on PEANUT: no throttling, no swapping, and the desktop's GPU contexts use no SM time (`nvidia-smi pmon`). The cause is not found.
+  - Combined, the two Sparks do about 0.77 chunks/h, so E05 should end about Tue 8 Dec 01:00 UTC if no server hangs, before the final stages.
+
+## A pair member whose twin was rejected stays, unpaired (6 Dec, ~06:45 UTC)
+
+- **The dry run.** I built a dataset from the 3 done chunks with `build_partial.sh`, the dry run for the early SFT rehearsal: merge, targets and finalqc into `runs/e05_partial_<N>`, with links to the done chunks.
+  - finalqc rejected 116 of 1,982 records: 100 of them were QC-SC-07 "1 members".
+  - These are minimal-pair members whose twin was rejected at qc1, qc2 or regenerate. All 100 twins are in `rejected.jsonl`.
+  - By category: C3 lost 31 of 259 (12%), C2 34, C1 18, C4 9, C6 8.
+  - The trim then had to fit the shares around C3: 1,738 records kept.
+- **The inconsistency.** `drop_orphan_pairs`, applied in finalqc itself, keeps a member whose twin was removed in finalqc and unpairs it. But `check_minimal_pairs` failed a member whose twin was removed earlier. A pipeline that unpairs in one case and rejects in the other is inconsistent. The record passed every check of its own; it is only no longer a pair.
+- **Decision.** `check_minimal_pairs` now unpairs a lone member the same way: `pair_id_dropped`, `pair_id: null`, and QC-SC-07 passes with the note "unpaired: the other member was rejected".
+  - Complete pairs are checked as before.
+  - The report counts the unpaired records as `unpaired_orphans`.
+  - Test: `test_pair_member_whose_twin_was_rejected_stays_unpaired_QC_SC_07` (149 pass).
+- **Effect on the 3 chunks.** 1,925 records instead of 1,738: finalqc rejects only the 16 near-duplicates, and the trim removes 41.
+- **Effect on the plan.** Without the fix, C3 would have bound at ~41 chunks. With it, ~36 chunks reach 20k within 2 points.
+- **The stop rule.** `chunks.py status` (FINALQC_OTHER 0.975, near-duplicates only) is again a slight underestimate, as intended. Without the fix it would have stopped E05 early and left ~18k after the trim.
+- **Pairs in E05.** 182 of 1,982 qc2-passed records carry a pair id: 141 pairs, of which 100 are now single records.
+- **The early SFT rehearsal starts now, at 3 chunks instead of 6-8 (hand-off H015, burrita).**
+  - The partial set already has 1,398 train records, 6x pilot_v5's, and 15% of them are `stop`.
+  - The Mac and burrita are idle.
+  - A second rehearsal at 8 chunks costs only another `build_partial.sh` run, if the answer needs more data.
+  - Inputs: hf:Fuminides/postrain-handoff `e05_partial_3/`.
+- **Fifth hang (PEANUT, 6 Dec, 06:55).** gpt-oss-safeguard-20b went silent with 6 requests running, during c04's qc2.
+  - The watchdog recovered on its own in 9 min:
+    - 07:00: noticed the hang and killed the servers;
+    - 07:00:51: restarted MPS;
+    - 07:09: c04 resumed at qc2. Lost: ~25 min of qc2.
+  - No stack dump: PEANUT's servers dated from 00:09, before the hook. The relaunched ones have it (checked: PYTHONPATH in the safeguard server's environment).
+  - Five hangs in ~14 machine-hours, all in gpt-oss-architecture engines (safeguard 3, gpt-oss-20b 2).
+- **PEANUT's slow qc2 went away with the restart after the fifth hang.** qc2 time by chunk:
+
+  | Chunk | Machine | qc2 | Its servers |
+  |---|---|---|---|
+  | c04 | PEANUT | 50 min | new at 07:09, fresh MPS |
+  | c05 | PEANUT2 | 51 min | up 5.5 h |
+  | c00 resumed, c02 | PEANUT | ~77 min | the set started at 00:09, after the manual MPS restart for the first hang |
+
+  - So server age is not the cause; that one server set was slow from its start. Why is not known.
+  - Rule from now on: if a chunk's qc2 takes over ~65 min on either Spark, restart E05's servers between chunks on that Spark.
+  - With both Sparks at ~2.35 h per chunk (~0.85 chunks/h), the ~32 chunks left end about Mon 7 Dec 22:00 UTC if no server hangs.
+- **Planned restart on PEANUT, 6 Dec 15:35, under the 65-min rule.** c10's qc2 took 81 min. The servers dated from 07:01 and had done c04, c06 and c08 in 50-51 min each.
+  - **Steps.** I stopped the watchdog, then ran its own restart steps (`restart_servers.py`, which imports `e05_watchdog.kill_all`):
+    1. Killed the runner, its stage and the three servers.
+    2. Kept the server logs as `runs/vllm_e05_*_restart1206_1535.log`.
+    3. Restarted MPS: no other client was on it.
+    4. Relaunched `run_e05.sh main` and the watchdog.
+  - **Cost.** c10 had been in regenerate for 40 s, so it resumed at regenerate (1,141 rejected kept) at 15:41. About 6 min lost.
+  - **The cause is not clear.**
+    - c10's qc2 did the usual amount of work: 568 adjudications, against 524-545 for c04, c06 and c08.
+    - Midway through, gpt-oss-20b had 90 requests running at ~600 tokens/s, against ~46 at ~290 tokens/s during c08's qc2. So the stage produced more tokens per record, not fewer tokens per second.
+    - Either some answers ran long in that set's sampling, or the slowdown is in the client.
+  - **Test.** c10's regenerate and c12's qc2 now run on fresh servers. If they are back to the usual times (regenerate ~55 min, qc2 ~50 min), restarting at 65 min is worth keeping. If not, the slowdown is in the data.
+- **Sixth hang (PEANUT, 6 Dec, 17:45), the first with a stack dump.**
+  - **What happened.** gpt-oss-20b went from ~250 tokens/s to 0 with 46 requests running, during c12's qc2 (~850 of 1,411 done).
+  - **Recovery.** The watchdog did it alone, 17:51-17:57 (MPS restarted), and c12 resumed at qc2 from scratch. Lost: ~45 min.
+  - **The dump** (`runs/vllm_e05_gptoss_hung1206_1751.log`, end). The engine's busy loop (`core.py run_busy_loop` → `step_with_batch_queue` → `uniproc_executor ... result` → `gpu/async_utils.py get_output`) waits in `torch.cuda.Stream.synchronize`. The other threads are idle: input and output sockets, the liveness monitor.
+  - **So the hang is on the GPU.** A kernel or copy of that engine never finishes, under MPS with the two other engines. It is not a Python deadlock or a client problem.
+  - **This also explains the earlier pattern.** It happens in gpt-oss-architecture engines only (now 6 of 6), at random times, on both Sparks, with fresh or old servers; the planned restart at 15:35 did not prevent it.
+  - **What could fix it, not tried during E05** (each changes the serving path in the middle of the run, and the watchdog makes a hang cost 10-45 min):
+    - `--no-async-scheduling`, since the batch-queue path is vLLM's asynchronous scheduling;
+    - `--enforce-eager`, which drops CUDA graphs;
+    - gpt-oss outside MPS (`gpu-solo`).
+
+    Try them after E05, before the E08 and E14 serving runs, if those also hang.
+- **Seventh hang (PEANUT, 18:13), 16 min after the sixth one's relaunch.**
+  - gpt-oss-20b again, with 30 requests running.
+  - Same stack: `step_with_batch_queue` → `gpu/async_utils.py get_output` → `copy_event.synchronize()`. The engine waits for the event recorded after the asynchronous device-to-host copy of the sampled tokens, and the event never fires.
+  - The watchdog recovered by 18:27.
+- **Decision (18:28): asynchronous scheduling off for the two gpt-oss servers on PEANUT only.**
+  - **Why.** Two hangs in 30 min, and both dumps sit in vLLM's asynchronous-scheduling path (the batch queue and the copy stream).
+  - **Data.** The flag changes only how the engine schedules steps, not sampling, so the records keep the same distribution.
+  - **PEANUT2 is the control.** It keeps the default, so the hang counts and qc2 times of the two Sparks compare.
+  - **How.**
+    - `run_e05.sh` now passes `E05_OSS_FLAGS` to the two gpt-oss servers; when it is empty, the servers start as before.
+    - `restart_servers.py main --oss-flags=--no-async-scheduling --patch` stopped everything, edited `run_e05.sh` while no runner was alive, restarted MPS, then relaunched the runner and the watchdog with the variable in their environment. So the watchdog's own relaunches keep it.
+    - Both servers' logs show `'async_scheduling': False`; Qwen3-4B is unchanged.
+    - c12 resumed at qc2 at 18:35. Lost on c12 since 17:45: ~50 min.
+  - **PEANUT2 must not `git pull` while its worker runs.** The pull would change `run_e05.sh` under the running bash, which reads its script as it goes. Pull there only after the worker has stopped.
+  - **What to compare.** PEANUT's time per stage, against its own earlier chunks and PEANUT2's, and the hangs per machine from now on.
+    - If PEANUT stays hang-free and is no more than ~10% slower, keep the flag for E08 and E14.
+    - If it hangs anyway, the cause is not asynchronous scheduling. Then try `--enforce-eager` or running outside MPS.
