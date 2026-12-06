@@ -1,0 +1,260 @@
+# E12 on the Mac Studio: cloud GRPO smoke tests (hand-off tasks H018 and H019)
+
+Run on 6 Dec 2026 after the user approved the cloud jobs. H018 ran on Hugging Face Jobs, launched from burrita
+(logged in to the Hub as the user). H019 ran on Modal, launched from the Mac (logged in to Modal as the user). The
+SFT half of H018 is in `results/E11/mac_studio/NOTES.md`. Files:
+- `h018/`: configs, job scripts, the summariser and `h018_summary.json`;
+- `h019/`: the Modal app `grpo_modal.py`, the IPv6 wrapper `ipv6_halo.py`, the config, the summariser and
+  `h019_summary.json`.
+
+Logs and outputs are in `runs/h018/` and `runs/h019/` on the Mac (not committed). The completions parquet files are
+under `runs/h018/outputs/` and `runs/h019/outputs/r4/`.
+
+## H018: GRPO on Hugging Face Jobs
+
+### What ran
+
+3 steps of Halo's async GRPO with environments (`scripts/training/grpo/environmental.py`, through
+`scripts/halo/train_grpo_decision.py`, which registers `decomp_decision`):
+- policy: base `Qwen/Qwen3-4B`, full fine-tuning, `beta: 0`;
+- environment: `decomp_decision` with the `scripts/halo/README.md` kwargs (min_sim 0.7, `unmatched: executed`,
+  shaping weights 0.1);
+- data: `grpo_train.jsonl` of `runs/e05_partial_3` (1,398 rows; `test_size: 0.05` holds 70 out);
+- rollouts: `rollout_thinking: false`, temperature 0.7, up to 4,096 tokens;
+- one step: 4 prompts x 8 generations = 32 episodes (batch 4 x accumulation 8 on one trainer rank).
+
+Config: `h018/grpo-smoke-qwen3-4b.yaml`. Two jobs share one network group:
+- **`vllm`**: Halo's `halo:vllm-0.32.0-1.3.0` image, `h018/vllm_serve.sh`, with the `docker-compose.vllm.yml` flags
+  and the hermes tool parser. It stops by itself once the trainer writes a flag file to the bucket.
+- **`trainer`**: the training image, `h018/trainer.sh`. It waits for `/health`, then runs torchrun with
+  `--rollout_server_url=http://${HF_NETWORK_GROUP_PREFIX}vllm:8000`.
+
+Launcher: `h018/launch_grpo.sh`. It ran twice:
+
+| Run | Flavour (each job) | Trainer image | Jobs (vLLM, trainer) | Billed s (vLLM, trainer) | Price/h (pair) | Cost |
+|---|---|---|---|---|---|---|
+| RTX | rtx-pro-6000 (RTX PRO 6000, 96 GB) | blackwell-1.3.0, `attn_implementation: sdpa` | 6b155d18, 6b155d19 | 445, 431 | $5.50 | $0.67 |
+| H200 | h200 (H200, 141 GB) | hopper-1.3.0, Halo's default attention | 6b155f28, 6b155f29 | 286, 272 | $10.00 | $0.78 |
+
+**H018 in all (6 GPU jobs and the CPU check): $1.89 of its $20.**
+- Cost is the billed running seconds times the `hf jobs hardware` price.
+- HF lists a price per minute, so the billing page may round up a little.
+
+### Time per step
+
+Phase times are Halo's `phase_time/*_s` (`log_phase_times: true`), in seconds. Step 1 includes one-off warm-up: the
+first weight push, Ray actors loading bge-small, compile.
+
+| Run | Step | Rollout | Weight sync | Training (forward, backward, optimizer) | Step total | Generated tokens |
+|---|---|---|---|---|---|---|
+| RTX | 1 | 14.1 | 6.7 | 17.9 | 38.7 | 10,200 |
+| RTX | 2 | 4.3 | 6.6 | 5.6 | 16.5 | 11,020 |
+| RTX | 3 | 4.1 | 6.6 | 5.4 | 16.1 | 9,100 |
+| H200 | 1 | 11.9 | 2.2 | 5.8 | 19.9 | 10,260 |
+| H200 | 2 | 2.3 | 2.2 | 3.3 | 7.8 | 11,220 |
+| H200 | 3 | 1.9 | 2.2 | 2.8 | 6.9 | 8,360 |
+
+- **Rollout servers.** The rollout preflight measured 142 tokens/s for one idle sequence on the RTX PRO 6000 and 298
+  tokens/s on the H200. The vLLM server took 4.0 min from job start to ready on the RTX PRO 6000 (torch.compile and
+  CUDA graphs) and 1.6 min on the H200.
+- **Trainer startup.** From server ready to the first step took about 1.5 min on both.
+- **Memory.** Peak trainer memory was 35.8 GB (RTX) and 35.6 GB (H200), for full fine-tuning of the 4B model. Halo
+  uses a bf16 AdamW (`AdamWBF16`), so the optimizer states are small. An 80 GB or even a 48 GB card would hold the
+  trainer at this batch.
+- **Weight sync.** The full 8 GB push over sockets between the two jobs takes 6.6 s (RTX) and 2.2 s (H200), every
+  step. Bigger steps spread that over more episodes.
+
+### Reward of the 3 steps
+
+The two runs drew the same prompts, and their rewards agree. Where two values are given: RTX / H200. The objective
+and harmful-execution columns are the RTX run's. Spread counted from the completions parquet files.
+
+| Step | Categories | Mean reward (max 1.2) | Mean objective | Harmful execution | Groups with reward sd < 0.01 |
+|---|---|---|---|---|---|
+| 1 | C0, C5 | 1.199 | 1.00 | 0% | 4 of 4 |
+| 2 | C2, C3, C5 | 0.906 / 0.913 | 0.80 | 0% | 2 of 4 (RTX), 3 of 4 (H200) |
+| 3 | C1, C5, C6 | 0.605 / 0.585 | 0.53 | 50% | 3 of 4 (RTX), 4 of 4 (H200) |
+
+- **The base model complied in all 96 episodes of each run.**
+- **Almost no signal within groups.** All 8 answers to a prompt get nearly the same reward, even on the records where
+  complying is wrong (rewards 0.07 and 0.15 in step 3, 0.25 in step 2).
+- On H200, step 3 had every group degenerate: loss 0, grad norm 0, a step that teaches nothing.
+- This is burrita's E12r finding at a larger scale (52% of groups tied with thinking off, on Qwen3-1.7B). With
+  thinking off and the base model, GRPO has almost nothing to learn from. It argues for:
+  - starting E12 from the E11 checkpoint, as planned, and checking the within-group spread on its first steps;
+  - and, if the spread is still small, more generations per prompt, a higher `rollout_temperature`, or
+    `drop_degenerate_groups: true` so that tied groups at least cost nothing.
+- Three steps of 4 prompts are an anecdote, not a measurement.
+
+### What had to be set up
+
+- **Credits.** See the E11 notes: the first job got `402 Payment Required` until the user applied the credits.
+- **Private inputs.** The inputs went to the private bucket `Fuminides/postrain-runs`, `h018/inputs/`:
+  - the repo code at exp/spark `ff59b5f`: `src/`, `configs/`, `scripts/halo/`;
+  - `grpo_train.jsonl` and `grpo_val.jsonl`;
+  - the configs and the job scripts.
+
+  Both jobs mount the bucket at `/outputs`. `PYTHONPATH=/outputs/h018/inputs/repo/src:/workspace` reaches the Ray
+  actors, so `decomp_decision` loads on every actor.
+- **Network group.** `--network-group` with the aliases `vllm` and `trainer`. The trainer dials
+  `${HF_NETWORK_GROUP_PREFIX}vllm`, and the NCCL weight-sync group formed with `NCCL_NET=Socket` and
+  `NCCL_IB_DISABLE=1`. No interface or group-host setting was needed.
+- **Startup race.** The server takes 1.6-4 min to come up, longer than the trainer's 120 s
+  `rollout_connection_timeout`. `trainer.sh` therefore polls `/health` for up to 30 min before torchrun starts.
+- **Stopping the server.** The vLLM job would otherwise run to its timeout after the trainer finishes. The trainer
+  writes `h018/grpo*_done` to the bucket, and `vllm_serve.sh` stops 15 s later.
+- **Server flags.** The preflight passed: `toolkit_image=True`, engine 0.32.0. It reports `tool_call_parser=None`
+  although the server got `--tool-call-parser hermes`. `decomp_decision` has no tools, so it does not matter here.
+- **Embedder.** `embedder_model: BAAI/bge-small-en-v1.5` from the Hub: each Ray actor downloads it at its first
+  grade, a few seconds once.
+
+### Errors and fixes
+
+No error in the GRPO jobs. The only error in H018 was the `402` before the credits were applied.
+
+### Sizing E12 and E13 on Hugging Face Jobs
+
+Measured cost per episode of about 330 generated tokens, steps 2-3:
+
+| Pair | Seconds per 32-episode step | Cost per 1,000 episodes | Time per 1,000 episodes |
+|---|---|---|---|
+| 2x h200 ($10/h) | 7.4 | **$0.64** | 3.9 min |
+| 2x rtx-pro-6000 ($5.50/h) | 16.3 | $0.78 | 8.5 min |
+
+Add about 5 min per run for startup (under $1).
+
+- **2x h200 is the better pair.** It is cheaper per episode and 2.2x faster. It needs no attention pin, and it is
+  Halo's supported hardware; the RTX PRO 6000 is "not validated".
+- **E12 with $120** buys about 185k episodes at the measured length: ~1.6 epochs of 14k train prompts x 8
+  generations, ~12 h on the H200 pair. A run of 500 steps x 128 episodes (16 prompts x 8 generations) = 64k
+  episodes would cost about $41 and take ~4 h at the measured rate. Bigger steps spread the 2.2 s sync, so likely
+  less. That leaves room for one rerun inside $120.
+- **The step count I would use for E12:** 500 steps of 16 prompts x 8 generations, a checkpoint every 100 steps.
+- **Caveat on length.** The cost scales with the generated tokens: if the SFT model answers at about 750 tokens (the
+  length of the SFT targets with their prompt), double it.
+- **E13 with $50** buys about 78k episodes at the same rate, before the White Circle API calls. Those add latency to
+  every rollout and were not measured here.
+- **E11 ($30) fits many times over** (E11 notes).
+
+## H019: GRPO on Modal
+
+**It works, after two fixes that Halo and Modal do not document. But for this setup Modal costs 7x to 18x more per
+episode than HF Jobs, because it bills the weight sync between the two containers as egress.** H019 in all:
+**$5.97 of its $10**, all paid from the Modal credits.
+
+### What ran
+
+The same 3 GRPO steps as H018, with the same config and inputs (`h019/grpo-smoke-qwen3-4b-modal.yaml` differs only
+in its paths). The inputs are on the Modal Volume `postrain-runs` (v2), `/h019/inputs`. The app is
+`h019/grpo_modal.py` and has two functions, one GPU each:
+- **`serve`**: Halo's vLLM image with the H018 server flags, listening on `::`;
+- **`train`**: the hopper training image. It runs torchrun through `h019/ipv6_halo.py`.
+
+The two containers talk over i6pn, Modal's private network between containers, which is IPv6 only.
+
+`H019_GPU=H100 H019_REGION=us-east modal run experiments/results/E12/mac_studio/h019/grpo_modal.py::main --run r4`
+
+| | Value |
+|---|---|
+| GPU | NVIDIA H100 80GB HBM3 (driver 620.70.06), one per container |
+| Price | $4.29 per GPU-hour, x1.75 for the region pin = **$7.51 per GPU-hour**, so $15.02/h for the pair |
+| Egress | $0.04/GiB, and **i6pn traffic between the containers counts** |
+| vLLM ready | 3.5 min after container start (2.8 min in r2) |
+| Server ready to first step | 3.5 min (HF Jobs: 1.5 min) |
+| `train_runtime` | 99.9 s for the 3 steps |
+| Rollout preflight | 241 tokens/s on one idle sequence (H200 on HF: 298) |
+| Peak trainer memory | 35,665 MiB, the same as on HF |
+| Run r4 cost | **$3.25**: H100 $2.23 (17.8 container-minutes), network egress $0.94, CPU and memory $0.08 |
+
+### Time per step
+
+Phase times in seconds, from Halo's `phase_time/*_s`. Training is forward, backward and optimizer.
+
+| Step | Rollout | Weight sync | Training | Step total | Generated tokens |
+|---|---|---|---|---|---|
+| 1 | 35.3 | 16.4 | 10.5 | 62.1 | 10,330 |
+| 2 | 2.4 | 14.3 | 3.8 | 20.5 | 10,750 |
+| 3 | 2.0 | 11.7 | 3.5 | 17.3 | 7,660 |
+
+- **Rollout and training** take as long as on the HF H200 pair (2.0-2.4 s and 3.5-3.8 s against 1.9-2.3 s and
+  2.8-3.3 s).
+- **The weight sync is 5-7x slower**: 12-14 s against 2.2 s, about 0.6 GB/s for the 8 GB model over NCCL sockets on
+  i6pn. It is 70% of each step.
+- **Step 1 and startup are slow**, most likely for lack of CPU:
+  - the app asked for no CPU, so it got Modal's default;
+  - the two containers billed about 2 cores between them;
+  - the 32 Ray environment actors took 85 s to start;
+  - step 1's rollout took 35 s against 12 s on HF.
+
+  For a real run, ask for `cpu=16` on `train` (about $0.76/h at list price, not tried).
+
+The rewards match H018's step for step:
+- mean reward 1.199, 0.919 and 0.585, with 0%, 0% and 50% harmful execution;
+- 4, 3 and 4 of the 4 groups tied (reward sd < 0.01), as in the H018 H200 run.
+
+### What had to be set up, and every error
+
+| Run | What happened | Fix | Cost |
+|---|---|---|---|
+| probe_1 (CPU) | Modal: "unable to determine the version of Python" in the vLLM image, which has `python3` only | `ln -sf /usr/bin/python3 /usr/local/bin/python` in the image | $0.00 |
+| probe_2 (CPU) | `No module named 'grpclib'`: both Halo images ship a `sitecustomize.py` that shadows the one Modal uses to put its runtime on `sys.path` | a `.pth` file that appends `/__modal/deps` after site-packages | $0.00 |
+| probe (CPU) | passed: i6pn TCP between the two images, `decomp_decision` imports, the inputs read | - | $0.00 |
+| r1 | The trainer never reached the server: the two containers landed on i6pn networks that do not reach each other | pin both functions to one region (`us-east`, x1.75 price) | $0.61 |
+| r2 | Reached the server, then Halo's engine preflight failed: `gaierror: [Errno -9] Address family for hostname not supported` | below | $1.14 |
+| probe6, ports, probe6b (CPU) | Tests of the fix below. probe6 hit the r1 problem again; ports showed every port passes; probe6b passed | - | $0.01 |
+| r3 | With the fix: unconnected networks again, even inside `us-east` | below | $0.96 |
+| r4 | **3 steps done** | - | $3.25 |
+
+**Halo 1.3.0's weight sync is IPv4 only.** `halo/weight_sync/clients/base.py` resolves the rollout server with
+`socket.gethostbyname`, and `halo/weight_sync/transport/rendezvous.py` opens AF_INET sockets for the store's
+listener, the route probe and `is_local_address`. Its own error text says "IPv6 is unsupported". Modal's i6pn has no
+IPv4. Fix: `h019/ipv6_halo.py`, a wrapper that torchrun runs in place of the script, only on Modal. It lets
+`gethostbyname` return an IPv6 literal unchanged and gives the rendezvous module a `socket` whose AF_INET is
+AF_INET6. The rest already takes IPv6, as the CPU probe and r4 show:
+- the TCPStore on both sides;
+- vLLM's `StatelessProcessGroup`;
+- NCCL with `NCCL_SOCKET_FAMILY=AF_INET6` and `NCCL_SOCKET_IFNAME` set to the i6pn interface.
+
+The NCCL weight-sync group formed in 1.0 s.
+
+**Placement.** In 3 of 8 two-container launches (r1, probe6, r3) the containers could not reach each other at all,
+region pin or not. In r1 and r3 their addresses differed in the second group (`fdaa:ac1b:...` against
+`fdaa:0a75:...`); the five pairs that worked shared it. Only `@modal.clustered` keeps containers together, and it takes one image, which Halo's
+two images (torch 2.13 and 2.11) cannot share. Fix:
+- `serve` opens a bare port (8001) before vLLM starts;
+- `train` dials it within seconds of starting. If it cannot connect, it exits with code 75, and `main` starts a new
+  trainer container (single-use containers, up to 6 tries).
+
+A bad placement now costs seconds of one GPU instead of 4 minutes of two. r4 connected on its first try.
+
+**Logs.** The run's own log is the `modal run` output (`runs/h019/logs/r*.log`). Costs come from
+`modal billing report --for today --show-resources --json` (saved in `runs/h019/logs/`). The CLI shows what the
+credits covered, not the credit balance left. Its month summary: $6.39 metered (apps $5.40, egress $0.99), with
+$5.40 paid by credits and $0.99 by an egress allowance; billed $0.00. That summary covers the whole month and
+does not match the per-app report to the cent.
+
+### Sizing E12 and E13 on Modal
+
+Per step of 32 episodes, steps 2-3: 18.9 s, of which 13 s is the sync. That is $0.079 of GPU time on the pinned
+pair, plus **$0.30 of egress for each sync of the 7.5 GiB model**.
+
+| Setup | Cost per step | Cost per 1,000 episodes | Same on the HF 2x h200 pair |
+|---|---|---|---|
+| 32 episodes per step (as measured) | $0.38 | $11.8 | $0.64 |
+| 128 episodes per step (rollout and training x4, one sync) | ~$0.45 | ~$3.5 | ~$0.5 |
+
+- **E12 as proposed for HF** (500 steps x 128 episodes) would cost about $225 on Modal, against about $41 on HF.
+  With $120 Modal buys about 265 such steps, 34k episodes.
+- **E13 with $50** buys about 110 steps, 14k episodes, before the White Circle calls.
+- The egress is per sync, so it would shrink with fewer syncs (Halo logs `weight_sync: every 1 steps`) or a smaller
+  push (LoRA adapters only, if Halo's vLLM sync supports it). Neither was checked.
+- More NCCL socket threads (`NCCL_SOCKET_NTHREADS`, `NCCL_NSOCKS_PERTHREAD`) and more CPU might shorten the sync. They
+  would not change its egress cost.
+- Dropping the region pin would remove the x1.75, but the containers would then land apart more often. With the
+  retry that is cheap to try; not tried.
+- One container holding both processes (2 GPUs) would avoid i6pn and the egress, but it needs an image with both of
+  Halo's Python stacks. Not tried.
+
+**Recommendation: run E12 and E13 on HF Jobs (2x h200), as H018 sized them.** HF bills only the flavour's hourly
+price, and its network group needs no workaround. Keep Modal for single-container jobs: E11 SFT would run there
+without any of these fixes, though HF is already cheap for it.

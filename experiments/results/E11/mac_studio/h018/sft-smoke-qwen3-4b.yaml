@@ -1,0 +1,61 @@
+# E11 cloud smoke test (hand-off task H018) on Hugging Face Jobs, flavour rtx-pro-6000 (1x RTX PRO 6000, 96 GB).
+# Halo's examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml (LoRA r 64, batch 4 x accumulation 4 = 16 packed rows of
+# up to 4096 tokens per optimizer step) with the model, the data and the outputs changed:
+#   - model: Qwen/Qwen3-4B (the model eval_policy scores; thinking-off rendering as in the E11 rehearsals);
+#   - data: the Halo conversion of runs/e05_partial_3/sft/ (E05 chunks c00-c02, 1,398 train / 101 val), the
+#     save_to_disk folder burrita made for H015 (runs/e10b_smoke/data/e05_partial_3), copied to the private bucket;
+#   - sdpa attention: FlashAttention-4, Halo's pick on Blackwell, does not run on compute capability 12.x;
+#   - 5 steps, nothing saved, no eval (the launch command adds --max_steps=5 --save_strategy=no).
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B
+attn_implementation: sdpa
+
+# --- Dataset ---
+dataset:
+- /outputs/h018/inputs/data/sft_e05_partial_3
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+num_train_epochs: 1.0
+max_steps: 5
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 1
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: /outputs/h018/sft
+eval_strategy: "no"
+save_strategy: "no"
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
