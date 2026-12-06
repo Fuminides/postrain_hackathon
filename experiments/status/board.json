@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 17:00 UTC",
-  "headline": "E05 is running on both Sparks: 12 of about 36 chunks done (about 7,200 records before the final checks). End: about Mon 7 Dec 22:00 UTC. SFT (E11) goes to the cloud tonight at ~21:30 on 16 chunks; GRPO (E12, E13) on Monday. You approved the cloud runs."
+  "updated": "2026-12-06 22:45 UTC",
+  "headline": "E05: 15 of about 36 chunks done on both Sparks; end about Mon 7 Dec 22:00 UTC. E11 (SFT of Qwen3-4B) is posted to the Mac on a 15-chunk set (9,058 records, C2 stops oversampled as H020 advised). The White Circle key works, and its decision policy passed the check, so E13 uses it. E12 and E13 start Monday morning from E11's model."
  }
 ]
