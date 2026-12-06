@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 08:15 UTC",
-  "headline": "E05, the full 20k generation, is running on both Sparks: 4 of about 36 chunks done, 2 more half-way. Both Sparks now take ~2.35 h per chunk (PEANUT was slower until its servers restarted at 07:09). End: about Mon 7 Dec 22:00 UTC if the servers do not hang, then a few hours of final stages. burrita is running an SFT rehearsal on the first 3 chunks."
+  "updated": "2026-12-06 09:10 UTC",
+  "headline": "E05, the full 20k generation, is running on both Sparks: 6 of about 36 chunks done (~3,700 records). Each Spark takes ~2.35 h per chunk. End: about Mon 7 Dec 22:00 UTC if the servers do not hang, then a few hours of final stages. burrita is running an SFT rehearsal on the first 3 chunks."
  }
 ]
