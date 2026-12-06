@@ -280,3 +280,10 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - **What to compare.** PEANUT's time per stage, against its own earlier chunks and PEANUT2's, and the hangs per machine from now on.
     - If PEANUT stays hang-free and is no more than ~10% slower, keep the flag for E08 and E14.
     - If it hangs anyway, the cause is not asynchronous scheduling. Then try `--enforce-eager` or running outside MPS.
+- **Planned restart on PEANUT2, 21:01, under the 65-min rule.**
+  - c14's qc2 took 75 min (4,504 s), on servers that dated from ~01:00 (the third hang's relaunch). c11 and c13 had taken 51 min on the same servers.
+  - **How.** `restart_servers.py worker`, without flags: PEANUT2 stays the control with asynchronous scheduling on.
+    - The script was copied over for the run and deleted afterwards, so PEANUT2's checkout is unchanged and no pull happened under the running worker.
+    - MPS was restarted.
+  - c14 resumed at regenerate at 21:07, a few minutes lost.
+  - **Slow qc2 so far.** It happened on servers aged ~0 h (PEANUT, 00:09 set), 8 h (PEANUT c10) and 20 h (PEANUT2 c14). Server age does not explain it.
