@@ -1,5 +1,10 @@
 [
  {
+  "time": "23:48",
+  "who": "Spark",
+  "text": "Eighth server hang, on PEANUT2 (23:36), the control that keeps asynchronous scheduling on: same stuck point as before. The watchdog restarted the servers and MPS, and c16 resumed at qc2 at 23:48. PEANUT, with the setting off, has had no hang for 5.3 h. Too few hangs yet to blame the setting."
+ },
+ {
   "time": "22:55",
   "who": "Spark",
   "text": "Checked that no record of E11's training set copies an item of XSTest, InjecAgent or AgentDojo (DS-EX-02): 0 of 1,636 items flagged; the closest pair has cosine 0.86, below the 0.95 limit. E11 trains on the set as posted."

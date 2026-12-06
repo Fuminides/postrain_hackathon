@@ -6,7 +6,7 @@
   "done": 7,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "7 chunks done. Asynchronous scheduling off for its two gpt-oss servers since 18:28, after two hangs in 30 min; no hang since, same speed. c15 is in regenerate."
+  "next": "8 chunks done. Asynchronous scheduling off for its two gpt-oss servers since 18:28; no hang since, same speed. c17 written; its checks are running."
  },
  {
   "machine": "PEANUT2",
@@ -15,7 +15,7 @@
   "done": 8,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "8 chunks done, default scheduling (the control). Servers restarted at 21:01 after c14's qc2 took 75 min. c16 is running."
+  "next": "8 chunks done, default scheduling (the control). Hang at 23:36 (gpt-oss-safeguard), recovered by the watchdog; c16 resumed at qc2 at 23:48."
  },
  {
   "machine": "Mac",

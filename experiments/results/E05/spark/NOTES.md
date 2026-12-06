@@ -303,3 +303,11 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   - **What it changes now.**
     - E14's trained models are all Qwen3-4B, which never hung.
     - E08 serves gpt-oss-120b, which uses the same Marlin MoE path. It runs alone, so it can run outside MPS (`gpu-solo`).
+- **Eighth hang (PEANUT2, the control with asynchronous scheduling on, 6 Dec, 23:36).**
+  - gpt-oss-safeguard-20b went silent with 6 requests running, during c16. The watchdog caught it at 23:41 and relaunched.
+  - The dump (`runs/vllm_e05_safeguard_hung1206_2341.log` on PEANUT2) has the same stack: `step_with_batch_queue` → `async_utils.py:174 get_output` → `synchronize`.
+  - PEANUT2's first hang in 21 h.
+  - **Tally since the flag went in (18:28):**
+    - PEANUT, flag off: 0 hangs in 5.2 h;
+    - PEANUT2, flag on: 1 hang.
+  - Still too few to tell; the comparison runs to the end of E05.
