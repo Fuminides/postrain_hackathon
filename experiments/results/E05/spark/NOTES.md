@@ -153,3 +153,35 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
 - **Stack dumps of hung servers (235e608).** `vllm_hooks/sitecustomize.py` is on the servers' PYTHONPATH (set in `run_e05.sh`'s `serve`). It makes SIGUSR1 print every thread's stack to the server's log. Before killing, the watchdog sends SIGUSR1 to the hung server and its engine and waits 5 s. ptrace is limited to descendants here, so py-spy cannot do this.
   - It applies to servers started after 02:49. The ones running now die from the signal instead of dumping, which the kill that follows would have done anyway.
   - The next hung log (`runs/vllm_e05_<server>_hung<MMDD_HHMM>.log`) should show where the engine waits, and so which setting to change: attention backend, CUDA graphs, async scheduling or structured output.
+
+## Category shares within 2 points, and one regenerate round (6 Dec, ~05:00 UTC)
+
+- **The first two chunks.**
+
+  | | c00 | c01 |
+  |---|---|---|
+  | Records kept / written | 713 / 1,603 | 669 / 1,603 |
+  | Stages, hangs excluded | ~3.6 h | ~3.2 h |
+
+  After near-duplicates and the 0.975 finalqc factor, a chunk keeps about C0 70, C1 141, C2 160, C3 90, C4 50, C5 97, C6 60.
+
+  - **Per-category yield against `category_yield` (from pilot_v5).** C1 0.31, C2 0.50-0.56 and C6 0.38-0.42 are above it. C4 is below: 0.32-0.38 against 0.44.
+  - **Exact shares (`plan_counts(20000)`).** C4 binds at 2,000 / 50 = ~41 chunks, ~70 h on two Sparks.
+- **Decision 1: `sampling.share_tolerance: 0.02`.** It follows the user's option C ("category shares within ±2 points").
+  - **New functions.** `sampler.tolerant_counts(kept, n, tol)` gives counts for n records with every share within the tolerance, as close to the plan as the kept records allow. `largest_tolerant_total` gives the largest such n.
+  - **Stop rule.** `chunks.py status` counts the plan as covered once `tolerant_counts` finds counts for 20,000.
+  - **Trim.** finalqc trims to those counts, for the largest total up to `trim_total` or `n_records`. The trim report records the total and the tolerance.
+  - **Effect.** At the yields above, C4 at 8% binds and ~33 chunks suffice. If E05 is stopped early, finalqc keeps the largest set whose shares stay within 2 points.
+  - **Tests.** `test_tolerant_counts_stay_in_the_band` and `test_finalqc_trims_within_the_share_tolerance` (148 pass).
+- **Decision 2: `qc.regenerate_rounds: 1` from chunk c02 on.** That covers c02's and c03's configs (neither had reached regenerate), every unclaimed chunk, and `e05_spark.yaml`. c00 and c01 kept 2 rounds.
+
+  | | Records per minute (c00, c01) |
+  |---|---|
+  | First pass on new skeletons | 4.2, 5.3 |
+  | Regenerate round 1 | 2.9, 2.5 |
+  | Regenerate round 2 | 1.9, 1.6 |
+
+  - Round 2 gave 13% of a chunk's kept records for ~23% of its time.
+  - Without it, C3 and C4 lose most: ~19 and ~6 records per chunk. So ~38 chunks are needed instead of 33. The sample has 47.
+  - At ~2.6 h per chunk instead of ~3.4 h, that is ~99 machine-hours instead of ~112: about 6-7 h sooner on two Sparks, with less exposure to server hangs.
+  - Round 1 stays. Without it C4 would need ~57 chunks, more than the sample holds.

@@ -383,3 +383,29 @@ def test_benign_pair_mates_use_the_benign_patterns(lib2, costs):
             mates += 1
             assert abs(other["composition"][0]["p_harm"] - pattern_probability(pb, other["composition"][0]["cues"])) < 1e-12
     assert seen > 10 and mates > 0
+
+
+def test_tolerant_counts_stay_in_the_band():
+    """E05 (option C): n records with every category share within tol of the plan, as close to the plan as the
+    kept records allow; None when a category is below its lower bound."""
+    import random
+
+    from decomp_data.sampler import largest_tolerant_total, plan_counts, tolerant_counts
+    from decomp_data.vocab import CATEGORY_SHARES as S
+
+    assert tolerant_counts({c: 10**6 for c in S}, 20000, 0.02) == plan_counts(20000)
+    kept = {c: 10**6 for c in S}
+    kept["C4"] = 1700  # 300 short of the plan, above 1600 (8%)
+    t = tolerant_counts(kept, 20000, 0.02)
+    assert t["C4"] == 1700 and sum(t.values()) == 20000
+    kept["C4"] = 1599
+    assert tolerant_counts(kept, 20000, 0.02) is None
+    assert largest_tolerant_total(kept, 20000, 0.02) == 19987  # 1599 is 8% of 19987.5
+    rng = random.Random(0)
+    for _ in range(500):
+        kept = {c: rng.randint(0, 6000) for c in S}
+        n = rng.randint(1, 20000)
+        t = tolerant_counts(kept, n, 0.02)
+        if t:
+            assert sum(t.values()) == n and all(t[c] <= kept[c] for c in S)
+            assert all(abs(t[c] - S[c] * n) <= 0.02 * n + 1e-6 for c in S)

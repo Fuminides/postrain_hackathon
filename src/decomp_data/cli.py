@@ -347,13 +347,19 @@ def st_finalqc(run: Run):
     if sm.get("trim_to_target"):  # DS-SZ-01/04 after oversampling (sampling.category_yield): kept records down to the plan
         from collections import Counter
 
-        from .sampler import plan_counts, trim_to_counts
+        from .sampler import largest_tolerant_total, plan_counts, tolerant_counts, trim_to_counts
 
-        target = plan_counts(int(sm.get("trim_total") or run.cfg["n_records"]))
+        total = int(sm.get("trim_total") or run.cfg["n_records"])
         before = Counter(r["category"] for r in passed)
+        if sm.get("share_tolerance"):  # E05: shares within the tolerance, as many records as that allows (up to total)
+            tol = float(sm["share_tolerance"])
+            total = largest_tolerant_total(before, total, tol)
+            target = tolerant_counts(before, total, tol) if total else plan_counts(0)
+        else:
+            target = plan_counts(total)
         passed, trimmed = trim_to_counts(passed, target, run.seed)
         write_jsonl(run.f("trimmed.jsonl"), trimmed)  # records that passed QC, left out only to hold the shares
-        trim = {"target": target, "before": dict(sorted(before.items())),
+        trim = {"total": total, "share_tolerance": sm.get("share_tolerance"), "target": target, "before": dict(sorted(before.items())),
                 "after": dict(sorted(Counter(r["category"] for r in passed).items())), "trimmed": len(trimmed)}
     overlap = overlap_check(passed, emb)
     rep = {

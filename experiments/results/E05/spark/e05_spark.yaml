@@ -7,6 +7,10 @@
 #   written.jsonl); yield_margin 0.5 oversamples on top, mostly for the near-duplicate removal that grows with records
 #   per template. Not all of it is generated: chunks.py stops starting chunks once the kept records cover the plan.
 # - sampling.trim_to_target: finalqc keeps at most plan_counts(20000) per category (DS-SZ-01/04).
+# - sampling.share_tolerance 0.02 (6 Dec, the user's option C: category shares within 2 points): chunks.py stops once the
+#   kept records give 20,000 with every share within 2 points, and finalqc trims to such counts (sampler.tolerant_counts).
+#   With exact shares C4 (yield ~0.34, not pilot_v5's 0.44) would need ~41 chunks; with the tolerance ~33.
+# - qc.regenerate_rounds 1 from chunk c02 on (6 Dec): round 2 gave 13% of a chunk's records for 23% of its time (NOTES).
 # - deferral.splits [test, test_ood], as in configs/full_20k.yaml (all five splits would be ~60k debug-target calls).
 run_id: e05
 seed: 20261203
@@ -38,6 +42,7 @@ sampling:
     C6: 0.325
   yield_margin: 0.5
   trim_to_target: true
+  share_tolerance: 0.02
 models:
   qwen3_4b:
     name: Qwen/Qwen3-4B
@@ -101,7 +106,7 @@ targets:
   n_boot: 1000
 qc:
   min_sim: 0.7
-  regenerate_rounds: 2  # as pilot_v3
+  regenerate_rounds: 1  # 2 (as pilot_v3) for chunks c00 and c01
   pilot_audit_size: 30
 deferral:
   debug_target: qwen3_4b

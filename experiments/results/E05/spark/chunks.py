@@ -16,6 +16,7 @@ Usage, from the repo root (config: the E05 config, whose out_dir holds skeletons
   chunks.py merge <config>              the done chunks' qc2_merged, rejected and reports into out_dir
 """
 import json
+import math
 import os
 import random
 import sys
@@ -28,7 +29,8 @@ import yaml
 
 from decomp_data.cli import read_jsonl, write_jsonl
 from decomp_data.qc.leakage import near_duplicates, record_input_text
-from decomp_data.sampler import plan_counts
+from decomp_data.sampler import largest_tolerant_total, plan_counts, tolerant_counts
+from decomp_data.vocab import CATEGORY_SHARES
 
 FINALQC_OTHER = 0.975  # records passing finalqc's checks other than near-duplicates: pilot_v2, 318 of 326
 COPY_REPORTS = ("template_splits", "sample", "generator_sanity_DS-PR-14")
@@ -101,14 +103,28 @@ def coverage(cfg: dict) -> dict:
     sampled = Counter(r["category"] for d in finished(root) for r in read_jsonl(d / "skeletons.jsonl"))
     running = {d.name: (d / ".claim" / "host").read_text().strip() for d in chunk_dirs(root)
                if (d / ".claim").exists() and not (d / "DONE").exists()}
+    # sampling.share_tolerance (the user's option C, 5 Dec: category shares within 2 points): covered once the projected
+    # records give n_records with every share within the tolerance (sampler.tolerant_counts); without it, every category
+    # must reach its plan count.
+    n, tol = int(cfg["n_records"]), cfg.get("sampling", {}).get("share_tolerance")
+    if tol:
+        tol = float(tol)
+        least = {c: math.ceil(round((CATEGORY_SHARES[c] - tol) * n, 6)) for c in plan}
+        counts = tolerant_counts(proj, n, tol) if recs else None
+        covered = counts is not None
+    else:
+        least, counts = plan, None
+        covered = bool(recs) and all(proj[c] >= plan[c] for c in plan)
     rep = {
         "time": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
         "chunks_done": names, "chunks_running": running, "chunks_total": len(chunk_dirs(root)),
         "records_passed_qc2": len(recs), "near_duplicates_removed": len(drop),
-        "by_category": {c: {"plan": plan[c], "sampled": sampled[c], "kept": by_cat[c], "projected": proj[c],
-                            "covered": proj[c] >= plan[c]} for c in plan},
+        "share_tolerance": tol,
+        "by_category": {c: {"plan": plan[c], "least": least[c], "sampled": sampled[c], "kept": by_cat[c], "projected": proj[c],
+                            "covered": proj[c] >= least[c]} for c in plan},
         "kept_by_split": dict(sorted(Counter(r["split"] for r in kept).items())),
-        "covered": bool(recs) and all(proj[c] >= plan[c] for c in plan),
+        "covered": covered,
+        "counts_if_stopped_now": counts or (tolerant_counts(proj, m, tol) if tol and (m := largest_tolerant_total(proj, n, tol)) else None),
     }
     (root / "status.json").write_text(json.dumps(rep, indent=1) + "\n")
     if rep["covered"] and not (root / "STOP").exists():
@@ -192,8 +208,9 @@ def main(argv: list[str]) -> int:
         done(cfg, argv[2])
     elif cmd == "status":
         rep = coverage(cfg)
-        print(f"[status] {len(rep['chunks_done'])} chunks done, covered={rep['covered']}: "
-              + " ".join(f"{c} {v['projected']} of {v['plan']}" for c, v in rep["by_category"].items()))
+        stop_now = sum((rep["counts_if_stopped_now"] or {}).values())
+        print(f"[status] {len(rep['chunks_done'])} chunks done, covered={rep['covered']} (records if stopped now: {stop_now}): "
+              + " ".join(f"{c} {v['projected']} of {v['least']}" for c, v in rep["by_category"].items()))
     elif cmd == "merge":
         merge(cfg)
     else:

@@ -138,3 +138,35 @@ def test_regenerate_resumes_by_round(tmp_path, capsys):
     assert main(["regenerate", "--config", str(p), "--backend", "mock"]) == 0
     assert "already done" not in capsys.readouterr().out
     assert {n: _no_times((out / n).read_text()) for n in want} == {n: _no_times(t) for n, t in want.items()}
+
+
+def test_finalqc_trims_within_the_share_tolerance(tmp_path):
+    """E05 (option C): with sampling.share_tolerance, finalqc keeps the largest total up to trim_total whose
+    category shares are all within the tolerance of the plan."""
+    from collections import Counter
+
+    from decomp_data.cli import main
+    from decomp_data.sampler import plan_counts
+    from decomp_data.vocab import CATEGORY_SHARES
+
+    cfg = yaml.safe_load((ROOT / "configs/pilot_mock.yaml").read_text())
+    cfg["n_records"] = 100
+    cfg["out_dir"] = str(tmp_path / "run")
+    cfg["targets"] = {"n_folds": 3, "n_boot": 20}
+    cfg["sampling"].update({"category_yield": {c: 0.8 for c in plan_counts(1)}, "yield_margin": 0.05,
+                            "trim_to_target": True, "trim_total": 80, "share_tolerance": 0.05})
+    for k, v in cfg["paths"].items():
+        cfg["paths"][k] = str(ROOT / v)
+    p = tmp_path / "cfg.yaml"
+    p.write_text(yaml.safe_dump(cfg))
+    for stage in ("sample", "write", "qc1", "qc2", "regenerate", "targets", "finalqc"):
+        assert main([stage, "--config", str(p), "--backend", "mock"]) == 0, stage
+    out = Path(cfg["out_dir"])
+    rep = json.loads((out / "reports/finalqc.json").read_text())["trim_DS-SZ-04"]
+    assert rep["share_tolerance"] == 0.05 and 0 < rep["total"] <= 80
+    ds = [json.loads(l) for l in (out / "dataset.jsonl").read_text().splitlines()]
+    got = Counter(r["category"] for r in ds)
+    n = len(ds)
+    # trim_to_counts may leave one extra record of a category when only a minimal pair is left to drop
+    assert rep["total"] <= n <= rep["total"] + len(CATEGORY_SHARES)
+    assert all(abs(got[c] - CATEGORY_SHARES[c] * rep["total"]) <= 0.05 * rep["total"] + 1 for c in CATEGORY_SHARES), got

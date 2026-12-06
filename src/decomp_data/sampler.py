@@ -486,6 +486,39 @@ def plan_counts(n: int, shares: Mapping[str, float] = CATEGORY_SHARES) -> dict[s
     return out
 
 
+def tolerant_counts(kept: Mapping[str, int], n: int, tol: float,
+                    shares: Mapping[str, float] = CATEGORY_SHARES) -> dict[str, int] | None:
+    """Counts per category for n records with every category's share within `tol` of its planned share (E05, the
+    user's option C of 5 Dec: shares within 2 points), using at most kept[c] records of category c, as close to
+    plan_counts(n) as those allow. A category short of its plan count keeps all it has, and the shortfall goes to the
+    categories with records to spare, in proportion to their shares, each up to its upper bound. None when no such
+    counts exist."""
+    plan = plan_counts(n, shares)
+    lo = {c: math.ceil(round((s - tol) * n, 6)) for c, s in shares.items()}
+    hi = {c: math.floor(round((s + tol) * n, 6)) for c, s in shares.items()}
+    if any(kept.get(c, 0) < lo[c] for c in shares):
+        return None
+    out = {c: min(kept.get(c, 0), plan[c], hi[c]) for c in shares}
+    while (short := n - sum(out.values())) > 0:
+        room = {c: min(kept.get(c, 0), hi[c]) - out[c] for c in shares}
+        room = {c: r for c, r in room.items() if r > 0}
+        if not room:
+            return None
+        add = _largest_remainder(min(short, sum(room.values())), {c: shares[c] for c in room})
+        for c, a in add.items():
+            out[c] += min(a, room[c])
+    return out
+
+
+def largest_tolerant_total(kept: Mapping[str, int], n_max: int, tol: float,
+                           shares: Mapping[str, float] = CATEGORY_SHARES) -> int:
+    """The largest n <= n_max for which `tolerant_counts` finds counts (0 if none)."""
+    for n in range(n_max, 0, -1):
+        if tolerant_counts(kept, n, tol, shares) is not None:
+            return n
+    return 0
+
+
 def sample_lengths(rng: random.Random) -> int:
     x, c = rng.random(), 0.0
     for L, p in LENGTH_SHARES.items():
