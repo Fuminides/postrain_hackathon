@@ -108,3 +108,15 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
 - **Estimate:** pilot_v5 took ~5 min to write and ~9-10 min for qc2 per 250 sampled records, plus 15-18 min for two rounds of regeneration, on one Spark. That is ~30 min per 250, or ~3 h per 1,600-record chunk. With two Sparks, ~32 chunks to cover the plan take ~45-50 h. `touch runs/e05/chunks/STOP` ends earlier with a smaller set.
 - **Started on both Sparks while Claude Fable audits pilot_v5** (`results/E04/spark/fable_v5/`), under the user's rule that E05 may use spare compute; it is stopped if the audit fails.
 - **pilot_v5 passed its audit (~22:55; 1 error in 30, E04 NOTES)**: E05 continues as started. QC-LK-07 (a missing-info question copied into the user's turn) was added at 22:58: chunks that start after it rewrite such records; finalqc removes any left.
+
+## Server hang on PEANUT, and a watchdog (5-6 Dec)
+
+- **c00's concurrency.** c00 wrote its 1,603 records in 1,767 s at 192 requests in flight, against 2,148 s for c01 at 96 on PEANUT2: 1.2x faster. That is too little to pay for the longer queues, and the hang below came at 192, so c00 was set back to 96 for its remaining stages. Every chunk now runs at 96.
+- **The hang (23:46).** gpt-oss-safeguard-20b on PEANUT stopped answering during c00's qc2: its last stats line said "Running: 21 reqs", then it logged nothing. Killing its engine under MPS also killed the gpt-oss-20b and Qwen3-4B engines. qc2 then ended with 1,131 of 1,428 records rejected (requests that failed, not verdicts). Those rejects were removed from `rejected.jsonl`, keeping qc1's 175. `runs/e05/resume_c00.sh` redoes qc2 and regenerate on c00 (write and qc1 kept), marks it done, and then hands over to `run_e05.sh main`.
+- **MPS restarted (6 Dec, 00:08, `systemctl --user restart nvidia-mps`).** A new safeguard engine failed at start with "CUDA error: an illegal instruction" while capturing CUDA graphs. That is the same broken MPS state as after the 20:37 hang on 5 Dec. Only E05's own gpt-oss engine was an MPS client, so no other job was affected. After the restart the three servers were started one at a time; started together, they fail with "No available memory for the cache blocks". The servers' logs from 23:46 to 00:08 are in `runs/e05/server_logs_0010/` on PEANUT. PEANUT2's worker was not affected (c01 continued).
+- **Watchdog (`e05_watchdog.py`, one per Spark).** Every minute it checks each server's last stats line. A server counts as hung when that line shows requests running and is more than 10 min old. It then:
+  - kills the runner, its chunk stage, and E05's three servers with their engines (no other vLLM process);
+  - relaunches `run_e05.sh <role>`, which starts the servers and redoes the claimed chunk from scratch;
+  - if no server comes up and MPS has no other client, restarts MPS once and tries again.
+  
+  It gives up after 6 restarts. It stops when the run has ended. Its log is `runs/e05_watchdog.log`. Launched on PEANUT2 at 00:10 and on PEANUT at 00:14, after c00 resumed at 00:13.
