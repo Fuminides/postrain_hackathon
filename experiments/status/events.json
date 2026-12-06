@@ -1,5 +1,10 @@
 [
  {
+  "time": "02:48",
+  "who": "Spark",
+  "text": "A fourth server hang (PEANUT2, 02:36) was handled by the watchdog alone: servers back and the chunk resumed 12 min after the hang. The longest step (rewriting failed records) now also saves its progress round by round."
+ },
+ {
   "time": "01:22",
   "who": "Mac",
   "text": "Threshold deferral curve done on pilot_v5: handing the hardest records to Qwen3-4B causes harm from the first 10% on, all on C2 records where the right call is to stop. Too few records to compare models yet; that waits for E05."

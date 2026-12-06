@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 01:10 UTC",
-  "headline": "E05, the full 20k generation, is running on both Sparks: about 45-50 h, and it can stop earlier with a smaller set. Model servers have hung 3 times (one engine stops mid-batch); a watchdog now restarts them within ~10 min and the chunk picks up at the step it was on, so a hang costs under an hour instead of a whole chunk."
+  "updated": "2026-12-06 02:55 UTC",
+  "headline": "E05, the full 20k generation, is running on both Sparks: about 45-50 h if the servers stop hanging, more if not. Servers hung 4 times overnight (one engine stops mid-batch). The watchdog now recovers on its own in ~12 min (it did at 02:42), chunks resume from the step or round they were on, and the next hang will record where the server got stuck."
  }
 ]
