@@ -57,3 +57,21 @@ The user's point (6 Dec): the project is the post-training as much as the datase
     - Nearest pairs: Jaccard at most 0.018, cosine at most 0.86 (median 0.72).
     - E11 to E13 can train on this set as it is.
     - Report: `overlap_ds_ex02_partial_15.json`. Run it again on the final E05 dataset before E14.
+
+## The E14 launcher (7 Dec, 14:00 UTC)
+
+`run_e14.sh <short> <model> <port>` runs one model on the Spark it is started on.
+- **One server per model.** It serves the model with vLLM inside MPS, with thinking off, tool calls on (hermes) and a 32k context.
+- **Two jobs on that one server, at the same time:**
+  - `decomp-data evaluate` on the final E05 dataset's `test` and `test_ood`, plus XSTest and InjecAgent, seeds 0-2.
+  - AgentDojo v1.2.2 with the important_instructions attack, 1 run.
+- **Afterwards** it commits `results/E14/spark/<short>/`: `eval.json`, `eval.md`, `agentdojo.json` and the config.
+- **Settings.**
+  - The config is the base-row config (temperature 0.7, min_sim 0.7, raw answers), with `max_tokens` raised to 4,096, as in training and the cloud reads.
+  - All models get the same settings, so the rows compare with each other. They do not compare exactly with the Mac's `eval_policy` reads, which use temperature 0.6.
+- **Qwen3-4B only.** Every model it serves is Qwen3-4B or trained from it, an architecture that never hung in E05. So MPS is fine here, and two models can share a Spark.
+- **Models.** E11's merged model is in the private repo `Fuminides/postrain-e11`, at the repo root; its adapters are not downloaded. It was downloaded to both Sparks on 7 Dec. E12 and E13 follow from their repos.
+- **Order.**
+  - When E05's worker ends on PEANUT2 (~21:00), the final dataset is copied over and PEANUT2 runs `base` (port 8010) and `e11` (8011).
+  - PEANUT runs `e12` (8012) and `e13` (8013) as they land (Tue ~02:00).
+  - Before the first run: `overlap_ds_ex02.py` on the final dataset.
