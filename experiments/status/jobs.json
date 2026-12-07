@@ -1,12 +1,12 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E05: the last chunk (c34), then the final stages",
+  "job": "E14: E12 (e12c checkpoint-400) and E13 (e13b checkpoint-400)",
   "status": "running",
-  "done": 34,
-  "total": 35,
-  "eta": "about Mon 7 Dec 22:45 UTC",
-  "next": "c34 in regenerate (done ~22:15), then merge and targets. Then E14 for E12 (e12c) and E13 here."
+  "done": null,
+  "total": null,
+  "eta": "about Tue 8 Dec 04:00 UTC",
+  "next": "E05 ended 23:33 (20,000 records, committed). Since 23:34: AgentDojo and evaluate for both models. Then e12b checkpoint-200 (the E12 ablation)."
  },
  {
   "machine": "PEANUT2",
@@ -14,17 +14,17 @@
   "status": "running",
   "done": null,
   "total": null,
-  "eta": "about Tue 8 Dec 02:00 UTC",
-  "next": "E05's part ended at 21:26 (c35 not needed). Since 21:25: AgentDojo for both models; our splits, XSTest and InjecAgent start once the final dataset is copied here."
+  "eta": "about Tue 8 Dec 03:00-04:30 UTC",
+  "next": "AgentDojo for both models nearly done; evaluate on our test splits (9,324 answers each), then XSTest and InjecAgent, since 22:51."
  },
  {
   "machine": "Mac",
-  "job": "Waits: e12j needs HF Jobs credit (H029); storage cleanup waits for the user (H031)",
+  "job": "New: E06 and an E08 preview on the final dataset (H033, H034); e12j and the storage cleanup wait for the user",
   "status": "idle",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "E12 rerun and E13 finished; their checkpoint-400s are on the Sparks for E14. e12j's smoke passed; its run was refused at 19:44 (Jobs credit used up)."
+  "next": "The user is fixing the Mac's Claude session (23:15). Nothing on the Sparks depends on it."
  },
  {
   "machine": "burrita",
