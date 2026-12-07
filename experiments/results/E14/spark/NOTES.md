@@ -130,3 +130,22 @@ The user's point (6 Dec): the project is the post-training as much as the datase
 - **The models are also on the Hub.** The Mac finalized e12c's and E13's checkpoint-400 into the private repos
   `Fuminides/postrain-e12c` and `Fuminides/postrain-e13`. They are the same weights (same xet hash), so they are a
   backup of the Sparks' folders. E14 still reads the Sparks' folders.
+
+## E14's start (7 Dec, from 21:25 UTC)
+
+- **PEANUT2**, free from 21:26 (E05's extra chunk c35 was not needed, E05 NOTES): the base model on :8010 and E11 on
+  :8011, from 21:25. `run_e14.sh` now starts AgentDojo at once (it does not read our dataset). Evaluate waits for
+  `runs/e05/dataset.ready`.
+- **When the dataset is final.** E05's final stages are targets, finalqc, calibration, sensitivity, audit, deferral,
+  concepts and report. `dataset.jsonl` is last written by sensitivity (it adds `cost_sensitive`); the later stages
+  only read it.
+  - Deferral asks the base Qwen3-4B for its decision on test and test_ood with 3 seeds, on E05's own server. It took
+    5-18 min on the pilots' ~1,200 rows, so ~1 h on the final ~9,000. It holds PEANUT's servers until then.
+- **`runs/e14_bin/after_e05b.sh` on PEANUT** (not committed):
+  - when sensitivity ends with rc=0: counts the dataset, copies it to PEANUT2 and sets `dataset.ready` on both, so
+    that the base model's and E11's evaluate start on PEANUT2;
+  - when E05's final stages end with rc=0 and `run_e05.sh` has committed: checks that the dataset did not change
+    after the copy, starts E14 for e12c (:8012) and e13b (:8013) on PEANUT, then runs the DS-EX-02 overlap check on
+    the final train split (`overlap_ds_ex02_final.json`).
+  - It launches nothing after a failed stage.
+- **Then e12b checkpoint-200** (the ablation), on whichever Spark frees first.
