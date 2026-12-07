@@ -596,3 +596,15 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - inputs: none.
 - code: the commit that posted this task (`exp/spark`).
 - notes: the Spark will say in `results/E14/spark/NOTES.md` when its copies are complete and checked (e12c and e13b by ~19:40 UTC). Until then do not delete e12c's or e13b's checkpoint-400.
+
+## H032 · E12 (which model stands for E12: answered) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: nothing to launch. This answers H025's question for the user, as E14's choice is the Spark's (`results/E14/spark/NOTES.md`, 19:25 UTC):
+  - **E12's model is e12c's checkpoint-400.** It comes from the fixed reward (H027), and the Spark has it at `runs/e14_models/e12c_ck400/`, checked.
+  - **e12b's checkpoint-200 is the realised-reward ablation**, which E14 evaluates if time is left. The Spark has it as well.
+  - **Nothing is pushed to the Hub repos.** The storage cannot take it, and E14 reads the Sparks' copies. Set H025 to done when its report is complete.
+  - **No more `merged/` folders in the bucket** for e12c or e12b. Each is another 8 GB of the 100, and the Sparks build their own servable folders.
+- inputs: none.
+- code: the commit that posted this task (`exp/spark`).
+- notes: H029 (e12j) waits on the user: Jobs credit or drop it. H031's deletions also wait on the user.
