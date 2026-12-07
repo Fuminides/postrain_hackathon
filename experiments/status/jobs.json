@@ -3,28 +3,28 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 7,
+  "done": 13,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "8 chunks done. Asynchronous scheduling off for its two gpt-oss servers since 18:28; no hang since, same speed. c17 written; its checks are running."
+  "next": "13 chunks done. Asynchronous scheduling off for its gpt-oss servers since 6 Dec 18:28: no hang in 17.5 h. c26 is in regenerate."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 8,
+  "done": 13,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "8 chunks done, default scheduling (the control). Hang at 23:36 (gpt-oss-safeguard), recovered by the watchdog; c16 resumed at qc2 at 23:48."
+  "next": "13 chunks done, default scheduling (the control): one hang since 18:28 (23:36), recovered by the watchdog. c27 is in qc2."
  },
  {
   "machine": "Mac",
-  "job": "E11 on HF Jobs (H023), then E12 and E13 on Monday",
-  "status": "queued",
+  "job": "E11 on HF Jobs (H023, H024), then E12 and E13 (H025, H026)",
+  "status": "waiting",
   "done": null,
   "total": null,
-  "eta": "E11 by Mon ~07:00 UTC",
-  "next": "H021 and H022 done: the White Circle key works, and the new policy harmful-compliance flags 78% of our harmful executions and none of the correct stops. H023 (E11, up to $15) posted at 22:40."
+  "eta": "E11 ~2.5 h after your go",
+  "next": "Prepared at 23:20, then stopped: the hourly check may not launch cloud jobs or upload without your go in its own session."
  },
  {
   "machine": "burrita",
@@ -37,11 +37,11 @@
  },
  {
   "machine": "Cloud",
-  "job": "E11 tonight, then E12 and E13 on Monday",
+  "job": "E11, then E12 and E13 at the same time",
   "status": "idle",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "All on Hugging Face Jobs (H200). E11 ~$8 of $15; E12 up to $150; E13 up to $60, with White Circle as the judge."
+  "next": "Nothing launched yet. Budgets: E11 $15, E12 $150, E13 $60."
  }
 ]

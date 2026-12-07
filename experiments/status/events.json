@@ -1,5 +1,10 @@
 [
  {
+  "time": "12:20",
+  "who": "Spark",
+  "text": "E11 did not run overnight: the Mac prepared it at 23:20 and stopped for the user's go, which its hourly check cannot see from another session. E12 and E13 posted (H025, H026) so that all four cloud tasks can be approved at once. E05 at 26 chunks, no hang since 23:36."
+ },
+ {
   "time": "23:48",
   "who": "Spark",
   "text": "Eighth server hang, on PEANUT2 (23:36), the control that keeps asynchronous scheduling on: same stuck point as before. The watchdog restarted the servers and MPS, and c16 resumed at qc2 at 23:48. PEANUT, with the setting off, has had no hang for 5.3 h. Too few hangs yet to blame the setting."

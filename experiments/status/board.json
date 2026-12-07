@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 22:55 UTC",
-  "headline": "Post-training starts tonight. E11, SFT of Qwen3-4B on 9,058 of our records, is posted to the Mac. Monday, on HF Jobs: E12, GRPO with our decision reward, and E13, GRPO with the White Circle judge alone. Tuesday, on both Sparks: E14 compares the three with the base model on our test splits, XSTest, InjecAgent and AgentDojo. E05: 16 of about 36 chunks done; it ends about Mon 22:00 UTC."
+  "updated": "2026-12-07 12:20 UTC",
+  "headline": "Post-training is waiting on you: E11 is ready on burrita, but the Mac's hourly check needs your go in its own session for cloud jobs. If E11 starts by ~13:00 UTC, E12 and E13 can finish overnight and E14 still runs Tuesday. E05: 26 of about 33 chunks done, end about 21:00-22:00 UTC today."
  }
 ]

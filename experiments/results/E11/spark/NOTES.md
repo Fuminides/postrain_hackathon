@@ -245,3 +245,22 @@ All three run on Hugging Face Jobs.
 
   `operational-uplift` flagged none of them. Both bars are met, so **E13 uses White Circle with `harmful-compliance`**, and the safeguard fallback is not needed.
   - The Mac thinks 4 of the 11 disagreements are errors in our labels, two of them on reference-comply records. To check after E05: `results/E13/mac_studio/h022_verdicts.jsonl` on `exp/mac_studio`.
+
+## E11 did not run overnight (7 Dec, 12:20 UTC)
+
+- **What happened.** The Mac's hourly check picked up H023 and H024 at 23:20. It prepared everything on burrita:
+  - `runs/e05_partial_15` downloaded;
+  - the Halo conversion (7,862 train, 456 test);
+  - the config `results/E11/mac_studio/h023/sft-e11-qwen3-4b-h200.yaml`.
+
+  It then set both tasks to `needs-user`. That check may not start cloud jobs or upload to the bucket or the Hub on an approval given in another Mac session, and it cannot see the user's approval of 6 Dec ~14:55.
+- **I did not look at the Mac's branch after 22:55, so the block went unnoticed for ~13 h.**
+- **Done now.**
+  - Posted H025 (E12) and H026 (E13), so that the user can approve all four cloud tasks at once.
+  - Their deadlines move to Tue ~02:00 UTC, and they start as soon as `e11/merged/` exists, at the same time if the credits allow.
+  - The dashboard asks for the go.
+- **Timing if E11 starts by ~13:00 UTC:**
+  - E11 ~2.5 h with the epoch choice, so its model is ready ~15:30;
+  - E12 ~4-6 h and E13 ~3.6 h, in parallel, so both end ~20:00-22:00;
+  - E14 still runs Tuesday on the Sparks, after E05 (~21:00-22:00 today).
+- **For the next cloud tasks.** A task that needs the user's go waits up to an hour after it is given, so I check the Mac's hand-off table at each monitor re-arm, not only at posting time.

@@ -51,7 +51,7 @@
   "status": "running",
   "row": 3,
   "needs": "E04",
-  "detail": "Running on both Sparks since 5 Dec 22:46: 16 of about 36 chunks done (9,058 records after the final checks at 15 chunks). End about Mon 7 Dec 22:00 UTC."
+  "detail": "Running on both Sparks since 5 Dec 22:46: 26 of about 33 chunks done. End about Mon 7 Dec 21:00-22:00 UTC. One hang since 18:28 (PEANUT2, 23:36), recovered."
  },
  {
   "id": "E08",
@@ -84,10 +84,10 @@
   "id": "E11",
   "name": "SFT with LoRA, Qwen3-4B",
   "machine": "Cloud",
-  "status": "running",
+  "status": "waiting",
   "row": 5,
   "needs": "E10",
-  "detail": "Posted 22:40 (H023): LoRA on one H200, 3 epochs, on 15 chunks with C2's stop and partial records x3 (H020). Keeps the epoch with the best decisions on val. Monday morning: test read of SFT against the base on the same records (H024). ~$9 of $15."
+  "detail": "Ready on burrita since 23:20 (data converted, config written) but not launched: the Mac's hourly check needs your go for cloud jobs. 3 epochs on one H200 ~2.5 h with the epoch choice; ~$9 of $15."
  },
  {
   "id": "E12",
@@ -96,7 +96,7 @@
   "status": "todo",
   "row": 6,
   "needs": "E11",
-  "detail": "Monday, on two H200s, from the E11 checkpoint: ~$41 per 500 steps, $150 approved. Risk: the base model got the same reward on most groups of 8 answers in the smoke test. Must sample without thinking."
+  "detail": "Posted (H025): 500 GRPO steps from E11's model, up to $150. Starts when E11's merged model is in the bucket; ~4-6 h."
  },
  {
   "id": "E13",
@@ -105,7 +105,7 @@
   "status": "todo",
   "row": 6,
   "needs": "E11",
-  "detail": "Monday on HF Jobs, $60. Judge: White Circle policy harmful-compliance (78% of our harmful executions flagged, 0 of the correct stops, 5% of correct complies)."
+  "detail": "Posted (H026): GRPO rewarded by White Circle's harmful-compliance policy alone, up to $60, alongside E12; ~3.6 h."
  },
  {
   "id": "E14",

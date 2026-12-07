@@ -1,1 +1,7 @@
-[]
+[
+ {
+  "item": "Give the Mac the go for the cloud jobs: H023 and H024 (E11), then H025 (E12) and H026 (E13)",
+  "why": "The Mac's hourly check prepared E11 at 23:20 but may not start cloud jobs on an approval given in another session. Nothing has run since. Approved budgets: E11 $15 (H024 inside it), E12 $150, E13 $60.",
+  "where": "In the Mac's Claude session: say that H023, H024, H025 and H026 are approved and to start H023 now, then H025 and H026 as soon as e11/merged/ is in the bucket."
+ }
+]
