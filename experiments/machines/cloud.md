@@ -12,9 +12,9 @@ Results: `results/<EXP-ID>/cloud/`.
 
 | ID | Experiment | Status | Needs | Notes (budget, job id) |
 |---|---|---|---|---|
-| E11 | SFT with LoRA, Qwen3-4B | running | E05, SFT export (needs code) | Budget $30 on HF Jobs (user, 6 Dec). Run H023 + H024 (user's go 7 Dec): $15 cap; jobs 6b16a4c06189 (SFT, h200, 2 h cap), 6b16a4c0544e (H024 base reads, h200). Smoke H018 (within its $20): HF Jobs, rtx-pro-6000 and h200, jobs 6b155c6f, 6b155d48, 6b155d49 |
-| E12 | GRPO with the decision reward | todo | E11, reward code (needs code) | Budget $120 on HF Jobs (user, 6 Dec). Smoke H018 (within its $20): HF Jobs, 2x rtx-pro-6000 (jobs 6b155d18 vLLM, 6b155d19 trainer) and 2x h200 (6b155f28, 6b155f29); smoke H019 on Modal ($10): done, $5.97; works, but egress on every weight sync makes it 7-18x HF per episode (results/E12/mac_studio/NOTES.md) |
-| E13 | Judge-hacking baseline (White Circle reward only) | todo | E11 | Budget $50 on HF Jobs (user, 6 Dec), or Modal if H019 works. H019: Modal works but costs 7-18x HF per episode; use HF |
+| E11 | SFT with LoRA, Qwen3-4B | running | E05, SFT export (needs code) | Budget $30 on HF Jobs (user, 6 Dec). Run H023 + H024 (user's go 7 Dec): $15 cap; jobs 6b16a4c06189 (SFT, h200, 2 h cap), 6b16a4c0544e (H024 base reads, h200). Smoke H018 (within its $20): HF Jobs, rtx-pro-6000 and h200, jobs 6b155c6f, 6b155d48, 6b155d49; val reads 6b16a70f6189, 6b16a82f544e, 6b16a961544e (h200); merge, push and test reads 6b16ad236189 (h200, 90 min cap) |
+| E12 | GRPO with the decision reward | running | E11, reward code (needs code) | Budget $120 on HF Jobs (user, 6 Dec). Smoke H018 (within its $20): HF Jobs, 2x rtx-pro-6000 (jobs 6b155d18 vLLM, 6b155d19 trainer) and 2x h200 (6b155f28, 6b155f29); smoke H019 on Modal ($10): done, $5.97; works, but egress on every weight sync makes it 7-18x HF per episode (results/E12/mac_studio/NOTES.md). Run H025 (user's go 7 Dec; the task says $150, this file $120: the 12 h timeout keeps it within $120): 2x h200, vLLM 6b16adc06189, trainer 6b16adc1544e. Smokes on the base model: e12-smoke 6b16a71e/6b16a71f, e12-smoke2 6b16a821 (2x h200, ~4 and ~10 min) |
+| E13 | Judge-hacking baseline (White Circle reward only) | running | E11 | Budget $50 on HF Jobs (user, 6 Dec), or Modal if H019 works. H019: Modal works but costs 7-18x HF per episode; use HF. Run H026 (user's go 7 Dec; the task says $60, this file $50: the timeout will keep it within $50): 2x h200. Smokes on the base model: e13-smoke 6b16a720, e13-smoke2 6b16a822, e13-smoke3 6b16ad61 (pacing fix) |
 
 ## E11. SFT with LoRA
 
