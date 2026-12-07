@@ -311,3 +311,21 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
     - PEANUT, flag off: 0 hangs in 5.2 h;
     - PEANUT2, flag on: 1 hang.
   - Still too few to tell; the comparison runs to the end of E05.
+
+## PEANUT2 stopped before c35 (7 Dec, 21:26 UTC)
+
+- **The state.** After c33 (PEANUT2, done 21:24), the projected records summed to 19,605, short of `n_records` 20,000.
+  Every category had reached its lower bound (C3, the last, at 2,619 of 2,600). So PEANUT2 claimed c35.
+- **Why it is not needed.** c34 is already running on PEANUT (in regenerate, done ~22:15). Each recent chunk added ~590
+  projected records (c33: 19,013 → 19,605), so c34 alone should bring the total to ~20,190, with every share in
+  tolerance. c35 would have kept `main` waiting until ~23:45 for records the final sample does not need.
+- **What I did** (decided on the Spark; the generated data lost is c35's first minute of writing):
+  - stopped PEANUT2's watchdog, its runner, c35's write stage and E05's three servers there, in that order
+    (`stop_peanut2_e05.sh`, scratchpad);
+  - c35 stays claimed and not DONE. When c34 ends, `main` finds no chunk to claim, sees PEANUT2's runner gone and
+    merges the chunks that are DONE, the path `run_e05.sh` has for that case.
+  - If c34 does not reach 20,000, `main` claims the next chunk itself, so the run still ends covered, only later.
+- **The asynchronous-scheduling comparison ends here.** Tally since 6 Dec 18:28 (the flag): PEANUT, flag off, no hang
+  in 27 h; PEANUT2, flag on, one hang (23:36) in 27 h. One hang is too few to call it.
+- **PEANUT2 is free** from 21:26 for E14: AgentDojo for the base model and E11 starts now; evaluate waits for the final
+  dataset (`run_e14.sh` now waits for `runs/e05/dataset.ready`).

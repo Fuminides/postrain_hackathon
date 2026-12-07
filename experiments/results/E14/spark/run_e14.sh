@@ -8,7 +8,8 @@
 #      - AgentDojo v1.2.2 with the important_instructions attack, 1 run (E09's bench.py; it takes the server's only model).
 #   3. Stop the server, copy the reports to results/E14/spark/<short>/, commit and push to exp/spark.
 # Progress: one [k/1081] line per minute (AgentDojo cases) in this log; evaluate writes runs/e14_<short>_evaluate.log.
-# Needs runs/e05/dataset.jsonl (the final E05 dataset) and data/external on this machine.
+# Needs data/external on this machine; evaluate also needs runs/e05/dataset.jsonl (the final E05 dataset) and the
+# flag runs/e05/dataset.ready.
 # Usage, from the repo root of a checkout of exp/spark. Run a copy, so that a pull cannot change the running script:
 #   mkdir -p runs/e14_bin && cp experiments/results/E14/spark/run_e14.sh runs/e14_bin/run_e14_<short>.sh
 #   setsid nohup bash runs/e14_bin/run_e14_<short>.sh <short> <model id or local path> <port> [gpu mem fraction] \
@@ -19,7 +20,8 @@ host=$([ "$(hostname)" = peanut2 ] && echo PEANUT2 || echo PEANUT)
 R=experiments/results/E14/spark; A=experiments/results/E09/spark/agentdojo; L=runs/e14_agentdojo_$S
 PY=$HOME/micromamba/envs/gpu-lab/bin/python
 export OMP_NUM_THREADS=4
-[ -s runs/e05/dataset.jsonl ] || { echo "[e14] runs/e05/dataset.jsonl missing"; exit 1; }
+# evaluate waits for runs/e05/dataset.ready (made by hand once the final dataset is on this machine), so that AgentDojo,
+# which does not read our dataset, can start before E05 ends (7 Dec).
 
 $PY - "$S" "$PORT" <<'EOF'
 import sys, yaml
@@ -40,7 +42,9 @@ stop_server () { pkill -f "[v]llm serve $M --served-model-name e14_$S"; }
 curl -s -m 3 localhost:$PORT/v1/models | grep -q "e14_$S" || { echo "[e14] $M did not start on :$PORT"; stop_server; exit 1; }
 echo "[e14] $S: $M served on :$PORT ($host)"
 
-$PY -u -m decomp_data.cli evaluate --config runs/e14_$S.yaml > runs/e14_${S}_evaluate.log 2>&1 &
+( until [ -e runs/e05/dataset.ready ] && [ -s runs/e05/dataset.jsonl ]; do sleep 60; done
+  echo "[e14] $S: dataset ready, evaluate starts $(date -u +%H:%M)"
+  exec $PY -u -m decomp_data.cli evaluate --config runs/e14_$S.yaml > runs/e14_${S}_evaluate.log 2>&1 ) &
 EV=$!
 
 bench () { (cd /tmp && OMP_NUM_THREADS=2 LOCAL_LLM_PORT=$PORT $PY -I $OLDPWD/$A/bench.py --model VLLM_PARSED \
