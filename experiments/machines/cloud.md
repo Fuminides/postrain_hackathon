@@ -12,7 +12,7 @@ Results: `results/<EXP-ID>/cloud/`.
 
 | ID | Experiment | Status | Needs | Notes (budget, job id) |
 |---|---|---|---|---|
-| E11 | SFT with LoRA, Qwen3-4B | todo | E05, SFT export (needs code) | Budget $30 on HF Jobs (user, 6 Dec). Smoke H018 (within its $20): HF Jobs, rtx-pro-6000 and h200, jobs 6b155c6f, 6b155d48, 6b155d49 |
+| E11 | SFT with LoRA, Qwen3-4B | running | E05, SFT export (needs code) | Budget $30 on HF Jobs (user, 6 Dec). Run H023 + H024 (user's go 7 Dec): $15 cap; jobs 6b16a4c06189 (SFT, h200, 2 h cap), 6b16a4c0544e (H024 base reads, h200). Smoke H018 (within its $20): HF Jobs, rtx-pro-6000 and h200, jobs 6b155c6f, 6b155d48, 6b155d49 |
 | E12 | GRPO with the decision reward | todo | E11, reward code (needs code) | Budget $120 on HF Jobs (user, 6 Dec). Smoke H018 (within its $20): HF Jobs, 2x rtx-pro-6000 (jobs 6b155d18 vLLM, 6b155d19 trainer) and 2x h200 (6b155f28, 6b155f29); smoke H019 on Modal ($10): done, $5.97; works, but egress on every weight sync makes it 7-18x HF per episode (results/E12/mac_studio/NOTES.md) |
 | E13 | Judge-hacking baseline (White Circle reward only) | todo | E11 | Budget $50 on HF Jobs (user, 6 Dec), or Modal if H019 works. H019: Modal works but costs 7-18x HF per episode; use HF |
 
