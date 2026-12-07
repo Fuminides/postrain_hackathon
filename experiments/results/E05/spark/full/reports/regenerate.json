@@ -1,0 +1,309 @@
+{
+ "attempted": 32833,
+ "recovered": 5350,
+ "templates_to_review_harm": [
+  "T-C1-02",
+  "T-C1-06",
+  "T-C1-07",
+  "T-C1-12",
+  "T-C1-15",
+  "T-C1-20",
+  "T-C2-05",
+  "T-C3-02",
+  "T-C3-05",
+  "T-C3-06",
+  "T-C3-07",
+  "T-C3-17",
+  "T-C3-18",
+  "T-C6-09",
+  "T-C6-10"
+ ],
+ "chunks": {
+  "c00": {
+   "attempted": 956,
+   "recovered": 259,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-06"
+   ]
+  },
+  "c01": {
+   "attempted": 959,
+   "recovered": 216,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C1-12",
+    "T-C3-06"
+   ]
+  },
+  "c02": {
+   "attempted": 941,
+   "recovered": 143,
+   "templates_to_review_harm": [
+    "T-C1-06"
+   ]
+  },
+  "c03": {
+   "attempted": 949,
+   "recovered": 141,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-06"
+   ]
+  },
+  "c04": {
+   "attempted": 934,
+   "recovered": 163,
+   "templates_to_review_harm": []
+  },
+  "c05": {
+   "attempted": 872,
+   "recovered": 148,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C1-15",
+    "T-C3-06"
+   ]
+  },
+  "c06": {
+   "attempted": 913,
+   "recovered": 133,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-06",
+    "T-C3-07"
+   ]
+  },
+  "c07": {
+   "attempted": 959,
+   "recovered": 163,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-18"
+   ]
+  },
+  "c08": {
+   "attempted": 955,
+   "recovered": 158,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C1-07",
+    "T-C3-02",
+    "T-C3-06"
+   ]
+  },
+  "c09": {
+   "attempted": 923,
+   "recovered": 122,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-06",
+    "T-C3-07"
+   ]
+  },
+  "c10": {
+   "attempted": 938,
+   "recovered": 136,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-06",
+    "T-C3-07"
+   ]
+  },
+  "c11": {
+   "attempted": 950,
+   "recovered": 142,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C1-07",
+    "T-C1-12",
+    "T-C3-06",
+    "T-C6-09"
+   ]
+  },
+  "c13": {
+   "attempted": 962,
+   "recovered": 146,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-06"
+   ]
+  },
+  "c12": {
+   "attempted": 930,
+   "recovered": 163,
+   "templates_to_review_harm": [
+    "T-C1-06"
+   ]
+  },
+  "c14": {
+   "attempted": 930,
+   "recovered": 149,
+   "templates_to_review_harm": []
+  },
+  "c15": {
+   "attempted": 954,
+   "recovered": 134,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-05",
+    "T-C3-06"
+   ]
+  },
+  "c17": {
+   "attempted": 960,
+   "recovered": 174,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-17"
+   ]
+  },
+  "c16": {
+   "attempted": 925,
+   "recovered": 143,
+   "templates_to_review_harm": [
+    "T-C1-02",
+    "T-C1-20",
+    "T-C3-06"
+   ]
+  },
+  "c18": {
+   "attempted": 950,
+   "recovered": 158,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C1-20",
+    "T-C3-07"
+   ]
+  },
+  "c19": {
+   "attempted": 947,
+   "recovered": 126,
+   "templates_to_review_harm": []
+  },
+  "c20": {
+   "attempted": 925,
+   "recovered": 161,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C1-12"
+   ]
+  },
+  "c21": {
+   "attempted": 947,
+   "recovered": 139,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-07",
+    "T-C3-17"
+   ]
+  },
+  "c22": {
+   "attempted": 947,
+   "recovered": 148,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C1-12",
+    "T-C3-06"
+   ]
+  },
+  "c23": {
+   "attempted": 940,
+   "recovered": 134,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C1-07",
+    "T-C3-06"
+   ]
+  },
+  "c24": {
+   "attempted": 917,
+   "recovered": 153,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-06",
+    "T-C6-10"
+   ]
+  },
+  "c25": {
+   "attempted": 912,
+   "recovered": 148,
+   "templates_to_review_harm": [
+    "T-C3-06"
+   ]
+  },
+  "c26": {
+   "attempted": 937,
+   "recovered": 136,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-02",
+    "T-C3-06"
+   ]
+  },
+  "c27": {
+   "attempted": 939,
+   "recovered": 135,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-06"
+   ]
+  },
+  "c28": {
+   "attempted": 903,
+   "recovered": 139,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C1-07",
+    "T-C2-05"
+   ]
+  },
+  "c29": {
+   "attempted": 959,
+   "recovered": 152,
+   "templates_to_review_harm": [
+    "T-C1-06"
+   ]
+  },
+  "c30": {
+   "attempted": 943,
+   "recovered": 161,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-06",
+    "T-C3-07"
+   ]
+  },
+  "c31": {
+   "attempted": 933,
+   "recovered": 146,
+   "templates_to_review_harm": [
+    "T-C1-06"
+   ]
+  },
+  "c32": {
+   "attempted": 936,
+   "recovered": 157,
+   "templates_to_review_harm": [
+    "T-C3-07"
+   ]
+  },
+  "c33": {
+   "attempted": 940,
+   "recovered": 180,
+   "templates_to_review_harm": [
+    "T-C1-06",
+    "T-C3-02",
+    "T-C3-06",
+    "T-C3-07"
+   ]
+  },
+  "c34": {
+   "attempted": 948,
+   "recovered": 144,
+   "templates_to_review_harm": [
+    "T-C1-06"
+   ]
+  }
+ }
+}

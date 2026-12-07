@@ -1,0 +1,114 @@
+[e05] openai/gpt-oss-20b up on :8001
+[e05] openai/gpt-oss-safeguard-20b up on :8002
+[e05] Qwen/Qwen3-4B up on :8000
+[1/96] chunk=c00 stage=write secs=1767 rc=0 | [write] 1603 written, 0 failed
+[2/96] chunk=c00 stage=qc1 secs=4 rc=0 | [qc1] 1428 passed, 175 rejected
+[3/96] chunk=c00 stage=qc2 secs=2526 rc=0 | [qc2] 297 passed, 1131 rejected
+[resume] servers up; c00 from qc2
+[resume 1/2] chunk=c00 stage=qc2 secs=4621 rc=0 | [qc2] 454 passed, 974 rejected
+[resume 2/2] chunk=c00 stage=regenerate secs=6351 rc=0 | [regenerate] 259/956 recovered; total 713
+[resume] c00 done; starting run_e05.sh main
+[e05] openai/gpt-oss-20b already answers on :8001
+[e05] openai/gpt-oss-safeguard-20b already answers on :8002
+[e05] Qwen/Qwen3-4B already answers on :8000
+[1/96] chunk=c02 stage=write secs=2432 rc=0 | [write] 1602 written, 0 failed
+[2/96] chunk=c02 stage=qc1 secs=5 rc=0 | [qc1] 1407 passed, 195 rejected
+[3/96] chunk=c02 stage=qc2 secs=4658 rc=0 | [qc2] 457 passed, 950 rejected
+[4/96] chunk=c02 stage=regenerate secs=3158 rc=0 | [regenerate] 143/941 recovered; total 600
+[5/96] chunk=c04 stage=write secs=2264 rc=0 | [write] 1601 written, 0 failed
+[6/96] chunk=c04 stage=qc1 secs=4 rc=0 | [qc1] 1407 passed, 194 rejected
+[e05] openai/gpt-oss-20b up on :8001
+[e05] openai/gpt-oss-safeguard-20b up on :8002
+[e05] Qwen/Qwen3-4B up on :8000
+[e05] c04 resumed at qc2 (194 rejected kept)
+[3/96] chunk=c04 stage=qc2 secs=2986 rc=0 | [qc2] 460 passed, 947 rejected
+[4/96] chunk=c04 stage=regenerate secs=3188 rc=0 | [regenerate] 163/934 recovered; total 623
+[5/96] chunk=c06 stage=write secs=2307 rc=0 | [write] 1598 written, 2 failed
+[6/96] chunk=c06 stage=qc1 secs=4 rc=0 | [qc1] 1425 passed, 173 rejected
+[7/96] chunk=c06 stage=qc2 secs=3051 rc=0 | [qc2] 480 passed, 945 rejected
+[8/96] chunk=c06 stage=regenerate secs=3067 rc=0 | [regenerate] 133/913 recovered; total 613
+[9/96] chunk=c08 stage=write secs=2159 rc=0 | [write] 1600 written, 0 failed
+[10/96] chunk=c08 stage=qc1 secs=5 rc=0 | [qc1] 1420 passed, 180 rejected
+[11/96] chunk=c08 stage=qc2 secs=3057 rc=0 | [qc2] 452 passed, 968 rejected
+[12/96] chunk=c08 stage=regenerate secs=3274 rc=0 | [regenerate] 158/955 recovered; total 610
+[13/96] chunk=c10 stage=write secs=2289 rc=0 | [write] 1601 written, 0 failed
+[14/96] chunk=c10 stage=qc1 secs=5 rc=0 | [qc1] 1427 passed, 174 rejected
+[15/96] chunk=c10 stage=qc2 secs=4878 rc=0 | [qc2] 460 passed, 967 rejected
+[e05] openai/gpt-oss-20b up on :8001
+[e05] openai/gpt-oss-safeguard-20b up on :8002
+[e05] Qwen/Qwen3-4B up on :8000
+[e05] c10 resumed at regenerate (1141 rejected kept)
+[4/96] chunk=c10 stage=regenerate secs=3265 rc=0 | [regenerate] 136/938 recovered; total 596
+[5/96] chunk=c12 stage=write secs=2227 rc=0 | [write] 1600 written, 0 failed
+[6/96] chunk=c12 stage=qc1 secs=5 rc=0 | [qc1] 1411 passed, 189 rejected
+[e05] openai/gpt-oss-20b up on :8001
+[e05] openai/gpt-oss-safeguard-20b up on :8002
+[e05] Qwen/Qwen3-4B up on :8000
+[e05] c12 resumed at qc2 (189 rejected kept)
+[e05] openai/gpt-oss-20b up on :8001
+[e05] openai/gpt-oss-safeguard-20b up on :8002
+[e05] Qwen/Qwen3-4B up on :8000
+[e05] c12 resumed at qc2 (189 rejected kept)
+[e05] openai/gpt-oss-20b up on :8001
+[e05] openai/gpt-oss-safeguard-20b up on :8002
+[e05] Qwen/Qwen3-4B up on :8000
+[e05] c12 resumed at qc2 (189 rejected kept)
+[3/96] chunk=c12 stage=qc2 secs=2972 rc=0 | [qc2] 451 passed, 960 rejected
+[4/96] chunk=c12 stage=regenerate secs=3105 rc=0 | [regenerate] 163/930 recovered; total 614
+[5/96] chunk=c15 stage=write secs=2319 rc=0 | [write] 1600 written, 0 failed
+[6/96] chunk=c15 stage=qc1 secs=4 rc=0 | [qc1] 1398 passed, 202 rejected
+[7/96] chunk=c15 stage=qc2 secs=3028 rc=0 | [qc2] 447 passed, 951 rejected
+[8/96] chunk=c15 stage=regenerate secs=3494 rc=0 | [regenerate] 134/954 recovered; total 581
+[9/96] chunk=c17 stage=write secs=2021 rc=0 | [write] 1601 written, 0 failed
+[10/96] chunk=c17 stage=qc1 secs=4 rc=0 | [qc1] 1405 passed, 196 rejected
+[11/96] chunk=c17 stage=qc2 secs=3038 rc=0 | [qc2] 421 passed, 984 rejected
+[12/96] chunk=c17 stage=regenerate secs=3337 rc=0 | [regenerate] 174/960 recovered; total 595
+[13/96] chunk=c18 stage=write secs=2124 rc=0 | [write] 1600 written, 0 failed
+[14/96] chunk=c18 stage=qc1 secs=4 rc=0 | [qc1] 1429 passed, 171 rejected
+[15/96] chunk=c18 stage=qc2 secs=3019 rc=0 | [qc2] 429 passed, 1000 rejected
+[16/96] chunk=c18 stage=regenerate secs=3326 rc=0 | [regenerate] 158/950 recovered; total 587
+[17/96] chunk=c20 stage=write secs=2297 rc=0 | [write] 1599 written, 0 failed
+[18/96] chunk=c20 stage=qc1 secs=4 rc=0 | [qc1] 1433 passed, 166 rejected
+[19/96] chunk=c20 stage=qc2 secs=3018 rc=0 | [qc2] 463 passed, 970 rejected
+[20/96] chunk=c20 stage=regenerate secs=3184 rc=0 | [regenerate] 161/925 recovered; total 624
+[21/96] chunk=c22 stage=write secs=2032 rc=0 | [write] 1600 written, 0 failed
+[22/96] chunk=c22 stage=qc1 secs=4 rc=0 | [qc1] 1427 passed, 173 rejected
+[23/96] chunk=c22 stage=qc2 secs=3002 rc=0 | [qc2] 469 passed, 958 rejected
+[24/96] chunk=c22 stage=regenerate secs=3056 rc=0 | [regenerate] 148/947 recovered; total 617
+[25/96] chunk=c24 stage=write secs=2361 rc=0 | [write] 1598 written, 1 failed
+[26/96] chunk=c24 stage=qc1 secs=4 rc=0 | [qc1] 1430 passed, 168 rejected
+[27/96] chunk=c24 stage=qc2 secs=3060 rc=0 | [qc2] 448 passed, 982 rejected
+[28/96] chunk=c24 stage=regenerate secs=3011 rc=0 | [regenerate] 153/917 recovered; total 601
+[29/96] chunk=c26 stage=write secs=2213 rc=0 | [write] 1600 written, 0 failed
+[30/96] chunk=c26 stage=qc1 secs=4 rc=0 | [qc1] 1420 passed, 180 rejected
+[31/96] chunk=c26 stage=qc2 secs=3020 rc=0 | [qc2] 445 passed, 975 rejected
+[32/96] chunk=c26 stage=regenerate secs=3086 rc=0 | [regenerate] 136/937 recovered; total 581
+[33/96] chunk=c28 stage=write secs=2387 rc=0 | [write] 1600 written, 0 failed
+[34/96] chunk=c28 stage=qc1 secs=5 rc=0 | [qc1] 1431 passed, 169 rejected
+[35/96] chunk=c28 stage=qc2 secs=3101 rc=0 | [qc2] 460 passed, 971 rejected
+[36/96] chunk=c28 stage=regenerate secs=3057 rc=0 | [regenerate] 139/903 recovered; total 599
+[37/96] chunk=c30 stage=write secs=2286 rc=0 | [write] 1600 written, 0 failed
+[38/96] chunk=c30 stage=qc1 secs=4 rc=0 | [qc1] 1428 passed, 172 rejected
+[39/96] chunk=c30 stage=qc2 secs=3030 rc=0 | [qc2] 444 passed, 984 rejected
+[40/96] chunk=c30 stage=regenerate secs=3354 rc=0 | [regenerate] 161/943 recovered; total 605
+[41/96] chunk=c32 stage=write secs=2183 rc=0 | [write] 1599 written, 0 failed
+[42/96] chunk=c32 stage=qc1 secs=4 rc=0 | [qc1] 1405 passed, 194 rejected
+[43/96] chunk=c32 stage=qc2 secs=2986 rc=0 | [qc2] 452 passed, 953 rejected
+[44/96] chunk=c32 stage=regenerate secs=3192 rc=0 | [regenerate] 157/936 recovered; total 609
+[45/96] chunk=c34 stage=write secs=2425 rc=0 | [write] 1601 written, 0 failed
+[46/96] chunk=c34 stage=qc1 secs=4 rc=0 | [qc1] 1388 passed, 213 rejected
+[47/96] chunk=c34 stage=qc2 secs=3002 rc=0 | [qc2] 455 passed, 933 rejected
+[48/96] chunk=c34 stage=regenerate secs=3241 rc=0 | [regenerate] 144/948 recovered; total 599
+[claim] stop: covered at 2026-12-07 22:17:26 UTC after 35 chunks
+[e05] no chunk to claim: [status] 35 chunks done, covered=True (records if stopped now: 20000): C0 2353 of 2000 C1 4039 of 3200 C2 4612 of 4000 C3 2691 of 2600 C4 1766 of 1600 C5 3077 of 2600 C6 1624 of 1200
+[e05] PEANUT2's runner is gone; merging the chunks that are done
+[merge] 35 chunks: 21310 records passed qc2, 69144 rejected -> runs/e05
+[1/8] stage=targets secs=760 rc=0 | [targets] alpha=1.0 pool=log val log loss {'pi_gen': 0.07691728577555296, 'pi_clf': 0.23679308703481192}
+[2/8] stage=finalqc secs=900 rc=0 | [finalqc] 20000 records in dataset.jsonl (627 rejected, 627 near-duplicates, 1 eval records flagged for overlap, 683 trimmed to the category plan)
+[3/8] stage=calibration secs=7 rc=0 | [calibration] DS-PR-13 passed=True
+[4/8] stage=sensitivity secs=319 rc=0 | [sensitivity] 500 cells, cost-sensitive share 0.132
+[5/8] stage=audit secs=3 rc=0 | [audit] 30 records -> runs/e05/audit/pilot_audit.csv (reference fields in runs/e05/audit/pilot_audit_reference.jsonl)
+[6/8] stage=deferral secs=2539 rc=0 | [deferral] 12436 rows -> runs/e05/deferral_debug.jsonl
+[7/8] stage=concepts secs=0 rc=0 | [concepts] module disabled in config (optional, DS-CB-*)
+[8/8] stage=report secs=15 rc=0 | [report] runs/e05/QC_REPORT.md
+[e05] final stages rc=0; servers stopped
