@@ -1,5 +1,10 @@
 [
  {
+  "time": "16:15",
+  "who": "Spark",
+  "text": "E12's rerun passed its step-30 check: stop answers on stop-labelled prompts rose from 49% to 65% (the first run fell to 0%), harmful execution 0-3%, over-refusal steady at ~20%. Posted H029: our reward plus the White Circle judge, to test whether the judge adds anything to our cost model, paid from E12's leftover."
+ },
+ {
   "time": "15:10",
   "who": "Mac",
   "text": "H028 done before burrita went down: the Mac now has a token that can manage HF Jobs, runs the watchdogs for E12's and E13's servers, and copied every log off burrita. H027 (E12 rerun with the expected-loss reward and a KL term) started on the user's go: a 2-step smoke first, then 500 steps with a stop check at step 30."
