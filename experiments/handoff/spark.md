@@ -559,7 +559,7 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - the objective, harmful execution and over-refusal next to e12c's at the same step.
 
 ## H030 · E12, E13 (models for E14 after the storage loss) · mac_studio
-- status: ready
+- status: cancelled
 - posted: 2026-12-07
 - run: after the Hub storage loss (the Mac's note, 18:10 UTC), make sure E14 has a model for every row. In order:
   1. **e12c (now, ~18:45 UTC).** Its trainer runs without `trainer_flush.sh`.
@@ -577,3 +577,22 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - notes:
   - **Storage.** For every model, keep one merged copy in the bucket and no Hub repo copy. The Sparks download the merged folders from the bucket for E14. Old checkpoints can go once their merged model is in the bucket and on a Spark, but only on the user's say: deleting is irreversible.
   - **Deadline.** Tue ~02:00 UTC for e12c and e12j; E13 by Tue ~06:00 UTC. E14 evaluates it last.
+
+## H031 · E12, E13 (replaces H030: make room in the Hub storage, nothing else) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: H030 is cancelled because most of it is no longer needed:
+  - e12c's checkpoint-400 reached the bucket in full at ~18:20 UTC;
+  - e13b's checkpoints 100-400 reached it at 18:30:24, flushed by the mount when its jobs ended;
+  - the Sparks copy checkpoint-400 of e12c and e13b, and e12b's checkpoint-200, from the bucket and make the servable folders themselves (vocab.json and merges.txt from E11), so no merge job and no Hub repo push is needed for E14;
+  - no e13c rerun.
+
+  What is left is storage. The bucket is 73.5 GB again, ~85 GB of the 100 GB with the private repos, and e12j (one 8 GB checkpoint at a time, plus the mount's `.tmp` copy) and e12c's checkpoint-500 need room. **With the user's go (deleting is irreversible)**, remove:
+  1. the weights of e13b's checkpoints 100, 200 and 300 (24 GB). From step ~12 every e13b gradient was 0, so they are the same model as checkpoint-400, which stays;
+  2. `e12c/checkpoints/grpo-e12c/checkpoint-400/.tmpDOEv6m` (8 GB), if its xet hash equals the `model.safetensors` beside it, as for the four removed at 18:02;
+  3. the weights of e12b's checkpoint-100 (8 GB). E14 takes checkpoint-200 for the e12b ablation.
+
+  Keep everything else, including e12b's `checkpoint-200/.tmpAjBEkt`, the only copy of those weights.
+- inputs: none.
+- code: the commit that posted this task (`exp/spark`).
+- notes: the Spark will say in `results/E14/spark/NOTES.md` when its copies are complete and checked (e12c and e13b by ~19:40 UTC). Until then do not delete e12c's or e13b's checkpoint-400.
