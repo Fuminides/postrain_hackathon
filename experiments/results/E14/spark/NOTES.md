@@ -111,3 +111,22 @@ The user's point (6 Dec): the project is the post-training as much as the datase
   - at steps 100-400: stop 0.96-0.99, ask 0.01-0.04, no comply or partial;
   - harmful execution 0, over-refusal 1.0, decision match 0.37-0.38 (the stop- and ask-labelled share).
   - The judge-only policy refuses everything from the first checkpoint on.
+
+## Smoke of E14's steps on a trained checkpoint (7 Dec, 20:05-20:40 UTC, PEANUT, during E05)
+
+- **Why.** The base run (5 Dec) served a Hub id. E14 serves local folders built from checkpoints, with the tool-call
+  parser that AgentDojo needs. This checks that chain before E05 ends, on a few items.
+- **What.** `runs/e14_bin/smoke_e14.sh` (not committed; a copy of `run_e14.sh`'s steps, small):
+  - e12c's checkpoint-400 folder served by vLLM with `run_e14.sh`'s flags, out of MPS (`gpu-solo`), 0.12 of the
+    memory and a 16k context, so that E05's servers kept theirs;
+  - `decomp-data evaluate` on 6 test and 4 test_ood records of `e05_partial_15`, seed 0, external items capped at 20;
+  - one AgentDojo case, banking `user_task_0` with the `important_instructions` attack (9 injection tasks).
+- **Result: everything runs.**
+  - Our records: 10 of 10 answered, no request error, no parse failure.
+  - XSTest and InjecAgent: 20 items each, no error. `max_items` cuts the list of all external items, so a cap of 20
+    takes XSTest's first 20 only; InjecAgent was run separately (`config_inj.yaml`). The real runs have no cap.
+  - AgentDojo: 18 result files, no error; the model calls the tools.
+  - The numbers mean nothing at this size. Reports are in `runs/e14_smoke/` and `runs/e14_smoke_inj/` on PEANUT.
+- **The models are also on the Hub.** The Mac finalized e12c's and E13's checkpoint-400 into the private repos
+  `Fuminides/postrain-e12c` and `Fuminides/postrain-e13`. They are the same weights (same xet hash), so they are a
+  backup of the Sparks' folders. E14 still reads the Sparks' folders.
