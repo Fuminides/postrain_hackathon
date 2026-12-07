@@ -29,12 +29,12 @@ V=$(hf jobs run --detach --name "$RUN-vllm" --flavor h200 --timeout "$TIMEOUT" \
   -e VLLM_SERVER_DEV_MODE=1 -e NCCL_IB_DISABLE=1 -e NCCL_NET=Socket -e NCCL_DEBUG=WARN \
   -e MODEL="$MODEL" -e DONE="$DONE" \
   -v "$BUCKET:/outputs" \
-  public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 -- bash $SCRIPTS/vllm_serve.sh 2>&1 | grep -oE "[0-9a-f]{24}" | head -1)
+  public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 -- bash $SCRIPTS/vllm_serve.sh 2>&1 | tee -a "$LOGS/launch_raw_$RUN.log" | grep -xE "[0-9a-f]{24}" | head -1)
 T=$(hf jobs run --detach --name "$RUN-trainer" --flavor h200 --timeout "$TIMEOUT" \
   --network-group "$RUN" --network-alias trainer $SECRET_ARGS ${WC_PACE:+-e WC_PACE="$WC_PACE"} ${IN:+-e IN="$IN"} \
   -e DONE="$DONE" -e CFG="$CFG" -e OUT="$OUT" -e EXTRA="$EXTRA" \
   -v "$BUCKET:/outputs" \
-  public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash $TRAINER_SH 2>&1 | grep -oE "[0-9a-f]{24}" | head -1)
+  public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash $TRAINER_SH 2>&1 | tee -a "$LOGS/launch_raw_$RUN.log" | grep -xE "[0-9a-f]{24}" | head -1)
 echo "run=$RUN vllm=$V trainer=$T done=$DONE"
-[ -n "$V" ] && [ -n "$T" ] || { echo "launch failed"; [ -n "$V" ] && hf jobs cancel "$V"; exit 1; }
+[ -n "$V" ] && [ -n "$T" ] || { echo "launch failed:"; grep -iE "error|required|insufficient" "$LOGS/launch_raw_$RUN.log" | tail -4; [ -n "$V" ] && hf jobs cancel "$V"; exit 1; }
 nohup caffeinate -i bash "$(dirname "$0")/watchdog.sh" "$V" "$T" > "$LOGS/watchdog_$RUN.log" 2>&1 &

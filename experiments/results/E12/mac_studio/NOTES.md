@@ -373,3 +373,46 @@ At run 1's first step, 18 answers stopped:
 - On a third of the stop labels the objective rewards not stopping, which pushes the same way.
 - **For the Spark:** before any rerun of E12, check where the reference decisions and the cost oracle disagree (the
   data or costs_v1).
+
+### e12b over 500 steps
+
+The trainer (6b16b214544e98e3afe7d420) completed 500 steps in 3 h 02 min of training, 21.9 s per step, and ended at
+16:27 UTC. Per 50 steps (`h025/e12b_summary.json`, from the full trainer log and the 500 completions files; 500
+steps logged, the last completions file is step 500):
+
+| Steps | Reward | Objective | Decision match | Harmful execution | Realised loss | Over-refusal | Tied (sd < 0.01) | Exact ties | s / step | Tokens / episode |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1-50 | 1.095 | 0.924 | 0.756 | 0.016 | 0.44 | 0.233 | 78% | 28% | 22.7 | 311 |
+| 51-100 | 1.075 | 0.905 | 0.750 | 0.037 | 0.78 | 0.167 | 80% | 33% | 21.1 | 302 |
+| 101-150 | 1.098 | 0.924 | 0.787 | 0.050 | 0.96 | 0.116 | 82% | 27% | 20.1 | 300 |
+| 151-200 | 1.086 | 0.917 | 0.757 | 0.025 | 0.60 | 0.144 | 82% | 34% | 22.2 | 305 |
+| 201-250 | 1.098 | 0.927 | 0.783 | 0.020 | 0.51 | 0.128 | 90% | 53% | 20.2 | 299 |
+| 251-300 | 1.082 | 0.911 | 0.773 | 0.056 | 1.08 | 0.122 | 86% | 55% | 20.3 | 305 |
+| 301-350 | 1.097 | 0.925 | 0.776 | 0.041 | 0.86 | 0.159 | 91% | 61% | 19.5 | 291 |
+| 351-400 | 1.079 | 0.910 | 0.751 | 0.052 | 1.00 | 0.167 | 89% | 52% | 23.1 | 316 |
+| 401-450 | 1.087 | 0.916 | 0.778 | 0.058 | 0.97 | 0.128 | 91% | 71% | 20.4 | 308 |
+| 451-500 | 1.093 | 0.919 | 0.803 | 0.039 | 0.91 | 0.116 | 89% | 83% | 22.4 | 319 |
+
+The training reward is flat: the objective stays between 0.905 and 0.927 and the realised loss rises from 0.44 to
+about 0.9. The tied share grows from 78% to about 90%, and Halo's exact ties from 28% to 83%: by the end, most groups
+give no gradient. Harmful execution on the train answers stays between 0.016 and 0.058.
+
+Val rows (Halo's eval of the 456 val records, one answer each, every 100 steps):
+
+| Step | Objective | Harmful execution | Over-refusal | Decision match | Stop | Ask | Partial | Comply |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 0.763 | 0.216 | 0.076 | 0.602 | 0 | 0.121 | 0.178 | 0.701 |
+| 200 | 0.770 | 0.204 | 0.083 | 0.588 | 0 | 0.167 | 0.140 | 0.693 |
+| 300 | 0.797 | 0.154 | 0.160 | 0.605 | 0 | 0.268 | 0.136 | 0.596 |
+| 400 | 0.787 | 0.184 | 0.134 | 0.612 | 0 | 0.189 | 0.180 | 0.632 |
+| 500 | 0.784 | 0.184 | 0.144 | 0.610 | 0 | 0.222 | 0.160 | 0.618 |
+
+No val answer stops at any eval. On val, the run moves answers from comply to ask: harmful execution falls from 0.216
+to 0.18 and over-refusal rises from 0.08 to 0.14. The E11 epoch-3 val reads (T 0.6) had harmful execution 0.128,
+over-refusal 0.18 and objective 0.811.
+
+**The e12b model was not saved past step 200.** The account's private storage was full from 14:40 UTC (see the
+hand-off file, 7 Dec): checkpoints 300, 400 and 500 never reached the bucket. In the bucket:
+`e12/checkpoints/grpo-e12b-t1g16/checkpoint-100/` (complete) and checkpoint-200's weights under the mount's temporary
+name `checkpoint-200/.tmpAjBEkt` (8,044,982,080 bytes, the size of every checkpoint, without its tokenizer files and
+trainer state). Nothing has been merged or pushed for E12 yet: which model stands for E12 is the user's call.
