@@ -90,3 +90,19 @@ The user's point (6 Dec): the project is the post-training as much as the datase
 - **Order.** E14 evaluates it last, on whichever Spark frees first, as `run_e14.sh e12j <path> <port>`.
 - **E12.** It means e12c. e12b, which stopped answering stop, is evaluated only if time is left, as the
   realised-reward ablation.
+
+## The trained models for E14, after the storage loss (7 Dec, 19:25 UTC)
+
+| Row | Model | Where | State |
+|---|---|---|---|
+| E12 | e12c checkpoint-400 (of 500) | PEANUT `runs/e14_models/e12c_ck400/` | complete, loads |
+| E13 | e13b checkpoint-400 (the run stopped there at its timeout) | PEANUT2 `runs/e14_models/e13b_ck400/` | downloading, ~19:45 |
+| E12 ablation (realised reward) | e12b checkpoint-200 (its later weights were lost) | PEANUT `runs/e14_models/e12b_ck200/` | downloading |
+| e12j | from H029, ~22:30 UTC | the bucket, then a Spark | training |
+
+- **How the folders are built.** Each is the checkpoint's model.safetensors (for e12b, the mount's leftover
+  `.tmpAjBEkt`) and config, plus vocab.json and merges.txt from E11. For e12b, the whole tokenizer comes from E11,
+  since only its weights and config survived.
+- **Tokenizer check.** e12c's chat template and tokenizer_config are byte-identical to E11's, so E11's tokenizer
+  files are the right ones.
+- **Download speed.** Downloads from the bucket run at ~4 MB/s per Spark over eduroam, ~35 min per model.

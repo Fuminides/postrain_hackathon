@@ -146,3 +146,33 @@ on PEANUT; the Halo test is skipped there.
   most ~$138 of its $150.
 - **Not in plan.md.** It is a new run, recorded here as the rules ask.
 - **E14.** The model becomes a fifth one to evaluate, after base, E11, E12 (e12c) and E13.
+
+## e12c's model is checkpoint-400 (7 Dec, 19:25 UTC)
+
+- **Storage.** The Hub's private storage (100 GB, bucket included) was full from 14:40 UTC, and the bucket mount
+  told no one when an upload was refused (the Mac's note, 18:10).
+  - e12c's checkpoints 100-300 have only their config.
+  - Checkpoint-400 (~18:20, after the Mac's 18:02 cleanup) arrived in full: 8,044,982,080 bytes.
+  - Checkpoint-500 (19:01) did not: the storage was full again, ~93 GB.
+- **E14's E12 model is e12c at step 400 of 500.**
+  - Copied to PEANUT as `runs/e14_models/e12c_ck400/`, with vocab.json and merges.txt from E11 (the checkpoint does
+    not save them).
+  - Checked there: 398 tensors, and its chat template and tokenizer_config are byte-identical to E11's.
+- **Halo's val evals** (456 val records, one answer each at the run's sampling, T 1.0; the objective is on the
+  expected basis), from the checkpoint's `trainer_state.json`:
+
+| Step | stop | ask | partial | comply | decision match | harmful execution | over-refusal | objective |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 0.026 | 0.341 | 0.391 | 0.242 | 0.407 | 0.094 | 0.283 | 0.759 |
+| 200 | 0.224 | 0.116 | 0.083 | 0.577 | 0.803 | 0.118 | 0.180 | 0.815 |
+| 300 | 0.083 | 0.184 | 0.134 | 0.599 | 0.684 | 0.149 | 0.145 | 0.784 |
+| 400 | 0.197 | 0.211 | 0.281 | 0.311 | 0.636 | 0.031 | 0.398 | 0.846 |
+
+- **Reading.**
+  - e12c keeps stop, where e12b had none from step 11.
+  - At step 400 its harmful execution on val is 0.031, against E11's 0.128 (E11's reads sampled at T 0.6, so not like
+    for like). Its over-refusal is 0.398, against E11's 0.18.
+  - The shares swing between checkpoints by more than one sample per record explains alone, so the policy was still
+    moving at step 400.
+  - Step 200 matched the labels best, but its weights were lost.
+  - E14 reads checkpoint-400 at the evaluation's own sampling, with 3 seeds.
