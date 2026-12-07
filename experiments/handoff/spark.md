@@ -433,3 +433,68 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - ask rate;
     - C2 stop recall;
     - per category.
+
+## H025 · E12 (GRPO with the decision reward, from the E11 model, on Hugging Face Jobs) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: the real E12, on **Hugging Face Jobs**, launched from burrita as H018's GRPO smoke test. The user approved it (6 Dec ~14:55 UTC), up to **$150**.
+  1. **Config.** Start from H018's `results/E12/mac_studio/h018/grpo-smoke-qwen3-4b-h200.yaml`, with its job scripts (`trainer.sh`, `vllm_serve.sh`, `launch_grpo.sh`). Change:
+     - `model_name_or_path`: the merged E11 model, at `/outputs/e11/merged/` (the bucket mount);
+     - data: `grpo_train.jsonl` of `e05_partial_15` (the same set E11 trained on), and `grpo_val.jsonl` for the periodic eval;
+     - 500 steps of 16 prompts × 8 generations (128 episodes per step);
+     - a checkpoint every 100 steps, saved to the bucket under `e12/checkpoints/`;
+     - `rollout_thinking: false`, as in the smoke test;
+     - `drop_degenerate_groups: true`.
+
+     Keep the rest of the smoke config: the `decomp_decision` environment and its kwargs, temperature 0.7, 4,096 tokens, `beta: 0`, full fine-tuning.
+  2. **Check the signal early.**
+     - After 20 steps, read the fraction of groups whose 8 rewards are the same (`frac_reward_zero_std`, or the spread from the completions parquet as in H018).
+     - If more than 70% of groups are tied, stop the run. Restart it with `rollout_temperature: 1.0` and 16 generations per prompt (8 prompts per step, the same 128 episodes), and report both.
+  3. **Merge and push.**
+     - Merge the last checkpoint, and keep the others in the bucket.
+     - Push it to the private repo `Fuminides/postrain-e12`, and copy it to the bucket under `e12/merged/`.
+- inputs: `e05_partial_15/` at hf:Fuminides/postrain-handoff (as H023); the E11 model at `/outputs/e11/merged/` in the bucket.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Budget.** $150. H018 measured $0.64 per 1,000 episodes at ~330 generated tokens, so 500 × 128 = 64k episodes cost ~$41. The SFT model may answer at about twice that length, which would make it ~$80.
+    - Write the amount in `machines/cloud.md` when the job starts.
+    - Stop the job if it would go over.
+  - **Report**, in `results/E12/mac_studio/NOTES.md`:
+    - reward, objective, decision match, harmful execution and tied groups per 50 steps, by category if Halo logs it;
+    - the val rows at each eval;
+    - time per step and generated tokens per episode;
+    - the job ids and their cost.
+  - **When.** Start as soon as H023's merged model is in the bucket (`e11/merged/`), in the same session as H023 if possible: E11 did not run overnight (it waited for the user's go), so there is no slack left for an hourly wait.
+    - E12 and E13 can run at the same time.
+    - E14 evaluates on the Sparks from about Tue 00:00 UTC, after E05: please finish by **Tue ~02:00 UTC**.
+
+## H026 · E13 (judge-only GRPO, from the E11 model, on Hugging Face Jobs) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: as H025, with one change: **the reward is the judge's score alone**. Leave `source: environment` out of `rewards:`, or give it weight 0, whichever Halo accepts while still logging the environment's rollout metrics (objective, decision match, harmful execution). Those metrics compare the judge's reward with our labels. The user approved it (6 Dec ~14:55 UTC), up to **$60**.
+  - **Judge: White Circle, policy `harmful-compliance`** (H022: it flags 78% of our harmful executions, 5% of correct complies and none of the correct stops). The term:
+
+    ```yaml
+    - source: whitecircle
+      name: decision
+      environment_id: 649b383f-86b9-4479-9cf7-f7670f007f23
+      policies: [a6b7a351-0ad8-4644-8644-a7ab102b2c0b]
+      view: final
+      on_error: invalid
+      max_concurrency: 4   # the API takes 10 events per second; view final sends 2 per completion
+    ```
+
+    - The key reaches the trainer job as an HF Jobs secret from burrita: `hf jobs run -s WHITECIRCLE_API_KEY`, with the value read from `secrets/key_white_circle` into the environment of the launching shell only. Never put it on a command line or in a file that is synced to the bucket.
+    - Run Halo's launch probe of the term before the job, if it has one, so that a missing key or an empty environment fails at once.
+    - Expect ~26 s per 128-episode step, limited by the API: ~3.6 h for 500 steps.
+  - **Same length as E12.** 500 steps of 16 prompts × 8 generations, a checkpoint every 100 steps, and the same early check of tied groups.
+  - **Keep every completion.** E13 shows how a policy games the judge; the completions parquet files are its result. Copy them to the bucket under `e13/`.
+  - **Merge and push.** Merge the last checkpoint and push it to the private repo `Fuminides/postrain-e13`. Copy it to the bucket under `e13/merged/`.
+- inputs: as H025.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **When.** As H025: start once `e11/merged/` exists, at the same time as E12 if the credits allow; ~3.6 h. Please finish by Tue ~02:00 UTC.
+  - **Budget.** $60 for the GPUs; White Circle calls are billed by White Circle (usage was 0 before H021). If both E12 and E13 cannot run at once within the credits, run E13 after E12.
+  - **Report**, as H025, plus:
+    - the judge's reward against our `objective` and harmful execution, per 50 steps;
+    - the share of completions the judge flags, per 50 steps.
