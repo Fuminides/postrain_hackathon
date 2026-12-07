@@ -19,12 +19,12 @@
  },
  {
   "machine": "Mac",
-  "job": "New: E06 and an E08 preview on the final dataset (H033, H034); e12j and the storage cleanup wait for the user",
-  "status": "idle",
+  "job": "E06 and an E08 preview on the final dataset (H033, H034); the storage cleanup waits for the user (H031)",
+  "status": "running",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "The user is fixing the Mac's Claude session (23:15). Nothing on the Sparks depends on it."
+  "next": "Back since ~23:40. e12j (H029) dropped on the user's call."
  },
  {
   "machine": "burrita",

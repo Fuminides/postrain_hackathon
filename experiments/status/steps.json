@@ -93,10 +93,10 @@
   "id": "E12",
   "name": "GRPO with the decision reward",
   "machine": "Cloud",
-  "status": "running",
+  "status": "done",
   "row": 6,
   "needs": "E11",
-  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12b's checkpoint-200 is the ablation. e12j (our reward plus the judge, H029): smoke passed, run refused when the Jobs credit ran out; waits on you."
+  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12b's checkpoint-200 is the ablation. e12j (our reward plus the White Circle judge) was dropped when the Jobs credit ran out; only its smoke ran."
  },
  {
   "id": "E13",

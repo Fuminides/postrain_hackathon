@@ -98,7 +98,7 @@ The user's point (6 Dec): the project is the post-training as much as the datase
 | E12 | e12c checkpoint-400 (of 500) | PEANUT `runs/e14_models/e12c_ck400/` | complete, loads |
 | E13 | e13b checkpoint-400 (the run stopped there at its timeout) | PEANUT2 and PEANUT `runs/e14_models/e13b_ck400/` | complete (19:45), loads |
 | E12 ablation (realised reward) | e12b checkpoint-200 (its later weights were lost) | PEANUT `runs/e14_models/e12b_ck200/` | complete (20:05), loads: 398 tensors, all finite, differs from e12c; tokenizer and chat template as E11 |
-| e12j | from H029, if it runs | the bucket, then a Spark | not trained: the HF Jobs credit ran out at 19:02 and its run was refused at 19:44 (smoke passed); waits on the user |
+| e12j | none | none | dropped on the user's call (23:40): the HF Jobs credit ran out at 19:02, its run was refused at 19:44; only its smoke ran (H029 failed) |
 
 - **How the folders are built.** Each is the checkpoint's model.safetensors (for e12b, the mount's leftover
   `.tmpAjBEkt`) and config, plus vocab.json and merges.txt from E11. For e12b, the whole tokenizer comes from E11,

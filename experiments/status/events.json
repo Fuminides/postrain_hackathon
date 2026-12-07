@@ -1,5 +1,10 @@
 [
  {
+  "time": "23:45",
+  "who": "Spark",
+  "text": "The Mac's session is back and works on its tasks. e12j dropped on the user's call (no Jobs credit); E14 evaluates base, E11, E12, E13 and the e12b ablation."
+ },
+ {
   "time": "23:40",
   "who": "Spark",
   "text": "E05 done at 23:33: 20,000 records, every category within 2 points of the plan, QC gates pass; dataset on both Sparks and in the hand-off repo. E14 now runs on both Sparks (E12 and E13 started on PEANUT at 23:34). New Mac tasks: E06 on the full data (H033), an E08 preview (H034)."

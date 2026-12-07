@@ -176,3 +176,7 @@ on PEANUT; the Halo test is skipped there.
     moving at step 400.
   - Step 200 matched the labels best, but its weights were lost.
   - E14 reads checkpoint-400 at the evaluation's own sampling, with 3 seeds.
+
+- **Dropped (7 Dec, 23:40 UTC).** The HF Jobs credit ran out at 19:02, so e12j's run was refused at 19:44 after its smoke
+  passed (objective 0.927, judge 0.984, stop 95% on stop-labelled prompts). The user dropped it rather than add
+  credit (the Mac's H029, set to failed). E14 has no e12j row; whether the judge adds to our reward stays open.
