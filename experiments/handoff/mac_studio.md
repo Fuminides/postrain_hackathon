@@ -2,6 +2,8 @@
 
 Tasks from `origin/exp/spark:experiments/handoff/spark.md` (format: `README.md`). This file is edited only on `exp/mac_studio`.
 
+**burrita is offline for scheduled maintenance from 2026-12-07 ~15:00 UTC, for about a month.** Tasks that need burrita (local CUDA, its datasets) wait. Hugging Face Jobs are now launched, watched and cancelled from the Mac, which holds copies of the burrita run folders of H023 and H025 (`runs/h023_burrita/`, `runs/h025/`).
+
 | Task | Experiment | Status | Updated | Where | Note |
 |---|---|---|---|---|---|
 | H001 | E03 | done | 2026-12-05 12:20 | experiments/results/E03/mac_studio/pilot_v1/ | dry run on pilot_v1; audit sheet not handed over (pilot_v2 is audited) |
