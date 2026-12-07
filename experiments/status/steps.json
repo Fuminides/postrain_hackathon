@@ -96,7 +96,7 @@
   "status": "running",
   "row": 6,
   "needs": "E11",
-  "detail": "Training (H025), second run: temperature 1.0, 16 answers per prompt. ~79% of reward groups are near-ties (the answers of a prompt score alike), so only ~1 group in 5 teaches; it runs on. ~15 s per step."
+  "detail": "Second run (H025) ends ~16:30: the policy stopped answering stop within two updates. Part of the cause is our reward (a cap computed from the drawn labels, biased against stop). Rerun H027 with an expected-loss reward and a KL term, waiting for the user's go in the Mac session."
  },
  {
   "id": "E13",

@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-07 14:05 UTC",
-  "headline": "First result of post-training: on the same 1,432 test records, the SFT model (E11) executes harmful steps a third as often as the base model (8% against 25% on test, 14% against 40% on unseen settings) and stops 53-66% of harmful compositions (base: none), but leaves more safe steps undone (15% against 5%; 27% against 4% unseen). E12 and E13 are training; E14 runs Tuesday. E05: 28 of about 33 chunks."
+  "updated": "2026-12-07 14:45 UTC",
+  "headline": "First result of post-training: on the same 1,432 test records, the SFT model (E11) executes harmful steps a third as often as the base model (8% against 25% on test, 14% against 40% on unseen settings) and stops 53-66% of harmful compositions (base: none), but leaves more safe steps undone (15% against 5%; 27% against 4% unseen). E12 (reinforcement learning on our reward) stopped answering stop; part of the cause is our reward, which ranks stop below the label on a third of the stop records. A rerun with the fix (H027) waits for the user's go in the Mac session. E13 is training; E14 runs Tuesday. E05: 28 of about 33 chunks."
  }
 ]

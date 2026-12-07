@@ -6,16 +6,16 @@
   "done": 14,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "14 chunks done. Asynchronous scheduling off since 6 Dec 18:28: no hang in 18.5 h."
+  "next": "14 chunks done, c28 in its last stage. Asynchronous scheduling off since 6 Dec 18:28: no hang in 20 h."
  },
  {
   "machine": "PEANUT2",
   "job": "E05, half the chunks",
   "status": "running",
-  "done": 13,
+  "done": 14,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "13 chunks done, default scheduling (the control): one hang since 18:28 (23:36), recovered by the watchdog. c27 is in qc2."
+  "next": "14 chunks done, c29 in its checks. Default scheduling (the control): one hang since 18:28 (23:36), recovered by the watchdog."
  },
  {
   "machine": "Mac",
@@ -24,7 +24,7 @@
   "done": null,
   "total": null,
   "eta": "by Tue ~02:00 UTC",
-  "next": "E11 done ($7.53). E12 and E13 restarted at temperature 1.0 with 16 answers per prompt, as the tasks say, after too many tied reward groups."
+  "next": "E12's second run ends ~16:30 without stop answers; E13's ends ~17:40 stopping on everything (judge hacking). H027, the E12 rerun with the fixed reward, is posted and needs the user's go in the Mac session."
  },
  {
   "machine": "burrita",
@@ -42,6 +42,6 @@
   "done": null,
   "total": null,
   "eta": "",
-  "next": "E11 done for $7.53. E12 up to $150, E13 up to $60."
+  "next": "E11 done for $7.53. E12 ~$38 so far of $150 (rerun ~$40 more), E13 ~$48 of $60."
  }
 ]

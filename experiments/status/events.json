@@ -1,5 +1,10 @@
 [
  {
+  "time": "14:40",
+  "who": "Spark",
+  "text": "E12's drop of stop explained in part. The labels are fine: the 33% of stop records without harm is ordinary label sampling (expected 31%). The reward is not: it divides the loss by a cap computed from the same drawn labels, so a severe harm costs at most about 1. Averaged over the draws, it prefers stop on only 67% of the stop-labelled records; the same reward on expected loss agrees with the labels on all of them. Fix in the code (an option, the default unchanged) and a rerun posted as H027: expected-loss reward, a KL term to the SFT model, and a check that stop survives."
+ },
+ {
   "time": "13:50",
   "who": "Mac",
   "text": "E11 done ($7.53). On the same 735 test and 697 test_ood records, the SFT model cuts the decision loss by 66% and 60%, harmful execution from 25% to 8% and from 40% to 14%, and stops 53% and 66% of harmful compositions (base: none). The price: safe steps left undone rise from 5% to 15% and from 4% to 27%. E12 and E13 restarted at temperature 1.0 with 16 answers per prompt: most reward groups were tied."

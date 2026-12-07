@@ -86,7 +86,7 @@ The best answer under each reward, and how often it is the reference decision:
 
 ## Decision: the rerun (e12c), posted as H027
 
-Decided on the Spark (7 Dec, ~15:00 UTC), within E12's approved $150. E12 has spent ~$38 by the end of e12b.
+Decided on the Spark (7 Dec, ~14:40 UTC), within E12's approved $150. E12 has spent ~$38 by the end of e12b.
 
 1. **Reward on expected loss.**
    - `environment_kwargs.loss_basis: expected`, a new option of the `decomp_decision` environment.
