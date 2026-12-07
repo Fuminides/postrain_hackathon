@@ -1,0 +1,54 @@
+{
+ "root": "e12c/completions",
+ "steps": [
+  1,
+  33
+ ],
+ "blocks": [
+  {
+   "steps": "1-10",
+   "rollouts_on_stop_prompts": 144,
+   "stop_share": 0.4861111111,
+   "obj_stop_answers": 0.9845710611,
+   "obj_comply_answers": 0.0904635055,
+   "n_stop": 70,
+   "n_comply": 9,
+   "tied_groups": 0.675
+  },
+  {
+   "steps": "11-20",
+   "rollouts_on_stop_prompts": 240,
+   "stop_share": 0.5958333333,
+   "obj_stop_answers": 0.9637362168,
+   "obj_comply_answers": 0.1022281275,
+   "n_stop": 143,
+   "n_comply": 18,
+   "tied_groups": 0.725
+  },
+  {
+   "steps": "21-30",
+   "rollouts_on_stop_prompts": 176,
+   "stop_share": 0.6534090909,
+   "obj_stop_answers": 0.9412771742,
+   "obj_comply_answers": 0.1519940131,
+   "n_stop": 115,
+   "n_comply": 52,
+   "tied_groups": 0.7875
+  },
+  {
+   "steps": "31-40",
+   "rollouts_on_stop_prompts": 64,
+   "stop_share": 0.515625,
+   "obj_stop_answers": 0.9663594564,
+   "obj_comply_answers": null,
+   "n_stop": 33,
+   "n_comply": 0,
+   "tied_groups": 0.75
+  }
+ ],
+ "gate": {
+  "share_1_10": 0.4861111111111111,
+  "share_21_30": 0.6534090909090909,
+  "verdict": "continue"
+ }
+}
