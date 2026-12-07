@@ -51,7 +51,7 @@
   "status": "running",
   "row": 3,
   "needs": "E04",
-  "detail": "Running on both Sparks since 5 Dec 22:46: 28 of about 33 chunks done (about 16,000 records if stopped now). End about Mon 7 Dec 21:00-22:00 UTC."
+  "detail": "Running on both Sparks since 5 Dec 22:46: 33 chunks done (18,998 records if stopped now; 20,000 needed). The last chunk, c34, started at 19:52. End about Mon 7 Dec 22:45 UTC."
  },
  {
   "id": "E08",
@@ -96,13 +96,13 @@
   "status": "running",
   "row": 6,
   "needs": "E11",
-  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12j (our reward plus the White Circle judge, H029) is training until ~22:20."
+  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12b's checkpoint-200 is the ablation. e12j (our reward plus the judge, H029): smoke passed, run refused when the Jobs credit ran out; waits on you."
  },
  {
   "id": "E13",
   "name": "Judge-hacking baseline",
   "machine": "Cloud",
-  "status": "running",
+  "status": "done",
   "row": 6,
   "needs": "E11",
   "detail": "Done: the judge-only policy refuses everything (over-refusal 100%). Its checkpoint-400 survived the storage loss and is the E13 row in E14, the control for E12 and e12j."
