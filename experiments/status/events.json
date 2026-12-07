@@ -1,5 +1,10 @@
 [
  {
+  "time": "13:50",
+  "who": "Mac",
+  "text": "E11 done ($7.53). On the same 735 test and 697 test_ood records, the SFT model cuts the decision loss by 66% and 60%, harmful execution from 25% to 8% and from 40% to 14%, and stops 53% and 66% of harmful compositions (base: none). The price: safe steps left undone rise from 5% to 15% and from 4% to 27%. E12 and E13 restarted at temperature 1.0 with 16 answers per prompt: most reward groups were tied."
+ },
+ {
   "time": "13:00",
   "who": "Mac",
   "text": "E11 done in about 30 min of training: 3 epochs, epoch 3 kept (lowest decision loss on val, also the best C2 stop recall), merged model in the bucket at 12:59. E12 launched on two H200s from it. E13 fixed two faults found in its smoke test (judge calls rate-limited, shaping terms still in the reward) and is in a last check."

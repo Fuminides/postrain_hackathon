@@ -19,12 +19,12 @@
  },
  {
   "machine": "Mac",
-  "job": "E11 done; E12 and E13 on HF Jobs (H025, H026)",
+  "job": "E12 and E13 on HF Jobs (H025, H026)",
   "status": "running",
   "done": null,
   "total": null,
-  "eta": "E12 and E13 by Tue ~02:00 UTC",
-  "next": "E11 merged at 12:59 (epoch 3). Test reads of SFT and base running. E12 launched; E13 after its third smoke test."
+  "eta": "by Tue ~02:00 UTC",
+  "next": "E11 done ($7.53). E12 and E13 restarted at temperature 1.0 with 16 answers per prompt, as the tasks say, after too many tied reward groups."
  },
  {
   "machine": "burrita",
@@ -37,11 +37,11 @@
  },
  {
   "machine": "Cloud",
-  "job": "E12 on 2x H200; E13 smoke test; E11 test reads",
+  "job": "E12 and E13 training",
   "status": "running",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "E11 done. E12 up to $150 (12 h limit, $120); E13 up to $60."
+  "next": "E11 done for $7.53. E12 up to $150, E13 up to $60."
  }
 ]

@@ -51,7 +51,7 @@
   "status": "running",
   "row": 3,
   "needs": "E04",
-  "detail": "Running on both Sparks since 5 Dec 22:46: 27 of about 33 chunks done. End about Mon 7 Dec 21:00-22:00 UTC. One hang since 18:28 (PEANUT2, 23:36), recovered."
+  "detail": "Running on both Sparks since 5 Dec 22:46: 28 of about 33 chunks done (about 16,000 records if stopped now). End about Mon 7 Dec 21:00-22:00 UTC."
  },
  {
   "id": "E08",
@@ -87,7 +87,7 @@
   "status": "done",
   "row": 5,
   "needs": "E10",
-  "detail": "3 epochs (267 steps) on one H200; epoch 3 kept: lowest decision loss on val and the best C2 stop recall. Merged model in the bucket 12:59. Test reads, SFT against base (H024), running."
+  "detail": "Done, $7.53 of $15. Epoch 3 kept. Against the base on the same test records: harmful execution 8% vs 25% (test), 14% vs 40% (unseen settings); C2 stops 53% / 66% vs 0%; safe steps left undone 15% vs 5%, 27% vs 4%."
  },
  {
   "id": "E12",
@@ -96,7 +96,7 @@
   "status": "running",
   "row": 6,
   "needs": "E11",
-  "detail": "Running since ~13:00 on two H200s (H025): 500 GRPO steps from E11's model, check of tied reward groups at step 20; 12 h limit = $120 of $150."
+  "detail": "Training (H025), second run: temperature 1.0, 16 answers per prompt. ~79% of reward groups are near-ties (the answers of a prompt score alike), so only ~1 group in 5 teaches; it runs on. ~15 s per step."
  },
  {
   "id": "E13",
@@ -105,7 +105,7 @@
   "status": "running",
   "row": 6,
   "needs": "E11",
-  "detail": "Last smoke test (H026) after two fixes: judge calls paced to 8/s (91-95% were rate-limited), shaping terms at weight 0. Then 500 steps rewarded by White Circle alone, up to $60."
+  "detail": "Training (H026), second run: the first had 97% of groups tied because White Circle flags almost nothing the SFT model writes. Now temperature 1.0, 16 answers per prompt."
  },
  {
   "id": "E14",
