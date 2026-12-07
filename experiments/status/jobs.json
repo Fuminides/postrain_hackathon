@@ -19,12 +19,12 @@
  },
  {
   "machine": "Mac",
-  "job": "E12, E12 rerun and E13 on HF Jobs (H025-H027)",
+  "job": "E12, E12 rerun, E13 and e12j on HF Jobs (H025-H027, H029)",
   "status": "running",
   "done": null,
   "total": null,
   "eta": "by Tue ~02:00 UTC",
-  "next": "E12's second run ends ~16:30 without stop answers; E13's ends ~17:40 stopping on everything (judge hacking). H027 (E12 rerun, fixed reward) in its smoke test since 15:10, then ~3.5 h."
+  "next": "E12's first run ends ~16:30; E13 ~17:40 (refuses everything: the control). E12 rerun (fixed reward) keeps stop, ends ~18:45. e12j (our reward plus the judge) starts ~17:40, ends ~22:20."
  },
  {
   "machine": "burrita",

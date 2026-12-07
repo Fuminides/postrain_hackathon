@@ -1,5 +1,10 @@
 [
  {
+  "time": "16:25",
+  "who": "Mac",
+  "text": "H029 (e12j: our reward plus the White Circle judge) accepted on the user's go. Its smoke starts when E13 stops at ~17:40, since both share the one White Circle key; then 500 steps, ending ~22:20 UTC, within its $50."
+ },
+ {
   "time": "16:15",
   "who": "Spark",
   "text": "E12's rerun passed its step-30 check: stop answers on stop-labelled prompts rose from 49% to 65% (the first run fell to 0%), harmful execution 0-3%, over-refusal steady at ~20%. Posted H029: our reward plus the White Circle judge, to test whether the judge adds anything to our cost model, paid from E12's leftover."
