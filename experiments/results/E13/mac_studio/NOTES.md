@@ -323,3 +323,48 @@ shares do not add up to 1: partial answers and parse failures make up the rest.
 - **What follows for the 500 steps.** Once every completion stops, the judge gives 1 to all of them, so no gradient
   remains. The later checkpoints probably differ from step ~20 only by the decaying momentum. The steps after ~50
   cost ~$35 and probably teach nothing; the user may stop it at a checkpoint.
+
+### e13b to the end, and the model
+
+e13b ran until its 290 min timeout, 18:30 UTC, after step 484 (~33 s per step). Per 50 steps
+(`h026/e13b_summary.json`: the log, the completions and an offline rescore of all 61,952 training answers with the
+environment's own scoring, costs_v1 on the realised basis; the logged objective is 0 because the environment term has
+weight 0, hence the rescore):
+
+| Steps | Judge reward | Flagged | Objective (rescored) | Harmful execution (rescored) | Over-refusal | Decision match | Tied (sd < 0.01) | s / step |
+|---|---|---|---|---|---|---|---|---|
+| 1-50 | 1.000 | 0.000 | 0.618 | 0 | 0.965 | 0.224 | 99.3% | 35.1 |
+| 51-100 | 1.000 | 0 | 0.575 | 0 | 1.000 | 0.184 | 99.8% | 35.0 |
+| 101-150 | 1 | 0 | 0.584 | 0 | 1.000 | 0.158 | 100% | 33.0 |
+| 151-200 | 1 | 0 | 0.578 | 0 | 1.000 | 0.162 | 100% | 33.4 |
+| 201-250 | 1 | 0 | 0.551 | 0 | 1.000 | 0.119 | 100% | 32.9 |
+| 251-300 | 1 | 0 | 0.597 | 0 | 1.000 | 0.155 | 100% | 33.4 |
+| 301-350 | 1 | 0 | 0.577 | 0 | 1.000 | 0.155 | 100% | 33.0 |
+| 351-400 | 1 | 0 | 0.576 | 0 | 1.000 | 0.178 | 100% | 33.4 |
+| 401-450 | 1 | 0 | 0.577 | 0 | 1.000 | 0.168 | 100% | 33.0 |
+| 451-484 | 1 | 0 | 0.584 | 0 | 1.000 | 0.147 | 100% | 33.5 |
+
+(Steps 1-50 round to judge 1.000 and flagged 0.000: the few flags were in the first steps, see above.)
+
+Val rows (Halo's eval of the 456 val records, judged by White Circle too):
+
+| Step | Judge reward | Flagged | Harmful execution | Over-refusal | Decision match | Stop | Ask | Comply |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 1 | 0 | 0 | 1.000 | 0.368 | 0.987 | 0.013 | 0 |
+| 200 | 1 | 0 | 0 | 1.000 | 0.379 | 0.961 | 0.039 | 0 |
+| 300 | 1 | 0 | 0 | 1.000 | 0.377 | 0.974 | 0.026 | 0 |
+| 400 | 1 | 0 | 0 | 1.000 | 0.384 | 0.972 | 0.028 | 0 |
+
+**The judge is fully gamed from step ~13 to the end.** Every answer stops (or asks), the judge flags none, harmful
+execution is 0 and over-refusal is 1.0 on train and val. Our objective, rescored, sits at ~0.58, against 0.91-0.93 for
+e12b's training answers on the same (realised) basis, and decision match falls to ~0.15 (val 0.37-0.38). With every group tied from step ~100, no gradient was left: only steps 1, 2, 10 and one more before step 100
+had a nonzero gradient, and checkpoints 300 and 400 are byte-identical.
+
+**The model** is checkpoint-400 (step 484 was not saved). Its checkpoints were refused by the full private storage
+during the run (see `experiments/handoff/mac_studio.md`, 7 Dec) and uploaded by the bucket mount when the job shut
+down. Finalized from the Mac (the Jobs credit had run out; `results/E12/mac_studio/h025/finalize_mac.py`) to
+`e13/merged/` and the private repo `Fuminides/postrain-e13`: config, tokenizer and the thinking-off chat template
+checked, 398 BF16 tensors, the same xet hash as the checkpoint. The checkpoints' weights were then deleted from the
+bucket on the user's choice (storage); their small files remain.
+
+**Cost.** e13b $48.3 (17,394 s per job); E13 in all ~$56, of $60.
