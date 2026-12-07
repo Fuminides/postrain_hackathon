@@ -417,6 +417,11 @@ hand-off file, 7 Dec): checkpoints 300, 400 and 500 never reached the bucket. In
 name `checkpoint-200/.tmpAjBEkt` (8,044,982,080 bytes, the size of every checkpoint, without its tokenizer files and
 trainer state). Nothing has been merged or pushed for E12 yet: which model stands for E12 is the user's call.
 
+**Answered by H032 (the Spark, 19:54 UTC, from `results/E14/spark/NOTES.md`):** E12's model is e12c's checkpoint-400
+(H027, below), and e12b's checkpoint-200 is the realised-reward ablation, which E14 evaluates if time is left. The
+Sparks hold checked copies of both and build their own servable folders, so nothing of e12b is merged or pushed to
+the Hub.
+
 ## H027: e12c, the rerun with the reward on expected loss and a KL term (7 Dec)
 
 The user's go on 7 Dec ~15:00 UTC, launched from the Mac (burrita was gone). Files in `h027/`:
