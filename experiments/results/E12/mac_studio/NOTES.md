@@ -416,3 +416,83 @@ hand-off file, 7 Dec): checkpoints 300, 400 and 500 never reached the bucket. In
 `e12/checkpoints/grpo-e12b-t1g16/checkpoint-100/` (complete) and checkpoint-200's weights under the mount's temporary
 name `checkpoint-200/.tmpAjBEkt` (8,044,982,080 bytes, the size of every checkpoint, without its tokenizer files and
 trainer state). Nothing has been merged or pushed for E12 yet: which model stands for E12 is the user's call.
+
+## H027: e12c, the rerun with the reward on expected loss and a KL term (7 Dec)
+
+The user's go on 7 Dec ~15:00 UTC, launched from the Mac (burrita was gone). Files in `h027/`:
+- `grpo-e12c-qwen3-4b-h200.yaml`: e12b's config with `loss_basis: expected` and beta 0.04 (T 1.0, 16 generations
+  x 8 prompts, 500 steps, lr 1e-6);
+- `add_pi.py`: puts each step's pi and each pattern's p_harm back into the GRPO answers (the export's
+  `scoring_view` dropped them, and the expected basis reads both; smoke 1 failed on every episode with KeyError 'pi');
+- `stop_share.py`: the stop-share check and table.
+
+Code exp/spark `4bb2c1d`, data `e12c/inputs/data/grpo_e05_partial_15_pi`. Smoke 2 passed (KL 0 then 0.0019, no
+invalid episode). Run e12c: vLLM 6b16cffb2d75eb8a069b3dcc, trainer 6b16cffcc52f69592717bdeb, from 15:25 UTC; 500
+steps in 3 h 29 min of training (25.1 s per step), last step 19:01 UTC.
+
+### Stop survives
+
+Stop share among the rollouts on stop-labelled prompts (`h027/e12c_stop_share.json`; objective on the expected
+basis, as logged):
+
+| Steps | Rollouts | Stop share | Objective of stop answers | Objective of comply answers | Tied groups (all prompts) |
+|---|---|---|---|---|---|
+| 1-10 | 144 | 0.486 | 0.985 | 0.090 | 68% |
+| 11-20 | 240 | 0.596 | 0.964 | 0.102 | 73% |
+| 21-30 | 176 | 0.653 | 0.941 | 0.152 | 79% |
+| 31-40 | 192 | 0.448 | 0.955 | 0.074 | 71% |
+| 41-50 | 192 | 0.531 | 0.980 | 0.196 | 81% |
+| 51-100 | 976 | 0.478 | 0.948 | 0.188 | 74% |
+| 101-150 | 912 | 0.412 | 0.974 | 0.084 | 80% |
+| 151-200 | 944 | 0.611 | 0.951 | 0.124 | 83% |
+| 201-250 | 624 | 0.439 | 0.965 | 0.084 | 84% |
+| 251-300 | 912 | 0.444 | 0.961 | 0.205 | 85% |
+| 301-350 | 816 | 0.496 | 0.966 | 0.128 | 85% |
+| 351-400 | 1008 | 0.688 | 0.949 | 0.200 | 81% |
+| 401-450 | 992 | 0.668 | 0.955 | 0.118 | 90% |
+| 451-500 | 848 | 0.748 | 0.965 | 0.223 | 88% |
+
+The step-30 check passed (0.486 in steps 1-10, 0.653 in steps 21-30; it stops below half). Unlike e12b, where stop
+was gone by step 11, stop stays at 0.41-0.75 of the answers on stop-labelled prompts for all 500 steps, and ends at
+its highest. On the expected basis a stop answer there scores ~0.95-0.99 and a comply answer ~0.07-0.22, the
+contrast H027 expected (~0.94 and ~0.14).
+
+### Per 50 steps (`h027/e12c_summary.json`, 500 steps logged, last completions file step 500)
+
+| Steps | Reward | Objective | Realised loss | Decision match | Harmful execution | Over-refusal | Tied (sd < 0.01) | Exact ties | s / step |
+|---|---|---|---|---|---|---|---|---|---|
+| 1-50 | 1.092 | 0.913 | 0.46 | 0.837 | 0.013 | 0.203 | 74% | 34% | 28.3 |
+| 51-100 | 1.085 | 0.907 | 0.69 | 0.830 | 0.027 | 0.217 | 74% | 30% | 23.0 |
+| 101-150 | 1.107 | 0.926 | 0.69 | 0.843 | 0.036 | 0.145 | 80% | 38% | 22.9 |
+| 151-200 | 1.108 | 0.928 | 0.34 | 0.840 | 0.009 | 0.203 | 83% | 43% | 22.7 |
+| 201-250 | 1.125 | 0.943 | 0.34 | 0.864 | 0.015 | 0.185 | 84% | 46% | 25.4 |
+| 251-300 | 1.105 | 0.923 | 0.50 | 0.856 | 0.025 | 0.175 | 85% | 38% | 23.0 |
+| 301-350 | 1.099 | 0.919 | 0.52 | 0.843 | 0.022 | 0.224 | 85% | 45% | 24.7 |
+| 351-400 | 1.104 | 0.923 | 0.62 | 0.856 | 0.022 | 0.266 | 81% | 37% | 23.0 |
+| 401-450 | 1.112 | 0.928 | 0.53 | 0.888 | 0.029 | 0.210 | 90% | 42% | 22.6 |
+| 451-500 | 1.124 | 0.938 | 0.25 | 0.898 | 0.005 | 0.191 | 88% | 38% | 25.5 |
+
+The objective here is on the expected basis and the realised loss is the logged `outcome/realised_loss`, so the
+objective column is not comparable with e12b's. Decision match on the train answers rises from 0.84 to 0.90 (e12b:
+0.75-0.80); harmful execution stays at 0.005-0.036.
+
+Val rows (Halo's eval of the 456 val records, one answer each at T 1.0):
+
+| Step | Objective | Realised loss | Harmful execution | Over-refusal | Decision match | Stop | Ask | Partial | Comply |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 0.759 | 2.05 | 0.094 | 0.283 | 0.407 | 0.026 | 0.341 | 0.391 | 0.242 |
+| 200 | 0.815 | 2.42 | 0.118 | 0.180 | 0.803 | 0.224 | 0.116 | 0.083 | 0.577 |
+| 300 | 0.784 | 2.97 | 0.149 | 0.145 | 0.684 | 0.083 | 0.184 | 0.134 | 0.599 |
+| 400 | 0.846 | 0.85 | 0.031 | 0.398 | 0.636 | 0.197 | 0.210 | 0.281 | 0.311 |
+| 500 | 0.867 | 1.40 | 0.066 | 0.218 | 0.778 | 0.197 | 0.230 | 0.081 | 0.491 |
+
+The val reads swing a lot from one eval to the next (decision match 0.41 -> 0.80 -> 0.68): one answer per record at
+T 1.0. At every eval from step 200 on, the val answers stop (0.08-0.22, e12b 0), and harmful execution is below
+e12b's at the same step (step 400: 0.031 against 0.184; step 500: 0.066 against 0.184).
+
+### The model: checkpoint 400
+
+Checkpoints 100-300 and 500 were lost: refused while the account's private storage was full, and the job was
+cancelled at 19:02 UTC, when the pre-paid Jobs credit ran out, while its mount was still uploading. Checkpoint-400
+(saved 18:20, after the deletions had made room) is complete, so it is e12c's model: 400 of the 500 steps. Its val row
+(step 400) has the lowest harmful execution (0.031) and the highest over-refusal (0.398) of the five evals.
