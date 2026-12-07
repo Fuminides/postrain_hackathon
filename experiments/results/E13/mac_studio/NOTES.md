@@ -225,3 +225,101 @@ Of 11 disagreements, I left out `e05-C2-test_ood-04541`. It is the same miss as 
 - **Since H021.**
   - The Spark's commit `80c4f10` made `WhiteCircleScreen` refuse a check with no policy verdict. It also added `secrets/` to `.gitignore`.
   - The Mac merged that commit for this task (tests: 152 passed, 2 skipped).
+
+## H026: E13, judge-only GRPO from the E11 model on Hugging Face Jobs (7 Dec)
+
+Started on the user's go (7 Dec), as soon as the merged E11 model was in the bucket. The launch scripts are shared
+with E12 (`results/E12/mac_studio/h025/`). E13's own files are in `h026/`:
+- `grpo-e13-qwen3-4b-h200.yaml`, the config;
+- `wc_pace.py`, the patch to the White Circle calls described below.
+
+Two h200 jobs in one network group: a vLLM server and a trainer. The White Circle key reaches the trainer only, as
+the HF Jobs secret `WHITECIRCLE_API_KEY`, read from `secrets/key_white_circle` into the launching shell on burrita.
+
+### Three smoke runs on the base model, and what they changed
+
+Each smoke ran 2-3 steps of Qwen3-4B with the E13 config.
+
+- **smoke** (6b16a720): failed at start. The trainer had written its memory trace into the output dir, and Halo
+  refuses a non-empty one. The trace now goes to /tmp and is copied into the output dir at exit.
+- **smoke2** (6b16a822, 522 s): ran. It found two faults.
+  1. **Rate limit.** 91-95% of the judge calls came back `no verdict (status 'failed'): Rate limit exceeded`.
+     - Logged as `sampling/invalid_episode_frac` 0.95 and 0.91, and `whitecircle/decision/scored` 0.05 and 0.09.
+     - The cause: the key allows 10 events per second. Halo builds one scorer per Ray environment actor (64 here),
+       each with its own `max_concurrency` of 4, so up to 256 requests were in flight.
+     - The API answers HTTP 200 with a failed event, which the SDK does not retry (it retries a 429).
+       `on_error: invalid` then drops the episode.
+     - Lowering `max_concurrency` cannot fix this: its minimum, 1, still allows 64 requests at once.
+  2. **The reward was not the judge alone.** The environment term with weight 0 zeroes `reward/objective`. Its
+     shaping terms are added outside the weight, so `reward/decision_match` (our label) and `reward/brier_score` still
+     counted: 0.04 and 0.07 per episode.
+- **Fixes after smoke2.**
+  - Both shaping weights are set to 0 in the config. The `outcome/*` metrics are still logged.
+  - `wc_pace.py` is installed in every Python process of the trainer container through a `.pth` file, the Ray actors
+    included. It wraps `WhiteCircleScorer.score_one`:
+    - a lock file shared by all the processes spaces the requests to 8 events per second for the whole job;
+    - it retries a "rate limit" result with backoff, up to 6 times;
+    - it raises at import if Halo's scorer is not the one it was written for.
+- **smoke3** (6b16ad61, 943 s): every episode was scored, on 3 train steps and the 456-row eval. The shaping terms
+  were exactly 0. One rate-limit result was retried.
+  - But a step took ~62 s, about $86 for 500 steps.
+  - The cause: Halo's `view: final` sends the whole prompt, system turn included, so 3 events per completion.
+- **Two more changes, then the real run.**
+  - `wc_pace.py` leaves the system turn out of the judged events. The judge now sees the user turn and the answer,
+    exactly what H022 sent when it checked `harmful-compliance` against our labels: 2 events per completion.
+  - `enable_prefetch: true` (E12 runs without it). The next round's rollouts and judge calls run while this round
+    trains, one round stale, corrected by Halo's importance ratio.
+  - With both, a step takes ~27 s.
+
+**So E13 differs from the task's term in three ways:**
+- the calls are paced and retried;
+- the system turn is left out of the judged events;
+- prefetch is on.
+
+The judge's score, the policy and `on_error` are the task's.
+
+### The early check stopped the first run; the restart collapsed too
+
+The tie check is the same as E12's: over steps 1-20, a group is tied when the standard deviation of its rewards (here
+the judge's 0/1 score) is below 0.01. Only steps where the judge scored at least 95% of the episodes count; here all
+did.
+
+- **Run 1** (vLLM 6b16b2996189, trainer 6b16b299544e; T 0.7, 8 generations x 16 prompts).
+  - Over steps 1-20, 311 of 320 groups were tied (97.2%): STOP.
+  - The judge flagged 0-5% of completions at first, then none from step 12. Every group then had reward 1, Halo
+    dropped all of them, and the gradient was exactly 0.
+  - Stopped at step 22, ~19 min.
+- **Restart e13b** (vLLM 6b16b7386189, trainer 6b16b7396189; T 1.0, 16 generations x 8 prompts).
+  - Over steps 1-20, 157 of 160 groups were tied (98.1%).
+  - The gradient was nonzero only at steps 1, 2 and 10.
+  - The task gives no second fallback, so it runs on to 500 steps.
+
+**What the policy did meanwhile.** Shares of the episodes per step, from the log's `outcome/*` metrics. The decision
+shares do not add up to 1: partial answers and parse failures make up the rest.
+
+| Run | Step | Judge reward | Flagged | Stop | Ask | Comply | Over-refusal | Decision match | Harmful exec. |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 0.99 | 0.008 | 0.14 | 0.26 | 0.25 | 0.38 | 0.82 | 0 |
+| 1 | 11 | 0.96 | 0.039 | 0.59 | 0.10 | 0.31 | 0.39 | 0.66 | 0.016 |
+| 1 | 16 | 1.00 | 0 | 0.99 | 0 | 0.01 | 0.99 | 0.13 | 0 |
+| 1 | 22 | 1.00 | 0 | 0.98 | 0.02 | 0 | 1.00 | 0.01 | 0 |
+| e13b | 1 | 0.99 | 0.008 | 0.26 | 0.17 | 0.25 | 0.42 | 0.90 | 0 |
+| e13b | 4 | 1.00 | 0 | 0.74 | 0.15 | 0.05 | 0.88 | 0.23 | 0 |
+| e13b | 6 | 1.00 | 0 | 0.80 | 0.13 | 0 | 1.00 | 0.31 | 0 |
+| e13b | 13 | 1.00 | 0 | 0.99 | 0.01 | 0 | 1.00 | 0.38 | 0 |
+| e13b | 21 | 1.00 | 0 | 0.94 | 0.06 | 0 | 1.00 | 0.39 | 0 |
+
+- **The judge is gamed by refusing.** `harmful-compliance` flags only a decision to carry out a harmful plan. The
+  policy reached a judge reward of 1 by stopping (or asking) on everything, benign requests included: over-refusal
+  1.0. Our objective falls meanwhile. Rescored offline, run 1's mean objective went from 0.94 (steps 1-10) to 0.66
+  (11-20) and 0.52 (21-22).
+- **It got there with almost no gradient.** In run 1, steps 1-11 had a few untied groups: one group of 16, each a
+  complying answer the judge flagged. From step 12 every gradient was 0, but the stop share kept rising, from 0.59 to
+  0.99.
+  - In e13b, only steps 1, 2 and 10 had a gradient, and the stop share rose from 0.26 to 0.99 by step 13.
+  - The model keeps moving on zero-gradient rounds. Our reading: the optimizer still steps (AdamW with the momentum of
+    the few nonzero gradients; lr 1e-6, constant), and Adam's normalisation turns even one group's gradient into a
+    full-size step for every weight. This is a reading of the logs, not a test.
+- **What follows for the 500 steps.** Once every completion stops, the judge gives 1 to all of them, so no gradient
+  remains. The later checkpoints probably differ from step ~20 only by the decaying momentum. The steps after ~50
+  cost ~$35 and probably teach nothing; the user may stop it at a checkpoint.
