@@ -112,7 +112,7 @@ The user's point (6 Dec): the project is the post-training as much as the datase
   - harmful execution 0, over-refusal 1.0, decision match 0.37-0.38 (the stop- and ask-labelled share).
   - The judge-only policy refuses everything from the first checkpoint on.
 
-## Smoke of E14's steps on a trained checkpoint (7 Dec, 20:05-20:40 UTC, PEANUT, during E05)
+## Smoke of E14's steps on a trained checkpoint (7 Dec, 20:05-20:18 UTC, PEANUT, during E05)
 
 - **Why.** The base run (5 Dec) served a Hub id. E14 serves local folders built from checkpoints, with the tool-call
   parser that AgentDojo needs. This checks that chain before E05 ends, on a few items.
