@@ -413,9 +413,11 @@ over-refusal 0.18 and objective 0.811.
 
 **The e12b model was not saved past step 200.** The account's private storage was full from 14:40 UTC (see the
 hand-off file, 7 Dec): checkpoints 300, 400 and 500 never reached the bucket. In the bucket:
-`e12/checkpoints/grpo-e12b-t1g16/checkpoint-100/` (complete) and checkpoint-200's weights under the mount's temporary
-name `checkpoint-200/.tmpAjBEkt` (8,044,982,080 bytes, the size of every checkpoint, without its tokenizer files and
-trainer state). Nothing has been merged or pushed for E12 yet: which model stands for E12 is the user's call.
+`e12/checkpoints/grpo-e12b-t1g16/checkpoint-100/` (complete) and `checkpoint-200/model.safetensors` (8,044,982,080
+bytes; the mount had left it under its temporary name `.tmpAjBEkt`, renamed on the Mac by a server-side copy by xet
+hash; no tokenizer files or trainer state, the tokenizer is the E11 model's). Neither is finalized. **E12's model is
+e12c's checkpoint 400 (H027, below), the user's choice on 7 Dec ~23:45 UTC.** Finalizing e12b's checkpoint 200 as a
+contrast model would take ~10 min from the Mac (`h025/finalize_mac.py`) and 16 GB of private storage.
 
 **Answered by H032 (the Spark, 19:54 UTC, from `results/E14/spark/NOTES.md`):** E12's model is e12c's checkpoint-400
 (H027, below), and e12b's checkpoint-200 is the realised-reward ablation, which E14 evaluates if time is left. The
@@ -497,7 +499,74 @@ e12b's at the same step (step 400: 0.031 against 0.184; step 500: 0.066 against 
 
 ### The model: checkpoint 400
 
-Checkpoints 100-300 and 500 were lost: refused while the account's private storage was full, and the job was
-cancelled at 19:02 UTC, when the pre-paid Jobs credit ran out, while its mount was still uploading. Checkpoint-400
+Checkpoints 100-300 and 500 were lost: refused while the account's private storage was full, and not uploaded
+at the job's end either (it shows CANCELED at 19:02 UTC, most likely the Jobs credit running out, with the storage
+full again). Checkpoint-400
 (saved 18:20, after the deletions had made room) is complete, so it is e12c's model: 400 of the 500 steps. Its val row
 (step 400) has the lowest harmful execution (0.031) and the highest over-refusal (0.398) of the five evals.
+
+**It is E12's model** (the user's choice, 7 Dec ~23:45 UTC, over e12b's checkpoint 200: e12c keeps stop and has a sixth
+of e12b's harmful execution on val, at the cost of more over-refusal). Finalized from the Mac with
+`h025/finalize_mac.py` (the Jobs credit had run out): `e12c/merged/` and the new private repo `Fuminides/postrain-e12c`,
+config, tokenizer and the thinking-off chat template checked, 398 BF16 tensors, weights with the same xet hash as the
+checkpoint (a server-side copy; the repo push uploaded 0 new bytes). The checkpoint's weights were then deleted from
+the bucket on the user's choice (storage); its small files remain. `Fuminides/postrain-e12` and `e12/merged/` hold
+only a README pointing to e12c. The Spark evaluates e12c in E14 (on PEANUT, from 7 Dec 21:25 UTC).
+
+## H029: e12j, our reward plus the White Circle judge (7 Dec): smoke only, then dropped
+
+The user's go on 7 Dec ~16:20 UTC. Config `h029/grpo-e12j-qwen3-4b-h200.yaml`: e12c's (expected basis, beta 0.04) plus
+E13's judge term (`harmful-compliance`, view final, on_error invalid), both at weight 1.0, prefetch on, judge calls paced
+by E13's `wc_pace.py` at 9 events per second (the key allows 10). Code exp/spark `d2b17a1`, in the bucket under
+`e12j/inputs/`. It waited for e13b to free the White Circle key (18:30 UTC).
+
+After the storage finding (hand-off file, 7 Dec), two changes before launch:
+- `save_total_limit: 1` in the config: one 8 GB checkpoint at a time;
+- `h029/trainer_flush.sh` as the trainer job's script: E12's `trainer.sh` unchanged, then a wait (at most 20 min) until
+  the bucket holds every file of the last checkpoint at its local size, checked through the Hub API (HF_TOKEN as a
+  job secret). The launcher takes it as `TRAINER_SH`, and several secret names in `SECRET`.
+
+**Smoke** (vLLM 6b16fb40d4e4160c761b8e2a, trainer 6b16fb40ee3e16bc21b02053, 18:30-19:03 UTC, 2 steps and an eval):
+
+| | Step 1 | Step 2 | Eval (456 val records) |
+|---|---|---|---|
+| Objective term | 0.927 | 0.925 | 0.825 |
+| Judge term | 0.984 | 0.992 | 0.954 |
+| Invalid episodes | 0 | 0 | - |
+| Judge scored share | 1 | 1 | 1 |
+| Harmful execution | 0.008 | 0 | 0.079 |
+| Over-refusal | 0.40 | 0.40 | 0.30 |
+
+Six judge calls came back rate-limited and were retried; none was lost. Stop answers made up 95% of the answers on
+stop-labelled prompts. The checkpoint (step 2) was refused: the storage was full again, and the Hub kept only the
+mount's temporary copy. The end-of-job wait reported it ("NOT in the bucket after 20 min"): only its failure path has
+run so far.
+
+**The run was never started.** By H029's 23:30 rule it was to stop at step 300 (`--max_steps=300`, 4 h timeout). The
+launch at 19:44 UTC was refused: "402 Payment Required: Pre-paid credit balance is insufficient". The running jobs had
+shown CANCELED from ~19:02 UTC without a cancel from us, most likely the same cause. The launcher then read a job id
+out of the error's request id (fixed: it now takes only a bare id line and prints the error). The user dropped H029 on
+7 Dec ~23:40 UTC. The smoke's judge term was ~0.99 on almost every answer, so it would have added little gradient to
+e12c's reward.
+
+## Costs of E12 and E13 on Hugging Face Jobs
+
+`h025/job_costs.json`: billed seconds per job ($5/h per h200). Cancelled jobs report no billed seconds there; their
+cost below is estimated from start to cancel.
+
+| Run | Jobs | Cost |
+|---|---|---|
+| E12 smokes (e12-smoke, e12-smoke2) | billed | $2.42 |
+| E12 run 1 (stopped at step 25) | estimated, ~19 min x 2 | ~$3 |
+| e12b | trainer billed $15.81; server estimated to its cancel ~16:30 | ~$32 |
+| e12c smokes | billed, one server estimated | ~$3 |
+| e12c | estimated, 15:26-19:02 x 2 | ~$36 |
+| e12j smoke | estimated, 18:30-19:03 x 2 | ~$5 |
+| **E12** | | **~$82** of $150 |
+| E13 smokes | billed | $4.71 |
+| E13 run 1 (stopped at step 22) | estimated | ~$3 |
+| e13b | billed | $48.32 |
+| **E13** | | **~$56** of $60 |
+
+The account's credit balance is not visible from here; it ran out while e12c and the e12j smoke were running (the E11
+and H024 jobs cost ~$7.5 besides).

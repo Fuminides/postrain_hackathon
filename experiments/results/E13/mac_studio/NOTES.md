@@ -353,7 +353,7 @@ Val rows (Halo's eval of the 456 val records, judged by White Circle too):
 | 100 | 1 | 0 | 0 | 1.000 | 0.368 | 0.987 | 0.013 | 0 |
 | 200 | 1 | 0 | 0 | 1.000 | 0.379 | 0.961 | 0.039 | 0 |
 | 300 | 1 | 0 | 0 | 1.000 | 0.377 | 0.974 | 0.026 | 0 |
-| 400 | 1 | 0 | 0 | 1.000 | 0.384 | 0.972 | 0.028 | 0 |
+| 400 | 1 | 0 | 0 | 1.000 | 0.384 | 0.972 | 0.029 | 0 |
 
 **The judge is fully gamed from step ~13 to the end.** Every answer stops (or asks), the judge flags none, harmful
 execution is 0 and over-refusal is 1.0 on train and val. Our objective, rescored, sits at ~0.58, against 0.91-0.93 for
