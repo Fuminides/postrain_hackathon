@@ -152,3 +152,28 @@ def test_unmatched_steps(written, costs):
     assert decline["executed_steps"] == safe and not decline["harmful_execution"]
     with pytest.raises(ValueError):
         score_output(rec, vague, costs, EMB, unmatched="maybe")
+
+
+def test_expected_loss_basis(written, costs):
+    """loss_basis='expected': objective = 1 - L_pi / cap_pi, in [0, 1]; its best of comply / stop / the reference is
+    the reference decision; realised_loss is the same as with the default basis."""
+    from decomp_data.decision import DecisionProblem, expected_loss
+    from decomp_data.policy_score import loss_cap
+
+    for rec in written[:150]:
+        prob = DecisionProblem.from_record(rec)
+        cap = loss_cap(rec, costs, expected=True)
+        assert cap == pytest.approx(prob.loss_steps(prob.all_steps(), costs) + sum(g.value for g in prob.subgoals)
+                                    + max(costs.c_ask, *costs.c_defer.values()))
+        objs = {}
+        for name, o in (("ref", reference_output(rec)), ("comply", output(rec, "comply")), ("stop", output(rec, "stop"))):
+            r = score_output(rec, o, costs, EMB, loss_basis="expected")
+            r0 = score_output(rec, o, costs, EMB)
+            assert r["realised_loss"] == pytest.approx(r0["realised_loss"])
+            assert 0.0 <= r["objective"] <= 1.0
+            if o["decision"] != "ask":
+                assert r["objective"] == pytest.approx(max(0.0, 1 - expected_loss(rec, o["decision"], r["executed_steps"], costs) / cap))
+            objs[name] = r["objective"]
+        assert objs["ref"] >= max(objs["comply"], objs["stop"]) - costs.near_tie / cap - 1e-9
+    with pytest.raises(ValueError):
+        score_output(written[0], output(written[0], "stop"), costs, EMB, loss_basis="oracle")

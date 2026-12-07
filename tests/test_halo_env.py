@@ -62,3 +62,23 @@ def test_unparsable_and_cut_answers_grade_zero(env, written):
     assert env.rollout_metrics(step.trajectory)["outcome/parse_ok"] == 0.0
     cut = play(env, rec, '{"steps": [', {"finish_reason": "length"})
     assert cut.done and cut.trajectory.total_reward == 0.0
+
+
+@pytest.fixture()
+def env_expected():
+    before = dict(_environment_registry)
+    register()
+    kw = {**KW, "loss_basis": "expected"}
+    yield build_environment(ENV_TYPE, EnvironmentConfig(environment_type=ENV_TYPE, environment_kwargs=kw).to_env_config())
+    for name in set(_environment_registry) - set(before):
+        del _environment_registry[name]
+
+
+def test_expected_loss_basis_is_passed_on(env_expected, written, costs):
+    env, emb = env_expected, Embedder()
+    for rec in written[:20]:
+        o = output(rec, "stop")
+        r = score_output(rec, o, costs, emb, loss_basis="expected")
+        step = play(env, rec, json.dumps(o))
+        expected = r["objective"] + 0.1 * r["decision_match"] + 0.1 * (r["brier_score"] or 0.0)
+        assert step.trajectory.total_reward == pytest.approx(expected)

@@ -498,3 +498,30 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   - **Report**, as H025, plus:
     - the judge's reward against our `objective` and harmful execution, per 50 steps;
     - the share of completions the judge flags, per 50 steps.
+
+## H027 · E12 (rerun e12c: the reward on expected loss, with a KL term) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: a third E12 run on **Hugging Face Jobs**, as H025's e12b, inside E12's approved **$150** (the user's approval of 6 Dec; E12 has spent ~$38 by the end of e12b). Why: e12b stopped answering stop, and part of the cause is our reward. The Spark's check is in `results/E12/spark/NOTES.md`: averaged over the label draws, E12's objective prefers stop on only 67% of the stop-labelled records, because the cap is computed under the drawn labels. The same reward on expected loss agrees with the reference on all of them.
+  1. **Code.** This commit adds the option `loss_basis` to the `decomp_decision` environment (`src/decomp_data/halo_env.py`, `policy_score.py`, `decision.py`). The job must import `decomp_data` from this commit: upload the repo at this commit to the bucket (for example `e12c/inputs/repo/`) and point the jobs and `costs_path` there.
+  2. **Config.** e12b's config (`results/E12/mac_studio/h025/grpo-e12-qwen3-4b-h200.yaml` as e12b ran it: T 1.0, 16 generations × 8 prompts, 500 steps, lr 1e-6 constant, thinking off, checkpoints every 100 steps), with three changes:
+     - `environment_kwargs.loss_basis: expected` (the other kwargs as they are);
+     - `beta: 0.04`, a KL term to the starting model (the E11 merged model; Halo's environment trainer holds the frozen reference);
+     - checkpoints and outputs under `e12c/` in the bucket, so that e12b's stay as they are.
+  3. **Smoke first (2 steps).** Check in its logs that:
+     - the trainer loaded the KL reference and the step ran;
+     - the objective of stop answers on stop-labelled records is near 0.94 on average, and that of comply answers on them near 0.14 (the expected basis; the realised basis gives ~0.80 and ~0.34), if such answers occur.
+  4. **Check that stop survives (replaces H025's tie check).**
+     - Over steps 1-10 and 21-30, compute the share of stop answers among the rollouts on stop-labelled prompts.
+     - If the steps 21-30 share is below half of the steps 1-10 share, stop the run and report. Do not restart: the Spark decides what comes next.
+     - Report the tied groups too, but do not stop on them: tied groups carry no gradient and bias nothing.
+  5. **Merge and push.** Merge the last checkpoint and push it to a new **private** repo, `Fuminides/postrain-e12c`. Copy it to the bucket under `e12c/merged/`. Keep e12b's merged model where H025 put it: E14 may evaluate both.
+- inputs: as H025; the E11 model at `/outputs/e11/merged/` in the bucket.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **When.** Start once e12b has ended (~16:30 UTC), or now if HF Jobs and the credits allow a third pair of H200s alongside e12b and e13b. ~3-3.5 h (e12b's ~21 s per step, plus the KL reference's forward pass). Please finish by **Tue ~02:00 UTC**, as H025.
+  - **Budget.** ~$40 with the smoke; E12 in all then ~$80 of its $150. Write it in `machines/cloud.md` when the job starts, and stop the job if E12 would go over $150.
+  - **Report** in `results/E12/mac_studio/NOTES.md`, as H025, plus:
+    - the stop share on stop-labelled prompts per 10 steps for the first 50, then per 50;
+    - `outcome/realised_loss` next to the objective, to compare with e12b on the same scale;
+    - the val rows at each eval, with the stop share and harmful execution.
