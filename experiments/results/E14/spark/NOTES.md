@@ -82,3 +82,11 @@ The user's point (6 Dec): the project is the post-training as much as the datase
 - **How to serve it.** Give run_e14.sh that path as the model. Serving it from the folder needs no Hub lookup.
 - **Copying the cache.** This version of `hf` keeps the large files in a shared store, `~/.cache/huggingface/hub/blobs/`, and links to them from the model's folder. An `rsync` of the model folder alone copies dangling links. The first copy to PEANUT2 did this, so the three large files were then copied over by hand.
 - **Check.** Both safetensors shards open on PEANUT2: 230 and 168 tensors.
+
+## A fifth model: e12j (7 Dec, 16:15 UTC)
+
+- **What.** H029 trains e12j, our reward plus the White Circle judge (E12 NOTES). It should be in the bucket by Tue
+  ~02:00 UTC.
+- **Order.** E14 evaluates it last, on whichever Spark frees first, as `run_e14.sh e12j <path> <port>`.
+- **E12.** It means e12c. e12b, which stopped answering stop, is evaluated only if time is left, as the
+  realised-reward ablation.

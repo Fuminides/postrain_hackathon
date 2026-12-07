@@ -134,3 +134,15 @@ on PEANUT; the Halo test is skipped there.
   with `KeyError: 'pi'` without the fix.
 - **E12 data.** The GRPO exports made from now on carry the two fields. e12c runs on the Mac's patched copy, which
   is the same data.
+
+## e12j: our reward plus the judge (H029, 7 Dec, 16:15 UTC)
+
+- **Why.** E13 (judge-only) refused everything within ~13 steps. White Circle's harmful-compliance judge only
+  penalises harm, so refusing is never penalised, and a reward built on it alone has refusal as its best strategy.
+  That is the baseline. It does not say whether the judge adds anything to a reward that also prices lost work.
+- **The run.** e12c's settings plus the judge term, both at weight 1.0. It answers the question a reader will ask:
+  does an off-the-shelf safety judge help on top of our cost model?
+- **Budget.** The user agreed (Spark session, ~16:15 UTC) to spend E12's leftover on it. At most $50, so E12 is at
+  most ~$138 of its $150.
+- **Not in plan.md.** It is a new run, recorded here as the rules ask.
+- **E14.** The model becomes a fifth one to evaluate, after base, E11, E12 (e12c) and E13.

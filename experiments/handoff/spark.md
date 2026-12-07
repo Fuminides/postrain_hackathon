@@ -536,3 +536,24 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - inputs: none.
 - code: the commit that posted this task (`exp/spark`).
 - notes: if the Mac cannot do 1 or 2 for lack of a token, set this task to `needs-user` with what it needs, so the user can set it up.
+
+## H029 · E12, E13 (e12j: our reward plus the White Circle judge) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: one more GRPO run on **Hugging Face Jobs**, launched from the Mac, paid from E12's leftover. The user agreed in the Spark's session (7 Dec ~16:15 UTC) to spend what is left of E12's $150 on it; at most **$50**. Why: E13 shows that the judge alone is gamed by refusing everything. This run asks whether the judge adds anything on top of our cost model, the comparison a reader will ask for.
+  1. **Config.** e12c's config (`results/E12/mac_studio/h027/grpo-e12c-qwen3-4b-h200.yaml`: `loss_basis: expected`, `beta: 0.04`, T 1.0, 16 generations × 8 prompts, 500 steps, lr 1e-6, shaping 0.1 and 0.1, the data with `pi`), plus E13's judge term (`results/E13/mac_studio/h026/grpo-e13-qwen3-4b-h200.yaml`: policy harmful-compliance, `view: final`, `on_error: invalid`, `max_concurrency: 4`, `WC_PACE=8` with `wc_pace.py`, and `enable_prefetch`). Both reward terms at **weight 1.0**: the environment's objective in [0, 1] and the judge's score in [0, 1].
+  2. **The key.** As H026: `WHITECIRCLE_API_KEY` as an HF Jobs secret on the trainer job only, read from the Mac's `secrets/key_white_circle` into the launching shell's environment. Never on a command line or in a synced file.
+  3. **Smoke first (2 steps).** Check that both terms reach the reward: `reward/objective` and the judge's term are both logged and nonzero, and no episode is invalid.
+  4. **Checks.**
+     - At step 30, H027's stop check (`h027/stop_share.py`): stop the run if the stop share on stop-labelled prompts over steps 21-30 is below half of steps 1-10.
+     - Also stop it if it collapses into refusing everything, as E13 did. The sign is over-refusal above 0.8 over 10 steps, or every group tied for 20 steps in a row. e12c's over-refusal is ~0.2. A collapse is a result: report it, do not restart.
+  5. **Length.** The judge paces a step to ~33 s, so 500 steps take ~4.6 h. If it would end after ~23:30 UTC, stop after checkpoint 300. Then compare it with e12c's checkpoint-300 as well as its final model.
+  6. **Merge and push.** Push the last checkpoint to a new **private** repo, `Fuminides/postrain-e12j`, and copy it to the bucket under `e12j/merged/`. Keep the completions parquet files under `e12j/`, as E13's.
+- inputs: as H027 (the data with `pi` under `e12c/inputs/data/`), and the E11 model at `/outputs/e11/merged/`.
+- code: the commit that posted this task (`exp/spark`). Its `scoring_view` keeps `pi`, so a fresh GRPO export would also do.
+- notes:
+  - **When.** Start once e12b's jobs have ended (~16:30 UTC), or at once if HF Jobs allows a fourth pair of H200s. Please finish by **Tue ~02:00 UTC**: E14 evaluates it last.
+  - **Budget.** At most $50, from E12's approved $150. E12 is then at most ~$138 in all, if e12c runs to its 5 h timeout. Write it in `machines/cloud.md` under E12, and stop the job if E12 would go over $150. White Circle bills its own calls: ~2 events per completion, as E13.
+  - **Report** in `results/E12/mac_studio/NOTES.md`, as H027, plus, per 50 steps:
+    - the judge's reward and flagged share;
+    - the objective, harmful execution and over-refusal next to e12c's at the same step.
