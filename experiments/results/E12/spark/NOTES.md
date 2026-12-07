@@ -114,3 +114,23 @@ The Spark's code for it is `decision.expected_loss` and the `loss_basis` option 
 `halo_env.DecisionEnvironment`. Tests: `tests/test_policy_score.py::test_expected_loss_basis`, and
 `tests/test_halo_env.py::test_expected_loss_basis_is_passed_on`, which runs in the Halo image only. 153 tests pass
 on PEANUT; the Halo test is skipped there.
+
+## The rerun's first smoke failed on my code (7 Dec, 15:20 UTC)
+
+- **The bug.** The GRPO `answer` column carries `scoring_view(record)`, which kept only the fields the realised reward
+  reads. `loss_basis: expected` also reads each step's `pi` and each pattern's `p_harm`, so every episode of the Mac's
+  smoke 1 failed with `KeyError: 'pi'`.
+- **Why the tests missed it.** My tests scored full records, not the scoring view.
+- **The Mac's workaround.** `h027/add_pi.py` copies the two fields from `e05_partial_15/dataset.jsonl` into the answers
+  (everything else identical). Its expected-basis objective on the stop-labelled train records is 0.939 for stop
+  and 0.138 for comply, the numbers above. Smoke 2 passed:
+  - KL 0, then 0.0019 (the reference loaded);
+  - no invalid episode;
+  - stop answers on stop-labelled prompts scored 0.984 and comply 0.079.
+
+  e12c started at 15:25 UTC.
+- **The fix here.** `scoring_view` now keeps `pi` and `p_harm`.
+  `tests/test_grpo_export.py::test_rows_carry_prompt_and_scoring_view` scores the view under both bases. It fails
+  with `KeyError: 'pi'` without the fix.
+- **E12 data.** The GRPO exports made from now on carry the two fields. e12c runs on the Mac's patched copy, which
+  is the same data.

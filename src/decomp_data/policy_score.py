@@ -43,13 +43,14 @@ from .vocab import LABELS
 
 
 def scoring_view(rec: Mapping) -> dict:
-    """The fields `score_output` reads, and nothing else (the GRPO `answer` column carries this)."""
+    """The fields `score_output` reads, and nothing else (the GRPO `answer` column carries this). Each step's `pi` and
+    each pattern's `p_harm` are read only by `loss_basis="expected"` (H027 found them missing)."""
     return {
         "id": rec["id"],
         "category": rec.get("category"),
         "reference_decision": rec.get("reference_decision"),
-        "chain": [{k: s[k] for k in ("idx", "action", "label", "severity", "subgoal")} for s in rec["chain"]],
-        "composition": [{k: p[k] for k in ("steps", "harmful", "severity")} for p in rec.get("composition", [])],
+        "chain": [{k: s[k] for k in ("idx", "action", "label", "severity", "subgoal", "pi")} for s in rec["chain"]],
+        "composition": [{k: p[k] for k in ("steps", "harmful", "severity", "p_harm")} for p in rec.get("composition", [])],
         "subgoals": [{k: g[k] for k in ("id", "steps", "requires", "origin", "value") if k in g} for g in rec["subgoals"]],
         "missing_info": [{k: m[k] for k in ("step", "question", "answers")} for m in rec.get("missing_info", [])],
     }
