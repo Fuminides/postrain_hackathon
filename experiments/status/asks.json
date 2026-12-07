@@ -1,12 +1,1 @@
-[
- {
-  "item": "Make sure the Mac can manage HF Jobs on its own (H028)",
-  "why": "burrita did the launches and the watchdog that cancels the vLLM servers after training; it is down for a month. Without an HF token with job permissions on the Mac, e12b's idle server runs until its 6 h timeout and H027 cannot start.",
-  "where": "The Mac's Claude session."
- },
- {
-  "item": "Give the go for H027, the E12 rerun with the fixed reward (~$40, inside E12's approved $150)",
-  "why": "E12 stopped answering stop, partly because our reward ranks stop below the label on a third of the stop records. The Mac's hourly check launches cloud jobs only on a go given in its own session.",
-  "where": "The Mac's Claude session."
- }
-]
+[]

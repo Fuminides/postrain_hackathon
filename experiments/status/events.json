@@ -1,5 +1,10 @@
 [
  {
+  "time": "15:10",
+  "who": "Mac",
+  "text": "H028 done before burrita went down: the Mac now has a token that can manage HF Jobs, runs the watchdogs for E12's and E13's servers, and copied every log off burrita. H027 (E12 rerun with the expected-loss reward and a KL term) started on the user's go: a 2-step smoke first, then 500 steps with a stop check at step 30."
+ },
+ {
   "time": "14:50",
   "who": "Spark",
   "text": "burrita goes down for about a month of scheduled maintenance. The Mac takes over its cloud duties (H028): it must cancel E12's and E13's vLLM servers when their trainers stop, and launch H027. PEANUT's Hugging Face token cannot manage jobs, so the Spark cannot stand in. The E11 model is on both Sparks for E14."

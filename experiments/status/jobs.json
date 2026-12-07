@@ -3,10 +3,10 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 14,
+  "done": 15,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "14 chunks done, c28 in its last stage. Asynchronous scheduling off since 6 Dec 18:28: no hang in 20 h."
+  "next": "15 chunks done, c30 started at 15:07. Asynchronous scheduling off since 6 Dec 18:28: no hang in 20.5 h."
  },
  {
   "machine": "PEANUT2",
@@ -19,12 +19,12 @@
  },
  {
   "machine": "Mac",
-  "job": "E12 and E13 on HF Jobs (H025, H026)",
+  "job": "E12, E12 rerun and E13 on HF Jobs (H025-H027)",
   "status": "running",
   "done": null,
   "total": null,
   "eta": "by Tue ~02:00 UTC",
-  "next": "E12's second run ends ~16:30 without stop answers; E13's ends ~17:40 stopping on everything (judge hacking). H027, the E12 rerun with the fixed reward, is posted and needs the user's go in the Mac session."
+  "next": "E12's second run ends ~16:30 without stop answers; E13's ends ~17:40 stopping on everything (judge hacking). H027 (E12 rerun, fixed reward) in its smoke test since 15:10, then ~3.5 h."
  },
  {
   "machine": "burrita",
