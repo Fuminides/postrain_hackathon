@@ -75,3 +75,10 @@ The user's point (6 Dec): the project is the post-training as much as the datase
   - When E05's worker ends on PEANUT2 (~21:00), the final dataset is copied over and PEANUT2 runs `base` (port 8010) and `e11` (8011).
   - PEANUT runs `e12` (8012) and `e13` (8013) as they land (Tue ~02:00).
   - Before the first run: `overlap_ds_ex02.py` on the final dataset.
+
+## The E11 model on both Sparks (7 Dec, 15:00 UTC)
+
+- **Where.** The merged E11 model (`Fuminides/postrain-e11`, adapters left out) is in the Hugging Face cache on PEANUT and PEANUT2. Its snapshot is `~/.cache/huggingface/hub/models--Fuminides--postrain-e11/snapshots/eaac46b57a29bbaf430dbdf0c0390ccdfafb6add/`.
+- **How to serve it.** Give run_e14.sh that path as the model. Serving it from the folder needs no Hub lookup.
+- **Copying the cache.** This version of `hf` keeps the large files in a shared store, `~/.cache/huggingface/hub/blobs/`, and links to them from the model's folder. An `rsync` of the model folder alone copies dangling links. The first copy to PEANUT2 did this, so the three large files were then copied over by hand.
+- **Check.** Both safetensors shards open on PEANUT2: 230 and 168 tensors.
