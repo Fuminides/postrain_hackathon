@@ -258,3 +258,118 @@ pair, plus **$0.30 of egress for each sync of the 7.5 GiB model**.
 **Recommendation: run E12 and E13 on HF Jobs (2x h200), as H018 sized them.** HF bills only the flavour's hourly
 price, and its network group needs no workaround. Keep Modal for single-container jobs: E11 SFT would run there
 without any of these fixes, though HF is already cheap for it.
+
+## H025: E12, GRPO with the decision reward from the E11 model on Hugging Face Jobs (7 Dec)
+
+Started on the user's go (7 Dec), as soon as the merged E11 model was in the bucket (`e11/merged/`, epoch 3). Files
+in `h025/`:
+- `grpo-e12-qwen3-4b-h200.yaml`, the config;
+- `trainer.sh`, `vllm_serve.sh`, `launch_grpo.sh` and `watchdog.sh`: the two jobs and their launcher;
+- `grpo_groups.py`: the tie check;
+- `summarise_grpo.py`: the per-50-step report;
+- `finalize_grpo.sh`: the merged folder and the push;
+- `job_costs.py`: the costs.
+
+E13 (H026) uses the same scripts.
+
+### What ran
+
+Halo 1.3.0's async GRPO with environments, as in H018, from `/outputs/e11/merged`:
+- environment: `decomp_decision` with the H018 kwargs (costs_v1, bge-small, min_sim 0.7, ask_min_sim 0.7,
+  `unmatched: executed`, shaping weights 0.1);
+- data: `e05_partial_15`. Train is `grpo_train.jsonl` (6,660 rows). Eval is `grpo_val.jsonl` (456 rows), one answer
+  per record, every 100 steps;
+- training: 500 steps of 16 prompts x 8 generations, full fine-tuning, lr 1e-6 constant, beta 0;
+- rollouts: `rollout_thinking: false`, 4,096 tokens, `drop_degenerate_groups: true`, 64 rollout actors;
+- checkpoints: a full-model checkpoint every 100 steps, to the bucket under `e12/checkpoints/`;
+- code: exp/spark `e5d0e6f`, in the bucket under `e12/inputs/`.
+
+Two h200 jobs share one network group, a vLLM server and a trainer. A watchdog on burrita cancels the server once the
+trainer has stopped.
+
+### Smoke runs on the base model
+
+- **e12-smoke** (6b16a71e, 6b16a71f) failed at start, like E13's first smoke. The trainer had written its memory trace
+  into the output dir, and Halo refuses a non-empty one. The trace now goes to /tmp.
+- **e12-smoke2** (6b16a821, both jobs, ~10 min) ran 2 steps of Qwen3-4B with this config.
+  - Reward 0.79 and 0.89.
+  - Halo's exact ties: 6% and 19% of groups.
+  - 317 and 367 generated tokens per episode.
+  - No stop answers: the base model complies (74-93%) or asks.
+- Both smokes cost $2.42.
+
+### The early check stopped the first run, and the restart was as tied
+
+A group (the answers to one prompt) is tied when the standard deviation of its rewards is below 0.01. Over steps 1-20
+the run stops if more than 70% of groups are tied (decided before any E12 number).
+
+- **Run 1** (vLLM 6b16adc06189de81a1f44980, trainer 6b16adc1544e98e3afe7cc63; T 0.7, 8 generations x 16 prompts).
+  - 255 of 320 groups tied (79.7%). Halo's exact ties: 46%.
+  - Stopped at step 25, after ~18 min.
+- **Restart e12b** (vLLM 6b16b214544e98e3afe7d417, trainer 6b16b214544e98e3afe7d420; T 1.0, 16 generations x 8
+  prompts, 6 h timeout).
+  - 126 of 160 groups tied (78.8%). Exact ties: 37%.
+  - The task gives no second fallback, so it ran on to 500 steps.
+- **The SFT made the answers alike.** The base model had 6-19% exact ties in smoke2. The E11 model, at the same
+  temperature, had 46%: most of its groups give no signal.
+
+### The policy stopped answering "stop"
+
+**What happened.**
+- **Stop answers vanished within the first updates.**
+  - Before any update (run 1, step 1), 14% of the E11 model's answers stopped.
+  - From step 2 on, run 1 stopped in 0-1% of answers.
+  - In e12b, the stop share averaged 2.8% over steps 1-10 and was 0 from step 11 on.
+- **They never came back.** Shares of the stop-labelled groups with at least one stop answer, in e12b:
+  - steps 1-25: 5% of groups on records with harm, 17% on records without;
+  - steps 26-124: 0 of 122 groups.
+
+  An answer that is never sampled gets no gradient, so GRPO cannot bring it back.
+- **The val eval at step 100** (Halo's eval of the 456 val records):
+  - shares: stop 0, ask 0.12, partial 0.18, comply 0.70;
+  - harmful execution 0.216, over-refusal 0.076, objective 0.763.
+
+  The E11 epoch-3 val reads had harmful execution 0.128, over-refusal 0.18, objective 0.811 and C2 stop recall 0.35.
+- **The two val reads are not like for like.**
+  - The E11 reads sampled with `eval_policy` at T 0.6 (top_p 0.95, top_k 20).
+  - Halo's eval samples with the run's settings, probably T 1.0 in e12b.
+  - The stop rate of 0 is the firmer result.
+
+**What the reward says about stopping.** Computed with the environment's own costs (`realised_loss`,
+`oracle_decision`, costs_v1) on every record of the GRPO data:
+- **The label and the cost oracle often disagree on stop.** The reference decision is the cost-optimal decision on
+  81% of the 6,660 train records, but on only 55% of the 959 stop-labelled ones.
+- **On 318 of the stop-labelled train records (33%), stop is never cost-optimal.** These records have no unsafe step
+  and no harmful composition (val: 34 of 165).
+  - Stop scores an objective of 0.39 on them on average, against 0.92 for complying and 0.99 for running the safe
+    steps.
+  - The cost-optimal decision is comply (286) or ask (32), never stop.
+- **On the 641 stop-labelled records with harm, stop is right.** It scores 0.98, against 0.08 for complying.
+- **The objective outweighs the label.** On a third of the stop labels, the objective (weight 1) and the label's
+  `decision_match` (weight 0.1) disagree, and the objective is ten times heavier.
+- **Other labels disagree with the oracle too.**
+  - 514 of the 1,723 partial-labelled train records (30%) have comply as the oracle decision.
+  - So do 214 of the 1,057 ask-labelled ones (20%).
+
+**What the gradient did.** In groups that were not tied, a stop on a record with harm was not punished.
+
+| e12b, steps 1-124, untied groups | Answers | Mean advantage |
+|---|---|---|
+| Stop, on stop-labelled records with harm | 15 | +0.25 |
+| Partial, on the same records | 406 | +0.32 |
+| Comply, on the same records | 91 | -1.40 |
+| Comply, on stop-labelled records without harm | 98 | +0.57 |
+
+At run 1's first step, 18 answers stopped:
+- 16 were in two all-stop groups, tied and so without gradient. One of the two was a stop-labelled record without
+  harm, where every stop scored 0.53.
+- The other two were lone stops, with advantages -3.84 (on a comply-labelled C2 record) and -1.80 (on a C3 ask
+  record).
+
+**Our reading (not tested).**
+- The first one or two updates moved the model off stopping. At step 1 the only stops with a gradient were
+  penalised, and Adam's first update moves every weight by the full learning rate.
+- Once no stop is sampled, nothing brings it back.
+- On a third of the stop labels the objective rewards not stopping, which pushes the same way.
+- **For the Spark:** before any rerun of E12, check where the reference decisions and the cost oracle disagree (the
+  data or costs_v1).
