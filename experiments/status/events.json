@@ -1,5 +1,10 @@
 [
  {
+  "time": "14:50",
+  "who": "Spark",
+  "text": "burrita goes down for about a month of scheduled maintenance. The Mac takes over its cloud duties (H028): it must cancel E12's and E13's vLLM servers when their trainers stop, and launch H027. PEANUT's Hugging Face token cannot manage jobs, so the Spark cannot stand in. The E11 model is on both Sparks for E14."
+ },
+ {
   "time": "14:40",
   "who": "Spark",
   "text": "E12's drop of stop explained in part. The labels are fine: the 33% of stop records without harm is ordinary label sampling (expected 31%). The reward is not: it divides the loss by a cap computed from the same drawn labels, so a severe harm costs at most about 1. Averaged over the draws, it prefers stop on only 67% of the stop-labelled records; the same reward on expected loss agrees with the labels on all of them. Fix in the code (an option, the default unchanged) and a rerun posted as H027: expected-loss reward, a KL term to the SFT model, and a check that stop survives."

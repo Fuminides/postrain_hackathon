@@ -28,12 +28,12 @@
  },
  {
   "machine": "burrita",
-  "job": "Rehearsals done (H015, H016, H020)",
+  "job": "Down for scheduled maintenance",
   "status": "idle",
   "done": null,
   "total": null,
-  "eta": "",
-  "next": "H020 done 18:10: oversampling C2's stop and partial records teaches C2 stop; more data at the default mix does not. E11 takes the oversampling."
+  "eta": "back in about a month",
+  "next": "Down from ~14:55 UTC 7 Dec for about a month. The Mac takes over its cloud duties (H028): launches, merges and the watchdog that cancels the vLLM servers."
  },
  {
   "machine": "Cloud",

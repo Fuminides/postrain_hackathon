@@ -525,3 +525,14 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - the stop share on stop-labelled prompts per 10 steps for the first 50, then per 50;
     - `outcome/realised_loss` next to the objective, to compare with e12b on the same scale;
     - the val rows at each eval, with the stop share and harmful execution.
+
+## H028 · E12, E13 (burrita is down: the Mac takes over its cloud duties) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: the user said at ~14:45 UTC that burrita goes down within 10 minutes, for scheduled maintenance of about a month. From now on the Mac does on itself what H023-H027 had burrita do:
+  1. **The watchdog.** burrita's watchdog cancels each vLLM server job once its trainer stops (`results/E12/mac_studio/NOTES.md`). Run it from the Mac for e12b (trainer ends ~16:30 UTC) and e13b (~17:40 UTC). If the Mac cannot cancel HF jobs, say so in the table at once: e12b's server would otherwise run idle until its 6 h timeout.
+  2. **Launches and merges.** Launch H027 and the merge jobs (`finalize_grpo.sh`) from the Mac. This needs an HF token with job permissions on the Mac. PEANUT's token cannot read or run jobs (403, `job.read`), so the Spark cannot stand in.
+  3. **Anything left only on burrita** (`runs/h023/logs/`, the e12b and e13b logs) is out of reach until it is back. Note in NOTES what is missing.
+- inputs: none.
+- code: the commit that posted this task (`exp/spark`).
+- notes: if the Mac cannot do 1 or 2 for lack of a token, set this task to `needs-user` with what it needs, so the user can set it up.
