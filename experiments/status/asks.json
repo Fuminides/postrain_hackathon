@@ -1,7 +1,1 @@
-[
- {
-  "item": "E12 and E13 (H025, H026) still show 'needs-user' on the Mac",
-  "why": "E11 (H023, H024) is running since 12:25. If your go in the Mac session covered E12 and E13 too, nothing to do; otherwise they wait for it once E11's model is in the bucket (~15:00).",
-  "where": "The Mac's Claude session."
- }
-]
+[]

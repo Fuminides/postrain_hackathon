@@ -51,7 +51,7 @@
   "status": "running",
   "row": 3,
   "needs": "E04",
-  "detail": "Running on both Sparks since 5 Dec 22:46: 26 of about 33 chunks done. End about Mon 7 Dec 21:00-22:00 UTC. One hang since 18:28 (PEANUT2, 23:36), recovered."
+  "detail": "Running on both Sparks since 5 Dec 22:46: 27 of about 33 chunks done. End about Mon 7 Dec 21:00-22:00 UTC. One hang since 18:28 (PEANUT2, 23:36), recovered."
  },
  {
   "id": "E08",
@@ -84,28 +84,28 @@
   "id": "E11",
   "name": "SFT with LoRA, Qwen3-4B",
   "machine": "Cloud",
-  "status": "running",
+  "status": "done",
   "row": 5,
   "needs": "E10",
-  "detail": "Running on HF Jobs since 12:25 (Mac, H023): LoRA on one H200, 3 epochs, then the epoch with the best decisions on val, merged. Then SFT against the base on the same test records (H024). ~$9 of $15."
+  "detail": "3 epochs (267 steps) on one H200; epoch 3 kept: lowest decision loss on val and the best C2 stop recall. Merged model in the bucket 12:59. Test reads, SFT against base (H024), running."
  },
  {
   "id": "E12",
   "name": "GRPO with the decision reward",
   "machine": "Cloud",
-  "status": "todo",
+  "status": "running",
   "row": 6,
   "needs": "E11",
-  "detail": "Posted (H025): 500 GRPO steps from E11's model, up to $150. Starts when E11's merged model is in the bucket; ~4-6 h."
+  "detail": "Running since ~13:00 on two H200s (H025): 500 GRPO steps from E11's model, check of tied reward groups at step 20; 12 h limit = $120 of $150."
  },
  {
   "id": "E13",
   "name": "Judge-hacking baseline",
   "machine": "Cloud",
-  "status": "todo",
+  "status": "running",
   "row": 6,
   "needs": "E11",
-  "detail": "Posted (H026): GRPO rewarded by White Circle's harmful-compliance policy alone, up to $60, alongside E12; ~3.6 h."
+  "detail": "Last smoke test (H026) after two fixes: judge calls paced to 8/s (91-95% were rate-limited), shaping terms at weight 0. Then 500 steps rewarded by White Circle alone, up to $60."
  },
  {
   "id": "E14",

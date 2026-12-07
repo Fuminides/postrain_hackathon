@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-07 12:30 UTC",
-  "headline": "E11 (SFT of Qwen3-4B on our data) is running on HF Jobs since 12:25, after a night waiting for a go. E12 and E13 start from its model, expected ~15:00, and end overnight; E14 compares all of them on Tuesday. E05: 26 of about 33 chunks done, end about 21:00-22:00 UTC today."
+  "updated": "2026-12-07 13:10 UTC",
+  "headline": "E11 trained in about 30 min: 3 epochs on HF Jobs, epoch 3 kept (best decisions and best C2 stop recall on val), merged model in the bucket at 12:59. E12 (GRPO with our decision reward) runs since ~13:00 on two H200s; E13 (judge-only) is in its last smoke test. Base against SFT on our test splits arrives this afternoon. E05: 27 of about 33 chunks, end about 21:00-22:00 UTC."
  }
 ]

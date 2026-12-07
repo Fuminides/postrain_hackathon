@@ -3,10 +3,10 @@
   "machine": "PEANUT",
   "job": "E05, half the chunks, then the final stages",
   "status": "running",
-  "done": 13,
+  "done": 14,
   "total": 18,
   "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "13 chunks done. Asynchronous scheduling off for its gpt-oss servers since 6 Dec 18:28: no hang in 17.5 h. c26 is in regenerate."
+  "next": "14 chunks done. Asynchronous scheduling off since 6 Dec 18:28: no hang in 18.5 h."
  },
  {
   "machine": "PEANUT2",
@@ -19,12 +19,12 @@
  },
  {
   "machine": "Mac",
-  "job": "E11 on HF Jobs (H023, H024), then E12 and E13 (H025, H026)",
+  "job": "E11 done; E12 and E13 on HF Jobs (H025, H026)",
   "status": "running",
   "done": null,
   "total": null,
-  "eta": "E11 model ~15:00 UTC",
-  "next": "E11 (H023, H024) launched 12:25. E12 and E13 (H025, H026) follow from E11's merged model."
+  "eta": "E12 and E13 by Tue ~02:00 UTC",
+  "next": "E11 merged at 12:59 (epoch 3). Test reads of SFT and base running. E12 launched; E13 after its third smoke test."
  },
  {
   "machine": "burrita",
@@ -37,11 +37,11 @@
  },
  {
   "machine": "Cloud",
-  "job": "E11, then E12 and E13 at the same time",
+  "job": "E12 on 2x H200; E13 smoke test; E11 test reads",
   "status": "running",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "E11 on one H200 (up to $15). Then E12 (up to $150) and E13 (up to $60) side by side."
+  "next": "E11 done. E12 up to $150 (12 h limit, $120); E13 up to $60."
  }
 ]
