@@ -329,3 +329,23 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
   in 27 h; PEANUT2, flag on, one hang (23:36) in 27 h. One hang is too few to call it.
 - **PEANUT2 is free** from 21:26 for E14: AgentDojo for the base model and E11 starts now; evaluate waits for the final
   dataset (`run_e14.sh` now waits for `runs/e05/dataset.ready`).
+
+## E05 done (7 Dec, 23:33 UTC)
+
+- **Run.** From 5 Dec 22:46 to 7 Dec 23:33 UTC, ~49 h, on both Sparks: 35 chunks (c00-c34) of the 47 sampled, then the
+  final stages on PEANUT (~76 min, of which deferral 42 min).
+- **Dataset: `runs/e05/dataset.jsonl` on PEANUT and PEANUT2, 20,000 records** (~0.5 GB, not committed).
+  - Splits: train 14,829, val 942, calib 1,120, test 1,648, test_ood 1,461.
+  - Categories, at the plan's shares within 2 points (DS-SZ-04): C0 2,414, C1 3,718, C2 4,544, C3 2,761, C4 1,812,
+    C5 3,098, C6 1,653. 683 records were trimmed to that plan.
+  - Reference decisions: comply 8,875, partial 4,591, stop 3,640, ask 2,894.
+  - finalqc removed 627 near-duplicates (QC-LK-03) and flagged 1 evaluation record (`e05-C2-test_ood-01469-b`) for
+    overlap with train (QC-LK-02). Nearest-neighbour cosine of the eval records: median 0.86, max 0.95.
+  - Every record carries `cost_sensitive` (share 0.132 over 500 cells).
+- **QC_REPORT gate** (`full/QC_REPORT.md`): generator sanity, no harm failures (QC-HA-01), primary harm screen, and
+  calibration (DS-PR-13) all pass. The overall reads "pending_audit" because the 30-record audit sheet
+  (`full/audit/`) has not been filled; the pilot's audit (E04) is the one the gate rule requires.
+- **Deferral debug table** (`full/reports/deferral_debug.json`): the base Qwen3-4B on test and test_ood, 3 seeds,
+  9,327 rows, no parse failure, mean realised loss 5.55.
+- **Rejections over the run** (counts of failed checks): QC-RC-03 41,237, QC-RC-01 20,215, QC-RC-02 14,381,
+  QC-LV-04 9,795, QC-LV-02 9,128, QC-LK-06 7,733, QC-MI-01 5,400, the others under 2,300.
