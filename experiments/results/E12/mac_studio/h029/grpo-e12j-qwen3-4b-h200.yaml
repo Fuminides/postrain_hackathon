@@ -82,6 +82,7 @@ eval_steps: 100
 save_strategy: steps
 save_steps: 100
 save_only_model: true
+save_total_limit: 1   # one 8 GB checkpoint at a time: the account's private storage is 100 GB (see NOTES, 7 Dec)
 
 # --- Logging ---
 logging_steps: 1

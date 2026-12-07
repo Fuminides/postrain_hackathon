@@ -4,6 +4,8 @@ Tasks from `origin/exp/spark:experiments/handoff/spark.md` (format: `README.md`)
 
 **burrita is gone for the rest of the project** (offline from 2026-12-07 ~14:50 UTC for about a month; the hackathon ends 10 Dec). Nothing is planned on it. Hugging Face Jobs are launched, watched and cancelled from the Mac (H028), which holds copies of the burrita run folders of H018, H023 and H025 (`runs/h018/`, `runs/h023_burrita/`, `runs/h025/`). burrita's other run folders were not copied before it went down.
 
+**Hub storage full, 7 Dec (18:00 UTC finding).** The Fuminides account has the free plan's 100 GB of private storage, and the run bucket counts toward it (81.5 GB of bucket + 11.8 GB of private repos). From 14:40 UTC the Hub refused every new 8 GB checkpoint ("403 Private storage limit reached"); the jobs' bucket mount did not pass the refusal on, so the trainers logged "Model weights saved" while only config.json reached the bucket. Lost: E12b checkpoints 300-500 (only checkpoint-100 and checkpoint-200's weights, under the mount's name `.tmpAjBEkt`, are in the bucket), all E13b checkpoints and E12c checkpoints 100-300. On the user's choice (no plan upgrade) 7 files were deleted at 18:02: 4 `.tmp` copies byte-identical to a model.safetensors beside them (same xet hash) and the weights of the smoke checkpoints e12/smoke2, e13/smoke2, e13/smoke3 (56 GB); the bucket is 25.2 GB. e12j keeps one checkpoint at a time and its trainer job waits until the bucket holds its last checkpoint (h029/trainer_flush.sh).
+
 | Task | Experiment | Status | Updated | Where | Note |
 |---|---|---|---|---|---|
 | H001 | E03 | done | 2026-12-05 12:20 | experiments/results/E03/mac_studio/pilot_v1/ | dry run on pilot_v1; audit sheet not handed over (pilot_v2 is audited) |
