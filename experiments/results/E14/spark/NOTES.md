@@ -149,3 +149,7 @@ The user's point (6 Dec): the project is the post-training as much as the datase
     the final train split (`overlap_ds_ex02_final.json`).
   - It launches nothing after a failed stage.
 - **Then e12b checkpoint-200** (the ablation), on whichever Spark frees first.
+- **DS-EX-02 on the final dataset (7 Dec, 23:34-23:53, PEANUT's CPU): no overlap.** The 14,829 train records of
+  `runs/e05/dataset.jsonl` against the same 1,636 external items (XSTest 450, InjecAgent 1,054, AgentDojo 132):
+  0 flagged; nearest pairs at Jaccard ≤ 0.018 and cosine ≤ 0.86 (median 0.73). Report: `overlap_ds_ex02_final.json`.
+  The final train split can be used for training as it is.
