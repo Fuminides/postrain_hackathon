@@ -1,1 +1,7 @@
-[]
+[
+ {
+  "item": "Give the go for H031: delete redundant weights in the Hub storage (E13 checkpoints 100-300, e12c's .tmp duplicate if identical, e12b checkpoint-100, e12j's smoke checkpoint; ~48 GB)",
+  "why": "The account's 100 GB private storage is ~93 GB full again; e12j's checkpoints (from ~19:45 UTC) will be refused, as E12's and E13's were this afternoon. Nothing E14 needs is touched: those models are on the Sparks.",
+  "where": "The Mac's Claude session."
+ }
+]

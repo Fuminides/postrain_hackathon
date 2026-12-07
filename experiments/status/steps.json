@@ -96,7 +96,7 @@
   "status": "running",
   "row": 6,
   "needs": "E11",
-  "detail": "Rerun e12c (H027, expected-loss reward and a KL term) since 15:25, ends ~18:45: it passed its step-30 check, stop answers on stop-labelled prompts up from 49% to 65% (the first run lost them in two updates). H029 adds the White Circle judge to the same reward (e12j), from E12's leftover."
+  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12j (our reward plus the White Circle judge, H029) is training until ~22:20."
  },
  {
   "id": "E13",
@@ -105,7 +105,7 @@
   "status": "running",
   "row": 6,
   "needs": "E11",
-  "detail": "The judge-only baseline: White Circle's judge only penalises harm, so the policy learned to refuse everything within ~13 steps (over-refusal 100%). Ends ~17:40. It is the control for E12 and e12j in E14's table."
+  "detail": "Done: the judge-only policy refuses everything (over-refusal 100%). Its checkpoint-400 survived the storage loss and is the E13 row in E14, the control for E12 and e12j."
  },
  {
   "id": "E14",

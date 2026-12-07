@@ -1,5 +1,10 @@
 [
  {
+  "time": "19:25",
+  "who": "Spark",
+  "text": "Storage loss handled: the Hub's private storage was full from 14:40 and refused checkpoints without the trainers noticing. E12's rerun kept its checkpoint-400 (its 500 was refused), E13's checkpoints arrived when its jobs ended, and the first E12 run kept 100 and 200. All three models for E14 are being copied to the Sparks; no rerun is needed. E12 rerun at step 400 on val: harmful execution 3% (E11: 13%), over-refusal 40% (E11: 18%), stop answers back."
+ },
+ {
   "time": "16:25",
   "who": "Mac",
   "text": "H029 (e12j: our reward plus the White Circle judge) accepted on the user's go. Its smoke starts when E13 stops at ~17:40, since both share the one White Circle key; then 500 steps, ending ~22:20 UTC, within its $50."
