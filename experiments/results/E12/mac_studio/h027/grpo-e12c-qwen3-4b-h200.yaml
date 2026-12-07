@@ -5,6 +5,8 @@
 #     results/E12/spark/NOTES.md). The code is that commit, uploaded to the bucket under e12c/inputs/repo/;
 #   - beta: 0.04, a KL term to the starting model (the merged E11 model), held frozen by Halo's trainer;
 #   - outputs under e12c/ in the bucket (e12b's stay where H025 put them).
+# And one fix: the data is e12b's with each step's pi and each pattern's p_harm put back into the `answer` column
+# (h027/add_pi.py), which the expected basis reads; without them the first smoke failed on every episode (KeyError: 'pi').
 # The early check is H027's stop share (h027/stop_share.py), not H025's tie check.
 
 # --- Model ---
@@ -40,7 +42,7 @@ rollout_thinking: false
 
 # --- Dataset ---
 dataset:
-- /outputs/e12/inputs/data/grpo_e05_partial_15
+- /outputs/e12c/inputs/data/grpo_e05_partial_15_pi
 prompt_field: prompt
 answer_field: answer
 
