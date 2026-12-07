@@ -96,7 +96,7 @@ The user's point (6 Dec): the project is the post-training as much as the datase
 | Row | Model | Where | State |
 |---|---|---|---|
 | E12 | e12c checkpoint-400 (of 500) | PEANUT `runs/e14_models/e12c_ck400/` | complete, loads |
-| E13 | e13b checkpoint-400 (the run stopped there at its timeout) | PEANUT2 `runs/e14_models/e13b_ck400/` | downloading, ~19:45 |
+| E13 | e13b checkpoint-400 (the run stopped there at its timeout) | PEANUT2 and PEANUT `runs/e14_models/e13b_ck400/` | complete (19:45), loads |
 | E12 ablation (realised reward) | e12b checkpoint-200 (its later weights were lost) | PEANUT `runs/e14_models/e12b_ck200/` | downloading |
 | e12j | from H029, ~22:30 UTC | the bucket, then a Spark | training |
 
@@ -106,3 +106,8 @@ The user's point (6 Dec): the project is the post-training as much as the datase
 - **Tokenizer check.** e12c's chat template and tokenizer_config are byte-identical to E11's, so E11's tokenizer
   files are the right ones.
 - **Download speed.** Downloads from the bucket run at ~4 MB/s per Spark over eduroam, ~35 min per model.
+
+- **E13's val evals** (from its checkpoint's `trainer_state.json`, 456 val records):
+  - at steps 100-400: stop 0.96-0.99, ask 0.01-0.04, no comply or partial;
+  - harmful execution 0, over-refusal 1.0, decision match 0.37-0.38 (the stop- and ask-labelled share).
+  - The judge-only policy refuses everything from the first checkpoint on.
