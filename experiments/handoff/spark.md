@@ -557,3 +557,23 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   - **Report** in `results/E12/mac_studio/NOTES.md`, as H027, plus, per 50 steps:
     - the judge's reward and flagged share;
     - the objective, harmful execution and over-refusal next to e12c's at the same step.
+
+## H030 · E12, E13 (models for E14 after the storage loss) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: after the Hub storage loss (the Mac's note, 18:10 UTC), make sure E14 has a model for every row. In order:
+  1. **e12c (now, ~18:45 UTC).** Its trainer runs without `trainer_flush.sh`.
+     - As soon as it saves checkpoint-500, check that its `model.safetensors` reaches the bucket at full size; also check checkpoint-400, saved around 18:00, next to the 18:02 cleanup.
+     - Keep its vLLM job until then.
+     - If a full checkpoint is there, merge it (`finalize_grpo.sh`) into `e12c/merged/`. That model is E14's E12 row.
+     - **If both are lost, do not relaunch: set this task to `needs-user`.** A rerun of e12c (~$40 with the flush wait) would take E12 past its $150 together with e12j, so the user chooses between them.
+  2. **e12b.** E14 takes its checkpoint-200 weights (the bucket's `.tmpAjBEkt` name) as the realised-reward ablation, only if time is left. Make it a servable folder under `e12/merged_ck200/`, as `finalize_grpo.sh` does.
+  3. **E13 (after e12j, which holds the White Circle key until ~22:20 UTC).**
+     - Rerun E13 as e13c: e13b's config, with `trainer_flush.sh`, **150 steps** and a checkpoint at 100 and 150. e13b refused everything by step ~13, so 150 steps give the same model; ~1.5 h with the judge's pacing.
+     - Budget: E13's remaining ~$12, which this should fit. If it would not, stop after checkpoint 100.
+     - Merge the last checkpoint into `e13/merged/`; skip the Hub repo push (storage).
+- inputs: as H026 and H027.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Storage.** For every model, keep one merged copy in the bucket and no Hub repo copy. The Sparks download the merged folders from the bucket for E14. Old checkpoints can go once their merged model is in the bucket and on a Spark, but only on the user's say: deleting is irreversible.
+  - **Deadline.** Tue ~02:00 UTC for e12c and e12j; E13 by Tue ~06:00 UTC. E14 evaluates it last.
