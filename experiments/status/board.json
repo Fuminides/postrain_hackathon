@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-07 12:20 UTC",
-  "headline": "Post-training is waiting on you: E11 is ready on burrita, but the Mac's hourly check needs your go in its own session for cloud jobs. If E11 starts by ~13:00 UTC, E12 and E13 can finish overnight and E14 still runs Tuesday. E05: 26 of about 33 chunks done, end about 21:00-22:00 UTC today."
+  "updated": "2026-12-07 12:30 UTC",
+  "headline": "E11 (SFT of Qwen3-4B on our data) is running on HF Jobs since 12:25, after a night waiting for a go. E12 and E13 start from its model, expected ~15:00, and end overnight; E14 compares all of them on Tuesday. E05: 26 of about 33 chunks done, end about 21:00-22:00 UTC today."
  }
 ]

@@ -84,10 +84,10 @@
   "id": "E11",
   "name": "SFT with LoRA, Qwen3-4B",
   "machine": "Cloud",
-  "status": "waiting",
+  "status": "running",
   "row": 5,
   "needs": "E10",
-  "detail": "Ready on burrita since 23:20 (data converted, config written) but not launched: the Mac's hourly check needs your go for cloud jobs. 3 epochs on one H200 ~2.5 h with the epoch choice; ~$9 of $15."
+  "detail": "Running on HF Jobs since 12:25 (Mac, H023): LoRA on one H200, 3 epochs, then the epoch with the best decisions on val, merged. Then SFT against the base on the same test records (H024). ~$9 of $15."
  },
  {
   "id": "E12",

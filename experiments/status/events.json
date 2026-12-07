@@ -1,5 +1,10 @@
 [
  {
+  "time": "12:25",
+  "who": "Mac",
+  "text": "E11 started on HF Jobs (H023, with H024's base read), after the user's go in the Mac session."
+ },
+ {
   "time": "12:20",
   "who": "Spark",
   "text": "E11 did not run overnight: the Mac prepared it at 23:20 and stopped for the user's go, which its hourly check cannot see from another session. E12 and E13 posted (H025, H026) so that all four cloud tasks can be approved at once. E05 at 26 chunks, no hang since 23:36."
