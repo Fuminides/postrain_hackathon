@@ -97,7 +97,7 @@ The user's point (6 Dec): the project is the post-training as much as the datase
 |---|---|---|---|
 | E12 | e12c checkpoint-400 (of 500) | PEANUT `runs/e14_models/e12c_ck400/` | complete, loads |
 | E13 | e13b checkpoint-400 (the run stopped there at its timeout) | PEANUT2 and PEANUT `runs/e14_models/e13b_ck400/` | complete (19:45), loads |
-| E12 ablation (realised reward) | e12b checkpoint-200 (its later weights were lost) | PEANUT `runs/e14_models/e12b_ck200/` | downloading |
+| E12 ablation (realised reward) | e12b checkpoint-200 (its later weights were lost) | PEANUT `runs/e14_models/e12b_ck200/` | complete (20:05), loads: 398 tensors, all finite, differs from e12c; tokenizer and chat template as E11 |
 | e12j | from H029, ~22:30 UTC | the bucket, then a Spark | training |
 
 - **How the folders are built.** Each is the checkpoint's model.safetensors (for e12b, the mount's leftover
