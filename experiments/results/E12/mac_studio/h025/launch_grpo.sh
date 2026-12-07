@@ -5,7 +5,8 @@
 #     TIMEOUT=12h bash launch_grpo.sh
 # MODEL: what vLLM serves (default the merged E11 model). EXTRA: trainer arguments after the config. SECRET: the
 # name of an environment variable of this shell to pass to the trainer job only as an HF Jobs secret (E13's key).
-# WC_PACE: E13's White Circle pacing in events per second (wc_pace.py, see trainer.sh).
+# WC_PACE: the arguments of E13's wc_pace.install(...) (see wc_pace.py and trainer.sh), e.g. WC_PACE="8, drop_system=True":
+# 8 events per second for the whole trainer container, system turn left out of the judged events.
 # TIMEOUT is also the spending stop: the pair costs $10/h.
 set -eu
 RUN=${RUN:?}; CFG=${CFG:?}; OUT=${OUT:?}; TIMEOUT=${TIMEOUT:?}

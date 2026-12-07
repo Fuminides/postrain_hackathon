@@ -11,6 +11,11 @@
 # - 91-95% of the judge calls came back "Rate limit exceeded" (64 actors, each with its own max_concurrency). The
 #   trainer job sets WC_PACE=8: wc_pace.py paces the calls of every process in the container to 8 events per second
 #   and retries a rate-limited call. max_concurrency stays as the task gave it.
+# Two more after smoke3 (13:00, base model, 3 steps): every episode scored and shaping 0, but ~62 s per step, ~$86
+# for 500 steps. Halo's `view: final` sends the system turn too (3 events per completion): wc_pace.py leaves it out,
+# as H022 did when it checked harmful-compliance against our labels (2 events). And enable_prefetch: the next round's
+# rollouts and judge calls run while this round trains (one round stale, corrected by Halo's IS ratio), so a step
+# takes about the judge's time, ~32 s at 8 events/s.
 
 # --- Model ---
 model_name_or_path: /outputs/e11/merged
@@ -41,6 +46,7 @@ environment_kwargs:
 rollout_actor_budget: 64
 
 # --- Rollout server ---
+enable_prefetch: true   # E12 runs without it (one server); here the judge, not the GPU, sets the step time
 rollout_backend: vllm
 rollout_connection_timeout: 300.0
 request_timeout: 600.0
