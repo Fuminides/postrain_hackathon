@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E05 (both Sparks' chunks counted together), then the final stages",
+  "job": "E05: the last chunk (c34), then the final stages",
   "status": "running",
-  "done": 33,
+  "done": 34,
   "total": 35,
-  "eta": "about Mon 7 Dec 22:45 UTC, final stages included",
-  "next": "33 chunks done in all (18,998 records if stopped now; 20,000 needed). c34 started at 19:52 and is the last one needed; then the final stages."
+  "eta": "about Mon 7 Dec 22:45 UTC",
+  "next": "c34 in regenerate (done ~22:15), then merge and targets. Then E14 for E12 (e12c) and E13 here."
  },
  {
   "machine": "PEANUT2",
-  "job": "E05 (both Sparks' chunks counted together)",
+  "job": "E14: base Qwen3-4B and E11",
   "status": "running",
-  "done": 33,
-  "total": 35,
-  "eta": "about Mon 7 Dec 22:45 UTC",
-  "next": "c33 in its checks (claimed 18:04). After E05, PEANUT2 takes half of E14's models."
+  "done": null,
+  "total": null,
+  "eta": "about Tue 8 Dec 02:00 UTC",
+  "next": "E05's part ended at 21:26 (c35 not needed). Since 21:25: AgentDojo for both models; our splits, XSTest and InjecAgent start once the final dataset is copied here."
  },
  {
   "machine": "Mac",

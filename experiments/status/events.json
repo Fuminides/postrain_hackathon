@@ -1,5 +1,10 @@
 [
  {
+  "time": "21:35",
+  "who": "Spark",
+  "text": "E05: after c33, 19,605 of 20,000 records; PEANUT's c34 covers the rest, so PEANUT2's extra chunk was stopped at 21:26 (the end moves from ~23:45 to ~22:45). E14 started on PEANUT2 at 21:25 with the base model and E11: AgentDojo runs now, our splits once the final dataset is ready. A smoke of the whole chain on e12c's checkpoint passed at 20:18."
+ },
+ {
   "time": "20:00",
   "who": "Spark",
   "text": "HF Jobs credit used up at 19:02: all jobs cancelled. e12j's smoke passed (objective 0.93, judge 0.98, stop 95% on stop-labelled prompts) but its run was refused at 19:44. It needs Jobs credit and your go by ~22:00 UTC. H032 tells the Mac that E12's model is e12c checkpoint-400. E05 needs one more chunk for 20,000 records: done ~22:45 UTC."
