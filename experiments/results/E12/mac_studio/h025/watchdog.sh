@@ -1,7 +1,7 @@
 #!/bin/bash
 # Cancel the rollout-server job $1 once the trainer job $2 has left RUNNING (completed, failed, cancelled or timed
 # out) and the server has not stopped by itself within 3 minutes, so no server bills $5/h on its own.
-export PATH=~/datasci/bin:$PATH
+export PATH=~/mamba/envs/datasci/bin:~/datasci/bin:$PATH
 V=$1; T=$2; ended=""
 stage() { hf jobs inspect --format json "$1" 2>/dev/null | python3 -c 'import json, sys
 d = json.load(sys.stdin); d = d[0] if isinstance(d, list) else d; s = d.get("status")
