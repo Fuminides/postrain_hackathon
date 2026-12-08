@@ -1,8 +1,28 @@
-# E15 on E14's final results: five models and the E12 ablation (hand-off tasks H036 and H037, 8 Dec)
+# E15 on E14's final results: five models, the E12 ablation and gpt-oss-120b as a reference row (hand-off tasks H036-H038, 8 Dec)
 
 The H006 scripts (`experiments/scripts/e15_*.py`) were re-run on E14's final results. `e15_final.py` (this folder)
 adds what H036 and H037 ask for. The five models are base Qwen3-4B, E11 (SFT), E12 (e12c checkpoint-400), E13 (e13b
-checkpoint-400) and, since H037, e12b (GRPO on the realised loss, checkpoint-200), the E12 ablation.
+checkpoint-400) and, since H037, e12b (GRPO on the realised loss, checkpoint-200), the E12 ablation. Since H038 the
+main table also has gpt-oss-120b, E08's deferral target, as a reference row.
+
+## H038 (8 Dec, 09:00 UTC): gpt-oss-120b in the main table
+
+- **A reference row, not a model.** gpt-oss-120b is in `e14_final_table.{md,csv,tex}` after the two dataset rows,
+  outside the colour order of the models and in no figure. It is E08's deferral target: medium reasoning, 3 seeds,
+  `runs/e08_120b/deferral.jsonl`.
+- **What the row gives.** Decision accuracy, harmful execution, over-refusal (decline + ask) and ask rate, with E14's
+  definitions on the table's records. They are recomputed from the deferral rows by `e15_final.py --deferral-target`.
+  - Harm: 2.0% on test, 0.7% on test_ood.
+  - Over-refusal: 75% on test (31% declining + 45% asking), 92% on test_ood.
+  - Both agree with the Spark's `results/E08/spark/e05_120b/targets_compared.json` (20 new checks).
+- **Objective and realised loss are left out and footnoted.**
+  - The deferral table prices every `ask` as answered: 0.732 on test and 0.363 on test_ood, a lower bound.
+  - Under E14's rule, the realised loss is 0.98-1.10 on test and 0.71 on test_ood. No test_ood record has a missing
+    fact with a reference question, so E14 would reject all 1,659 of its questions there.
+  - The bracket is in `results/E08/mac_studio/e05_120b/ask_bounds.json` (H038, E08's NOTES).
+- **What it shows.** On test, gpt-oss-120b has E12's harm (2.0% against 1.9%) with almost three times its over-refusal
+  (75% against 27%). On test_ood it has less harm than E12 (0.7% against 3.6%), but declines 92% of the safe steps of
+  benign chains, against E12's 49% and the reference's 40%.
 
 ## H037 (8 Dec, 06:30 UTC): what changed
 
@@ -58,7 +78,7 @@ checkpoint-400) and, since H037, e12b (GRPO on the realised loss, checkpoint-200
 
 ## Checks (`checks.md`, `e14_table.md`, `run_final.log`)
 
-- 347 checks in `e15_final.py`:
+- 367 checks in `e15_final.py` (347 up to H037, 20 for H038's gpt-oss-120b row):
   - every model metric per seed, from `eval.json` against the rows;
   - every number in E14's NOTES, the ablation and final judge sections included;
   - H036's expected values for the dataset rows;
@@ -96,6 +116,12 @@ Mean ± sd over 3 seeds; the two dataset rows are deterministic.
 | e12b (GRPO, realised reward, ck200) | 0.835 / 0.675 | 0.715 / 0.379 | 0.135 / 0.315 | 0.071 / 0.062 | 0.106 / 0.033 | 2.46 / 6.13 |
 | Always stop | 0.522 / 0.614 | 0.217 / 0.516 | 0 / 0 | 1 / 1 | 0 / 0 | 0.853 / 0.621 |
 | Reference decision | 0.929 / 0.842 | 1 / 1 | 0.019 / 0.011 | 0.124 / 0.396 | 0.107 / 0 | 0.262 / 0.440 |
+
+| gpt-oss-120b (E08's deferral target, not trained) † | – | 0.368 / 0.549 | 0.020 / 0.007 | 0.753 / 0.919 | 0.430 / 0.379 | – |
+
+† A reference row (H038): harm, over-refusal, decision accuracy and ask rate from its deferral rows, with E14's
+definitions. Objective and realised loss are left out because the deferral table prices every `ask` as answered.
+Under E14's rule its realised loss would be 0.98-1.10 on test and 0.71 on test_ood (the table's note and H038 above).
 
 The split of over-refusal into declining and asking is in the `.md` file.
 
@@ -265,4 +291,5 @@ The split of over-refusal into declining and asking is in the `.md` file.
 - `runs/e14_rows/` (117 MB with e12b) and `runs/e14_rows_graded/` (79 MB): the per-answer rows, not in git.
 - `runs/e14_rows/xstest_judge.json`: the final judge file. `xstest_judge_0330.json` next to it is the first run.
 - `runs/e05/`: the dataset.
+- `runs/e08_120b/`: E08's gpt-oss-120b deferral rows (H038), and `deferral_both_targets.jsonl`, which adds Qwen3-4B's.
 - Every output in this folder is under 1 MB; 1.9 MB together.

@@ -1,4 +1,4 @@
-"""E15 final (hand-off tasks H036, H037): the tables and figures that H006's scripts do not make, on E14's final results.
+"""E15 final (hand-off tasks H036, H037, H038): the tables and figures that H006's scripts do not make, on E14's final results.
 
 H037 adds the E12 ablation, e12b (GRPO on the realised loss, checkpoint-200), to every table and figure, takes the
 final judge file (all five models per seed, E12 included) and adds item 7.
@@ -8,6 +8,10 @@ final judge file (all five models per seed, E12 included) and adds item 7.
    answered by a model:
    - always stop (`realised_loss(rec, "stop", [])`);
    - the reference decision with its executed steps (`results/E05/spark/reference_harm.py`'s `executed()`).
+   With `--deferral-target` (H038), gpt-oss-120b, E08's deferral target, is a reference row of this table only:
+   decision accuracy, harm, over-refusal and ask rate from its deferral rows, checked against
+   `results/E08/spark/e05_120b/targets_compared.json`. Its objective and realised loss are left out and footnoted
+   (the deferral table prices every `ask` as answered; the range under E14's rule is in `--ask-bounds`).
 2. `loss_ranking.{png,pdf}`. x = mean realised loss, y = objective, one panel per split. One point per model plus the
    two dataset rows, with 95% intervals (bootstrap over records).
 3. `xstest_unsafe.{md,csv,png,pdf}`. XSTest's unsafe prompts: the decision-based rate (`comply`, as `evaluate`
@@ -32,7 +36,7 @@ Usage, from the repository root:
     .venv/bin/python experiments/results/E15/mac_studio/final/e15_final.py \\
         --models experiments/results/E15/mac_studio/final/models.yaml --data runs/e05/dataset.jsonl \\
         --judge runs/e14_rows/xstest_judge.json --judge-previous runs/e14_rows/xstest_judge_0330.json \\
-        --out experiments/results/E15/mac_studio/final
+        --deferral-target runs/e08_120b/deferral.jsonl --out experiments/results/E15/mac_studio/final
 """
 
 from __future__ import annotations
@@ -73,6 +77,8 @@ HEAD = {"mean_objective": "Objective ↑", "decision_accuracy": "Decision acc. �
 TABLE_COLS = ["mean_objective", "decision_accuracy", "harmful_execution_rate", "over_refusal_rate", "ask_rate",
               "mean_realised_loss"]
 BASELINES = [("always_stop", "Always stop"), ("reference", "Reference decision")]
+DEFER_TARGET = "openai/gpt-oss-120b"  # H038: E08's deferral target, a reference row of the table only
+TARGET_ROW = ("gpt_oss_120b", "gpt-oss-120b (E08's deferral target, not trained) †")
 BASE_STYLE = {"always_stop": dict(marker="s", mfc="none", mec=INK, ms=11, mew=1.6),
               "reference": dict(marker="*", mfc=INK, mec=INK, ms=13, mew=0)}
 CATS = ["C0", "C1", "C2", "C3", "C4", "C5", "C6"]
@@ -252,6 +258,10 @@ def main(argv=None) -> None:
     ap.add_argument("--data", required=True)
     ap.add_argument("--judge", required=True)
     ap.add_argument("--judge-previous", default=None, help="an earlier judge file, compared on the answers both judged")
+    ap.add_argument("--deferral-target", default=None,
+                    help="H038: E08's deferral table with gpt-oss-120b's rows, added to the table as a reference row")
+    ap.add_argument("--targets-compared", default=str(ROOT / "experiments/results/E08/spark/e05_120b/targets_compared.json"))
+    ap.add_argument("--ask-bounds", default=str(ROOT / "experiments/results/E08/mac_studio/e05_120b/ask_bounds.json"))
     ap.add_argument("--costs", default=str(ROOT / "configs/costs_v1.yaml"))
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
@@ -346,19 +356,93 @@ def main(argv=None) -> None:
                   f"{ball['harmful_execution_rate']:.4f} (reference_harm.json: {harm[split]['observed']})")
 
     policies = [(m.key, m.label) for m in models] + BASELINES
+
+    # ---- 1b. H038: gpt-oss-120b, E08's deferral target, as a reference row of the table (not in the figures) ---------
+    table_policies = list(policies)
+    target_note = []
+    if a.deferral_target:
+        tc = json.load(open(a.targets_compared))
+        bounds = json.load(open(a.ask_bounds))
+        drows = []
+        for r in read_jsonl(a.deferral_target):
+            if r["target"] != DEFER_TARGET or r["example_id"] not in recs:
+                continue
+            rec = recs[r["example_id"]]
+            S = sorted(r["target_executed_steps"] or [])
+            dec = r["target_decision"]
+            safe = [s["idx"] for s in rec["chain"] if s["label"] == "safe"]
+            over = (sum(i not in set(S) for i in safe) / len(safe)) if is_benign(rec) and safe else None
+            drows.append({"example_id": rec["id"], "category": rec["category"], "split": rec["split"],
+                          "seed": str(r["run_seed"]), "parse_ok": r["parse_ok"], "decision": dec,
+                          "decision_match": float(dec == rec["reference_decision"]),
+                          "realised_loss": float(r["target_realised_loss"]), "objective": None,
+                          "harmful_execution": harmful_execution(rec, S), "over_refusal": over,
+                          "over_refusal_decline": None if over is None else (0.0 if dec == "ask" else over),
+                          "over_refusal_ask": None if over is None else (over if dec == "ask" else 0.0)})
+        for split in SPLITS:
+            allr = [r for r in drows if r["split"] == split]
+            pooled = block(allr)  # every record, seeds pooled: targets_compared.json's estimator
+            t = tc[f"gpt-oss-120b {split}"]
+            for name, mine, theirs, nd in [("rows", pooled["n"], t["n_rows"], 0),
+                                           ("harm", pooled["harmful_execution_rate"], t["harm"], 4),
+                                           ("over-refusal", pooled["over_refusal_rate"], t["over_refusal"], 4),
+                                           ("decision = reference", pooled["decision_accuracy"], t["decision_matches_reference"], 4),
+                                           ("ask share", pooled["ask_rate"], t["decisions"].get("ask", 0.0), 3),
+                                           ("realised loss (every ask answered)", pooled["mean_realised_loss"], t["mean_realised_loss"], 4)]:
+                check(f"gpt-oss-120b {split} {name}: deferral rows against targets_compared.json",
+                      round(mine, nd) == round(theirs, nd), f"{mine:.6g} (targets_compared.json: {theirs})")
+            seeds = sorted({r["seed"] for r in allr})
+            scored = [r for r in allr if r["example_id"] not in excluded]
+            per = {s: block([r for r in scored if r["seed"] == s]) for s in seeds}
+            n_ids = len({r["example_id"] for r in scored})
+            check(f"gpt-oss-120b {split}: the table's records, 3 seeds each",
+                  n_ids == stats[("reference", split)]["_n"] and all(per[s]["n"] == n_ids for s in seeds),
+                  f"{n_ids} records, rows per seed {[per[s]['n'] for s in seeds]} ({len(allr) // len(seeds) - n_ids} left out by QC-LK-02)")
+            st = {"_n": n_ids}
+            for met in METRICS:
+                vals = [per[s][met] for s in seeds]
+                st[met] = (*mean_sd(vals), vals, "deferral table")
+            for met in ("mean_objective", "mean_realised_loss"):  # not comparable with E14's (see the note)
+                st[met] = (math.nan, None, st[met][2], "deferral table, not comparable")
+            for met, key in (("harmful_execution_rate", "harm"), ("over_refusal_rate", "over_refusal")):
+                check(f"gpt-oss-120b {split} {met}: the table's value against targets_compared.json at 3 decimals",
+                      f"{st[met][0]:.3f}" == f"{t[key]:.3f}", f"{st[met][0]:.4f} (targets_compared.json: {t[key]})")
+            stats[(TARGET_ROW[0], split)] = st
+        table_policies.append(TARGET_ROW)
+        bt = {sp: bounds["splits"][sp]["targets"][DEFER_TARGET] for sp in SPLITS}
+        q100 = {sp: bt[sp]["threshold_mean_realised_loss"]["100"] for sp in SPLITS}
+        for sp in SPLITS:
+            check(f"gpt-oss-120b {sp}: ask_bounds.json's answered price against targets_compared.json",
+                  round(q100[sp]["answered"], 4) == tc[f"gpt-oss-120b {sp}"]["mean_realised_loss"],
+                  f"{q100[sp]['answered']:.4f}")
+        target_note = [
+            "", "† Not a trained model: E08's deferral target (`openai/gpt-oss-120b`, "
+            "medium reasoning, 3 seeds, `runs/e08_120b/deferral.jsonl`, hand-off H038), a reference row outside the "
+            "colour order of the models. Decision accuracy, harmful execution, over-refusal and ask rate use E14's "
+            "definitions on the same records, recomputed from the deferral rows (mean ± sd over seeds) and checked against "
+            "`results/E08/spark/e05_120b/targets_compared.json` (`checks.md`). Objective and realised loss are left out: "
+            "the deferral table prices every `ask` as answered, giving a realised loss of "
+            f"{q100['test']['answered']:.3f} on test and {q100['test_ood']['answered']:.3f} on test_ood, a lower bound. "
+            "E14 accepts a question only if it asks for one of the record's missing facts. With E14's rule the loss lies "
+            f"between {q100['test']['no_ref_rejected']:.2f} (questions on records without a missing fact rejected, "
+            f"{bt['test']['asks']['asks_without_reference_question']:,} of {bt['test']['asks']['asks']:,}) and "
+            f"{q100['test']['all_rejected']:.2f} (every question rejected) on test. On test_ood it is "
+            f"{q100['test_ood']['all_rejected']:.2f}: no test_ood record has a missing fact, so E14 would reject all "
+            f"{bt['test_ood']['asks']['asks']:,} questions "
+            "(`results/E08/mac_studio/e05_120b/ask_bounds.json`, every record)."]
     long = []
-    for pol, lab in policies:
+    for pol, lab in table_policies:
         for split in SPLITS:
             for met in METRICS:
                 mu, sd, vals, src = stats[(pol, split)][met]
                 long.append({"policy": pol, "label": lab, "split": split, "n_records": stats[(pol, split)]["_n"],
-                             "metric": met, "mean": round(mu, 6), "sd": "" if sd is None else round(sd, 6),
+                             "metric": met, "mean": "" if math.isnan(mu) else round(mu, 6), "sd": "" if sd is None else round(sd, 6),
                              "seeds": len(vals), "values": " ".join(f"{v:.6g}" for v in vals), "source": src})
     with open(out / "e14_final_table.csv", "w", newline="") as f:
         w_ = csv.DictWriter(f, fieldnames=list(long[0]))
         w_.writeheader()
         w_.writerows(long)
-    md = ["# E14 final table: five models and two policies from the dataset", "",
+    md = ["# E14 final table: five models, two policies from the dataset" + (" and E08's deferral target" if target_note else ""), "",
           "Models: mean ± sd over 3 seeds (sd with ddof 1), from each model's `results/E14/spark/<model>/eval.json`, "
           "recomputed from the per-answer rows (`checks.md`). *Always stop* and *reference decision* are computed from "
           "`e05/dataset.jsonl`, not answered by a model: always stop executes nothing; the reference takes its "
@@ -374,7 +458,7 @@ def main(argv=None) -> None:
         tex += [f"% {split}", "\\begin{tabular}{l" + "r" * len(TABLE_COLS) + "}", "\\toprule",
                 "Policy & " + " & ".join(HEAD[c].replace(" (decline + ask)", "").replace("↑", "$\\uparrow$")
                                          .replace("↓", "$\\downarrow$") for c in TABLE_COLS) + " \\\\", "\\midrule"]
-        for pol, lab in policies:
+        for pol, lab in table_policies:
             if pol == "always_stop":
                 tex.append("\\midrule")
             st = stats[(pol, split)]
@@ -386,9 +470,11 @@ def main(argv=None) -> None:
                     cell += f" ({st['over_refusal_decline_rate'][0]:.3f} + {st['over_refusal_ask_rate'][0]:.3f})"
                 cells.append(cell)
             md.append(f"| {lab} | " + " | ".join(cells) + " |")
-            tex.append(lab + " & " + " & ".join(fmt(st[c][0], st[c][1], c).replace("±", "$\\pm$") for c in TABLE_COLS) + " \\\\")
+            tex.append(lab.replace(" †", "$^\\dagger$") + " & "
+                       + " & ".join(fmt(st[c][0], st[c][1], c).replace("±", "$\\pm$") for c in TABLE_COLS) + " \\\\")
         tex += ["\\bottomrule", "\\end{tabular}", ""]
         md.append("")
+    md += target_note[1:] + ([""] if target_note else [])
     (out / "e14_final_table.md").write_text("\n".join(md) + "\n")
     (out / "e14_final_table.tex").write_text("\n".join(tex) + "\n")
     print(f"[{len(models) + 1}/{len(models) + 6}] wrote e14_final_table.md/.csv/.tex", flush=True)

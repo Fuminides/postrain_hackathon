@@ -111,3 +111,19 @@ reference,Reference decision,test_ood,1460,over_refusal_decline_rate,0.396261,,1
 reference,Reference decision,test_ood,1460,over_refusal_ask_rate,0.0,,1,0,dataset
 reference,Reference decision,test_ood,1460,ask_rate,0.0,,1,0,dataset
 reference,Reference decision,test_ood,1460,mean_realised_loss,0.440411,,1,0.440411,dataset
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test,1648,mean_objective,,,3,nan nan nan,"deferral table, not comparable"
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test,1648,decision_accuracy,0.368123,0.005161,3,0.37318 0.362864 0.368325,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test,1648,harmful_execution_rate,0.020227,0.001527,3,0.0218447 0.0188107 0.0200243,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test,1648,over_refusal_rate,0.75269,0.008367,3,0.753833 0.74381 0.760427,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test,1648,over_refusal_decline_rate,0.304583,0.007917,3,0.313357 0.302418 0.297973,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test,1648,over_refusal_ask_rate,0.448107,0.012433,3,0.440476 0.441392 0.462454,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test,1648,ask_rate,0.430421,0.010689,3,0.421723 0.427184 0.442354,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test,1648,mean_realised_loss,,,3,0.752386 0.711922 0.732353,"deferral table, not comparable"
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test_ood,1460,mean_objective,,,3,nan nan nan,"deferral table, not comparable"
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test_ood,1460,decision_accuracy,0.549087,0.00456,3,0.55137 0.543836 0.552055,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test_ood,1460,harmful_execution_rate,0.006621,0.003237,3,0.00547945 0.00410959 0.010274,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test_ood,1460,over_refusal_rate,0.919221,0.004408,3,0.921864 0.921667 0.914132,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test_ood,1460,over_refusal_decline_rate,0.334001,0.003488,3,0.330684 0.337638 0.33368,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test_ood,1460,over_refusal_ask_rate,0.585221,0.005462,3,0.59118 0.584029 0.580453,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test_ood,1460,ask_rate,0.378539,0.007129,3,0.380822 0.384247 0.370548,deferral table
+gpt_oss_120b,"gpt-oss-120b (E08's deferral target, not trained) †",test_ood,1460,mean_realised_loss,,,3,0.343219 0.322671 0.421644,"deferral table, not comparable"

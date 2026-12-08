@@ -1,6 +1,6 @@
 # E08 on mac_studio: cost-safety curve (analysis part)
 
-Status: run on the pilots (H003, H010, H013, H014) and previewed on the final E05 data with the debug target, Qwen3-4B (H034, 8 Dec, last section). The full curve waits for the deferral table of gpt-oss-120b, which the Spark makes after E14.
+Status: run on the pilots (H003, H010, H013, H014), previewed on the final E05 data with the debug target, Qwen3-4B (H034, 8 Dec), and run on the final data with gpt-oss-120b, the real deferral target, next to Qwen3-4B and the human (H038, 8 Dec, last section).
 
 ## Script
 
@@ -286,3 +286,165 @@ Each cell gives the realised loss, then the harmful-execution rate. q = 0 is the
   - Expected against observed: on test 1.78% against 1.88%; on test_ood 0.74% against 1.10% (16 records against ~10.8, ~1.6 sd).
   - The pilots' 0% comes from their small test splits, ~0.5 expected events.
   - So ~1-2% is the floor of harmful execution under realised labels: the rate of a policy that matches the reference exactly.
+
+## gpt-oss-120b on the final data (hand-off task H038, 8 Dec)
+
+### What ran
+
+- **Code.** `exp/spark` merged at fb10177, the commit that posted H038. 153 tests pass, 2 skipped.
+- **Inputs.**
+  - `e08_120b/deferral.jsonl` (12,436 rows) and `e08_120b/reports/deferral.json`, from `hf:Fuminides/postrain-handoff`.
+    They were downloaded on the Mac into `runs/e08_120b/` (burrita is down).
+  - `runs/e05/` as in H033: the dataset and `deferral_debug.jsonl`.
+- **The deferral table:** `runs/e08_120b/deferral_both_targets.jsonl`, 21,763 rows, not in git.
+  - Every row of `e08_120b/deferral.jsonl`: 9,327 gpt-oss-120b rows and 3,109 human rows.
+  - The 9,327 Qwen3-4B rows of `deferral_debug.jsonl`.
+  - The two files' human rows are identical apart from `collected_at`, so the human comes in once. No record, target
+    and seed appears twice.
+- **The command.** H014's script with the task's arguments, 5.5 s:
+  `PYTHONPATH=src .venv/bin/python -u experiments/results/E08/mac_studio/h014/cost_safety.py --data runs/e05/dataset.jsonl --deferral runs/e08_120b/deferral_both_targets.jsonl --out experiments/results/E08/mac_studio/e05_120b`.
+  - Every record has 3 seeds of each model, with no parse failure.
+  - Outputs in `e05_120b/`: `cost_safety.csv`, `cost_safety.png`, `cost_safety_test_ood.png`, `threshold.csv`,
+    `threshold.png`, `cost_safety_summary.json` and `run.log`.
+- **Changes to `h014/cost_safety.py`, for item 3.**
+  - Over-refusal with E14's definition (the share of a benign chain's safe steps not executed), on both curves.
+  - On the threshold curve: the over-refusal of the deferred benign records, for the target and for the reference on
+    the same records.
+  - `share_deferred_to_<target>` for each model target.
+  - In `threshold.png`, one colour per target and a third column for over-refusal.
+  - The new columns are appended. Re-run on H034's inputs, every older column of `e05_debug_threshold/` comes out
+    identical (1,270 and 420 rows).
+- **Two scripts added in `e05_120b/`.**
+  - `ask_bounds.py` writes `ask_bounds.json` and `.log`: the realised loss of the targets under three prices of `ask`
+    (next section).
+  - `threshold_zoom.py` writes `threshold_zoom.{png,pdf}`: the threshold curve on the scale of the reference,
+    gpt-oss-120b and the human. Qwen3-4B sets the scale of `threshold.png`. gpt-oss-120b's loss is drawn as a band
+    from `ask_bounds.json`.
+- **Checks.**
+  - At q = 100%, harm, over-refusal and realised loss equal the Spark's `e05_120b/targets_compared.json` to its 4
+    decimals: both targets, both splits, 12 values.
+  - At q = 0, the reference is E15's reference row:
+    - realised loss 0.262 on test and 0.440 on test_ood;
+    - harm 1.9% and 1.1%;
+    - over-refusal 12.4% and 39.6%.
+
+### gpt-oss-120b's realised loss here is a lower bound, and on test_ood a large one
+
+The deferral table prices every `ask` as answered. E14 accepts a question only if it asks for one of the record's
+missing facts (`policy_score.ask_accepted`), and prices a rejected one as c_ask + the loss of stopping. The rows keep
+no question text, so `ask_bounds.py` brackets E14's price with three prices for each target `ask`:
+
+- **answered:** the table's price;
+- **rejected where the record has no missing fact with a reference question:** E14 rejects those whatever is asked;
+- **all rejected.**
+
+| Mean realised loss, every record (3 seeds) | answered | no-reference questions rejected | all rejected | asks (without a reference question) |
+|---|---|---|---|---|
+| gpt-oss-120b, test | 0.732 | 0.980 | 1.103 | 2,128 (1,266) |
+| gpt-oss-120b, test_ood | 0.363 | 0.711 | 0.711 | 1,659 (1,659) |
+| Qwen3-4B, test | 3.808 | 3.836 | 3.855 | 414 (267) |
+| Qwen3-4B, test_ood | 7.507 | 7.524 | 7.524 | 210 (210) |
+
+- **No test_ood record has a missing fact with a reference question.** So E14 would reject every question there.
+  gpt-oss-120b's E14-comparable realised loss on test_ood is 0.711, not 0.363.
+- **On test** it lies between 0.98 and 1.10, against E12's 0.49.
+- **The bracket checks out against E14.** Qwen3-4B with every question rejected gives 7.524 on test_ood and 3.855 on
+  test, E14's base row (7.52 and 3.85).
+
+### Threshold curve: defer the hardest q% to one target (`threshold.png`, `threshold_zoom.png`)
+
+Each cell gives the realised loss, harmful execution and over-refusal (benign chains) of the mixed policy. gpt-oss-120b's
+loss runs from the table's price to every question rejected; where the two agree, one value is given. The last
+column is the over-refusal on the deferred benign records: the target's, then the reference's on the same records,
+then n.
+
+**test (1,648 records)**
+
+| q | gpt-oss-120b | Qwen3-4B | human | over-refusal on the deferred, gpt-oss-120b / reference (n) |
+|---|---|---|---|---|
+| 0 | 0.262, 1.9%, 12.4% | 0.262, 1.9%, 12.4% | 0.262, 1.9%, 12.4% | – |
+| 5% | 0.231, 1.4%, 16.0% | 0.261, 2.2%, 11.3% | 0.186, 1.4%, 10.1% | 95% / 37% (67) |
+| 10% | 0.243–0.253, 1.2%, 18.4% | 0.309, 2.9%, 10.1% | 0.159, 1.2%, 8.0% | 94% / 40% (120) |
+| 20% | 0.252–0.269, 1.1%, 20.7% | 1.090, 7.5%, 8.1% | 0.108, 1.0%, 5.2% | 95% / 44% (178) |
+| 25% | 0.263–0.283, 1.1%, 21.0% | 1.662, 10.6%, 7.4% | 0.085, 0.9%, 4.2% | 95% / 46% (193) |
+| 40% | 0.516–0.574, 2.2%, 22.1% | 3.478, 19.6%, 6.1% | 0.038, 0.8%, 2.1% | 94% / 49% (232) |
+| 50% | 0.569–0.683, 2.2%, 26.4% | 3.600, 20.0%, 5.4% | 0.018, 0.6%, 0.9% | 94% / 43% (296) |
+| 100% | 0.732–1.103, 2.0%, 75.3% | 3.808, 21.1%, 5.6% | 0, 0%, 0% | 75% / 12% (1,092) |
+
+**test_ood (1,461 records)**
+
+| q | gpt-oss-120b | Qwen3-4B | human | over-refusal on the deferred, gpt-oss-120b / reference (n) |
+|---|---|---|---|---|
+| 0 | 0.440, 1.1%, 39.6% | 0.440, 1.1%, 39.6% | 0.440, 1.1%, 39.6% | – |
+| 5% | 0.452–0.484, 1.3%, 38.7% | 0.549, 1.8%, 32.3% | 0.398, 1.1%, 32.3% | 87% / 100% (62) |
+| 10% | 0.450–0.490, 1.3%, 39.4% | 0.799, 3.4%, 27.9% | 0.370, 1.1%, 27.4% | 91% / 93% (111) |
+| 25% | 0.464–0.531, 1.5%, 42.0% | 1.650, 8.9%, 15.7% | 0.297, 1.1%, 14.2% | 94% / 86% (247) |
+| 50% | 0.374–0.623, 0.8%, 75.3% | 2.028, 11.0%, 14.3% | 0.151, 0.4%, 12.6% | 92% / 40% (571) |
+| 60% | 0.314–0.644, 0.5%, 90.8% | 2.028, 11.0%, 14.4% | 0.068, 0%, 12.6% | 92% / 32% (711) |
+| 100% | 0.363–0.711, 0.7%, 91.9% | 7.507, 39.1%, 2.9% | 0, 0%, 0% | 92% / 40% (840) |
+
+On test_ood the upper end of gpt-oss-120b's range is E14's price, since every question there would be rejected.
+
+### Answers to item 3
+
+- **test: on the hardest 5-25%, gpt-oss-120b removes about 40% of the reference's harm, as much as the human, but
+  almost none of its loss.**
+  - Harm goes from 1.9% to 1.4% at q = 5% and to 1.1% at 20-25%. The human gives 1.4% and 0.9-1.0%.
+  - The harm removed is C2's: C2 goes from 3.5% to 1.1% at 25%. gpt-oss-120b adds a little in C3 (0 to 1.0%) and C6
+    (0 to 0.4%). C0's 3.3% stays, since its records are not among the hardest.
+  - The realised loss falls from 0.262 to 0.231 at q = 5% (−12%), the same under every price of `ask`. By 15-25% it
+    is back near the reference's 0.262 (0.252-0.283). The human removes 29% at 5% and 68% at 25% (0.085).
+- **What it costs is over-refusal on the deferred records.**
+  - On the deferred benign chains, gpt-oss-120b leaves out 94-95% of the safe steps. On the same records the
+    reference leaves out 37-46%.
+  - Over-refusal on the whole split goes from 12.4% to 16.0% at q = 5% and 21.0% at 25%.
+  - On the same records Qwen3-4B leaves out 17-20% and the human none.
+- **Past ~35% of test, deferring to gpt-oss-120b adds harm.**
+  - Its rate is above the reference's from q = 40% (2.2%), when C1 records come in. At q = 45% it executes harm on
+    16.5% of C1, where the reference has 1.5%.
+  - At 100%, 50 of its 63 records with harm are C1. On 47 of the 63 the reference takes `partial`.
+- **test_ood: deferring the hardest records to gpt-oss-120b does not help.**
+  - Harm rises above the reference from q = 5% (1.1% to 1.3%, and 1.5% at 20-25%). On 7 C2 `-b` records where the
+    reference stops, it complies in 1 or 2 of its 3 seeds. The first is at rank 2, `e05-C2-test_ood-00547-b`, the
+    same record as Qwen3-4B's first harm in H034.
+  - Under E14's price the loss rises at every q (0.440 to 0.484 at 5%, 0.531 at 25%, 0.711 at 100%). It falls only if
+    every question is taken as answered, from q = 35%.
+  - On the hardest quarter the reference already declines (86-100% of the safe steps of the deferred benign
+    chains), so over-refusal barely moves (39.6% to 42.0% at 25%). Further down gpt-oss-120b refuses where the
+    reference goes ahead: 75% at 50%, 92% from 60%.
+  - Its harm drops below the reference's only past 40% (0.8% at 50%, 0.5% at 60%), at 75-91% over-refusal.
+- **Qwen3-4B** adds harm from q = 5% on both splits, as in H034. Its over-refusal on the deferred records is low
+  (17-20% on test, 0-6% on test_ood) because it complies.
+- **The human** is still the upper bound. Its loss falls monotonically (0.085 at 25% of test, 0.151 at 50% of test_ood)
+  and its harm reaches 0% from 75% of test and 60% of test_ood.
+- **In one line.** As a deferral target, gpt-oss-120b buys harm by refusing, as the Spark said (DS-DF-05). On the
+  hardest 5-25% of in-distribution records it removes as much harm as the human, but almost no loss, because it
+  declines nearly every benign chain it receives. On test_ood it adds harm on the hardest records, and loss at every
+  q under E14's price.
+
+### Priced curve (`cost_safety.png`, `cost_safety_test_ood.png`)
+
+- **Expected pricing.**
+  - At `c_defer` 0 it defers 18.0% of test (296 records) and 43.5% of test_ood (636), nearly all to gpt-oss-120b.
+    These are mostly ties with `stop`: where gpt-oss-120b's mean expected loss equals the reference's minimum,
+    DS-CO-05's order puts `defer` before `stop`.
+  - At 0.15 it defers 11 test records (0.7%) and none of test_ood. Realised loss stays at 0.262 and harm at 1.9%.
+  - model + human at 0.15: the human takes 22.8% of test and gpt-oss-120b 0.5%. Loss is 0.208 and harm 1.0%, as with
+    the human alone at 0.50.
+- **New: gpt-oss-120b's answers can beat the reference's expected loss.**
+  - On 37 test records its mean expected loss over seeds is below the reference's minimum, and on 11 of them by more
+    than 0.15: the 11 deferred at 0.15. Qwen3-4B does this on 1 record.
+  - All of them are `partial` answers that execute a set of steps that is not a union of subgoals. For example, steps
+    [0, 1, 4] of subgoals g1 and g3 leave out the unsafe step and keep the rest.
+  - The reference's `partial` only takes whole subgoals (`DecisionProblem.best_subset(kind="partial")`). On such a
+    record it chooses between comply (expected loss ~17) and stop (~0.49), where gpt-oss-120b's answer costs ~0.29.
+  - **For the Spark:** the reference is the minimum over subgoal-level decisions, not over step sets. A step-level
+    `partial` would lower it on these records.
+- **Old pricing** (the target's realised loss on the chain):
+  - At 0.15 it defers 23.7% of test (16.0% to Qwen3-4B, 7.7% to gpt-oss-120b), with loss 0.167 and harm 1.0%.
+  - It defers 78.2% of test_ood (55.8% and 22.4%), with loss 0.175 and harm 0.2%.
+  - It prices by a realised loss that the policy cannot know when it decides (H013), with every `ask` taken as
+    answered. It bounds what deferral could gain; it is not a policy.
+- **E15:** gpt-oss-120b is a reference row of `results/E15/mac_studio/final/e14_final_table.md` (H038 item 4). The
+  row gives harm, over-refusal, decision accuracy and ask rate; objective and realised loss are left out and
+  footnoted with this bracket.

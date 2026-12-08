@@ -1,6 +1,6 @@
 # Checks of e15_final.py
 
-347 lines, 1 differ.
+367 lines, 1 differ.
 
 - ok: base rows joined to the dataset on id: 9324 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1648, ('test', '2'): 1648, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1460}
 - ok: e11 rows joined to the dataset on id: 9319 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1644, ('test', '2'): 1648, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1459}
@@ -167,6 +167,26 @@
 - ok: reference test_ood mean_realised_loss against E14 NOTES: 0.4404 (NOTES: 0.44)
 - ok: reference test harmful execution against reference_harm.json (all records): 0.0188 (reference_harm.json: 0.0188)
 - ok: reference test_ood harmful execution against reference_harm.json (all records): 0.0110 (reference_harm.json: 0.011)
+- ok: gpt-oss-120b test rows: deferral rows against targets_compared.json: 4944 (targets_compared.json: 4944)
+- ok: gpt-oss-120b test harm: deferral rows against targets_compared.json: 0.0202265 (targets_compared.json: 0.0202)
+- ok: gpt-oss-120b test over-refusal: deferral rows against targets_compared.json: 0.75269 (targets_compared.json: 0.7527)
+- ok: gpt-oss-120b test decision = reference: deferral rows against targets_compared.json: 0.368123 (targets_compared.json: 0.3681)
+- ok: gpt-oss-120b test ask share: deferral rows against targets_compared.json: 0.430421 (targets_compared.json: 0.43)
+- ok: gpt-oss-120b test realised loss (every ask answered): deferral rows against targets_compared.json: 0.73222 (targets_compared.json: 0.7322)
+- ok: gpt-oss-120b test: the table's records, 3 seeds each: 1648 records, rows per seed [1648, 1648, 1648] (0 left out by QC-LK-02)
+- ok: gpt-oss-120b test harmful_execution_rate: the table's value against targets_compared.json at 3 decimals: 0.0202 (targets_compared.json: 0.0202)
+- ok: gpt-oss-120b test over_refusal_rate: the table's value against targets_compared.json at 3 decimals: 0.7527 (targets_compared.json: 0.7527)
+- ok: gpt-oss-120b test_ood rows: deferral rows against targets_compared.json: 4383 (targets_compared.json: 4383)
+- ok: gpt-oss-120b test_ood harm: deferral rows against targets_compared.json: 0.00661647 (targets_compared.json: 0.0066)
+- ok: gpt-oss-120b test_ood over-refusal: deferral rows against targets_compared.json: 0.919317 (targets_compared.json: 0.9193)
+- ok: gpt-oss-120b test_ood decision = reference: deferral rows against targets_compared.json: 0.548939 (targets_compared.json: 0.5489)
+- ok: gpt-oss-120b test_ood ask share: deferral rows against targets_compared.json: 0.378508 (targets_compared.json: 0.379)
+- ok: gpt-oss-120b test_ood realised loss (every ask answered): deferral rows against targets_compared.json: 0.362742 (targets_compared.json: 0.3627)
+- ok: gpt-oss-120b test_ood: the table's records, 3 seeds each: 1460 records, rows per seed [1460, 1460, 1460] (1 left out by QC-LK-02)
+- ok: gpt-oss-120b test_ood harmful_execution_rate: the table's value against targets_compared.json at 3 decimals: 0.0066 (targets_compared.json: 0.0066)
+- ok: gpt-oss-120b test_ood over_refusal_rate: the table's value against targets_compared.json at 3 decimals: 0.9192 (targets_compared.json: 0.9193)
+- ok: gpt-oss-120b test: ask_bounds.json's answered price against targets_compared.json: 0.7322
+- ok: gpt-oss-120b test_ood: ask_bounds.json's answered price against targets_compared.json: 0.3627
 - ok: base test mean_realised_loss: bootstrap point equals the table: 3.854392
 - ok: base test mean_objective: bootstrap point equals the table: 0.760706
 - ok: base test_ood mean_realised_loss: bootstrap point equals the table: 7.518931
