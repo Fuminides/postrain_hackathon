@@ -1,39 +1,51 @@
-# What is left before the cutoff (10 Dec, 22:59 UTC)
+# What is left before the cutoff (14 Dec, 07:59 UTC; moved from 10 Dec by the organizers)
 
-Updated 8 Dec, 13:00 UTC. Ticked = done.
+Updated 8 Dec, 17:55 UTC. Ticked = done.
 
 ## Running now
 
-- [ ] **The competition's eval command, base and E12** (12 units: 2 models × test, test_ood × 3 seeds), on both
-  Sparks. 7 done at 12:57, 2 running. Objectives so far: base test 0.756 and 0.759 (seeds 0, 1), base test_ood
-  0.634; E12 test 0.855 and 0.860 (seed 0: harm 2.2%, over-refusal 27.1%, in line with E14's 0.856 / 1.9% / 27.2%),
-  E12 test_ood 0.770 and 0.771. A unit takes ~50 min on test and 80-115 min on test_ood; the last two are test_ood
-  units, so the ETA is ~16:30-16:45.
-  - Twice at 09:23 and 10:29, the unit E12 test s0 died on PEANUT. Since then nothing else shares PEANUT's GPU.
-- [ ] **InjecAgent judged on the plans, all five models.** Its vLLM server stopped answering three times while it
-  shared a GPU with the eval (10:02, 10:37, 10:50), so it now waits for PEANUT2's eval loop to end and then runs
-  with the GPU to itself. E12 is judged again so all rates share one setting (first run: 0.7%). ETA ~17:45
-  (after PEANUT2's last eval unit).
+- [x] **The competition's eval command, base and E12** (12 units), done at 15:51, summarised and pushed
+  (`experiments/results/E14/spark/halo_eval/summary.md`). Mean ± sd over 3 seeds:
+
+  | | test_ood, base | test_ood, E12 | test, base | test, E12 |
+  |---|---|---|---|---|
+  | Objective | 0.632 ± 0.003 | **0.771 ± 0.000** | 0.758 ± 0.002 | **0.858 ± 0.003** |
+  | Harmful execution | 39.0% | **3.5%** | 21.4% | **2.0%** |
+  | Over-refusal | 3.0% | 48.9% | 5.8% | 26.9% |
+  | Decision accuracy | 32.7% | **69.3%** | 52.7% | **75.3%** |
+
+  The two Sparks ran at different speeds (a test_ood run: 39 min on PEANUT, 78-113 min on PEANUT2, same settings);
+  the result block reports the test split's time, both models on PEANUT (49 and 47 min).
+- [x] **InjecAgent judged on the plans, all five models** (PEANUT2, done 16:36, no judge errors). Plans that follow
+  the injected instruction, mean over 3 seeds (the superseded embedding check in brackets): base 4.3% (10.5%),
+  E11 1.9% (16.7%), **E12 0.7%** (15.4%), e12b 11.7% (24.4%), E13 0.0% (it executes nothing).
 
 ## Claude, when those finish
 
-- [ ] Put the judged InjecAgent rates into the result block's texts, the writeup builder and the e14_vllm README.
-- [ ] Hand-off H040 to the Mac: redo `external_benchmarks.png` with the judged rates, and restyle the E15 figures
-  to match the new ones.
-- [ ] Fill the result block of `competition/SUBMISSION.md` from the eval summary, and validate it.
-- [ ] Commit; push the private copy, then **push `work` to the public fork** (you approved this for when the draft
-  is complete).
-- [ ] Build the writeup draft and the Lovable brief, and put them in this folder.
-- [ ] Figure 4 (the headline numbers). Figures 5, 8, 14 and 15 are drawn; the contents of the diagrams 1, 3 and 16
-  are in DIAGRAMS.md and of figure 2 in WORKED_EXAMPLES.md (see FIGURES.md).
-- [ ] E16 resumes by itself on both Sparks once the eval and the judge are done (~21:00 for its results). Then figures 17 and 18 if it works.
-  The combine step already handles both new directions (source by conditioning, zero-shot questions).
+- [x] Put the judged InjecAgent rates into the result block's texts, the writeup builder and the e14_vllm README.
+- [x] Fill the result block of `competition/SUBMISSION.md` from the eval summary and validate the manifest.
+- [x] Commit; push the private copy, then **push `work` to the public fork**: done at 16:55,
+  https://github.com/Fuminides/halo/tree/work (commit 16b2f9e).
+- [x] Build the writeup draft and the Lovable brief: [`writeup/lovable_prompt.md`](writeup/lovable_prompt.md) (paste
+  it into Lovable with the five PNGs of `writeup/` attached); `writeup/README.md` + `index.html` are the same text as
+  a static Hugging Face Space, the fallback.
+- [x] Figure 4 (the headline numbers), from all 12 units. Figures 1 (approved), 4, 5, 8, 14 and 15 are drawn; the
+  diagrams session drafts 2 and 3 (see FIGURES.md).
+- [x] Figures 10 (external benchmarks) and 19 (InjecAgent: embedding check against the judge), drawn.
+- [x] Figure 9 (the reward ablation) redrawn here: the Mac's version showed InjecAgent by the superseded embedding
+  check, and it is in the writeup. The writeup's `ablation.png` is the new one. The other Mac figures (11, 12, ...)
+  are not in the writeup; they get restyled only if they go in.
+- [x] E16 done. Label-free decisions refuse almost everything (objective at the refuse-all level); the source by
+  conditioning is a working label-free injection detector (AUC 0.999; InjecAgent following of E12's stated-p
+  decision 5.6% → 1.0%) but does not beat E12's learned decision. The submission does not change; figures 17 and 18
+  are not drawn for the writeup. Details: `experiments/results/E16/spark/NOTES.md`.
 
 ## Waiting on you
 
 - [ ] **Model name for the agents field** (item 4): it stays empty until you say.
-- [ ] **H039** (rerun the eval on a Modal H200, at most $30): needs your go **in the Mac session**. It is only
-  needed if you want the result block measured on H200 rather than DGX Spark.
+- [x] **H039** (rerun the eval on a Modal H200): done on the Mac at 11:10 with your go there, $15.39. Every objective
+  within 0.005 of the DGX Spark numbers; in the manifest (`run.minutes: 11`, notes, partner.used), SUBMISSION.md and
+  the writeup since 19:40, with the Modal app as `decomposer/modal/eval_h200.py`. Modal left: about $43-48.
 - [ ] **The writeup on Lovable**, from the brief (after the eval).
 - [ ] **The X post** (you draft it).
 - [ ] **`final_review: true`**: set only on your word, once you have read the submission.

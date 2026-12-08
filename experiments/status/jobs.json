@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "Halo eval command on base and E12 (12 units over both Sparks)",
-  "status": "running",
-  "done": 7,
-  "total": 12,
-  "eta": "about 16:30-16:45 UTC",
-  "next": "Base on test, seed 2, then E12 on test, seed 2, then one of the last two test_ood units. Once the eval is done with PEANUT, E16's remaining scores start by themselves. The eval's main loop then summarises, commits and pushes; Claude fills the result block and pushes the public fork."
+  "job": "Free",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "E16 judge done at 17:13 (variants and gpt-oss-120b); servers stopped. Nothing left for the submission on the GPUs."
  },
  {
   "machine": "PEANUT2",
-  "job": "Halo eval command on base and E12; then InjecAgent re-judged (five models)",
-  "status": "running",
-  "done": 7,
-  "total": 12,
-  "eta": "eval about 16:30-16:45 UTC; judge about 17:45",
-  "next": "Base on test_ood, seed 1 (~1 h 50), then one of the last two test_ood units. Then the InjecAgent judge alone on the GPU (it hung three times next to the eval), then E16's remaining scores (frame shares 2 and 3, questions 2/2)."
+  "job": "Free",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "The InjecAgent judge ended at 16:36 (all five models, no errors); its server is stopped."
  },
  {
   "machine": "Mac",

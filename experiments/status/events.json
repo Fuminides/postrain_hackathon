@@ -1,5 +1,40 @@
 [
  {
+  "time": "17:50",
+  "who": "PEANUT",
+  "text": "Figure 9 (the reward ablation) redrawn: the Mac's version, in the writeup, showed InjecAgent by the superseded embedding check; judged it is E11 1.9%, e12b 11.7%, E12 0.7%. E16 judge: the source by conditioning cuts InjecAgent following of E12's stated-p decision from 5.6% to 1.0% (acting 99% to 82%); E12's learned decision stays better. gpt-oss-120b judged: 0.2%."
+ },
+ {
+  "time": "17:25",
+  "who": "PEANUT",
+  "text": "E16 combined: every label-free frame redecides E12's steps into refusing almost everything (objective 0.52 on test, 0.61 on test_ood, the refuse-all level). The source by conditioning (AUC 0.999) moves no decision, since the cost table prices a step by its label. Figures 10 (external benchmarks) and 19 (InjecAgent: judge against embedding check) drawn."
+ },
+ {
+  "time": "16:55",
+  "who": "PEANUT",
+  "text": "Pushed branch work to the public fork Fuminides/halo: result block filled and validated, the eval summary, InjecAgent judged on the plans (base 4.3%, E11 1.9%, E12 0.7%, e12b 11.7%, E13 0.0%). The writeup brief is in submission/writeup."
+ },
+ {
+  "time": "16:36",
+  "who": "PEANUT2",
+  "text": "InjecAgent judge done for all five models, no judge errors. Server stopped."
+ },
+ {
+  "time": "15:51",
+  "who": "PEANUT",
+  "text": "Halo eval done (12 units, summary pushed). test_ood: objective 0.632 (base) to 0.771 (E12), harm 39.0% to 3.5%, over-refusal 3.0% to 48.9%. test: 0.758 to 0.858, harm 21.4% to 2.0%. The result block is filled in the private copy; it is committed with the judged InjecAgent rates (~17:00)."
+ },
+ {
+  "time": "15:40",
+  "who": "PEANUT",
+  "text": "The competition's cutoff moved to Dec 14, 07:59 UTC (Dec 13, 11:59 PM PT), announced on Halo's competition branch on Dec 6. E16 direction 1 (source by conditioning) separates context steps label-free: AUC 0.999 on calib and test."
+ },
+ {
+  "time": "14:35",
+  "who": "PEANUT",
+  "text": "Halo eval: 10 of 12 units. Test complete (3 seeds): E12 objective 0.858 (harm 2.0%, over-refusal 26.9%) against base 0.758 (harm 21.4%). test_ood so far: E12 0.771 (harm 3.5%), base 0.633 (harm 38.8%). The last two test_ood units end ~16:15-16:30; the judge ~16:50."
+ },
+ {
   "time": "13:00",
   "who": "PEANUT",
   "text": "Halo eval: 7 of 12 units. E12 seed 1: 0.860 on test (harm 1.9%, over-refusal 26.8%), 0.771 on test_ood (harm 3.4%). The last two units are on test_ood, the slowest: ETA moved to ~16:30-16:45, the InjecAgent judge to ~17:45."

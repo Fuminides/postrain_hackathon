@@ -1,5 +1,5 @@
 """Figure 15: E12 as it decides against the decision of least expected loss computed from its own stated probabilities
-(E16 stage 0, seed 0). Data: experiments/results/E16/spark/stage0/redecide_seed0.json, and the reference decision from
+(E16 stage 0, seed 0). Data: experiments/results/E16/spark/stage0/redecide_seed0.json, and the ground-truth decision from
 harm_map_data.json. Run from this folder: MPLBACKEND=Agg python fig15_redecide.py"""
 import json
 

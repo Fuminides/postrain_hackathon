@@ -1,7 +1,7 @@
 [
  {
-  "item": "Halo submission: what only you can do before Dec 10, 22:59 UTC",
-  "why": "(1) The writeup on Lovable, from the brief Claude writes once the eval ends. (2) The post on X. (3) The agents entry's model name (empty until you say). (4) Say when the branch is final (final_review: true). Trajectories stay on hold.",
+  "item": "Halo submission: what only you can do before Dec 14, 07:59 UTC (Dec 13, 11:59 PM PT; the cutoff moved)",
+  "why": "(1) The writeup on Lovable: paste submission/writeup/lovable_prompt.md and attach the five PNGs of that folder. (2) The post on X. (3) The agents entry's model name (empty until you say). (4) Say when the branch is final (final_review: true). Trajectories stay on hold.",
   "where": "A reply to the Spark session; the submission folder is submission/ on exp/spark."
  },
  {

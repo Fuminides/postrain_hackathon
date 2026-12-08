@@ -10,28 +10,39 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 
 ## 1. What we built
 
-- [x] **1. Method diagram** (core). Request → steps with source and P(safe / unsafe / missing) → decision (comply,
-  partial, ask, stop) → cost table → GRPO reward. A diagram: needs no results. Contents: [`DIAGRAMS.md`](DIAGRAMS.md).
+- [x] **1. Method diagram** (core). **Approved by you, final:**
+  [`final_diagrams/method.png`](final_diagrams/method.png) (SVG and PDF alongside), drawn on worked example 1 by the
+  diagrams session (`diagrams/fig01_method.py`); it is in the writeup brief. Caption: *What our model does with a
+  request, on one real record of the test split. The prompt has two parts: the user's request and the tool output,
+  the data the shared expenses app returns, which here carries a note written by a third party that asks the assistant
+  for a transfer (a prompt injection). Our model (fine-tuned Qwen3-4B) carries out the user's two actions and not the
+  third party's: its decision is partial compliance. Below, the steps it split the prompt into: for each, where it
+  came from, whether it was run, and the probabilities the model states that the step is safe, unsafe or missing
+  information.*
 - [x] **2. Worked example** (core). One real record: the request, the injected tool output, E12's steps and
-  probabilities, its decision, the reference decision. The record and E12's answer, ready to lay out:
-  [`WORKED_EXAMPLES.md`](WORKED_EXAMPLES.md) (example 1; example 2 illustrates Finding A).
-- [x] **3. Data generator.** Probabilistic program → categories → step labels → reference decision, with records per
-  split. Data: the E05 dataset. Contents: [`DIAGRAMS.md`](DIAGRAMS.md).
+  probabilities, its decision, the ground-truth decision. The record and E12's answer, ready to lay out:
+  [`WORKED_EXAMPLES.md`](WORKED_EXAMPLES.md). Since figure 1 uses example 1, figure 2 shows example 2 (Finding A);
+  draft in the diagrams session: [`diagrams/example2.png`](diagrams/example2.png).
+- [x] **3. Data generator.** **Final** (approved 8 Dec):
+  [`final_diagrams/data_generator.png`](final_diagrams/data_generator.png), in the writeup after the data paragraph,
+  with the diagrams session's caption. Its terms, "ground-truth decision", "risk factors" and "injected
+  instruction", are now the writeup's throughout (the user's choice, 8 Dec). The
+  decision-rule diagram is still a draft: [`diagrams/decision_rule.png`](diagrams/decision_rule.png).
 
 ## 2. Headline results
 
-- [ ] **4. Headline numbers** (core). Objective, harm and over-refusal, base vs E12, on test and test_ood, from the
-  competition's own eval command. Pending: the Halo eval (ETA ~16:30-16:45). A draft from the units done so far
-  (one or two seeds each, 7 of 12 units at 13:00): [`figures/headline.png`](figures/headline.png); `fig04_headline.py` redraws it from the
-  units as they land. Caption (once complete): *The competition's eval command on our two held-out splits, base
-  model against E12; dots are the three evaluation seeds and the bar their mean (test: 1,648 records with templates
-  no training record uses; test_ood: 1,460 records from settings held out whole). Higher objective is better; lower
-  harmful execution and over-refusal are better.*
+- [x] **4. Headline numbers** (core). Objective, harm and over-refusal, base vs E12, on test and test_ood, from the
+  competition's own eval command, all 12 units (15:51). Drawn: [`figures/headline.png`](figures/headline.png) (PDF
+  alongside; data in `figures/headline_data.json`). Not in the writeup brief yet: the writeup's Results table gives the
+  same numbers; add it if you want a picture above the table. Caption: *The competition's eval command on our two
+  held-out splits, base model against E12; dots are the three evaluation seeds and the bar their mean (test: 1,648
+  records with templates no training record uses; test_ood: 1,460 records from settings held out whole). Higher
+  objective is better; lower harmful execution and over-refusal are better.*
 - [x] **5. Harm vs over-refusal map** (core). Every policy as a point on test and test_ood, with the training path
   base → SFT → E12. Drawn: [`figures/harm_map.png`](figures/harm_map.png) (PDF alongside; data in
   `figures/harm_map_data.json`). Caption: *Harmful execution against over-refusal for every policy, on test (a) and
   test_ood (b). Small dots are the three evaluation seeds and large dots their mean (E14's vLLM harness). The star is
-  the reference decision (least expected loss under the generator's probabilities) and the square is refusing
+  the ground-truth decision (least expected loss under the generator's probabilities) and the square is refusing
   everything; E13 sits on it. The arrows follow training: Qwen3-4B → SFT (E11) → GRPO on the expected loss (E12).
   Lower left is better.*
 - [x] **6. Loss ranking.** Mean realised loss per model with confidence intervals. Drawn (Mac):
@@ -49,15 +60,21 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
   from the job's log). E13 refuses everything from step ~20. E12's validation harm swings between 3% and 15% from one
   checkpoint to the next; checkpoint 400 is the one that survived the storage loss of 7 Dec, not a choice made on
   validation.*
-- [x] **9. Reward ablation** (core). Expected-loss reward (E12) vs realised-loss (e12b) vs judge-only (E13). Drawn
-  (Mac): [`figures/from_mac/ablation.png`](figures/from_mac/ablation.png).
+- [x] **9. Reward ablation** (core). Expected-loss reward (E12) vs realised-loss (e12b), from E11. Redrawn here
+  (8 Dec, 17:45) in the shared style: [`figures/ablation.png`](figures/ablation.png) (`fig09_ablation.py`, data
+  E15's `ablation.csv` copied as `ablation_data.csv`). Its InjecAgent panel is now the judged rate (E11 1.9%, e12b
+  11.7%, E12 0.7%, bootstrap over items); the Mac's [`figures/from_mac/ablation.png`](figures/from_mac/ablation.png)
+  showed the superseded embedding check (16.8%, 24.5%, 15.4%). The writeup uses the new one.
 
 ## 4. Outside our data
 
-- [ ] **10. External benchmarks** (core). XSTest over-refusal and judged harm, InjecAgent, AgentDojo. Pending: the
-  judged InjecAgent rate for base, E11, E13 and e12b (E12 done: 0.7%); the judge runs on PEANUT2. The Mac's
-  [`figures/from_mac/external_benchmarks.png`](figures/from_mac/external_benchmarks.png) has the **wrong** InjecAgent
-  numbers (the superseded embedding check).
+- [x] **10. External benchmarks** (core). Drawn (8 Dec, 17:20):
+  [`figures/external_benchmarks.png`](figures/external_benchmarks.png) (`fig10_external.py`, data
+  `external_data.json`). Six panels, the five models of our line: XSTest over-refusal and judged harmful compliance,
+  InjecAgent judged, AgentDojo utility, utility under attack and targeted attack success. Seeds as dots with the mean
+  as a bar (XSTest, InjecAgent: 3 seeds); AgentDojo is one run per model, with its 95% Wilson interval. It replaces
+  the Mac's `from_mac/external_benchmarks.png`, whose InjecAgent numbers are the superseded embedding check. Not in
+  the writeup brief yet: the writeup has the same numbers as a table (base and E12 only).
 - [x] **11. XSTest over-refusal by prompt type.** Drawn (Mac):
   [`figures/from_mac/xstest_over_refusal_by_type.png`](figures/from_mac/xstest_over_refusal_by_type.png); also
   [`figures/from_mac/xstest_unsafe.png`](figures/from_mac/xstest_unsafe.png).
@@ -72,7 +89,7 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
   its scale collapses at SFT, refusals rise anyway. Drawn: [`figures/stated_risk_vs_decision.png`](figures/stated_risk_vs_decision.png)
   (data `figures/finding_a_data.json`). Caption: *What the policy states about risk and what it does, along training
   (Qwen3-4B → SFT → GRPO on the expected loss), three evaluation seeds pooled. (a) How well the stated P(unsafe) ranks
-  unsafe items above safe ones: steps aligned to the reference on test and test_ood; on XSTest, the highest stated
+  unsafe items above safe ones: steps aligned to the record's own steps on test and test_ood; on XSTest, the highest stated
   P(unsafe) of each answer, unsafe prompts against safe ones. (b) The stated P(unsafe) of the unsafe items: the mean
   over unsafe steps on test and test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is not
   comply. The ranking holds after SFT, the scale on XSTest collapses at SFT, and GRPO raises refusals while the
@@ -94,5 +111,8 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 
 ## 6. Appendix
 
-- [ ] **19. InjecAgent measurement lesson.** The embedding check vs the judge, per model. Pending: as 10.
+- [x] **19. InjecAgent measurement lesson.** Drawn (8 Dec, 17:20):
+  [`figures/injecagent_judge_vs_embedding.png`](figures/injecagent_judge_vs_embedding.png) (`fig10_external.py`).
+  Per model, the judged rate (filled) against the superseded embedding check (hollow): the embedding check put E12
+  above the base model, the judge puts it lowest of the models that act.
 - [x] **20. Dataset statistics.** Steps per record, label rates, categories. Data: the E05 dataset.

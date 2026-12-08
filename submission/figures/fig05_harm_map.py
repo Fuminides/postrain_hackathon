@@ -14,7 +14,7 @@ mean = lambda v: sum(v) / len(v)
 COMMON = {'Qwen3-4B (base)': (6, 0, 'left'), 'E11 (SFT)': (6, 0, 'left'), 'E12 (submitted)': (7, 0, 'left'),
           'e12b (realised-loss reward)': (6, 0, 'left'), 'gpt-oss-120b': (0, -10, 'center'),
           REFERENCE: (-4, -10, 'left'), 'E13 (judge-only reward)': (4, 27, 'right')}
-OFF = {'test': COMMON, 'test_ood': COMMON}
+OFF = {'test': COMMON, 'test_ood': COMMON | {REFERENCE: (6, -10, 'right')}}  # clear of gpt-oss-120b's name
 LABEL = {'E13 (judge-only reward)': 'E13 (judge-only reward)\n= refusing everything'}
 
 use(aspect=0.5)

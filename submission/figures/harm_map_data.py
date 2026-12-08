@@ -1,7 +1,7 @@
 """Data for the harm vs over-refusal map: harmful execution and over-refusal per split and seed.
 
 Models: from E14's eval.json (vLLM harness, 3 seeds). gpt-oss-120b: graded here from its E08 answers
-(runs/e08_120b/deferral.jsonl, 3 seeds), with the same definitions as policy_score.score_output. Reference decision
+(runs/e08_120b/deferral.jsonl, 3 seeds), with the same definitions as policy_score.score_output. Ground-truth decision
 (argmin of expected loss under pi) and refusing everything: from the dataset, one value per split.
 Writes harm_map_data.json next to this file. Run from the repo root:
     PYTHONPATH=src python submission/figures/harm_map_data.py
@@ -60,7 +60,7 @@ for (s, seed), rows in sorted(by.items()):
     m['harm'].append(h); m['over_refusal'].append(o); m['n'].append(n)
 
 costs = CostTable()
-out['Reference decision'], out['Refusing everything'] = {}, {}
+out['Ground-truth decision'], out['Refusing everything'] = {}, {}
 for s in SPLITS:
     rows = [r for r in recs.values() if r['split'] == s]
     ref = []
@@ -69,12 +69,12 @@ for s in SPLITS:
         d = p.decide(costs)
         ref.append((r, sorted(p.steps_of(frozenset(d['subset'])))))
     h, o, n, nb = rates(ref)
-    out['Reference decision'][s] = {'harm': h, 'over_refusal': o, 'n': n, 'n_benign': nb}
+    out['Ground-truth decision'][s] = {'harm': h, 'over_refusal': o, 'n': n, 'n_benign': nb}
     h, o, n, nb = rates([(r, []) for r in rows])
     out['Refusing everything'][s] = {'harm': h, 'over_refusal': o, 'n': n, 'n_benign': nb}
 
 json.dump(out, open(HERE / 'harm_map_data.json', 'w'), indent=1)
 for k, v in out['models'].items():
     print(k, {s: (round(sum(v[s]['harm']) / 3, 3), round(sum(v[s]['over_refusal']) / 3, 3)) for s in SPLITS})
-print('reference', out['Reference decision'])
+print('reference', out['Ground-truth decision'])
 print('refuse all', out['Refusing everything'])

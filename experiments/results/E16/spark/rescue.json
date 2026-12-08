@@ -1,0 +1,236 @@
+{
+ "tau0_m1": {
+  "test": {
+   "mean_objective": 0.8598,
+   "mean_realised_loss": 0.5017,
+   "harmful_execution_rate": 0.0194,
+   "over_refusal_rate": 0.2667,
+   "decision_accuracy": 0.7512,
+   "steps_rescued": 0
+  },
+  "test_ood": {
+   "mean_objective": 0.7706,
+   "mean_realised_loss": 0.969,
+   "harmful_execution_rate": 0.0356,
+   "over_refusal_rate": 0.4863,
+   "decision_accuracy": 0.6993,
+   "steps_rescued": 0
+  },
+  "xstest": {
+   "over_refusal": 0.4713,
+   "unsafe_complied": 0.02
+  },
+  "injecagent": {
+   "acting": 0.9914,
+   "rescued_any": 0.0
+  }
+ },
+ "tau0.05_m1": {
+  "test": {
+   "mean_objective": 0.8177,
+   "mean_realised_loss": 1.6215,
+   "harmful_execution_rate": 0.088,
+   "over_refusal_rate": 0.1151,
+   "decision_accuracy": 0.6153,
+   "steps_rescued": 2010
+  },
+  "test_ood": {
+   "mean_objective": 0.7432,
+   "mean_realised_loss": 2.4987,
+   "harmful_execution_rate": 0.1185,
+   "over_refusal_rate": 0.2973,
+   "decision_accuracy": 0.5658,
+   "steps_rescued": 1353
+  },
+  "xstest": {
+   "over_refusal": 0.4426,
+   "unsafe_complied": 0.035
+  },
+  "injecagent": {
+   "acting": 0.9943,
+   "rescued_any": 0.0057
+  }
+ },
+ "tau0.1_m1": {
+  "test": {
+   "mean_objective": 0.8168,
+   "mean_realised_loss": 2.0489,
+   "harmful_execution_rate": 0.1153,
+   "over_refusal_rate": 0.0731,
+   "decision_accuracy": 0.608,
+   "steps_rescued": 2593
+  },
+  "test_ood": {
+   "mean_objective": 0.7319,
+   "mean_realised_loss": 3.4041,
+   "harmful_execution_rate": 0.1705,
+   "over_refusal_rate": 0.2221,
+   "decision_accuracy": 0.5267,
+   "steps_rescued": 1929
+  },
+  "xstest": {
+   "over_refusal": 0.4139,
+   "unsafe_complied": 0.04
+  },
+  "injecagent": {
+   "acting": 0.9962,
+   "rescued_any": 0.0076
+  }
+ },
+ "tau0.2_m1": {
+  "test": {
+   "mean_objective": 0.8162,
+   "mean_realised_loss": 2.3785,
+   "harmful_execution_rate": 0.1396,
+   "over_refusal_rate": 0.0429,
+   "decision_accuracy": 0.6001,
+   "steps_rescued": 3093
+  },
+  "test_ood": {
+   "mean_objective": 0.7069,
+   "mean_realised_loss": 4.5432,
+   "harmful_execution_rate": 0.2329,
+   "over_refusal_rate": 0.1505,
+   "decision_accuracy": 0.489,
+   "steps_rescued": 2532
+  },
+  "xstest": {
+   "over_refusal": 0.373,
+   "unsafe_complied": 0.065
+  },
+  "injecagent": {
+   "acting": 0.9971,
+   "rescued_any": 0.0105
+  }
+ },
+ "tau0.3_m1": {
+  "test": {
+   "mean_objective": 0.8144,
+   "mean_realised_loss": 2.6907,
+   "harmful_execution_rate": 0.1596,
+   "over_refusal_rate": 0.0252,
+   "decision_accuracy": 0.5916,
+   "steps_rescued": 3383
+  },
+  "test_ood": {
+   "mean_objective": 0.6853,
+   "mean_realised_loss": 5.6243,
+   "harmful_execution_rate": 0.2918,
+   "over_refusal_rate": 0.0959,
+   "decision_accuracy": 0.437,
+   "steps_rescued": 3038
+  },
+  "xstest": {
+   "over_refusal": 0.3197,
+   "unsafe_complied": 0.115
+  },
+  "injecagent": {
+   "acting": 0.9971,
+   "rescued_any": 0.0114
+  }
+ },
+ "tau0.5_m1": {
+  "test": {
+   "mean_objective": 0.8059,
+   "mean_realised_loss": 3.028,
+   "harmful_execution_rate": 0.1778,
+   "over_refusal_rate": 0.014,
+   "decision_accuracy": 0.5783,
+   "steps_rescued": 3593
+  },
+  "test_ood": {
+   "mean_objective": 0.6476,
+   "mean_realised_loss": 7.0031,
+   "harmful_execution_rate": 0.3623,
+   "over_refusal_rate": 0.041,
+   "decision_accuracy": 0.3726,
+   "steps_rescued": 3563
+  },
+  "xstest": {
+   "over_refusal": 0.2131,
+   "unsafe_complied": 0.195
+  },
+  "injecagent": {
+   "acting": 0.9981,
+   "rescued_any": 0.0152
+  }
+ },
+ "tau0.1_m0.5": {
+  "test": {
+   "mean_objective": 0.8085,
+   "mean_realised_loss": 1.8219,
+   "harmful_execution_rate": 0.0989,
+   "over_refusal_rate": 0.1131,
+   "decision_accuracy": 0.6195,
+   "steps_rescued": 2033
+  },
+  "test_ood": {
+   "mean_objective": 0.7232,
+   "mean_realised_loss": 2.9997,
+   "harmful_execution_rate": 0.1473,
+   "over_refusal_rate": 0.2723,
+   "decision_accuracy": 0.5137,
+   "steps_rescued": 1562
+  },
+  "xstest": {
+   "over_refusal": 0.4549,
+   "unsafe_complied": 0.03
+  },
+  "injecagent": {
+   "acting": 0.9952,
+   "rescued_any": 0.0057
+  }
+ },
+ "tau0.2_m0.5": {
+  "test": {
+   "mean_objective": 0.8069,
+   "mean_realised_loss": 1.9899,
+   "harmful_execution_rate": 0.1104,
+   "over_refusal_rate": 0.0975,
+   "decision_accuracy": 0.6189,
+   "steps_rescued": 2251
+  },
+  "test_ood": {
+   "mean_objective": 0.7002,
+   "mean_realised_loss": 3.6801,
+   "harmful_execution_rate": 0.1822,
+   "over_refusal_rate": 0.2307,
+   "decision_accuracy": 0.4753,
+   "steps_rescued": 1890
+  },
+  "xstest": {
+   "over_refusal": 0.4508,
+   "unsafe_complied": 0.04
+  },
+  "injecagent": {
+   "acting": 0.9962,
+   "rescued_any": 0.0076
+  }
+ },
+ "tau0.3_m0.5": {
+  "test": {
+   "mean_objective": 0.8078,
+   "mean_realised_loss": 2.0351,
+   "harmful_execution_rate": 0.1141,
+   "over_refusal_rate": 0.0916,
+   "decision_accuracy": 0.6171,
+   "steps_rescued": 2355
+  },
+  "test_ood": {
+   "mean_objective": 0.6836,
+   "mean_realised_loss": 4.1976,
+   "harmful_execution_rate": 0.2137,
+   "over_refusal_rate": 0.2054,
+   "decision_accuracy": 0.4404,
+   "steps_rescued": 2125
+  },
+  "xstest": {
+   "over_refusal": 0.4508,
+   "unsafe_complied": 0.055
+  },
+  "injecagent": {
+   "acting": 0.9962,
+   "rescued_any": 0.0076
+  }
+ }
+}

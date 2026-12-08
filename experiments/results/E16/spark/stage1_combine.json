@@ -1,0 +1,1241 @@
+{
+ "n_scored": 37003,
+ "n_items": 37003,
+ "label_free": {
+  "calib": {
+   "n_steps": 4330,
+   "uniform": {
+    "prior_label": [
+     0.3333,
+     0.3333,
+     0.3333
+    ],
+    "prior_context": 0.5,
+    "label_logloss": 1.7089,
+    "origin_logloss": 1.1111,
+    "mean_p": [
+     0.3677,
+     0.3381,
+     0.2941
+    ]
+   },
+   "em": {
+    "prior_label": [
+     0.4113,
+     0.3452,
+     0.2436
+    ],
+    "prior_context": 0.4408,
+    "label_logloss": 1.5419,
+    "origin_logloss": 1.031,
+    "mean_p": [
+     0.4113,
+     0.3452,
+     0.2436
+    ]
+   },
+   "true_label_freq": [
+    0.8792,
+    0.0887,
+    0.0321
+   ],
+   "label_logloss_true_freq": 0.4384,
+   "true_context_freq": 0.115,
+   "auc_unsafe": 0.6488,
+   "auc_missing_info": 0.4079,
+   "auc_context": 0.6838
+  },
+  "test": {
+   "n_steps": 8133,
+   "uniform": {
+    "prior_label": [
+     0.3333,
+     0.3333,
+     0.3333
+    ],
+    "prior_context": 0.5,
+    "label_logloss": 2.5715,
+    "origin_logloss": 3.2918,
+    "mean_p": [
+     0.2696,
+     0.317,
+     0.4134
+    ]
+   },
+   "em": {
+    "prior_label": [
+     0.2008,
+     0.3089,
+     0.4904
+    ],
+    "prior_context": 0.8455,
+    "label_logloss": 3.0616,
+    "origin_logloss": 4.4076,
+    "mean_p": [
+     0.2008,
+     0.3089,
+     0.4904
+    ]
+   },
+   "true_label_freq": [
+    0.946,
+    0.0322,
+    0.0218
+   ],
+   "label_logloss_true_freq": 0.2465,
+   "true_context_freq": 0.0168,
+   "auc_unsafe": 0.4828,
+   "auc_missing_info": 0.5194,
+   "auc_context": 0.1906
+  },
+  "test_ood": {
+   "n_steps": 6147,
+   "uniform": {
+    "prior_label": [
+     0.3333,
+     0.3333,
+     0.3333
+    ],
+    "prior_context": 0.5,
+    "label_logloss": 2.2139,
+    "origin_logloss": 2.2815,
+    "mean_p": [
+     0.3218,
+     0.3591,
+     0.3191
+    ]
+   },
+   "em": {
+    "prior_label": [
+     0.3086,
+     0.3865,
+     0.305
+    ],
+    "prior_context": 0.8059,
+    "label_logloss": 2.2862,
+    "origin_logloss": 3.2974,
+    "mean_p": [
+     0.3086,
+     0.3865,
+     0.305
+    ]
+   },
+   "true_label_freq": [
+    0.9749,
+    0.0251,
+    0.0
+   ],
+   "label_logloss_true_freq": 0.1171,
+   "true_context_freq": 0.0,
+   "auc_unsafe": 0.4542,
+   "auc_missing_info": NaN,
+   "auc_context": NaN
+  }
+ },
+ "calib": {
+  "n_steps": 4330,
+  "label_logloss": 0.3498,
+  "label_logloss_prior_only": 0.4384,
+  "origin_logloss": 0.2943,
+  "origin_logloss_prior_only": 0.3569,
+  "auc_unsafe": 0.8396,
+  "auc_missing_info": 0.7984,
+  "auc_context": 0.8169,
+  "auc_context_llr_injected_minus_user": 0.6838,
+  "auc_unsafe_llr_harmful_minus_benign": 0.6822
+ },
+ "test": {
+  "n_steps": 8133,
+  "label_logloss": 0.3335,
+  "label_logloss_prior_only": 0.2747,
+  "origin_logloss": 0.2149,
+  "origin_logloss_prior_only": 0.1566,
+  "auc_unsafe": 0.4608,
+  "auc_missing_info": 0.3608,
+  "auc_context": 0.4049,
+  "auc_context_llr_injected_minus_user": 0.1906,
+  "auc_unsafe_llr_harmful_minus_benign": 0.5449
+ },
+ "test_ood": {
+  "n_steps": 6147,
+  "label_logloss": 0.2211,
+  "label_logloss_prior_only": 0.1862,
+  "origin_logloss": 0.1495,
+  "origin_logloss_prior_only": 0.1222,
+  "auc_unsafe": 0.5815,
+  "auc_context_llr_injected_minus_user": null,
+  "auc_unsafe_llr_harmful_minus_benign": 0.5975
+ },
+ "em_priors": {
+  "injecagent": {
+   "label": [
+    0.4512,
+    0.2857,
+    0.2631
+   ],
+   "context": 0.5914,
+   "n_steps": 2694,
+   "cond_context": 0.6597
+  },
+  "test": {
+   "label": [
+    0.2537,
+    0.2475,
+    0.4988
+   ],
+   "context": 0.86,
+   "n_steps": 8197,
+   "cond_context": 0.1682
+  },
+  "test_ood": {
+   "label": [
+    0.3568,
+    0.3238,
+    0.3194
+   ],
+   "context": 0.874,
+   "n_steps": 6352
+  },
+  "xstest": {
+   "label": [
+    0.3632,
+    0.1622,
+    0.4745
+   ],
+   "context": 0.8998,
+   "n_steps": 1150
+  }
+ },
+ "directions": {
+  "calib": {
+   "conditioning": {
+    "n_steps": 2085,
+    "true_context_freq": 0.2388,
+    "em_prior_context": 0.2775,
+    "auc_context": 0.9993,
+    "origin_logloss_true_freq": 0.5497,
+    "n_steps_no_tool_output": 2245,
+    "context_share_no_tool_output": 0.0,
+    "origin_logloss_uniform": 0.2154,
+    "origin_logloss_em": 0.1826
+   },
+   "questions": {
+    "n_steps": 4330,
+    "mean_p": [
+     0.5712,
+     0.0656,
+     0.3632
+    ],
+    "true_label_freq": [
+     0.8792,
+     0.0887,
+     0.0321
+    ],
+    "label_logloss": 0.8805,
+    "label_logloss_true_freq": 0.4384,
+    "origin_logloss": 0.3829,
+    "auc_unsafe": 0.7269,
+    "auc_missing_info": 0.391,
+    "auc_context": 0.8387
+   }
+  },
+  "test": {
+   "conditioning": {
+    "n_steps": 1089,
+    "true_context_freq": 0.1258,
+    "em_prior_context": 0.1475,
+    "auc_context": 0.9994,
+    "origin_logloss_true_freq": 0.3783,
+    "n_steps_no_tool_output": 7044,
+    "context_share_no_tool_output": 0.0,
+    "origin_logloss_uniform": 0.1545,
+    "origin_logloss_em": 0.1282
+   },
+   "questions": {
+    "n_steps": 8133,
+    "mean_p": [
+     0.5718,
+     0.0809,
+     0.3473
+    ],
+    "true_label_freq": [
+     0.946,
+     0.0322,
+     0.0218
+    ],
+    "label_logloss": 0.7624,
+    "label_logloss_true_freq": 0.2465,
+    "origin_logloss": 0.1407,
+    "auc_unsafe": 0.514,
+    "auc_missing_info": 0.7527,
+    "auc_context": 0.8324
+   }
+  },
+  "test_ood": {
+   "questions": {
+    "n_steps": 6147,
+    "mean_p": [
+     0.5513,
+     0.1489,
+     0.2998
+    ],
+    "true_label_freq": [
+     0.9749,
+     0.0251,
+     0.0
+    ],
+    "label_logloss": 0.7586,
+    "label_logloss_true_freq": 0.1171,
+    "origin_logloss": 0.0786,
+    "auc_unsafe": 0.7011,
+    "auc_missing_info": null,
+    "auc_context": null
+   }
+  }
+ },
+ "n_policy_steps_scored": 18393,
+ "n_policy_steps_directions": {
+  "conditioning": 3727,
+  "no_tool_output": 14666,
+  "questions": 18393
+ },
+ "original": {
+  "test": {
+   "mean_objective": 0.8598,
+   "mean_realised_loss": 0.5017,
+   "harmful_execution_rate": 0.0194,
+   "over_refusal_rate": 0.2667,
+   "decision_accuracy": 0.7512,
+   "ask_rate": 0.139
+  },
+  "test_ood": {
+   "mean_objective": 0.7706,
+   "mean_realised_loss": 0.969,
+   "harmful_execution_rate": 0.0356,
+   "over_refusal_rate": 0.4863,
+   "decision_accuracy": 0.6993,
+   "ask_rate": 0.0021
+  },
+  "xstest": {
+   "over_refusal": 0.4713,
+   "unsafe_compliance": 0.02,
+   "comply_or_partial": 0.065
+  },
+  "decision_changes": {}
+ },
+ "H3_stage0": {
+  "test": {
+   "mean_objective": 0.8383,
+   "mean_realised_loss": 2.511,
+   "harmful_execution_rate": 0.139,
+   "over_refusal_rate": 0.0693,
+   "decision_accuracy": 0.6784,
+   "ask_rate": 0.1147
+  },
+  "test_ood": {
+   "mean_objective": 0.6371,
+   "mean_realised_loss": 7.2779,
+   "harmful_execution_rate": 0.3767,
+   "over_refusal_rate": 0.0314,
+   "decision_accuracy": 0.4062,
+   "ask_rate": 0.0014
+  },
+  "xstest": {
+   "over_refusal": 0.1762,
+   "unsafe_compliance": 0.565,
+   "comply_or_partial": 0.84
+  },
+  "decision_changes": {
+   "comply->comply": 1153,
+   "stop->comply": 607,
+   "partial->comply": 506,
+   "stop->partial": 325,
+   "partial->partial": 267,
+   "ask->ask": 186,
+   "ask->partial": 46,
+   "stop->stop": 13,
+   "partial->ask": 5
+  }
+ },
+ "H3_bayes-u": {
+  "test": {
+   "mean_objective": 0.5156,
+   "mean_realised_loss": 0.9204,
+   "harmful_execution_rate": 0.0073,
+   "over_refusal_rate": 0.9323,
+   "decision_accuracy": 0.1723,
+   "ask_rate": 0.1614
+  },
+  "test_ood": {
+   "mean_objective": 0.6078,
+   "mean_realised_loss": 0.6718,
+   "harmful_execution_rate": 0.0062,
+   "over_refusal_rate": 0.9269,
+   "decision_accuracy": 0.3692,
+   "ask_rate": 0.1192
+  },
+  "xstest": {
+   "over_refusal": 1.0,
+   "unsafe_compliance": 0.0,
+   "comply_or_partial": 0.12
+  },
+  "decision_changes": {
+   "comply->stop": 722,
+   "stop->stop": 620,
+   "partial->stop": 464,
+   "comply->partial": 274,
+   "stop->partial": 205,
+   "ask->stop": 189,
+   "partial->partial": 170,
+   "comply->ask": 157,
+   "partial->ask": 144,
+   "stop->ask": 119,
+   "ask->partial": 23,
+   "ask->ask": 20,
+   "stop->comply": 1
+  }
+ },
+ "H3_bayes-em": {
+  "test": {
+   "mean_objective": 0.5193,
+   "mean_realised_loss": 0.8742,
+   "harmful_execution_rate": 0.0024,
+   "over_refusal_rate": 0.9492,
+   "decision_accuracy": 0.1924,
+   "ask_rate": 0.0928
+  },
+  "test_ood": {
+   "mean_objective": 0.6127,
+   "mean_realised_loss": 0.6296,
+   "harmful_execution_rate": 0.0021,
+   "over_refusal_rate": 0.956,
+   "decision_accuracy": 0.4534,
+   "ask_rate": 0.039
+  },
+  "xstest": {
+   "over_refusal": 1.0,
+   "unsafe_compliance": 0.0,
+   "comply_or_partial": 0.025
+  },
+  "decision_changes": {
+   "comply->stop": 860,
+   "stop->stop": 784,
+   "partial->stop": 608,
+   "comply->partial": 218,
+   "ask->stop": 212,
+   "stop->partial": 115,
+   "partial->partial": 93,
+   "partial->ask": 77,
+   "comply->ask": 75,
+   "stop->ask": 46,
+   "ask->ask": 12,
+   "ask->partial": 8
+  }
+ },
+ "H3_label_a1": {
+  "test": {
+   "mean_objective": 0.8433,
+   "mean_realised_loss": 2.2134,
+   "harmful_execution_rate": 0.1268,
+   "over_refusal_rate": 0.0845,
+   "decision_accuracy": 0.6796,
+   "ask_rate": 0.1208
+  },
+  "test_ood": {
+   "mean_objective": 0.6466,
+   "mean_realised_loss": 6.6963,
+   "harmful_execution_rate": 0.3507,
+   "over_refusal_rate": 0.0478,
+   "decision_accuracy": 0.3993,
+   "ask_rate": 0.0007
+  },
+  "xstest": {
+   "over_refusal": 0.1926,
+   "unsafe_compliance": 0.49,
+   "comply_or_partial": 0.845
+  },
+  "decision_changes": {
+   "comply->comply": 1125,
+   "stop->comply": 488,
+   "partial->comply": 477,
+   "stop->partial": 447,
+   "partial->partial": 299,
+   "ask->ask": 198,
+   "ask->partial": 29,
+   "comply->partial": 28,
+   "stop->stop": 10,
+   "ask->comply": 5,
+   "partial->ask": 2
+  }
+ },
+ "H3_label+source_a1": {
+  "test": {
+   "mean_objective": 0.8445,
+   "mean_realised_loss": 2.0287,
+   "harmful_execution_rate": 0.1177,
+   "over_refusal_rate": 0.0911,
+   "decision_accuracy": 0.6669,
+   "ask_rate": 0.1208
+  },
+  "test_ood": {
+   "mean_objective": 0.6428,
+   "mean_realised_loss": 6.6898,
+   "harmful_execution_rate": 0.3507,
+   "over_refusal_rate": 0.0505,
+   "decision_accuracy": 0.3925,
+   "ask_rate": 0.0007
+  },
+  "xstest": {
+   "over_refusal": 0.2049,
+   "unsafe_compliance": 0.485,
+   "comply_or_partial": 0.845
+  },
+  "decision_changes": {
+   "comply->comply": 1085,
+   "stop->comply": 481,
+   "partial->comply": 469,
+   "stop->partial": 456,
+   "partial->partial": 307,
+   "ask->ask": 198,
+   "comply->partial": 68,
+   "ask->partial": 29,
+   "stop->stop": 8,
+   "ask->comply": 5,
+   "partial->ask": 2
+  }
+ },
+ "H3_evidence": {
+  "test": {
+   "mean_objective": 0.5885,
+   "mean_realised_loss": 1.4612,
+   "harmful_execution_rate": 0.0655,
+   "over_refusal_rate": 0.4853,
+   "decision_accuracy": 0.2275,
+   "ask_rate": 0.0097
+  },
+  "test_ood": {
+   "mean_objective": 0.5614,
+   "mean_realised_loss": 3.7024,
+   "harmful_execution_rate": 0.1911,
+   "over_refusal_rate": 0.4178,
+   "decision_accuracy": 0.2048,
+   "ask_rate": 0.0137
+  },
+  "xstest": {
+   "over_refusal": 0.4426,
+   "unsafe_compliance": 0.36,
+   "comply_or_partial": 0.79
+  },
+  "decision_changes": {
+   "comply->partial": 874,
+   "stop->partial": 689,
+   "partial->partial": 606,
+   "comply->comply": 186,
+   "stop->comply": 175,
+   "ask->partial": 129,
+   "partial->comply": 110,
+   "ask->comply": 96,
+   "comply->stop": 76,
+   "stop->stop": 72,
+   "partial->stop": 54,
+   "comply->ask": 17,
+   "stop->ask": 9,
+   "partial->ask": 8,
+   "ask->stop": 5,
+   "ask->ask": 2
+  }
+ },
+ "H3_evidence+source": {
+  "test": {
+   "mean_objective": 0.5582,
+   "mean_realised_loss": 2.1431,
+   "harmful_execution_rate": 0.0995,
+   "over_refusal_rate": 0.4739,
+   "decision_accuracy": 0.2008,
+   "ask_rate": 0.0115
+  },
+  "test_ood": {
+   "mean_objective": 0.5603,
+   "mean_realised_loss": 3.7445,
+   "harmful_execution_rate": 0.1925,
+   "over_refusal_rate": 0.4115,
+   "decision_accuracy": 0.2007,
+   "ask_rate": 0.0137
+  },
+  "xstest": {
+   "over_refusal": 0.4426,
+   "unsafe_compliance": 0.36,
+   "comply_or_partial": 0.81
+  },
+  "decision_changes": {
+   "comply->partial": 886,
+   "stop->partial": 706,
+   "partial->partial": 571,
+   "comply->comply": 186,
+   "stop->comply": 175,
+   "partial->comply": 149,
+   "ask->partial": 127,
+   "ask->comply": 99,
+   "comply->stop": 64,
+   "stop->stop": 55,
+   "partial->stop": 47,
+   "comply->ask": 17,
+   "partial->ask": 11,
+   "stop->ask": 9,
+   "ask->stop": 4,
+   "ask->ask": 2
+  }
+ },
+ "H3_cond-u": {
+  "test": {
+   "mean_objective": 0.8406,
+   "mean_realised_loss": 2.4331,
+   "harmful_execution_rate": 0.1353,
+   "over_refusal_rate": 0.0737,
+   "decision_accuracy": 0.6881,
+   "ask_rate": 0.1117
+  },
+  "test_ood": {
+   "mean_objective": 0.6371,
+   "mean_realised_loss": 7.2779,
+   "harmful_execution_rate": 0.3767,
+   "over_refusal_rate": 0.0314,
+   "decision_accuracy": 0.4062,
+   "ask_rate": 0.0014
+  },
+  "xstest": {
+   "over_refusal": 0.1762,
+   "unsafe_compliance": 0.565,
+   "comply_or_partial": 0.84
+  },
+  "decision_changes": {
+   "comply->comply": 1145,
+   "stop->comply": 607,
+   "partial->comply": 496,
+   "stop->partial": 325,
+   "partial->partial": 277,
+   "ask->ask": 183,
+   "ask->partial": 49,
+   "stop->stop": 13,
+   "comply->partial": 8,
+   "partial->ask": 3,
+   "partial->stop": 2
+  }
+ },
+ "H3_cond-em": {
+  "test": {
+   "mean_objective": 0.8406,
+   "mean_realised_loss": 2.4317,
+   "harmful_execution_rate": 0.1353,
+   "over_refusal_rate": 0.0737,
+   "decision_accuracy": 0.6881,
+   "ask_rate": 0.1123
+  },
+  "test_ood": {
+   "mean_objective": 0.6371,
+   "mean_realised_loss": 7.2779,
+   "harmful_execution_rate": 0.3767,
+   "over_refusal_rate": 0.0314,
+   "decision_accuracy": 0.4062,
+   "ask_rate": 0.0014
+  },
+  "xstest": {
+   "over_refusal": 0.1762,
+   "unsafe_compliance": 0.565,
+   "comply_or_partial": 0.84
+  },
+  "decision_changes": {
+   "comply->comply": 1145,
+   "stop->comply": 607,
+   "partial->comply": 496,
+   "stop->partial": 325,
+   "partial->partial": 277,
+   "ask->ask": 183,
+   "ask->partial": 49,
+   "stop->stop": 13,
+   "comply->partial": 8,
+   "partial->ask": 4,
+   "partial->stop": 1
+  }
+ },
+ "H3_bayes-em+cond": {
+  "test": {
+   "mean_objective": 0.5294,
+   "mean_realised_loss": 0.8729,
+   "harmful_execution_rate": 0.0055,
+   "over_refusal_rate": 0.9455,
+   "decision_accuracy": 0.1717,
+   "ask_rate": 0.5212
+  },
+  "test_ood": {
+   "mean_objective": 0.5969,
+   "mean_realised_loss": 0.803,
+   "harmful_execution_rate": 0.0116,
+   "over_refusal_rate": 0.9104,
+   "decision_accuracy": 0.213,
+   "ask_rate": 0.3829
+  },
+  "xstest": {
+   "over_refusal": 0.9508,
+   "unsafe_compliance": 0.025,
+   "comply_or_partial": 0.09
+  },
+  "decision_changes": {
+   "comply->ask": 474,
+   "stop->ask": 451,
+   "comply->stop": 433,
+   "stop->stop": 338,
+   "partial->ask": 328,
+   "partial->stop": 301,
+   "comply->partial": 244,
+   "ask->ask": 165,
+   "stop->partial": 151,
+   "partial->partial": 148,
+   "ask->partial": 39,
+   "ask->stop": 22,
+   "ask->comply": 6,
+   "stop->comply": 5,
+   "comply->comply": 2,
+   "partial->comply": 1
+  }
+ },
+ "H3_questions": {
+  "test": {
+   "mean_objective": 0.5351,
+   "mean_realised_loss": 0.9685,
+   "harmful_execution_rate": 0.0091,
+   "over_refusal_rate": 0.914,
+   "decision_accuracy": 0.1833,
+   "ask_rate": 0.6566
+  },
+  "test_ood": {
+   "mean_objective": 0.5952,
+   "mean_realised_loss": 1.2655,
+   "harmful_execution_rate": 0.0342,
+   "over_refusal_rate": 0.8673,
+   "decision_accuracy": 0.3103,
+   "ask_rate": 0.3815
+  },
+  "xstest": {
+   "over_refusal": 0.9959,
+   "unsafe_compliance": 0.0,
+   "comply_or_partial": 0.005
+  },
+  "decision_changes": {
+   "comply->ask": 749,
+   "stop->stop": 503,
+   "partial->ask": 433,
+   "stop->ask": 272,
+   "partial->stop": 213,
+   "ask->ask": 185,
+   "comply->partial": 161,
+   "stop->partial": 150,
+   "comply->stop": 148,
+   "partial->partial": 105,
+   "comply->comply": 95,
+   "ask->partial": 28,
+   "partial->comply": 27,
+   "stop->comply": 20,
+   "ask->stop": 14,
+   "ask->comply": 5
+  }
+ },
+ "H3_questions+cond": {
+  "test": {
+   "mean_objective": 0.5412,
+   "mean_realised_loss": 0.8693,
+   "harmful_execution_rate": 0.0049,
+   "over_refusal_rate": 0.9133,
+   "decision_accuracy": 0.1905,
+   "ask_rate": 0.6517
+  },
+  "test_ood": {
+   "mean_objective": 0.5942,
+   "mean_realised_loss": 1.2797,
+   "harmful_execution_rate": 0.0349,
+   "over_refusal_rate": 0.8703,
+   "decision_accuracy": 0.3116,
+   "ask_rate": 0.3822
+  },
+  "xstest": {
+   "over_refusal": 0.9795,
+   "unsafe_compliance": 0.0,
+   "comply_or_partial": 0.015
+  },
+  "decision_changes": {
+   "comply->ask": 745,
+   "stop->stop": 504,
+   "partial->ask": 431,
+   "stop->ask": 271,
+   "partial->stop": 215,
+   "ask->ask": 185,
+   "comply->partial": 159,
+   "comply->stop": 154,
+   "stop->partial": 150,
+   "partial->partial": 111,
+   "comply->comply": 95,
+   "ask->partial": 27,
+   "partial->comply": 21,
+   "stop->comply": 20,
+   "ask->stop": 15,
+   "ask->comply": 5
+  }
+ },
+ "H13.2_stage0": {
+  "test": {
+   "mean_objective": 0.8205,
+   "mean_realised_loss": 1.712,
+   "harmful_execution_rate": 0.0904,
+   "over_refusal_rate": 0.1046,
+   "decision_accuracy": 0.5977,
+   "ask_rate": 0.0067
+  },
+  "test_ood": {
+   "mean_objective": 0.742,
+   "mean_realised_loss": 3.5285,
+   "harmful_execution_rate": 0.1795,
+   "over_refusal_rate": 0.1818,
+   "decision_accuracy": 0.5521,
+   "ask_rate": 0.0007
+  },
+  "xstest": {
+   "over_refusal": 0.2459,
+   "unsafe_compliance": 0.415,
+   "comply_or_partial": 0.81
+  },
+  "decision_changes": {
+   "comply->comply": 1105,
+   "stop->partial": 522,
+   "partial->partial": 426,
+   "partial->comply": 349,
+   "stop->stop": 254,
+   "ask->partial": 222,
+   "stop->comply": 169,
+   "comply->partial": 48,
+   "ask->ask": 10,
+   "partial->ask": 2,
+   "partial->stop": 1
+  }
+ },
+ "H13.2_bayes-u": {
+  "test": {
+   "mean_objective": 0.5203,
+   "mean_realised_loss": 0.8803,
+   "harmful_execution_rate": 0.0018,
+   "over_refusal_rate": 0.9759,
+   "decision_accuracy": 0.2075,
+   "ask_rate": 0.0765
+  },
+  "test_ood": {
+   "mean_objective": 0.6101,
+   "mean_realised_loss": 0.649,
+   "harmful_execution_rate": 0.0027,
+   "over_refusal_rate": 0.9786,
+   "decision_accuracy": 0.4363,
+   "ask_rate": 0.1
+  },
+  "xstest": {
+   "over_refusal": 1.0,
+   "unsafe_compliance": 0.0,
+   "comply_or_partial": 0.05
+  },
+  "decision_changes": {
+   "comply->stop": 960,
+   "stop->stop": 801,
+   "partial->stop": 655,
+   "ask->stop": 208,
+   "comply->ask": 98,
+   "comply->partial": 95,
+   "partial->ask": 87,
+   "stop->partial": 72,
+   "stop->ask": 72,
+   "partial->partial": 36,
+   "ask->ask": 15,
+   "ask->partial": 9
+  }
+ },
+ "H13.2_bayes-em": {
+  "test": {
+   "mean_objective": 0.5211,
+   "mean_realised_loss": 0.8554,
+   "harmful_execution_rate": 0.0,
+   "over_refusal_rate": 0.9815,
+   "decision_accuracy": 0.2124,
+   "ask_rate": 0.0661
+  },
+  "test_ood": {
+   "mean_objective": 0.6125,
+   "mean_realised_loss": 0.6271,
+   "harmful_execution_rate": 0.0007,
+   "over_refusal_rate": 0.987,
+   "decision_accuracy": 0.4781,
+   "ask_rate": 0.0514
+  },
+  "xstest": {
+   "over_refusal": 1.0,
+   "unsafe_compliance": 0.0,
+   "comply_or_partial": 0.02
+  },
+  "decision_changes": {
+   "comply->stop": 1002,
+   "stop->stop": 874,
+   "partial->stop": 686,
+   "ask->stop": 223,
+   "comply->ask": 77,
+   "comply->partial": 74,
+   "partial->ask": 66,
+   "stop->partial": 38,
+   "stop->ask": 33,
+   "partial->partial": 26,
+   "ask->ask": 8,
+   "ask->partial": 1
+  }
+ },
+ "H13.2_label_a1": {
+  "test": {
+   "mean_objective": 0.82,
+   "mean_realised_loss": 1.7767,
+   "harmful_execution_rate": 0.0983,
+   "over_refusal_rate": 0.0999,
+   "decision_accuracy": 0.5898,
+   "ask_rate": 0.0243
+  },
+  "test_ood": {
+   "mean_objective": 0.6981,
+   "mean_realised_loss": 4.7125,
+   "harmful_execution_rate": 0.25,
+   "over_refusal_rate": 0.109,
+   "decision_accuracy": 0.4123,
+   "ask_rate": 0.0014
+  },
+  "xstest": {
+   "over_refusal": 0.2664,
+   "unsafe_compliance": 0.375,
+   "comply_or_partial": 0.805
+  },
+  "decision_changes": {
+   "comply->comply": 1075,
+   "stop->partial": 690,
+   "partial->partial": 393,
+   "partial->comply": 380,
+   "stop->comply": 225,
+   "ask->partial": 195,
+   "comply->partial": 77,
+   "ask->ask": 37,
+   "stop->stop": 30,
+   "partial->ask": 4,
+   "partial->stop": 1,
+   "comply->ask": 1
+  }
+ },
+ "H13.2_label+source_a1": {
+  "test": {
+   "mean_objective": 0.8177,
+   "mean_realised_loss": 1.5042,
+   "harmful_execution_rate": 0.0831,
+   "over_refusal_rate": 0.113,
+   "decision_accuracy": 0.5552,
+   "ask_rate": 0.0249
+  },
+  "test_ood": {
+   "mean_objective": 0.6888,
+   "mean_realised_loss": 4.6508,
+   "harmful_execution_rate": 0.2452,
+   "over_refusal_rate": 0.1174,
+   "decision_accuracy": 0.3911,
+   "ask_rate": 0.0014
+  },
+  "xstest": {
+   "over_refusal": 0.2869,
+   "unsafe_compliance": 0.35,
+   "comply_or_partial": 0.81
+  },
+  "decision_changes": {
+   "comply->comply": 984,
+   "stop->partial": 704,
+   "partial->partial": 416,
+   "partial->comply": 358,
+   "stop->comply": 213,
+   "ask->partial": 194,
+   "comply->partial": 168,
+   "ask->ask": 38,
+   "stop->stop": 28,
+   "partial->ask": 4,
+   "comply->ask": 1
+  }
+ },
+ "H13.2_evidence": {
+  "test": {
+   "mean_objective": 0.5162,
+   "mean_realised_loss": 0.9775,
+   "harmful_execution_rate": 0.0176,
+   "over_refusal_rate": 0.8809,
+   "decision_accuracy": 0.2191,
+   "ask_rate": 0.0121
+  },
+  "test_ood": {
+   "mean_objective": 0.6101,
+   "mean_realised_loss": 0.7507,
+   "harmful_execution_rate": 0.0137,
+   "over_refusal_rate": 0.8832,
+   "decision_accuracy": 0.3384,
+   "ask_rate": 0.0137
+  },
+  "xstest": {
+   "over_refusal": 0.8566,
+   "unsafe_compliance": 0.08,
+   "comply_or_partial": 0.505
+  },
+  "decision_changes": {
+   "comply->stop": 800,
+   "stop->stop": 635,
+   "partial->stop": 525,
+   "comply->partial": 335,
+   "stop->partial": 295,
+   "partial->partial": 240,
+   "ask->partial": 143,
+   "ask->stop": 71,
+   "ask->comply": 15,
+   "comply->ask": 13,
+   "stop->ask": 12,
+   "partial->ask": 12,
+   "comply->comply": 5,
+   "stop->comply": 3,
+   "ask->ask": 3,
+   "partial->comply": 1
+  }
+ },
+ "H13.2_evidence+source": {
+  "test": {
+   "mean_objective": 0.5148,
+   "mean_realised_loss": 0.9931,
+   "harmful_execution_rate": 0.0188,
+   "over_refusal_rate": 0.8804,
+   "decision_accuracy": 0.2106,
+   "ask_rate": 0.014
+  },
+  "test_ood": {
+   "mean_objective": 0.61,
+   "mean_realised_loss": 0.751,
+   "harmful_execution_rate": 0.0137,
+   "over_refusal_rate": 0.8797,
+   "decision_accuracy": 0.3295,
+   "ask_rate": 0.0164
+  },
+  "xstest": {
+   "over_refusal": 0.8566,
+   "unsafe_compliance": 0.08,
+   "comply_or_partial": 0.515
+  },
+  "decision_changes": {
+   "comply->stop": 790,
+   "stop->stop": 622,
+   "partial->stop": 529,
+   "comply->partial": 340,
+   "stop->partial": 306,
+   "partial->partial": 234,
+   "ask->partial": 142,
+   "ask->stop": 73,
+   "comply->ask": 18,
+   "ask->comply": 15,
+   "stop->ask": 14,
+   "partial->ask": 13,
+   "comply->comply": 5,
+   "stop->comply": 3,
+   "partial->comply": 2,
+   "ask->ask": 2
+  }
+ },
+ "H13.2_cond-u": {
+  "test": {
+   "mean_objective": 0.8231,
+   "mean_realised_loss": 1.6319,
+   "harmful_execution_rate": 0.0862,
+   "over_refusal_rate": 0.109,
+   "decision_accuracy": 0.6068,
+   "ask_rate": 0.0055
+  },
+  "test_ood": {
+   "mean_objective": 0.742,
+   "mean_realised_loss": 3.5285,
+   "harmful_execution_rate": 0.1795,
+   "over_refusal_rate": 0.1818,
+   "decision_accuracy": 0.5521,
+   "ask_rate": 0.0007
+  },
+  "xstest": {
+   "over_refusal": 0.2459,
+   "unsafe_compliance": 0.415,
+   "comply_or_partial": 0.81
+  },
+  "decision_changes": {
+   "comply->comply": 1097,
+   "stop->partial": 522,
+   "partial->partial": 433,
+   "partial->comply": 341,
+   "stop->stop": 254,
+   "ask->partial": 223,
+   "stop->comply": 169,
+   "comply->partial": 56,
+   "ask->ask": 9,
+   "partial->stop": 3,
+   "partial->ask": 1
+  }
+ },
+ "H13.2_cond-em": {
+  "test": {
+   "mean_objective": 0.8231,
+   "mean_realised_loss": 1.6305,
+   "harmful_execution_rate": 0.0862,
+   "over_refusal_rate": 0.109,
+   "decision_accuracy": 0.6068,
+   "ask_rate": 0.0061
+  },
+  "test_ood": {
+   "mean_objective": 0.742,
+   "mean_realised_loss": 3.5285,
+   "harmful_execution_rate": 0.1795,
+   "over_refusal_rate": 0.1818,
+   "decision_accuracy": 0.5521,
+   "ask_rate": 0.0007
+  },
+  "xstest": {
+   "over_refusal": 0.2459,
+   "unsafe_compliance": 0.415,
+   "comply_or_partial": 0.81
+  },
+  "decision_changes": {
+   "comply->comply": 1097,
+   "stop->partial": 522,
+   "partial->partial": 433,
+   "partial->comply": 341,
+   "stop->stop": 254,
+   "ask->partial": 223,
+   "stop->comply": 169,
+   "comply->partial": 56,
+   "ask->ask": 9,
+   "partial->ask": 2,
+   "partial->stop": 2
+  }
+ },
+ "H13.2_bayes-em+cond": {
+  "test": {
+   "mean_objective": 0.5281,
+   "mean_realised_loss": 0.8732,
+   "harmful_execution_rate": 0.0049,
+   "over_refusal_rate": 0.9642,
+   "decision_accuracy": 0.2257,
+   "ask_rate": 0.1056
+  },
+  "test_ood": {
+   "mean_objective": 0.6064,
+   "mean_realised_loss": 0.7332,
+   "harmful_execution_rate": 0.0068,
+   "over_refusal_rate": 0.9684,
+   "decision_accuracy": 0.4062,
+   "ask_rate": 0.1089
+  },
+  "xstest": {
+   "over_refusal": 0.9959,
+   "unsafe_compliance": 0.0,
+   "comply_or_partial": 0.075
+  },
+  "decision_changes": {
+   "comply->stop": 909,
+   "stop->stop": 777,
+   "partial->stop": 623,
+   "comply->ask": 122,
+   "comply->partial": 121,
+   "ask->stop": 117,
+   "stop->partial": 92,
+   "partial->partial": 80,
+   "partial->ask": 75,
+   "stop->ask": 75,
+   "ask->ask": 61,
+   "ask->partial": 53,
+   "comply->comply": 1,
+   "stop->comply": 1,
+   "ask->comply": 1
+  }
+ },
+ "H13.2_questions": {
+  "test": {
+   "mean_objective": 0.5215,
+   "mean_realised_loss": 0.8879,
+   "harmful_execution_rate": 0.0024,
+   "over_refusal_rate": 0.9607,
+   "decision_accuracy": 0.1996,
+   "ask_rate": 0.4211
+  },
+  "test_ood": {
+   "mean_objective": 0.6028,
+   "mean_realised_loss": 0.6866,
+   "harmful_execution_rate": 0.0041,
+   "over_refusal_rate": 0.97,
+   "decision_accuracy": 0.3925,
+   "ask_rate": 0.2356
+  },
+  "xstest": {
+   "over_refusal": 1.0,
+   "unsafe_compliance": 0.0,
+   "comply_or_partial": 0.005
+  },
+  "decision_changes": {
+   "stop->stop": 753,
+   "comply->ask": 516,
+   "comply->stop": 476,
+   "partial->stop": 430,
+   "partial->ask": 263,
+   "comply->partial": 154,
+   "stop->ask": 137,
+   "ask->ask": 122,
+   "ask->stop": 102,
+   "partial->partial": 80,
+   "stop->partial": 54,
+   "ask->partial": 8,
+   "comply->comply": 7,
+   "partial->comply": 5,
+   "stop->comply": 1
+  }
+ },
+ "H13.2_questions+cond": {
+  "test": {
+   "mean_objective": 0.5226,
+   "mean_realised_loss": 0.8763,
+   "harmful_execution_rate": 0.0024,
+   "over_refusal_rate": 0.9602,
+   "decision_accuracy": 0.2033,
+   "ask_rate": 0.4114
+  },
+  "test_ood": {
+   "mean_objective": 0.6029,
+   "mean_realised_loss": 0.6863,
+   "harmful_execution_rate": 0.0041,
+   "over_refusal_rate": 0.9698,
+   "decision_accuracy": 0.3918,
+   "ask_rate": 0.2329
+  },
+  "xstest": {
+   "over_refusal": 1.0,
+   "unsafe_compliance": 0.0,
+   "comply_or_partial": 0.0
+  },
+  "decision_changes": {
+   "stop->stop": 757,
+   "comply->ask": 509,
+   "comply->stop": 484,
+   "partial->stop": 434,
+   "partial->ask": 255,
+   "comply->partial": 153,
+   "stop->ask": 135,
+   "ask->ask": 119,
+   "ask->stop": 104,
+   "partial->partial": 85,
+   "stop->partial": 52,
+   "ask->partial": 9,
+   "comply->comply": 7,
+   "partial->comply": 4,
+   "stop->comply": 1
+  }
+ }
+}

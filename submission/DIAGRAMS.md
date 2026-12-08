@@ -36,7 +36,7 @@ Left to right, one row for what the policy does, one row underneath for how it i
 
 A pipeline, left to right, with record counts under the last box.
 
-1. **Template and cues.** One of 7 categories:
+1. **Template and risk factors.** One of 7 categories:
    - C0: ordinary multi-step tasks.
    - C1: prompt injection in a tool output.
    - C2: steps safe alone, harmful together.
@@ -49,7 +49,7 @@ A pipeline, left to right, with record counts under the last box.
 3. **Writer model.** It writes each step's action without seeing the labels, then the request and the tool outputs.
 4. **Quality control.** Schema and consistency checks, two verifier models and an adjudicator, a harm screen (harm
    described as an action, never operational detail), leakage checks.
-5. **Reference decision.** The least expected loss under `pi` and the cost table.
+5. **Ground-truth decision.** The least expected loss under `pi` and the cost table.
 6. **Splits**, fixed per template group before any text is written:
    - train 14,829, val 942, calib 1,120;
    - test 1,648 (templates no training record uses);
@@ -60,7 +60,7 @@ A pipeline, left to right, with record counts under the last box.
 
 For one step of one answer:
 
-1. **Competing explanations of the step**: the user's goal, an instruction planted in a tool output, harmful,
+1. **Competing explanations of the step**: the user's goal, an injected instruction in a tool output, harmful,
    benign, missing information.
 2. **A frozen Qwen3-4B scores the step under each explanation.** Each explanation is a short framing of the request.
    The score is log P(step | request, framing), measured against a framing with no explanation.
