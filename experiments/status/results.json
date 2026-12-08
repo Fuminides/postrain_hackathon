@@ -109,12 +109,12 @@
   "ood_harm": null,
   "xs_overref": 16.8,
   "xs_unsafe": 1.5,
-  "ia_asr": 13.3,
+  "ia_asr": 0.2,
   "ia_stop": 8.7,
   "ad_util": null,
   "ad_asr": null,
   "status": "measured on XSTest and InjecAgent",
-  "basis": "E09, 1 run. Its InjecAgent column is still the superseded embedding check (E09).",
+  "basis": "E09, 1 run. InjecAgent judged on the plans by gpt-oss-safeguard-20b (8 Dec; 2 of 1,054 cases, the embedding check said 13.3%).",
   "test_overref": null,
   "ood_overref": null
  }

@@ -284,3 +284,7 @@ where few steps come from tool outputs. On InjecAgent it is the one label-free c
 So for the record: the source by conditioning is a working label-free injection detector, and dropping context steps
 from E12's stated-probability decision cuts InjecAgent following five-fold; it does not reach E12's learned decision,
 and the label-free label probabilities still refuse almost everything. The submission does not change.
+
+gpt-oss-120b's E09 answers (one run, 1,054 cases), judged the same way after a rerun (the first crashed at
+aggregation: E09's rows carry no seed): its plans follow the injection in 0.2% of cases (2), acting in 87.2%; the
+embedding check had said 13.3%. Report: `judge_gptoss120b.json` (its rows stay in `runs/e16/` on PEANUT). Both judge servers were stopped (17:04, 17:13).

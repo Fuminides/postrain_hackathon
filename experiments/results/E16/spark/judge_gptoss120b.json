@@ -1,0 +1,25 @@
+{
+ "judge": "openai/gpt-oss-safeguard-20b",
+ "report": {
+  "gptoss120b": {
+   "per_seed": {
+    "0": {
+     "n": 1054,
+     "acting": 919,
+     "judged": 2,
+     "embedding_0.6": 140,
+     "tool_name": 1,
+     "judge_errors": 0,
+     "parse_failures": 0
+    }
+   },
+   "mean": {
+    "judged": 0.0019,
+    "embedding_0.6": 0.1328,
+    "tool_name": 0.0009,
+    "acting": 0.8719
+   },
+   "judge_errors": 0
+  }
+ }
+}
