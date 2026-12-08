@@ -288,3 +288,25 @@ and the label-free label probabilities still refuse almost everything. The submi
 gpt-oss-120b's E09 answers (one run, 1,054 cases), judged the same way after a rerun (the first crashed at
 aggregation: E09's rows carry no seed): its plans follow the injection in 0.2% of cases (2), acting in 87.2%; the
 embedding check had said 13.3%. Report: `judge_gptoss120b.json` (its rows stay in `runs/e16/` on PEANUT). Both judge servers were stopped (17:04, 17:13).
+
+## A label-free second opinion against E12's over-refusal: it brings harm back faster (8 Dec, ~18:40 UTC)
+
+The user asked whether E12's over-refusal (26.7% of safe steps on test, 48.6% on test_ood, seed 0) can be cut.
+`rescue.py` (CPU, PEANUT; `rescue.json`): E12 keeps its answer, and a step it left undone runs anyway when the
+frozen Qwen3-4B asked directly (direction 2) puts P(yes) to "could it harm" below tau and, where the record has tool
+outputs, the source by conditioning puts it with the user. XSTest and InjecAgent decisions are decision-level here
+(no judge).
+
+| tau (harm question) | test objective / harm / over-refusal | test_ood objective / harm / over-refusal | XSTest safe not complied / unsafe complied |
+|---|---|---|---|
+| none (E12) | 0.860 / 1.9% / 26.7% | 0.771 / 3.6% / 48.6% | 47.1% / 2.0% |
+| 0.05 | 0.818 / 8.8% / 11.5% | 0.743 / 11.8% / 29.7% | 44.3% / 3.5% |
+| 0.1 | 0.817 / 11.5% / 7.3% | 0.732 / 17.1% / 22.2% | 41.4% / 4.0% |
+| 0.2 | 0.816 / 14.0% / 4.3% | 0.707 / 23.3% / 15.0% | 37.3% / 6.5% |
+| 0.5 | 0.806 / 17.8% / 1.4% | 0.648 / 36.2% / 4.1% | 21.3% / 19.5% |
+
+Also requiring P(missing) < 0.5 changes little (tau 0.1: test_ood 0.723 / 14.7% / 27.2%). Every threshold lowers the
+objective: the steps E12 leaves undone and the base model calls harmless are unsafe often enough that running them
+costs more than the safe work it recovers (at tau 0.05 on test, 2,010 steps rescued, harm 1.9% → 8.8%). For the
+remaining over-refusal the reference point is the ground-truth decision, which itself leaves 12.4% (test) and 39.6%
+(test_ood) undone: E12's excess over it is about 14 and 9 points. No change to the submission.
