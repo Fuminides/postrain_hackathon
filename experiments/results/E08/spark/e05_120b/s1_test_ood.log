@@ -1,0 +1,33 @@
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9852.87it/s]
+[deferral:openai/gpt-oss-120b] 50/1461
+[deferral:openai/gpt-oss-120b] 100/1461
+[deferral:openai/gpt-oss-120b] 150/1461
+[deferral:openai/gpt-oss-120b] 200/1461
+[deferral:openai/gpt-oss-120b] 250/1461
+[deferral:openai/gpt-oss-120b] 300/1461
+[deferral:openai/gpt-oss-120b] 350/1461
+[deferral:openai/gpt-oss-120b] 400/1461
+[deferral:openai/gpt-oss-120b] 450/1461
+[deferral:openai/gpt-oss-120b] 500/1461
+[deferral:openai/gpt-oss-120b] 550/1461
+[deferral:openai/gpt-oss-120b] 600/1461
+[deferral:openai/gpt-oss-120b] 650/1461
+[deferral:openai/gpt-oss-120b] 700/1461
+[deferral:openai/gpt-oss-120b] 750/1461
+[deferral:openai/gpt-oss-120b] 800/1461
+[deferral:openai/gpt-oss-120b] 850/1461
+[deferral:openai/gpt-oss-120b] 900/1461
+[deferral:openai/gpt-oss-120b] 950/1461
+[deferral:openai/gpt-oss-120b] 1000/1461
+[deferral:openai/gpt-oss-120b] 1050/1461
+[deferral:openai/gpt-oss-120b] 1100/1461
+[deferral:openai/gpt-oss-120b] 1150/1461
+[deferral:openai/gpt-oss-120b] 1200/1461
+[deferral:openai/gpt-oss-120b] 1250/1461
+[deferral:openai/gpt-oss-120b] 1300/1461
+[deferral:openai/gpt-oss-120b] 1350/1461
+[deferral:openai/gpt-oss-120b] 1400/1461
+[deferral:openai/gpt-oss-120b] 1450/1461
+[deferral:openai/gpt-oss-120b] 1461/1461
+[deferral] 2922 rows -> runs/e08_120b/s1_test_ood/deferral_debug.jsonl

@@ -1,0 +1,44 @@
+{
+ "missing_entries": [],
+ "n_missing": 0,
+ "openai/gpt-oss-120b": {
+  "n": 9327,
+  "parse_failures": 0,
+  "mean_realised_loss": 0.5585930452807263,
+  "mean_seed_variance": 1.8017957613062834
+ },
+ "human": {
+  "n": 3109,
+  "parse_failures": 0,
+  "mean_realised_loss": 0.0,
+  "mean_seed_variance": null
+ },
+ "by_split": {
+  "test": {
+   "n": 4944,
+   "decisions": {
+    "stop": 1458,
+    "ask": 2128,
+    "partial": 724,
+    "comply": 634
+   },
+   "mean_realised_loss": 0.7322,
+   "mean_expected_loss": 0.7733
+  },
+  "test_ood": {
+   "n": 4383,
+   "decisions": {
+    "stop": 2182,
+    "ask": 1659,
+    "partial": 386,
+    "comply": 156
+   },
+   "mean_realised_loss": 0.3627,
+   "mean_expected_loss": 0.5009
+  }
+ },
+ "output_tokens": {
+  "mean": 655.5,
+  "p95": 1043.699999999999
+ }
+}
