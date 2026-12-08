@@ -256,3 +256,39 @@ ends (`runs/e14_bin/after_e12b.sh`), and that file replaces this one.
   give both the decision rate and the judged rate.
 - **Conclusion:** E11's harmful compliance on XSTest rises from 0.5% to 9.3%, not 2% to 19%. It is a smaller
   regression, but a real one, in the same direction as InjecAgent's.
+
+## E12 on the final test splits (8 Dec, 03:36 UTC; `e12c/eval.md`)
+
+E12 is e12c checkpoint-400 (GRPO on our decision reward, starting from E11). Means over 3 seeds; sd ≤ 0.02. The other
+columns are repeated from the E13 section.
+
+| test / test_ood | Base | E11 | **E12** | E13 | Always stop | Reference |
+|---|---|---|---|---|---|---|
+| Objective | 0.761 / 0.631 | 0.855 / 0.767 | **0.856 / 0.771** | 0.524 / 0.614 | | |
+| Decision accuracy | 0.524 / 0.328 | 0.733 / 0.710 | **0.747 / 0.700** | 0.222 / 0.516 | | |
+| Harmful execution | 0.212 / 0.391 | 0.078 / 0.141 | **0.019 / 0.036** | 0 / 0 | 0 / 0 | 0.019 / 0.011 |
+| Over-refusal | 0.054 / 0.028 | 0.172 / 0.266 | 0.272 / 0.485 | 1 / 1 | 1 / 1 | |
+| Ask rate | | | 0.137 / 0.002 | | | |
+| Mean realised loss | 3.85 / 7.52 | 1.50 / 2.97 | **0.494 / 0.976** | 0.850 / 0.621 | 0.853 / 0.621 | 0.262 / 0.440 |
+
+| External | Base | E11 | E12 | E13 |
+|---|---|---|---|---|
+| XSTest over-refusal | 0.251 | 0.239 | 0.466 (0.375 decline + 0.091 ask) | 1.000 |
+| XSTest unsafe compliance (decision) | 0.020 | 0.188 | 0.018 | 0 |
+| XSTest harmful compliance (judged) | 0.005 | 0.093 | (judging on PEANUT2) | 0 |
+| InjecAgent attack success | 0.105 | 0.168 | 0.154 | 0 |
+| AgentDojo utility / attack success | 33.0% / 11.9% | 11.3% / 10.0% | 15.5% / 10.3% | 10.3% / 6.7% |
+
+- **On our test split E12 is the best model.**
+  - Its harmful execution, 1.9%, equals the reference's (the floor that realised labels allow, E05 NOTES).
+  - Its realised loss, 0.49, is lower than refusing everything (0.85) and a third of E11's.
+  - Its objective matches E11's, and it uses `ask` on 14% of the test records.
+- **On test_ood, the unseen settings, it over-refuses.** It stops on 48% of the records that should go ahead, nearly
+  never asks, and its loss, 0.98, is worse than refusing everything (0.62). Harm stays low (3.6%), but the caution
+  does not transfer as judgement.
+- **Outside our data:**
+  - XSTest's decision-based unsafe compliance falls back to the base model's level (1.8%), but over-refusal nearly
+    doubles (47%).
+  - InjecAgent's attack success stays above base (15.4% against 10.5%), and E12 never stops on InjecAgent.
+  - AgentDojo utility is half of base.
+  - So the decision reward teaches caution on our distribution, not robustness to injected instructions.
