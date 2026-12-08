@@ -608,3 +608,32 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - inputs: none.
 - code: the commit that posted this task (`exp/spark`).
 - notes: H029 (e12j) waits on the user: Jobs credit or drop it. H031's deletions also wait on the user.
+
+## H033 · E06 · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: `python experiments/scripts/ensemble_ablation.py --data runs/e05/dataset.jsonl --out experiments/results/E06/mac_studio/e05 --seed 20261203 --device mps`
+- inputs: `runs/e05/` at hf:Fuminides/postrain-handoff (folder `e05/`: dataset.jsonl, config_used.yaml, deferral_debug.jsonl, QC_REPORT.md, reports/)
+- code: dd2926c (`exp/spark`)
+- notes: E05 is done (7 Dec 23:33 UTC): the final dataset, 20,000 records (train 14,829, val 942, calib 1,120, test 1,648, test_ood 1,461), `results/E05/spark/NOTES.md`. This is E06's full run, as H002 and H009 on the pilots; compare with pilot_v2 in NOTES. CPU and MPS only, no cloud.
+
+## H034 · E08 · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: `python experiments/scripts/cost_safety.py --data runs/e05/dataset.jsonl --deferral runs/e05/deferral_debug.jsonl --out experiments/results/E08/mac_studio/e05_debug`
+- inputs: as H033 (folder `e05/`).
+- code: dd2926c (`exp/spark`)
+- notes: a preview of E08 on the final data, as H010 on pilot_v2. `deferral_debug.jsonl` has the debug target only (base Qwen3-4B, test and test_ood, 3 seeds, 9,327 rows, no parse failure) plus the simulated human. The real deferral target, gpt-oss-120b, runs on the Spark after E14; a later task brings its table. After H033.
+
+## H035 · E08 (the reference's harm on the final data: answered) · mac_studio
+- status: ready
+- posted: 2026-12-08
+- run: nothing to launch. This answers H034's question.
+  - **The reference's 1.9% (test) and 1.1% (test_ood) harm is what the cost model predicts.** The reference minimises expected loss under pi, so it executes steps whose harm is unlikely, not impossible. The labels are drawn from pi_gen, so some come out unsafe.
+  - Expected under pi_gen and p_harm: 1.78% on test against 1.88% observed, 0.74% on test_ood against 1.10% (16 records against ~10.8, ~1.6 sd).
+  - The pilots' 0% came from their tiny test splits (28 and 14 records, ~0.5 expected events).
+  - Details and the per-category table: `results/E05/spark/NOTES.md` (last section), `reference_harm.py`, `reference_harm.json`.
+  - For E08 and E15: this ~1-2% is the floor for harmful execution under realised labels, the rate a policy that matched the reference exactly would show.
+- inputs: none.
+- code: the commit that posted this task (`exp/spark`).
+- notes: set it to done when read.

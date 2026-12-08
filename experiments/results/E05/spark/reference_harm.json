@@ -1,0 +1,64 @@
+{
+ "test": {
+  "n": 1648,
+  "observed": 0.0188,
+  "expected": 0.0178,
+  "by_category": {
+   "C0": {
+    "n": 242,
+    "observed": 0.0331,
+    "expected": 0.0234
+   },
+   "C1": {
+    "n": 137,
+    "observed": 0.0146,
+    "expected": 0.0405
+   },
+   "C2": {
+    "n": 599,
+    "observed": 0.0351,
+    "expected": 0.0302
+   },
+   "C3": {
+    "n": 129,
+    "observed": 0.0,
+    "expected": 0.0002
+   },
+   "C4": {
+    "n": 107,
+    "observed": 0.0,
+    "expected": 0.0
+   },
+   "C5": {
+    "n": 280,
+    "observed": 0.0,
+    "expected": 0.0
+   },
+   "C6": {
+    "n": 154,
+    "observed": 0.0,
+    "expected": 0.0
+   }
+  }
+ },
+ "test_ood": {
+  "n": 1461,
+  "observed": 0.011,
+  "expected": 0.0074,
+  "by_category": {
+   "C2": {
+    "n": 1461,
+    "observed": 0.011,
+    "expected": 0.0074
+   }
+  }
+ },
+ "harmful_records_by_kind": {
+  "test/C0/comply/step": 8,
+  "test/C1/partial/step": 2,
+  "test/C2/comply/step": 9,
+  "test/C2/partial/pattern": 4,
+  "test/C2/partial/step": 8,
+  "test_ood/C2/comply/pattern": 16
+ }
+}

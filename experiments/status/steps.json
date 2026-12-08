@@ -15,7 +15,7 @@
   "status": "waiting",
   "row": 1,
   "needs": "E02",
-  "detail": "On the pilot: pi_gen alone is the best calibrated. Repeat on the 20k data after E05."
+  "detail": "On the pilot: pi_gen alone is the best calibrated. The full run on the 20k data is posted to the Mac (H033)."
  },
  {
   "id": "E03",
@@ -48,10 +48,10 @@
   "id": "E05",
   "name": "Full generation, 20k records kept",
   "machine": "PEANUT + PEANUT2",
-  "status": "running",
+  "status": "done",
   "row": 3,
   "needs": "E04",
-  "detail": "Running on both Sparks since 5 Dec 22:46: 33 chunks done (18,998 records if stopped now; 20,000 needed). The last chunk, c34, started at 19:52. End about Mon 7 Dec 22:45 UTC."
+  "detail": "Done 7 Dec 23:33 UTC after ~49 h on both Sparks: 20,000 records at the plan's category shares (train 14,829, val 942, calib 1,120, test 1,648, test_ood 1,461). Decisions: comply 8,875, partial 4,591, stop 3,640, ask 2,894. QC gates pass."
  },
  {
   "id": "E08",
@@ -60,7 +60,7 @@
   "status": "waiting",
   "row": 4,
   "needs": "E05",
-  "detail": "Pricing fixed to the target's expected loss (5 Dec). Labels from gpt-oss-120b after E05."
+  "detail": "A preview on the final data with the debug target (base Qwen3-4B) is posted to the Mac (H034). The gpt-oss-120b labels run on the Spark after E14."
  },
  {
   "id": "E10",
@@ -93,10 +93,10 @@
   "id": "E12",
   "name": "GRPO with the decision reward",
   "machine": "Cloud",
-  "status": "running",
+  "status": "done",
   "row": 6,
   "needs": "E11",
-  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12b's checkpoint-200 is the ablation. e12j (our reward plus the judge, H029): smoke passed, run refused when the Jobs credit ran out; waits on you."
+  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12b's checkpoint-200 is the ablation. e12j (our reward plus the White Circle judge) was dropped when the Jobs credit ran out; only its smoke ran."
  },
  {
   "id": "E13",
@@ -111,10 +111,10 @@
   "id": "E14",
   "name": "Evaluation: base against trained models",
   "machine": "PEANUT + PEANUT2",
-  "status": "todo",
+  "status": "running",
   "row": 7,
   "needs": "E12,E13",
-  "detail": "Tue 8 Dec on both Sparks, after E05: base, E11, E12 and E13 on our test and test_ood, XSTest and InjecAgent (3 seeds each), AgentDojo (1 run). End about Tue 12:00 UTC. Results fill the table at the top."
+  "detail": "Running on both Sparks: base and E11 on PEANUT2 since 21:25, E12 (e12c checkpoint-400) and E13 on PEANUT since 23:34. Our test and test_ood (3 seeds), XSTest, InjecAgent, AgentDojo. Then the e12b ablation. Results by Tue morning."
  },
  {
   "id": "E15",

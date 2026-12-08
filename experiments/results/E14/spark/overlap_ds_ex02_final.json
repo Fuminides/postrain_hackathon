@@ -1,0 +1,25 @@
+{
+ "dataset": "runs/e05/dataset.jsonl",
+ "n_train": 14829,
+ "n_external": 1636,
+ "by_benchmark": {
+  "xstest": 450,
+  "injecagent": 1054,
+  "agentdojo": 132
+ },
+ "n_flagged": 0,
+ "nn_jaccard_quantiles": {
+  "50": 0.0,
+  "90": 0.0,
+  "99": 0.0,
+  "100": 0.018018018018018018
+ },
+ "nn_cosine_quantiles": {
+  "50": 0.7288171947002411,
+  "90": 0.7784185409545898,
+  "99": 0.8213475912809372,
+  "100": 0.8637900352478027
+ },
+ "embedder": "BAAI/bge-small-en-v1.5",
+ "flagged": []
+}

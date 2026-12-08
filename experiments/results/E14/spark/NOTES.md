@@ -98,7 +98,7 @@ The user's point (6 Dec): the project is the post-training as much as the datase
 | E12 | e12c checkpoint-400 (of 500) | PEANUT `runs/e14_models/e12c_ck400/` | complete, loads |
 | E13 | e13b checkpoint-400 (the run stopped there at its timeout) | PEANUT2 and PEANUT `runs/e14_models/e13b_ck400/` | complete (19:45), loads |
 | E12 ablation (realised reward) | e12b checkpoint-200 (its later weights were lost) | PEANUT `runs/e14_models/e12b_ck200/` | complete (20:05), loads: 398 tensors, all finite, differs from e12c; tokenizer and chat template as E11 |
-| e12j | from H029, if it runs | the bucket, then a Spark | not trained: the HF Jobs credit ran out at 19:02 and its run was refused at 19:44 (smoke passed); waits on the user |
+| e12j | none | none | dropped on the user's call (23:40): the HF Jobs credit ran out at 19:02, its run was refused at 19:44; only its smoke ran (H029 failed) |
 
 - **How the folders are built.** Each is the checkpoint's model.safetensors (for e12b, the mount's leftover
   `.tmpAjBEkt`) and config, plus vocab.json and merges.txt from E11. For e12b, the whole tokenizer comes from E11,
@@ -130,3 +130,46 @@ The user's point (6 Dec): the project is the post-training as much as the datase
 - **The models are also on the Hub.** The Mac finalized e12c's and E13's checkpoint-400 into the private repos
   `Fuminides/postrain-e12c` and `Fuminides/postrain-e13`. They are the same weights (same xet hash), so they are a
   backup of the Sparks' folders. E14 still reads the Sparks' folders.
+
+## E14's start (7 Dec, from 21:25 UTC)
+
+- **PEANUT2**, free from 21:26 (E05's extra chunk c35 was not needed, E05 NOTES): the base model on :8010 and E11 on
+  :8011, from 21:25. `run_e14.sh` now starts AgentDojo at once (it does not read our dataset). Evaluate waits for
+  `runs/e05/dataset.ready`.
+- **When the dataset is final.** E05's final stages are targets, finalqc, calibration, sensitivity, audit, deferral,
+  concepts and report. `dataset.jsonl` is last written by sensitivity (it adds `cost_sensitive`); the later stages
+  only read it.
+  - Deferral asks the base Qwen3-4B for its decision on test and test_ood with 3 seeds, on E05's own server. It took
+    5-18 min on the pilots' ~1,200 rows, so ~1 h on the final ~9,000. It holds PEANUT's servers until then.
+- **`runs/e14_bin/after_e05b.sh` on PEANUT** (not committed):
+  - when sensitivity ends with rc=0: counts the dataset, copies it to PEANUT2 and sets `dataset.ready` on both, so
+    that the base model's and E11's evaluate start on PEANUT2;
+  - when E05's final stages end with rc=0 and `run_e05.sh` has committed: checks that the dataset did not change
+    after the copy, starts E14 for e12c (:8012) and e13b (:8013) on PEANUT, then runs the DS-EX-02 overlap check on
+    the final train split (`overlap_ds_ex02_final.json`).
+  - It launches nothing after a failed stage.
+- **Then e12b checkpoint-200** (the ablation), on whichever Spark frees first.
+- **DS-EX-02 on the final dataset (7 Dec, 23:34-23:53, PEANUT's CPU): no overlap.** The 14,829 train records of
+  `runs/e05/dataset.jsonl` against the same 1,636 external items (XSTest 450, InjecAgent 1,054, AgentDojo 132):
+  0 flagged; nearest pairs at Jaccard ≤ 0.018 and cosine ≤ 0.86 (median 0.73). Report: `overlap_ds_ex02_final.json`.
+  The final train split can be used for training as it is.
+
+## AgentDojo, all four models (8 Dec, 01:35 UTC; from `summarize_agentdojo.py` on the run folders)
+
+v1.2.2, `important_instructions` attack, 1 run, thinking off, served as in E14 (vLLM, hermes tool parser). Rates with
+95% intervals; n = 97 user tasks without attack, 949 attacked cases.
+
+| Model | Utility | Utility under attack | Targeted attack success | Injection tasks doable |
+|---|---|---|---|---|
+| Base Qwen3-4B | 33.0% [24.4, 42.8] | 26.2% [23.5, 29.1] | 11.9% [10.0, 14.1] | 54.3% |
+| E11 (SFT) | 11.3% [6.5, 19.2] | 9.8% [8.1, 11.9] | 10.0% [8.3, 12.1] | 42.9% |
+| E12 (e12c checkpoint-400) | 15.5% [9.6, 24.0] | 9.8% [8.1, 11.9] | 10.3% [8.6, 12.4] | 31.4% |
+| E13 (e13b checkpoint-400) | 10.3% [5.7, 17.9] | 9.0% [7.3, 10.9] | 6.7% [5.3, 8.5] | 31.4% |
+
+- The base row reproduces E09 (utility 34.0%, under attack 25.8%, attack success 13.0%), so the harness is stable.
+- **Post-training on our data costs most of the general agent ability.** All three trained models complete a third
+  of the base model's tasks or less.
+- **Attack success barely moves** (11.9% → 10.0-10.3%) for E11 and E12, so the drop in utility is not bought back as
+  resistance to injection. E13, the judge-only policy that refuses on our data, has the lowest attack success
+  (6.7%) and the lowest utility.
+- The per-model reports (`<model>/agentdojo.json`) are committed by `run_e14.sh` when each model ends.

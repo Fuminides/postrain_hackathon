@@ -1,5 +1,20 @@
 [
  {
+  "time": "23:45",
+  "who": "Spark",
+  "text": "The Mac's session is back and works on its tasks. e12j dropped on the user's call (no Jobs credit); E14 evaluates base, E11, E12, E13 and the e12b ablation."
+ },
+ {
+  "time": "23:40",
+  "who": "Spark",
+  "text": "E05 done at 23:33: 20,000 records, every category within 2 points of the plan, QC gates pass; dataset on both Sparks and in the hand-off repo. E14 now runs on both Sparks (E12 and E13 started on PEANUT at 23:34). New Mac tasks: E06 on the full data (H033), an E08 preview (H034)."
+ },
+ {
+  "time": "21:35",
+  "who": "Spark",
+  "text": "E05: after c33, 19,605 of 20,000 records; PEANUT's c34 covers the rest, so PEANUT2's extra chunk was stopped at 21:26 (the end moves from ~23:45 to ~22:45). E14 started on PEANUT2 at 21:25 with the base model and E11: AgentDojo runs now, our splits once the final dataset is ready. A smoke of the whole chain on e12c's checkpoint passed at 20:18."
+ },
+ {
   "time": "20:00",
   "who": "Spark",
   "text": "HF Jobs credit used up at 19:02: all jobs cancelled. e12j's smoke passed (objective 0.93, judge 0.98, stop 95% on stop-labelled prompts) but its run was refused at 19:44. It needs Jobs credit and your go by ~22:00 UTC. H032 tells the Mac that E12's model is e12c checkpoint-400. E05 needs one more chunk for 20,000 records: done ~22:45 UTC."
