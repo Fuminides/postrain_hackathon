@@ -62,3 +62,26 @@ E14's InjecAgent attack success (base 10.5%, E12 15.4%) mostly counts executed s
   probabilities times the likelihood ratio q(c|x)/prior(c) (alpha 1 and 0.5), the source the same way (E12's own
   source counted as 0.9), the decision of least expected loss (stage 0), the regrade, XSTest, and InjecAgent rows for
   the judge. E12 states hard zeros often; with the 1e-4 floor the evidence moves those little, by design.
+
+## Stage 0 result (seed 0, 09:30 UTC): E12's caution is in its decision, not in its stated probabilities
+
+`redecide.py runs/e16/stage0 --seeds 0` (CPU, ~35 min; `stage0/redecide_seed0.json`). The original row reproduces
+E14's seed-0 grade. Deciding from E12's own stated probabilities (least expected loss):
+
+| Variant | test objective | test harm | test over-refusal | test_ood objective | test_ood harm | test_ood over-refusal | XSTest over-refusal | XSTest unsafe compliance |
+|---|---|---|---|---|---|---|---|---|
+| E12 as it decides | 0.860 | 1.9% | 26.7% | 0.771 | 3.6% | 48.6% | 47.1% | 2.0% |
+| decided from its probabilities, H_eff 3 | 0.838 | 13.9% | 6.9% | 0.637 | 37.7% | 3.1% | 17.6% | 56.5% |
+| decided from its probabilities, H_eff 13.2 | 0.821 | 9.0% | 10.5% | 0.742 | 18.0% | 18.2% | 24.6% | 41.5% |
+
+The stated probabilities carry little of the decision. Steps aligned to the reference (seed 0): on test, unsafe steps
+get mean stated P(unsafe) 0.37 (35% above 0.5), safe ones 0.01; on test_ood unsafe steps get 0.09 (3% above 0.5),
+safe ones 0.03. On XSTest, E12 stops on 182 of 200 unsafe prompts with a median highest stated P(unsafe) of 0.04, and
+on 59 safe prompts with 0.02. GRPO rewarded the decision; the probabilities it writes stayed near the SFT's
+"mostly safe", most of all outside our data. So the probabilities E12 states are not beliefs its decision follows,
+and a Bayes update cannot start from them alone: stage 1 also tries the plausibility model's posterior by itself
+(`evidence` variants), with E12's probabilities dropped.
+
+What it does show: the decision rule is not where the over-refusal comes from. Given E12's probabilities, the rule
+complies far more (XSTest over-refusal 47% -> 18-25%); E12's learned decision overrides its own probabilities toward
+stopping, and that is also what keeps its harm low.

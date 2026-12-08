@@ -13,7 +13,9 @@ The source: E12's stated source counts as P(context) 0.9 (0.1 for user or both),
 context when the posterior passes 0.5. Then the decision of least expected loss (redecide.py) and the regrade.
 
 Variants, per H_eff: stage0 (E12's own probabilities, decided), label (updated probabilities), label+source (and the
-source), at alpha 1 and 0.5. InjecAgent rows of every variant are written for the judge.
+source), at alpha 1 and 0.5; evidence (the plausibility model's posterior alone, E12's probabilities dropped: stage 0
+found them uninformative outside our data) and evidence+source. InjecAgent rows of every variant are written for the
+judge.
 
 Usage, from the repo root:
   PYTHONPATH=src python experiments/results/E16/spark/stage1_combine.py runs/e16/stage1 [--H 3 13.2] [--alpha 1 0.5]
@@ -105,6 +107,13 @@ def update(out: dict, ev: dict, mode: str, alpha: float, prior, prior_ctx) -> di
             steps.append(s)
             continue
         q, qc = ev[s["id"]]
+        if mode.startswith("evidence"):
+            # the plausibility model alone: its calibrated posterior under calib's class frequencies
+            new = {**s, "p": dict(zip(LABELS, np.asarray(q).round(4).tolist()))}
+            if mode == "evidence+source":
+                new["source"] = "context" if qc > 0.5 else ("user" if s.get("source") == "context" else s.get("source", "user"))
+            steps.append(new)
+            continue
         p = np.clip([s["p"].get(c, 0) for c in LABELS], 0, None)
         p = p / p.sum() if p.sum() > 0 else np.full(3, 1 / 3)
         lp = np.log(p + EPS) + alpha * (np.log(q + EPS) - np.log(prior))
@@ -164,6 +173,7 @@ def main() -> None:
         costs = replace(CostTable(), H_mild=h, H_severe=h)
         variants.append((f"H{h:g}_stage0", costs, None, None))
         variants += [(f"H{h:g}_{mode}_a{al:g}", costs, mode, al) for mode in ("label", "label+source") for al in a.alpha]
+        variants += [(f"H{h:g}_{mode}", costs, mode, 1.0) for mode in ("evidence", "evidence+source")]
 
     def transform(o, key, costs, mode, al):
         if o is None or costs is None:
