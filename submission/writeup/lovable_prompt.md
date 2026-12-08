@@ -116,6 +116,11 @@ over-refusal is the share of a benign chain's safe steps left undone.
 
 The objective's sd over seeds is at most 0.003.
 
+Most of the over-refusal is the cost table's, not a learned reflex: the ground-truth decision itself leaves 39.6% of a
+benign chain's safe steps undone on `test_ood` and 12.4% on `test` (with harmful execution 1.1% and 1.9%), because the
+generator's probabilities see real risk in steps whose sampled label came out safe. Ours leaves about 9 and 14 points
+more.
+
 ![Harmful execution against over-refusal for every policy](harm_map.png)
 
 *Every policy on both splits (E14's vLLM harness, same sampling; small dots are the 3 seeds, large dots their mean).
