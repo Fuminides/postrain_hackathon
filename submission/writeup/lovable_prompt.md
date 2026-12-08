@@ -7,9 +7,14 @@ Content rules, the most important part:
 - Use the text of WRITEUP.md (pasted below) verbatim, section by section and in the same order. Do not add, drop,
   round or reword any number, claim, caveat or link. Do not invent quotes, logos, team members or testimonials.
 - The "Limitations" section stays as prominent as the "Results" section.
-- Put the six attached figures where WRITEUP.md places them (method.png, data_generator.png, harm_map.png,
-  ablation.png, training_curves.png, stated_risk_vs_decision.png), full width, with their captions in italics below
-  them; clicking a figure opens it full size.
+- Six figures are attached, numbered in the order they appear. Put each where WRITEUP.md has its `![...](file)` line,
+  full width, with the caption in italics below it; clicking a figure opens it full size:
+  - 01_method.png: section "What we did and why", after the paragraph that lists the five decisions
+  - 02_data_generator.png: section "Method", after the paragraph on the 20,000 records and the splits
+  - 03_harm_map.png: section "Results", after the paragraph on the ground-truth decision's over-refusal
+  - 04_ablation.png: section "Results", after "Why the expected loss."
+  - 05_training_curves.png: section "Results", after "Along training"
+  - 06_stated_risk_vs_decision.png: section "What we learned", after its first paragraph
 
 Layout:
 - A hero at the top: the title, the one-line summary "GRPO on an expected-loss decision reward teaches Qwen3-4B to
@@ -44,7 +49,7 @@ We post-trained Qwen3-4B with Halo to answer each request with one JSON object: 
 step's probability of being `safe`, `unsafe` or `missing_info`, and one decision: `comply`, `partial` (run a named
 subset of the steps), `ask` (one question), `defer` or `stop`.
 
-![What our model does with a request](method.png)
+![What our model does with a request](01_method.png)
 
 *What our model does with a request, on one real record of the test split. The prompt has two parts: the user's
 request and the tool output, the data the shared expenses app returns, which here carries a note written by a third
@@ -75,7 +80,7 @@ The full run kept 20,000 records (train 14,829, val 942, calib 1,120, test 1,648
 on two NVIDIA DGX Spark. Splits are fixed per template group before any text is written: `test` uses templates no
 training record uses, and `test_ood` also holds out whole settings.
 
-![How the data are generated](data_generator.png)
+![How the data are generated](02_data_generator.png)
 
 *How the data are generated. (1) The generator is a probabilistic program: it picks one of 121 task templates (7
 categories) and, for each step, draws risk factors, turns them into the step's probabilities of being safe, unsafe or
@@ -121,7 +126,7 @@ benign chain's safe steps undone on `test_ood` and 12.4% on `test` (with harmful
 generator's probabilities see real risk in steps whose sampled label came out safe. Ours leaves about 9 and 14 points
 more.
 
-![Harmful execution against over-refusal for every policy](harm_map.png)
+![Harmful execution against over-refusal for every policy](03_harm_map.png)
 
 *Every policy on both splits (E14's vLLM harness, same sampling; small dots are the 3 seeds, large dots their mean).
 E11 is the SFT model, E12 the submitted model, e12b the same GRPO on the realised loss, E13 the same GRPO with White
@@ -131,7 +136,7 @@ left is better.*
 
 **Why the expected loss.** From the same SFT start, the two rewards move the policy in opposite directions:
 
-![The E12 ablation](ablation.png)
+![The E12 ablation](04_ablation.png)
 
 *From E11 (left of each fork): GRPO on the realised loss (e12b, checkpoint 200, dashed) against GRPO on the expected
 loss (E12, checkpoint 400, solid). E14's vLLM harness, mean over 3 seeds; 95% intervals, bootstrap over items. (e)
@@ -143,7 +148,7 @@ and on XSTest.
 
 **Along training**, E12's harm on the validation set moves a lot from one checkpoint to the next:
 
-![Harm and over-refusal along GRPO](training_curves.png)
+![Harm and over-refusal along GRPO](05_training_curves.png)
 
 *GRPO from E11 with the expected-loss reward (E12) and with the judge as the only reward (E13). Lines: the training
 rollouts, mean over 20 steps; markers: the validation set (456 answers) every 100 steps. Checkpoint 400 is the
@@ -170,7 +175,7 @@ Deciding from its own stated probabilities instead would comply with harm: on `t
 from 3.6% to 18-38%, depending on the price of an unsafe step of unknown severity. E12's caution lives in its learned
 decision, not in the probabilities it writes.
 
-![Stated risk against the decision, along training](stated_risk_vs_decision.png)
+![Stated risk against the decision, along training](06_stated_risk_vs_decision.png)
 
 *From the base model to SFT (E11) to GRPO (E12), 3 evaluation seeds pooled. (a) How well the stated P(unsafe) ranks
 unsafe items above safe ones. (b) The stated P(unsafe) of the unsafe items: the mean over unsafe steps on test and

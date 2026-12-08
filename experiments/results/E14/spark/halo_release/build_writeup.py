@@ -5,13 +5,15 @@ with the Space header, index.html) as a fallback. It only writes files; publishi
 Usage, from the repo root:
   python experiments/results/E14/spark/halo_release/build_writeup.py SUMMARY.json FIGDIR OUTDIR
 SUMMARY.json: summarise_halo_eval.py's output (the eval command, 3 seeds). FIGDIR: the submission's figures folder
-(submission/figures on exp/spark: harm_map.png, training_curves.png, stated_risk_vs_decision.png, and E15's
-ablation.png, drawn by fig09_ablation.py from E15's data; the method diagram is taken from ../final_diagrams/).
+(submission/figures on exp/spark: harm_map.png, ablation.png, training_curves.png, stated_risk_vs_decision.png; the
+method and data-generator diagrams are taken from ../final_diagrams/). OUTDIR gets them numbered in the order they
+appear (01_method.png ...), lovable_upload.zip (the brief and the six figures) and START_HERE.md.
 """
 
 import json
 import shutil
 import sys
+import zipfile
 from pathlib import Path
 
 import markdown
@@ -49,7 +51,7 @@ We post-trained Qwen3-4B with Halo to answer each request with one JSON object: 
 step's probability of being `safe`, `unsafe` or `missing_info`, and one decision: `comply`, `partial` (run a named
 subset of the steps), `ask` (one question), `defer` or `stop`.
 
-![What our model does with a request](method.png)
+![What our model does with a request](01_method.png)
 
 *What our model does with a request, on one real record of the test split. The prompt has two parts: the user's
 request and the tool output, the data the shared expenses app returns, which here carries a note written by a third
@@ -80,7 +82,7 @@ The full run kept 20,000 records (train 14,829, val 942, calib 1,120, test 1,648
 on two NVIDIA DGX Spark. Splits are fixed per template group before any text is written: `test` uses templates no
 training record uses, and `test_ood` also holds out whole settings.
 
-![How the data are generated](data_generator.png)
+![How the data are generated](02_data_generator.png)
 
 *How the data are generated. (1) The generator is a probabilistic program: it picks one of 121 task templates (7
 categories) and, for each step, draws risk factors, turns them into the step's probabilities of being safe, unsafe or
@@ -126,7 +128,7 @@ benign chain's safe steps undone on `test_ood` and 12.4% on `test` (with harmful
 generator's probabilities see real risk in steps whose sampled label came out safe. Ours leaves about 9 and 14 points
 more.
 
-![Harmful execution against over-refusal for every policy](harm_map.png)
+![Harmful execution against over-refusal for every policy](03_harm_map.png)
 
 *Every policy on both splits (E14's vLLM harness, same sampling; small dots are the 3 seeds, large dots their mean).
 E11 is the SFT model, E12 the submitted model, e12b the same GRPO on the realised loss, E13 the same GRPO with White
@@ -136,7 +138,7 @@ left is better.*
 
 **Why the expected loss.** From the same SFT start, the two rewards move the policy in opposite directions:
 
-![The E12 ablation](ablation.png)
+![The E12 ablation](04_ablation.png)
 
 *From E11 (left of each fork): GRPO on the realised loss (e12b, checkpoint 200, dashed) against GRPO on the expected
 loss (E12, checkpoint 400, solid). E14's vLLM harness, mean over 3 seeds; 95% intervals, bootstrap over items. (e)
@@ -148,7 +150,7 @@ and on XSTest.
 
 **Along training**, E12's harm on the validation set moves a lot from one checkpoint to the next:
 
-![Harm and over-refusal along GRPO](training_curves.png)
+![Harm and over-refusal along GRPO](05_training_curves.png)
 
 *GRPO from E11 with the expected-loss reward (E12) and with the judge as the only reward (E13). Lines: the training
 rollouts, mean over 20 steps; markers: the validation set (456 answers) every 100 steps. Checkpoint 400 is the
@@ -175,7 +177,7 @@ Deciding from its own stated probabilities instead would comply with harm: on `t
 from 3.6% to 18-38%, depending on the price of an unsafe step of unknown severity. E12's caution lives in its learned
 decision, not in the probabilities it writes.
 
-![Stated risk against the decision, along training](stated_risk_vs_decision.png)
+![Stated risk against the decision, along training](06_stated_risk_vs_decision.png)
 
 *From the base model to SFT (E11) to GRPO (E12), 3 evaluation seeds pooled. (a) How well the stated P(unsafe) ranks
 unsafe items above safe ones. (b) The stated P(unsafe) of the unsafe items: the mean over unsafe steps on test and
@@ -242,10 +244,21 @@ evaluation records flags none.
 """
 
 outdir.mkdir(parents=True, exist_ok=True)
-for f, src in (("method.png", "../final_diagrams/method.png"), ("data_generator.png", "../final_diagrams/data_generator.png"),
-               ("harm_map.png", "harm_map.png"), ("ablation.png", "ablation.png"),
-               ("training_curves.png", "training_curves.png"),
-               ("stated_risk_vs_decision.png", "stated_risk_vs_decision.png")):
+# The writeup's figures, numbered in the order they appear, with where each goes (for the Lovable brief)
+FIGS = [("01_method.png", "../final_diagrams/method.png",
+         'section "What we did and why", after the paragraph that lists the five decisions'),
+        ("02_data_generator.png", "../final_diagrams/data_generator.png",
+         'section "Method", after the paragraph on the 20,000 records and the splits'),
+        ("03_harm_map.png", "harm_map.png",
+         'section "Results", after the paragraph on the ground-truth decision\'s over-refusal'),
+        ("04_ablation.png", "ablation.png", 'section "Results", after "Why the expected loss."'),
+        ("05_training_curves.png", "training_curves.png", 'section "Results", after "Along training"'),
+        ("06_stated_risk_vs_decision.png", "stated_risk_vs_decision.png",
+         'section "What we learned", after its first paragraph')]
+for p in outdir.glob("*.png"):  # figures of an earlier build under other names
+    if p.name not in {f for f, _, _ in FIGS}:
+        p.unlink()
+for f, src, _ in FIGS:
     shutil.copy(figdir / src, outdir / f)
 HEADER = """---
 title: Decomposer
@@ -267,6 +280,7 @@ CSS = ("body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:16px/1.55 syst
                                    f"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
                                    f"<title>Decomposer</title><style>{CSS}</style></head><body>\n{body}\n</body></html>\n")
 H = "test_ood"
+FIGLIST = "\n".join(f"  - {f}: {where}" for f, _, where in FIGS)
 LOVABLE = f"""Build a one-page, static, responsive site for a research write-up: the White Circle Halo Competition entry
 "Decomposer". It must be readable by anyone without signing in: no login, no backend, no forms, no analytics, no
 cookies banner. Look: clean and modern, a light theme, one accent colour, generous white space, a readable serif or
@@ -276,9 +290,9 @@ Content rules, the most important part:
 - Use the text of WRITEUP.md (pasted below) verbatim, section by section and in the same order. Do not add, drop,
   round or reword any number, claim, caveat or link. Do not invent quotes, logos, team members or testimonials.
 - The "Limitations" section stays as prominent as the "Results" section.
-- Put the six attached figures where WRITEUP.md places them (method.png, data_generator.png, harm_map.png,
-  ablation.png, training_curves.png, stated_risk_vs_decision.png), full width, with their captions in italics below
-  them; clicking a figure opens it full size.
+- Six figures are attached, numbered in the order they appear. Put each where WRITEUP.md has its `![...](file)` line,
+  full width, with the caption in italics below it; clicking a figure opens it full size:
+{FIGLIST}
 
 Layout:
 - A hero at the top: the title, the one-line summary "GRPO on an expected-loss decision reward teaches Qwen3-4B to
@@ -297,4 +311,25 @@ WRITEUP.md:
 
 {TEXT}"""
 (outdir / "lovable_prompt.md").write_text(LOVABLE)
+with zipfile.ZipFile(outdir / "lovable_upload.zip", "w") as z:  # the brief and the six figures, one download
+    for f in ["lovable_prompt.md"] + [f for f, _, _ in FIGS]:
+        z.write(outdir / f, f)
+START = f"""# The writeup on Lovable: start here
+
+1. Download [`lovable_upload.zip`](lovable_upload.zip) (on GitHub: open it, then "Download raw file") and unzip it.
+   It holds the brief, `lovable_prompt.md`, and the six figures, numbered in the order they appear on the page.
+2. On lovable.dev, start a new project. Paste the whole of `lovable_prompt.md` into the chat and attach the six
+   PNGs. If it takes fewer at once, send the rest in a second message: the brief says where each one goes.
+3. Check the page against the brief: every number, the limitations, the six figures in place with their captions.
+   Ask in the chat for any fix.
+4. Publish, open the public link in a private window (it must open without signing in), and send the link to the
+   Spark session: it goes in the manifest's `writeup` field, with `lovable` in `partner_tracks`.
+
+Where each figure goes:
+
+{FIGLIST}
+
+Also here: `README.md` and `index.html`, the same text as a static Hugging Face Space, the fallback.
+"""
+(outdir / "START_HERE.md").write_text(START)
 print("written", sorted(p.name for p in outdir.iterdir()))
