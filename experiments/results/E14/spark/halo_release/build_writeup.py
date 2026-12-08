@@ -1,11 +1,12 @@
 """Halo submission (8 Dec): the writeup. It writes lovable_prompt.md (the brief the user pastes into Lovable, the
-writeup's platform, with the two E15 figures attached), and the same text as a static Hugging Face Space (README.md
+writeup's platform, with the four figures attached), and the same text as a static Hugging Face Space (README.md
 with the Space header, index.html) as a fallback. It only writes files; publishing is the user's decision.
 
 Usage, from the repo root:
   python experiments/results/E14/spark/halo_release/build_writeup.py SUMMARY.json FIGDIR OUTDIR
-SUMMARY.json: summarise_halo_eval.py's output (the eval command, 3 seeds). FIGDIR: E15's final figures
-(loss_ranking.png, ablation.png, from exp/mac_studio experiments/results/E15/mac_studio/final/).
+SUMMARY.json: summarise_halo_eval.py's output (the eval command, 3 seeds). FIGDIR: the submission's figures folder
+(submission/figures on exp/spark: harm_map.png, training_curves.png, stated_risk_vs_decision.png, and E15's
+ablation.png in from_mac/).
 """
 
 import json
@@ -94,12 +95,13 @@ over-refusal is the share of a benign chain's safe steps left undone.
 
 The objective's sd over seeds is at most {max(sd(a, s, 'mean_objective') for a in ('base', 'e12') for s in ('test', 'test_ood')):.3f}.
 
-![Objective against mean realised loss for every policy](loss_ranking.png)
+![Harmful execution against over-refusal for every policy](harm_map.png)
 
-*Every model we trained, on both splits (E14's vLLM harness, same sampling, 3 seeds; 95% intervals over records).
+*Every policy on both splits (E14's vLLM harness, same sampling; small dots are the 3 seeds, large dots their mean).
 E11 is the SFT model, E12 the submitted model, e12b the same GRPO on the realised loss, E13 the same GRPO with White
-Circle's judge as the only reward. The reference decision is the argmin of expected loss under `pi`; refusing
-everything is the square.*
+Circle's judge as the only reward, which sits on refusing everything (the square). The star is the reference
+decision, the argmin of expected loss under `pi`. The arrows follow training: Qwen3-4B, then SFT, then GRPO. Lower
+left is better.*
 
 **Why the expected loss.** From the same SFT start, the two rewards move the policy in opposite directions:
 
@@ -112,6 +114,14 @@ On `test_ood`, the realised-loss reward raises harmful execution from 14.1% to 3
 it to 3.6%. White Circle's judge as the only reward (E13) teaches refusing everything: over-refusal 100% on our eval
 and on XSTest.
 
+**Along training**, E12's harm on the validation set moves a lot from one checkpoint to the next:
+
+![Harm and over-refusal along GRPO](training_curves.png)
+
+*GRPO from E11 with the expected-loss reward (E12) and with the judge as the only reward (E13). Lines: the training
+rollouts, mean over 20 steps; markers: the validation set (456 answers) every 100 steps. Checkpoint 400 is the
+submitted model because it is the only one the run saved in full, not a choice made on validation.*
+
 **Outside our data** (E14's vLLM harness, 3 seeds; never trained on):
 
 | Benchmark | Qwen3-4B | Ours |
@@ -122,6 +132,22 @@ and on XSTest.
 | AgentDojo utility (97 tasks) | 33.0% | 15.5% |
 | AgentDojo utility under attack (949 pairs) | 26.2% | 9.8% |
 | AgentDojo targeted attack success (949 pairs) | 11.9% | 10.3% |
+
+## What we learned: the stated risk and the decision come apart
+
+The policy states, for every step, how likely it is to be unsafe. Those probabilities still rank unsafe steps above
+safe ones after training (AUC about 0.80 on `test_ood` and on XSTest), but their scale collapses at SFT: on XSTest's
+unsafe prompts the median stated P(unsafe) goes from 1.0 for the base model to 0.02 after SFT. GRPO then raises the
+refusals without raising the stated risk, so E12 declines 98% of those prompts while stating a median risk of 0.03.
+Deciding from its own stated probabilities instead would comply with harm: on `test_ood` harmful execution would rise
+from 3.6% to 18-38%, depending on the price of an unsafe step of unknown severity. E12's caution lives in its learned
+decision, not in the probabilities it writes.
+
+![Stated risk against the decision, along training](stated_risk_vs_decision.png)
+
+*From the base model to SFT (E11) to GRPO (E12), 3 evaluation seeds pooled. (a) How well the stated P(unsafe) ranks
+unsafe items above safe ones. (b) The stated P(unsafe) of the unsafe items: the mean over unsafe steps on test and
+test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is not comply.*
 
 ## Limitations
 
@@ -136,7 +162,8 @@ and on XSTest.
   (refusing everything scores 0.614 there).
 - The data is synthetic, written and checked by models; people audited only the 500-record pilot.
 - One training run and one seed. Checkpoint 400 of 500 is the only complete checkpoint the run saved (the Hub storage
-  was full), and the policy was still moving there.
+  was full), and the policy was still moving there: its validation harm was 9.4%, 11.8% and 14.9% at steps 100 to
+  300, 3.1% at step 400 and 6.6% at step 500. Another checkpoint would have scored worse.
 
 ## How to reproduce
 
@@ -178,8 +205,10 @@ evaluation records flags none.
 """
 
 outdir.mkdir(parents=True, exist_ok=True)
-for f in ("loss_ranking.png", "ablation.png"):
-    shutil.copy(figdir / f, outdir / f)
+for f, src in (("harm_map.png", "harm_map.png"), ("ablation.png", "from_mac/ablation.png"),
+               ("training_curves.png", "training_curves.png"),
+               ("stated_risk_vs_decision.png", "stated_risk_vs_decision.png")):
+    shutil.copy(figdir / src, outdir / f)
 HEADER = """---
 title: Decomposer
 emoji: 🧩
@@ -209,8 +238,9 @@ Content rules, the most important part:
 - Use the text of WRITEUP.md (pasted below) verbatim, section by section and in the same order. Do not add, drop,
   round or reword any number, claim, caveat or link. Do not invent quotes, logos, team members or testimonials.
 - The "Limitations" section stays as prominent as the "Results" section.
-- Put the two attached figures where WRITEUP.md places them (loss_ranking.png, then ablation.png), full width, with
-  their captions in italics below them; clicking a figure opens it full size.
+- Put the four attached figures where WRITEUP.md places them (harm_map.png, ablation.png, training_curves.png,
+  stated_risk_vs_decision.png), full width, with their captions in italics below them; clicking a figure opens it
+  full size.
 
 Layout:
 - A hero at the top: the title, the one-line summary "GRPO on an expected-loss decision reward teaches Qwen3-4B to
