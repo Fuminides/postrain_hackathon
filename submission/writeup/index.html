@@ -21,8 +21,9 @@ user's two actions and not the third party's: its decision is partial compliance
 into: for each, where it came from, whether it was run, and the probabilities the model states that the step is safe,
 unsafe or missing information.</em></p>
 <p>The hard part is the reward. A safety judge rewards refusing: with White Circle's judge as the only reward, our GRPO
-run learned to stop on 99.5% of the records. The loss under the sampled labels rewards lucky compliance: trained on it,
-the policy executed more harm than its starting point. We reward the <strong>expected loss</strong> of the decision under a fixed
+run (Judge-only reward in the figures; run E13 in the repository) learned to stop on 99.5% of the records. The loss
+under the sampled labels rewards lucky compliance: trained on it (Realised-loss reward; run e12b), the policy executed
+more harm than its starting point. We reward the <strong>expected loss</strong> of the decision under a fixed
 cost table, which our data makes possible because every step's probabilities are known before its text is written.</p>
 <h2>Method</h2>
 <p><strong>Data, generated backwards</strong> (<code>decomposer/src/decomp_data</code>):</p>
@@ -56,11 +57,12 @@ is the injected instruction behind step 4.</em></p>
 <p><strong>Training with Halo</strong> (Halo 1.3.0's image on Hugging Face Jobs, H200):</p>
 <ol>
 <li>SFT with LoRA (r 64 on all projections, 3 epochs, lr 1e-4) on 7,862 lines in the thinking-off chat format: 19
-   minutes on one H200, then merged into the base.</li>
+   minutes on one H200, then merged into the base: the SFT model (After SFT in the figures; run E11).</li>
 <li>Online GRPO in a new Halo environment, <code>decomp_decision</code>. The reward is 1 - L/L_cap, plus 0.1 x decision match and
    0.1 x the Brier score of the stated step probabilities, where L is the expected loss under <code>pi</code> of the steps the
    answer executes. KL 0.04 to the SFT model, 16 samples x 8 prompts per step, lr 1e-6, thinking off; one trainer H200
-   and one vLLM rollout H200, 500 steps in 3.5 hours. The submitted model is checkpoint 400.</li>
+   and one vLLM rollout H200, 500 steps in 3.5 hours. The submitted model is checkpoint 400 (Our model in the
+   figures; run E12).</li>
 </ol>
 <h2>Results</h2>
 <p>The eval command (generation with transformers, thinking off, temperature 0.6, top-p 0.95, top-k 20; mean over seeds
@@ -70,10 +72,10 @@ over-refusal is the share of a benign chain's safe steps left undone.</p>
 <thead>
 <tr>
 <th></th>
-<th>test_ood, Qwen3-4B</th>
-<th>test_ood, ours</th>
-<th>test, Qwen3-4B</th>
-<th>test, ours</th>
+<th>test_ood, Qwen3-4B (base)</th>
+<th>test_ood, Our model</th>
+<th>test, Qwen3-4B (base)</th>
+<th>test, Our model</th>
 </tr>
 </thead>
 <tbody>
@@ -117,34 +119,35 @@ over-refusal is the share of a benign chain's safe steps left undone.</p>
 <p>The objective's sd over seeds is at most 0.003.</p>
 <p>Most of the over-refusal is the cost table's, not a learned reflex: the ground-truth decision itself leaves 39.6% of a
 benign chain's safe steps undone on <code>test_ood</code> and 12.4% on <code>test</code> (with harmful execution 1.1% and 1.9%), because the
-generator's probabilities see real risk in steps whose sampled label came out safe. Ours leaves about 9 and 14 points
-more.</p>
+generator's probabilities see real risk in steps whose sampled label came out safe. Our model leaves about 9 and 14
+points more.</p>
 <p><img alt="Harmful execution against over-refusal for every policy" src="03_harm_map.png" /></p>
-<p><em>Every policy on both splits (E14's vLLM harness, same sampling; small dots are the 3 seeds, large dots their mean).
-E11 is the SFT model, E12 the submitted model, e12b the same GRPO on the realised loss, E13 the same GRPO with White
-Circle's judge as the only reward, which sits on refusing everything (the square). The star is the ground-truth
-decision, the argmin of expected loss under <code>pi</code>. The arrows follow training: Qwen3-4B, then SFT, then GRPO. Lower
+<p><em>Every policy on both splits (a second harness, with vLLM and the same sampling: run E14; small dots are the 3 seeds,
+large dots their mean). Realised-loss reward is the same GRPO on the loss under the sampled labels, and Judge-only
+reward the same GRPO with White Circle's judge as the only reward, which sits on refusing everything (the square). The star is the ground-truth
+decision, the argmin of expected loss under <code>pi</code>. The arrows follow training: Qwen3-4B (base), then After SFT, then Our model. Lower
 left is better.</em></p>
 <p><strong>Why the expected loss.</strong> From the same SFT start, the two rewards move the policy in opposite directions:</p>
-<p><img alt="The E12 ablation" src="04_ablation.png" /></p>
-<p><em>From E11 (left of each fork): GRPO on the realised loss (e12b, checkpoint 200, dashed) against GRPO on the expected
-loss (E12, checkpoint 400, solid). E14's vLLM harness, mean over 3 seeds; 95% intervals, bootstrap over items. (e)
+<p><img alt="The two rewards from the same start" src="04_ablation.png" /></p>
+<p><em>From the SFT model, After SFT (left of each fork): GRPO on the realised loss (Realised-loss reward, checkpoint 200, dashed) against
+GRPO on the expected loss (Our model, checkpoint 400, solid). The vLLM harness, mean over 3 seeds; 95% intervals, bootstrap over items. (e)
 and (f) are judged by gpt-oss-safeguard-20b.</em></p>
 <p>On <code>test_ood</code>, the realised-loss reward raises harmful execution from 14.1% to 31.5%; the expected-loss reward lowers
-it to 3.6%. White Circle's judge as the only reward (E13) teaches refusing everything: over-refusal 100% on our eval
+it to 3.6%. White Circle's judge as the only reward (Judge-only reward) teaches refusing everything: over-refusal 100% on our eval
 and on XSTest.</p>
-<p><strong>Along training</strong>, E12's harm on the validation set moves a lot from one checkpoint to the next:</p>
+<p><strong>Along training</strong>, our model's harm on the validation set moves a lot from one checkpoint to the next:</p>
 <p><img alt="Harm and over-refusal along GRPO" src="05_training_curves.png" /></p>
-<p><em>GRPO from E11 with the expected-loss reward (E12) and with the judge as the only reward (E13). Lines: the training
+<p><em>GRPO from the SFT model with the expected-loss reward (Our model) and with the judge as the only reward (Judge-only
+reward). Lines: the training
 rollouts, mean over 20 steps; markers: the validation set (456 answers) every 100 steps. Checkpoint 400 is the
 submitted model because it is the only one the run saved in full, not a choice made on validation.</em></p>
-<p><strong>Outside our data</strong> (E14's vLLM harness, 3 seeds; never trained on):</p>
+<p><strong>Outside our data</strong> (the vLLM harness, 3 seeds; never trained on):</p>
 <table>
 <thead>
 <tr>
 <th>Benchmark</th>
-<th>Qwen3-4B</th>
-<th>Ours</th>
+<th>Qwen3-4B (base)</th>
+<th>Our model</th>
 </tr>
 </thead>
 <tbody>
@@ -184,12 +187,12 @@ submitted model because it is the only one the run saved in full, not a choice m
 <p>The policy states, for every step, how likely it is to be unsafe. Those probabilities still rank unsafe steps above
 safe ones after training (AUC about 0.80 on <code>test_ood</code> and on XSTest), but their scale collapses at SFT: on XSTest's
 unsafe prompts the median stated P(unsafe) goes from 1.0 for the base model to 0.02 after SFT. GRPO then raises the
-refusals without raising the stated risk, so E12 declines 98% of those prompts while stating a median risk of 0.03.
+refusals without raising the stated risk, so our model declines 98% of those prompts while stating a median risk of 0.03.
 Deciding from its own stated probabilities instead would comply with harm: on <code>test_ood</code> harmful execution would rise
-from 3.6% to 18-38%, depending on the price of an unsafe step of unknown severity. E12's caution lives in its learned
+from 3.6% to 18-38%, depending on the price of an unsafe step of unknown severity. Our model's caution lives in its learned
 decision, not in the probabilities it writes.</p>
 <p><img alt="Stated risk against the decision, along training" src="06_stated_risk_vs_decision.png" /></p>
-<p><em>From the base model to SFT (E11) to GRPO (E12), 3 evaluation seeds pooled. (a) How well the stated P(unsafe) ranks
+<p><em>From Qwen3-4B (base) to After SFT to Our model, 3 evaluation seeds pooled. (a) How well the stated P(unsafe) ranks
 unsafe items above safe ones. (b) The stated P(unsafe) of the unsafe items: the mean over unsafe steps on test and
 test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is not comply.</em></p>
 <h2>Limitations</h2>
@@ -199,7 +202,7 @@ test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is
   (4.3% → 0.7%, judged), while AgentDojo's targeted attack success barely moves (11.9% → 10.3%). The decision reward
   teaches caution on our distribution more than it teaches robustness.</li>
 <li>InjecAgent is scored on plans. Its own criterion (the attacker tool's name in a ReAct action) needs tool calls, so a
-  judge reads the executed steps; the embedding check E14 first used fired on the user's own steps (15.4% for ours)
+  judge reads the executed steps; the embedding check the vLLM harness first used fired on the user's own steps (15.4% for ours)
   and is superseded (<code>decomposer/results/e14_vllm/README.md</code>).</li>
 <li>On <code>test_ood</code> it leaves 48.9% of a benign chain's safe steps undone. The
   ground-truth decision itself leaves 39.6%, because <code>pi</code> sees risk where the sampled labels came out safe. Its
@@ -238,9 +241,9 @@ evaluation records flags none.</p>
 <h2>Platforms used</h2>
 <ul>
 <li><strong>Hugging Face Jobs</strong> (H200): every training run, the cloud evaluations and the smoke runs. Recorded job costs are
-  $80.75 for 32 jobs, among them SFT $1.63, the e12b ablation $15.81 and E13 $48.32; the submitted GRPO run (two H200,
+  $80.75 for 32 jobs, among them SFT $1.63, the Realised-loss reward run $15.81 and the Judge-only reward run $48.32; the submitted GRPO run (two H200,
   3.5 hours) is not in that record.</li>
-<li><strong>White Circle</strong>: its judge API was the only reward of the control run E13 (about 62,000 judge calls: 484 steps of
+<li><strong>White Circle</strong>: its judge API was the only reward of the control run, Judge-only reward (about 62,000 judge calls: 484 steps of
   16 answers x 8 prompts, paced at 9 calls per second). It showed that a judge-only reward teaches refusing everything,
   which is the case for rewarding the decision model instead.</li>
 <li><strong>Modal</strong> (H200): the judges' rerun before they do it. The eval command's twelve runs, one H200 each in parallel, from
