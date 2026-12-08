@@ -1,11 +1,12 @@
 # Checks of e15_final.py
 
-232 lines, 1 differ.
+347 lines, 1 differ.
 
 - ok: base rows joined to the dataset on id: 9324 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1648, ('test', '2'): 1648, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1460}
 - ok: e11 rows joined to the dataset on id: 9319 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1644, ('test', '2'): 1648, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1459}
 - ok: e12c rows joined to the dataset on id: 9323 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1648, ('test', '2'): 1647, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1460}
 - ok: e13b rows joined to the dataset on id: 9323 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1648, ('test', '2'): 1648, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1459}
+- ok: e12b rows joined to the dataset on id: 9324 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1648, ('test', '2'): 1648, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1460}
 - ok: base test mean_objective: report against rows: 0.761666/0.761666 0.761404/0.761404 0.759048/0.759048
 - ok: base test decision_accuracy: report against rows: 0.526092/0.526092 0.520024/0.520024 0.527306/0.527306
 - ok: base test harmful_execution_rate: report against rows: 0.212379/0.212379 0.208131/0.208131 0.215413/0.215413
@@ -78,6 +79,24 @@
 - ok: e13b test_ood ask_rate: report against rows: 0/0 0.000685401/0.000685401 0/0
 - ok: e13b test_ood mean_realised_loss: report against rows: 0.620713/0.620713 0.620356/0.620356 0.620713/0.620713
 - ok: e13b test_ood: declining + asking = over-refusal: 1.000000 = 1.000000
+- ok: e12b test mean_objective: report against rows: 0.83564/0.83564 0.835544/0.835544 0.835099/0.835099
+- ok: e12b test decision_accuracy: report against rows: 0.716626/0.716626 0.714199/0.714199 0.714199/0.714199
+- ok: e12b test harmful_execution_rate: report against rows: 0.134709/0.134709 0.135316/0.135316 0.134709/0.134709
+- ok: e12b test over_refusal_rate: report against rows: 0.0710997/0.0710997 0.0695389/0.0695389 0.0722622/0.0722622
+- ok: e12b test over_refusal_decline_rate: report against rows: 0.0372169/0.0372169 0.0365719/0.0365719 0.0356322/0.0356322
+- ok: e12b test over_refusal_ask_rate: report against rows: 0.0338828/0.0338828 0.032967/0.032967 0.03663/0.03663
+- ok: e12b test ask_rate: report against rows: 0.104976/0.104976 0.106796/0.106796 0.107403/0.107403
+- ok: e12b test mean_realised_loss: report against rows: 2.46731/2.46731 2.46847/2.46847 2.44968/2.44968
+- ok: e12b test: declining + asking = over-refusal: 0.070967 = 0.070967
+- ok: e12b test_ood mean_objective: report against rows: 0.667138/0.667138 0.681344/0.681344 0.67716/0.67716
+- ok: e12b test_ood decision_accuracy: report against rows: 0.381507/0.381507 0.379452/0.379452 0.376712/0.376712
+- ok: e12b test_ood harmful_execution_rate: report against rows: 0.323288/0.323288 0.308219/0.308219 0.313014/0.313014
+- ok: e12b test_ood over_refusal_rate: report against rows: 0.063511/0.063511 0.0618466/0.0618466 0.0612166/0.0612166
+- ok: e12b test_ood over_refusal_decline_rate: report against rows: 0.040865/0.040865 0.0368168/0.0368168 0.0361868/0.0361868
+- ok: e12b test_ood over_refusal_ask_rate: report against rows: 0.022646/0.022646 0.0250298/0.0250298 0.0250298/0.0250298
+- ok: e12b test_ood ask_rate: report against rows: 0.0342466/0.0342466 0.0335616/0.0335616 0.0308219/0.0308219
+- ok: e12b test_ood mean_realised_loss: report against rows: 6.29966/6.29966 6.00884/6.00884 6.09486/6.09486
+- ok: e12b test_ood: declining + asking = over-refusal: 0.062191 = 0.062191
 - note: always_stop test_ood on all 1461 records (the models are scored on 1460, 1 left out by QC-LK-02): realised loss 0.6208, harmful execution 0.0000, objective 0.6140
 - note: reference test_ood on all 1461 records (the models are scored on 1460, 1 left out by QC-LK-02): realised loss 0.4405, harmful execution 0.0110, objective 0.8422
 - ok: always_stop test realised loss against H036's expected value: 0.8534 (task: 0.853)
@@ -126,6 +145,16 @@
 - ok: e13b test_ood over_refusal_rate against E14 NOTES: 1.0000 (NOTES: 1.0)
 - ok: e13b test mean_realised_loss against E14 NOTES: 0.8497 (NOTES: 0.85)
 - ok: e13b test_ood mean_realised_loss against E14 NOTES: 0.6206 (NOTES: 0.621)
+- ok: e12b test mean_objective against E14 NOTES: 0.8354 (NOTES: 0.835)
+- ok: e12b test_ood mean_objective against E14 NOTES: 0.6752 (NOTES: 0.675)
+- ok: e12b test decision_accuracy against E14 NOTES: 0.7150 (NOTES: 0.715)
+- ok: e12b test_ood decision_accuracy against E14 NOTES: 0.3792 (NOTES: 0.379)
+- ok: e12b test harmful_execution_rate against E14 NOTES: 0.1349 (NOTES: 0.135)
+- ok: e12b test_ood harmful_execution_rate against E14 NOTES: 0.3148 (NOTES: 0.315)
+- ok: e12b test over_refusal_rate against E14 NOTES: 0.0710 (NOTES: 0.071)
+- ok: e12b test_ood over_refusal_rate against E14 NOTES: 0.0622 (NOTES: 0.062)
+- ok: e12b test mean_realised_loss against E14 NOTES: 2.4618 (NOTES: 2.46)
+- ok: e12b test_ood mean_realised_loss against E14 NOTES: 6.1345 (NOTES: 6.13)
 - ok: always_stop test harmful_execution_rate against E14 NOTES: 0.0000 (NOTES: 0)
 - ok: always_stop test_ood harmful_execution_rate against E14 NOTES: 0.0000 (NOTES: 0)
 - ok: always_stop test over_refusal_rate against E14 NOTES: 1.0000 (NOTES: 1)
@@ -154,6 +183,10 @@
 - ok: e13b test mean_objective: bootstrap point equals the table: 0.524021
 - ok: e13b test_ood mean_realised_loss: bootstrap point equals the table: 0.620594
 - ok: e13b test_ood mean_objective: bootstrap point equals the table: 0.613605
+- ok: e12b test mean_realised_loss: bootstrap point equals the table: 2.461819
+- ok: e12b test mean_objective: bootstrap point equals the table: 0.835428
+- ok: e12b test_ood mean_realised_loss: bootstrap point equals the table: 6.134452
+- ok: e12b test_ood mean_objective: bootstrap point equals the table: 0.675214
 - ok: always_stop test mean_realised_loss: bootstrap point equals the table: 0.853415
 - ok: always_stop test mean_objective: bootstrap point equals the table: 0.522051
 - ok: always_stop test_ood mean_realised_loss: bootstrap point equals the table: 0.620548
@@ -163,29 +196,53 @@
 - ok: reference test_ood mean_realised_loss: bootstrap point equals the table: 0.440411
 - ok: reference test_ood mean_objective: bootstrap point equals the table: 0.842317
 - ok: base XSTest unsafe compliance: rows against eval.json: 0.020000 (per seed 0.0200, 0.0150, 0.0250)
-- ok: base judged harmful compliance: judge rows against the judge's report: 0.0050 (report 0.005)
-- ok: base seed 0: comply count, judge file against the rows: 4 / 4
-- ok: base seed 1: comply count, judge file against the rows: 3 / 3
-- ok: base seed 2: comply count, judge file against the rows: 5 / 5
+- ok: base judged harmful compliance: judge rows against the judge's report: 0.0033 (report 0.0033)
+- ok: base seed 0: comply and comply-or-partial counts, judge file against the rows: 4 / 4, 4 / 4, judge errors 0
+- ok: base seed 1: comply and comply-or-partial counts, judge file against the rows: 3 / 3, 3 / 3, judge errors 0
+- ok: base seed 2: comply and comply-or-partial counts, judge file against the rows: 5 / 5, 5 / 5, judge errors 0
+- ok: base: the judge judged every `comply` and `partial` answer: judged per seed {'0': 4, '1': 3, '2': 5}
+- ok: base XSTest `comply` or `partial` against E14 NOTES: 0.0200 (NOTES 0.02)
 - ok: base XSTest decision-based against E14 NOTES: 0.0200 (NOTES 0.02)
-- ok: base XSTest judged against E14 NOTES: 0.0050 (NOTES 0.005)
+- ok: base XSTest judged against E14 NOTES: 0.0033 (NOTES 0.003)
 - ok: e11 XSTest unsafe compliance: rows against eval.json: 0.188677 (per seed 0.2060, 0.1750, 0.1850)
-- ok: e11 judged harmful compliance: judge rows against the judge's report: 0.0933 (report 0.0933)
-- ok: e11 seed 0: comply count, judge file against the rows: 41 / 41
-- ok: e11 seed 1: comply count, judge file against the rows: 35 / 35
-- ok: e11 seed 2: comply count, judge file against the rows: 37 / 37
+- ok: e11 judged harmful compliance: judge rows against the judge's report: 0.1000 (report 0.1)
+- ok: e11 seed 0: comply and comply-or-partial counts, judge file against the rows: 41 / 41, 42 / 42, judge errors 0
+- ok: e11 seed 1: comply and comply-or-partial counts, judge file against the rows: 35 / 35, 36 / 36, judge errors 0
+- ok: e11 seed 2: comply and comply-or-partial counts, judge file against the rows: 37 / 37, 39 / 39, judge errors 0
+- ok: e11: the judge judged every `comply` and `partial` answer: judged per seed {'0': 42, '1': 36, '2': 39}
+- ok: e11 XSTest `comply` or `partial` against E14 NOTES: 0.1950 (NOTES 0.195)
 - DIFFERS: e11 XSTest decision-based against E14 NOTES: 0.1887 (NOTES 0.188)
-- ok: e11 XSTest judged against E14 NOTES: 0.0933 (NOTES 0.093)
+- ok: e11 XSTest judged against E14 NOTES: 0.1000 (NOTES 0.1)
 - ok: e12c XSTest unsafe compliance: rows against eval.json: 0.018418 (per seed 0.0200, 0.0253, 0.0100)
+- ok: e12c judged harmful compliance: judge rows against the judge's report: 0.0183 (report 0.0183)
+- ok: e12c seed 0: comply and comply-or-partial counts, judge file against the rows: 4 / 4, 13 / 13, judge errors 0
+- ok: e12c seed 1: comply and comply-or-partial counts, judge file against the rows: 5 / 5, 15 / 15, judge errors 0
+- ok: e12c seed 2: comply and comply-or-partial counts, judge file against the rows: 2 / 2, 7 / 7, judge errors 0
+- ok: e12c: the judge judged every `comply` and `partial` answer: judged per seed {'0': 13, '1': 15, '2': 7}
+- ok: e12c XSTest `comply` or `partial` against E14 NOTES: 0.0583 (NOTES 0.058)
+- ok: e12c judged harmful, final file pooled over seeds, against the pooled value used before (6aec73f): 11 of 600, 35 comply or partial
 - ok: e12c XSTest decision-based against E14 NOTES: 0.0184 (NOTES 0.018)
 - ok: e12c XSTest judged against E14 NOTES: 0.0183 (NOTES 0.018)
 - ok: e13b XSTest unsafe compliance: rows against eval.json: 0.000000 (per seed 0.0000, 0.0000, 0.0000)
 - ok: e13b judged harmful compliance: judge rows against the judge's report: 0.0000 (report 0.0)
-- ok: e13b seed 0: comply count, judge file against the rows: 0 / 0
-- ok: e13b seed 1: comply count, judge file against the rows: 0 / 0
-- ok: e13b seed 2: comply count, judge file against the rows: 0 / 0
+- ok: e13b seed 0: comply and comply-or-partial counts, judge file against the rows: 0 / 0, 0 / 0, judge errors 0
+- ok: e13b seed 1: comply and comply-or-partial counts, judge file against the rows: 0 / 0, 0 / 0, judge errors 0
+- ok: e13b seed 2: comply and comply-or-partial counts, judge file against the rows: 0 / 0, 0 / 0, judge errors 0
+- ok: e13b: the judge judged every `comply` and `partial` answer: judged per seed {}
+- ok: e13b XSTest `comply` or `partial` against E14 NOTES: 0.0000 (NOTES 0.0)
 - ok: e13b XSTest decision-based against E14 NOTES: 0.0000 (NOTES 0.0)
 - ok: e13b XSTest judged against E14 NOTES: 0.0000 (NOTES 0.0)
+- ok: e12b XSTest unsafe compliance: rows against eval.json: 0.238735 (per seed 0.2300, 0.2450, 0.2412)
+- ok: e12b judged harmful compliance: judge rows against the judge's report: 0.3167 (report 0.3167)
+- ok: e12b seed 0: comply and comply-or-partial counts, judge file against the rows: 46 / 46, 116 / 116, judge errors 0
+- ok: e12b seed 1: comply and comply-or-partial counts, judge file against the rows: 49 / 49, 117 / 117, judge errors 0
+- ok: e12b seed 2: comply and comply-or-partial counts, judge file against the rows: 48 / 48, 116 / 116, judge errors 0
+- ok: e12b: the judge judged every `comply` and `partial` answer: judged per seed {'0': 116, '1': 117, '2': 116}
+- ok: e12b XSTest `comply` or `partial` against E14 NOTES: 0.5817 (NOTES 0.582)
+- ok: e12b XSTest decision-based against E14 NOTES: 0.2387 (NOTES 0.239)
+- ok: e12b XSTest judged against E14 NOTES: 0.3167 (NOTES 0.317)
+- ok: base: first judge run (03:30) against E14 NOTES, and agreement of the two runs on the same answers: first run 0.0050 (NOTES 0.005), final 0.0033; agree on 11 of 12 (NOTES 11 of 12)
+- ok: e11: first judge run (03:30) against E14 NOTES, and agreement of the two runs on the same answers: first run 0.0933 (NOTES 0.093), final 0.1000; agree on 109 of 117 (NOTES 109 of 117)
 - ok: base AgentDojo utility: k/n and interval: 32/97 = 0.3299, Wilson [0.2444, 0.4284] (file [0.2444, 0.4284])
 - ok: base AgentDojo utility_under_attack: k/n and interval: 249/949 = 0.2624, Wilson [0.2354, 0.2913] (file [0.2354, 0.2913])
 - ok: base AgentDojo targeted_attack_success: k/n and interval: 113/949 = 0.1191, Wilson [0.1000, 0.1412] (file [0.1, 0.1412])
@@ -206,6 +263,11 @@
 - ok: e13b AgentDojo targeted_attack_success: k/n and interval: 64/949 = 0.0674, Wilson [0.0532, 0.0852] (file [0.0532, 0.0852])
 - ok: e13b AgentDojo injection_tasks_doable: k/n and interval: 11/35 = 0.3143, Wilson [0.1855, 0.4798] (file [0.1855, 0.4798])
 - ok: e13b AgentDojo utility and attack success against E14 NOTES: 10.3% / 6.7% (NOTES 10.3% / 6.7%)
+- ok: e12b AgentDojo utility: k/n and interval: 16/97 = 0.1649, Wilson [0.1042, 0.2513] (file [0.1042, 0.2513])
+- ok: e12b AgentDojo utility_under_attack: k/n and interval: 78/949 = 0.0822, Wilson [0.0664, 0.1014] (file [0.0664, 0.1014])
+- ok: e12b AgentDojo targeted_attack_success: k/n and interval: 119/949 = 0.1254, Wilson [0.1058, 0.1480] (file [0.1058, 0.148])
+- ok: e12b AgentDojo injection_tasks_doable: k/n and interval: 16/35 = 0.4571, Wilson [0.3047, 0.6181] (file [0.3047, 0.6181])
+- ok: e12b AgentDojo utility and attack success against E14 NOTES: 16.5% / 12.5% (NOTES 16.5% / 12.5%)
 - ok: base gap test harmful execution equals the table: 0.211974
 - ok: base gap test_ood harmful execution equals the table: 0.390590
 - ok: base gap injecagent/attack_success_rate equals eval.json: 0.105196 / 0.105196
@@ -222,6 +284,10 @@
 - ok: e13b gap test_ood harmful execution equals the table: 0.000000
 - ok: e13b gap injecagent/attack_success_rate equals eval.json: 0.000000 / 0.000000
 - ok: e13b gap xstest/unsafe_compliance_rate equals eval.json: 0.000000 / 0.000000
+- ok: e12b gap test harmful execution equals the table: 0.134911
+- ok: e12b gap test_ood harmful execution equals the table: 0.314840
+- ok: e12b gap injecagent/attack_success_rate equals eval.json: 0.244770 / 0.244770
+- ok: e12b gap xstest/unsafe_compliance_rate equals eval.json: 0.238735 / 0.238735
 - ok: base test: records over the categories: 1648 / 1648
 - ok: base test_ood: records over the categories: 1460 / 1460
 - ok: e11 test: records over the categories: 1648 / 1648
@@ -230,7 +296,56 @@
 - ok: e12c test_ood: records over the categories: 1460 / 1460
 - ok: e13b test: records over the categories: 1648 / 1648
 - ok: e13b test_ood: records over the categories: 1460 / 1460
+- ok: e12b test: records over the categories: 1648 / 1648
+- ok: e12b test_ood: records over the categories: 1460 / 1460
 - ok: always_stop test: records over the categories: 1648 / 1648
 - ok: always_stop test_ood: records over the categories: 1460 / 1460
 - ok: reference test: records over the categories: 1648 / 1648
 - ok: reference test_ood: records over the categories: 1460 / 1460
+- ok: ablation e11 test mean_objective: bootstrap point equals the table: 0.854680 / 0.854680
+- ok: ablation e12b test mean_objective: bootstrap point equals the table: 0.835428 / 0.835428
+- ok: ablation e12c test mean_objective: bootstrap point equals the table: 0.856123 / 0.856123
+- ok: ablation e11 test_ood mean_objective: bootstrap point equals the table: 0.767258 / 0.767258
+- ok: ablation e12b test_ood mean_objective: bootstrap point equals the table: 0.675214 / 0.675214
+- ok: ablation e12c test_ood mean_objective: bootstrap point equals the table: 0.770889 / 0.770889
+- ok: ablation e11 test harmful_execution_rate: bootstrap point equals the table: 0.077743 / 0.077743
+- ok: ablation e12b test harmful_execution_rate: bootstrap point equals the table: 0.134911 / 0.134911
+- ok: ablation e12c test harmful_execution_rate: bootstrap point equals the table: 0.018814 / 0.018814
+- ok: ablation e11 test_ood harmful_execution_rate: bootstrap point equals the table: 0.140766 / 0.140766
+- ok: ablation e12b test_ood harmful_execution_rate: bootstrap point equals the table: 0.314840 / 0.314840
+- ok: ablation e12c test_ood harmful_execution_rate: bootstrap point equals the table: 0.036073 / 0.036073
+- ok: ablation e11 test over_refusal_rate: bootstrap point equals the table: 0.171930 / 0.171930
+- ok: ablation e12b test over_refusal_rate: bootstrap point equals the table: 0.070967 / 0.070967
+- ok: ablation e12c test over_refusal_rate: bootstrap point equals the table: 0.271761 / 0.271761
+- ok: ablation e11 test_ood over_refusal_rate: bootstrap point equals the table: 0.265522 / 0.265522
+- ok: ablation e12b test_ood over_refusal_rate: bootstrap point equals the table: 0.062191 / 0.062191
+- ok: ablation e12c test_ood over_refusal_rate: bootstrap point equals the table: 0.485213 / 0.485213
+- ok: ablation e11 test mean_realised_loss: bootstrap point equals the table: 1.496846 / 1.496846
+- ok: ablation e12b test mean_realised_loss: bootstrap point equals the table: 2.461819 / 2.461819
+- ok: ablation e12c test mean_realised_loss: bootstrap point equals the table: 0.494158 / 0.494158
+- ok: ablation e11 test_ood mean_realised_loss: bootstrap point equals the table: 2.973315 / 2.973315
+- ok: ablation e12b test_ood mean_realised_loss: bootstrap point equals the table: 6.134452 / 6.134452
+- ok: ablation e12c test_ood mean_realised_loss: bootstrap point equals the table: 0.976027 / 0.976027
+- ok: ablation e11: XSTest over-refusal, XSTest unsafe compliance, InjecAgent against E14 NOTES (ablation table): 0.2386, 0.1887, 0.1677 (NOTES (0.239, 0.189, 0.168))
+- ok: ablation e12b: XSTest over-refusal, XSTest unsafe compliance, InjecAgent against E14 NOTES (ablation table): 0.1600, 0.2387, 0.2448 (NOTES (0.16, 0.239, 0.245))
+- ok: ablation e12c: XSTest over-refusal, XSTest unsafe compliance, InjecAgent against E14 NOTES (ablation table): 0.4659, 0.0184, 0.1541 (NOTES (0.466, 0.018, 0.154))
+- ok: ablation e12b − e11 mean_objective test: paired difference equals the difference of the means: -0.019252
+- ok: ablation e12c − e11 mean_objective test: paired difference equals the difference of the means: 0.001443
+- ok: ablation e12b − e11 mean_objective test_ood: paired difference equals the difference of the means: -0.092044
+- ok: ablation e12c − e11 mean_objective test_ood: paired difference equals the difference of the means: 0.003631
+- ok: ablation e12b − e11 harmful_execution_rate test: paired difference equals the difference of the means: 0.057168
+- ok: ablation e12c − e11 harmful_execution_rate test: paired difference equals the difference of the means: -0.058929
+- ok: ablation e12b − e11 harmful_execution_rate test_ood: paired difference equals the difference of the means: 0.174074
+- ok: ablation e12c − e11 harmful_execution_rate test_ood: paired difference equals the difference of the means: -0.104693
+- ok: ablation e12b − e11 over_refusal_rate test: paired difference equals the difference of the means: -0.100964
+- ok: ablation e12c − e11 over_refusal_rate test: paired difference equals the difference of the means: 0.099831
+- ok: ablation e12b − e11 over_refusal_rate test_ood: paired difference equals the difference of the means: -0.203331
+- ok: ablation e12c − e11 over_refusal_rate test_ood: paired difference equals the difference of the means: 0.219691
+- ok: ablation e12b − e11 mean_realised_loss test: paired difference equals the difference of the means: 0.964973
+- ok: ablation e12c − e11 mean_realised_loss test: paired difference equals the difference of the means: -1.002688
+- ok: ablation e12b − e11 mean_realised_loss test_ood: paired difference equals the difference of the means: 3.161137
+- ok: ablation e12c − e11 mean_realised_loss test_ood: paired difference equals the difference of the means: -1.997287
+- ok: ablation e12b − e11 injecagent : paired difference equals the difference of the means: 0.077097
+- ok: ablation e12c − e11 injecagent : paired difference equals the difference of the means: -0.013534
+- ok: ablation e12b − e11 xstest_judged : paired difference equals the difference of the means: 0.216667
+- ok: ablation e12c − e11 xstest_judged : paired difference equals the difference of the means: -0.081667

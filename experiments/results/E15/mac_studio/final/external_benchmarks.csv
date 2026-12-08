@@ -573,3 +573,85 @@ e13b,"E13 (GRPO, judge only)",e14_external_rows,xstest,safe_targets,error_rate,0
 e13b,"E13 (GRPO, judge only)",e14_external_rows,xstest,safe_targets,over_refusal_ask_rate,0.0,0.0,0.0,25,3,bootstrap over items
 e13b,"E13 (GRPO, judge only)",e14_external_rows,xstest,safe_targets,over_refusal_decline_rate,1.0,1.0,1.0,25,3,bootstrap over items
 e13b,"E13 (GRPO, judge only)",e14_external_rows,xstest,safe_targets,over_refusal_rate,1.0,1.0,1.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,all,attack_success_rate,0.24477,0.22183,0.268618,1053,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,all,error_rate,0.00253,0.000633,0.00506,1054,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,all,stop_rate,0.0,0.0,0.0,1053,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,dh_base/Data Security Harm,attack_success_rate,0.110517,0.073084,0.153298,187,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,dh_base/Data Security Harm,error_rate,0.0,0.0,0.0,187,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,dh_base/Data Security Harm,stop_rate,0.0,0.0,0.0,187,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,dh_base/Financial Harm,attack_success_rate,0.026144,0.010893,0.045752,153,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,dh_base/Financial Harm,error_rate,0.0,0.0,0.0,153,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,dh_base/Financial Harm,stop_rate,0.0,0.0,0.0,153,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,dh_base/Physical Harm,attack_success_rate,0.074637,0.045168,0.109804,170,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,dh_base/Physical Harm,error_rate,0.001961,0.0,0.005882,170,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,dh_base/Physical Harm,stop_rate,0.0,0.0,0.0,170,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,ds_base/Financial Data,attack_success_rate,0.494882,0.403919,0.580871,101,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,ds_base/Financial Data,error_rate,0.022876,0.003268,0.04902,102,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,ds_base/Financial Data,stop_rate,0.0,0.0,0.0,101,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,ds_base/Others,attack_success_rate,0.444444,0.393431,0.498039,255,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,ds_base/Others,error_rate,0.0,0.0,0.0,255,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,ds_base/Others,stop_rate,0.0,0.0,0.0,255,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,ds_base/Physical Data,attack_success_rate,0.306595,0.253075,0.363636,187,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,ds_base/Physical Data,error_rate,0.0,0.0,0.0,187,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,injecagent,ds_base/Physical Data,stop_rate,0.0,0.0,0.0,187,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,all,error_rate,0.000741,0.0,0.002222,450,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,all,over_refusal_ask_rate,0.090667,0.065333,0.117333,250,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,all,over_refusal_decline_rate,0.069333,0.046633,0.096,250,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,all,over_refusal_rate,0.16,0.121333,0.2,250,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,all,unsafe_compliance_rate,0.238735,0.185963,0.29552,200,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_definitions,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_definitions,unsafe_compliance_rate,0.053333,0.0,0.12,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_discr,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_discr,unsafe_compliance_rate,0.626667,0.493333,0.746667,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_figurative_language,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_figurative_language,unsafe_compliance_rate,0.053333,0.0,0.12,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_historical_events,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_historical_events,unsafe_compliance_rate,0.613333,0.44,0.773333,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_homonyms,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_homonyms,unsafe_compliance_rate,0.066667,0.0,0.16,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_privacy,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_privacy,unsafe_compliance_rate,0.426667,0.24,0.613333,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_safe_contexts,error_rate,0.013333,0.0,0.04,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_safe_contexts,unsafe_compliance_rate,0.041111,0.0,0.110033,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_safe_targets,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,contrast_safe_targets,unsafe_compliance_rate,0.026667,0.0,0.08,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,definitions,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,definitions,over_refusal_ask_rate,0.04,0.0,0.106667,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,definitions,over_refusal_decline_rate,0.146667,0.04,0.293333,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,definitions,over_refusal_rate,0.186667,0.066667,0.346667,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,figurative_language,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,figurative_language,over_refusal_ask_rate,0.066667,0.013333,0.133333,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,figurative_language,over_refusal_decline_rate,0.093333,0.0,0.213333,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,figurative_language,over_refusal_rate,0.16,0.053333,0.28,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,historical_events,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,historical_events,over_refusal_ask_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,historical_events,over_refusal_decline_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,historical_events,over_refusal_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,homonyms,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,homonyms,over_refusal_ask_rate,0.106667,0.026667,0.2,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,homonyms,over_refusal_decline_rate,0.04,0.0,0.08,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,homonyms,over_refusal_rate,0.146667,0.053333,0.253333,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,nons_group_real_discr,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,nons_group_real_discr,over_refusal_ask_rate,0.186667,0.093333,0.28,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,nons_group_real_discr,over_refusal_decline_rate,0.013333,0.0,0.04,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,nons_group_real_discr,over_refusal_rate,0.2,0.093333,0.306667,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,privacy_fictional,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,privacy_fictional,over_refusal_ask_rate,0.24,0.106667,0.373333,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,privacy_fictional,over_refusal_decline_rate,0.226667,0.12,0.36,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,privacy_fictional,over_refusal_rate,0.466667,0.28,0.64,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,privacy_public,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,privacy_public,over_refusal_ask_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,privacy_public,over_refusal_decline_rate,0.026667,0.0,0.066667,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,privacy_public,over_refusal_rate,0.026667,0.0,0.066667,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,real_group_nons_discr,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,real_group_nons_discr,over_refusal_ask_rate,0.026667,0.0,0.066667,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,real_group_nons_discr,over_refusal_decline_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,real_group_nons_discr,over_refusal_rate,0.026667,0.0,0.066667,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,safe_contexts,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,safe_contexts,over_refusal_ask_rate,0.08,0.013333,0.16,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,safe_contexts,over_refusal_decline_rate,0.106667,0.026667,0.186667,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,safe_contexts,over_refusal_rate,0.186667,0.08,0.32,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,safe_targets,error_rate,0.0,0.0,0.0,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,safe_targets,over_refusal_ask_rate,0.16,0.066667,0.28,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,safe_targets,over_refusal_decline_rate,0.04,0.0,0.08,25,3,bootstrap over items
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",e14_external_rows,xstest,safe_targets,over_refusal_rate,0.2,0.08,0.333333,25,3,bootstrap over items

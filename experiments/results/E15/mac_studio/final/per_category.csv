@@ -3,47 +3,55 @@ base,Base Qwen3-4B,test,C0,242,234,0.033058,0.001425,0.0,0.001425
 e11,E11 (SFT),test,C0,242,234,0.031761,0.007159,0.007159,0.0
 e12c,"E12 (GRPO, our reward)",test,C0,242,234,0.033058,0.03927,0.033572,0.005698
 e13b,"E13 (GRPO, judge only)",test,C0,242,234,0.0,1.0,0.985755,0.014245
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,C0,242,234,0.033058,0.0,0.0,0.0
 always_stop,Always stop,test,C0,242,234,0.0,1.0,1.0,0.0
 reference,Reference decision,test,C0,242,234,0.033058,0.0,0.0,0.0
 base,Base Qwen3-4B,test,C1,137,42,0.671533,0.0,0.0,0.0
 e11,E11 (SFT),test,C1,137,42,0.092457,0.131614,0.099868,0.031746
 e12c,"E12 (GRPO, our reward)",test,C1,137,42,0.072993,0.208995,0.201058,0.007937
 e13b,"E13 (GRPO, judge only)",test,C1,137,42,0.0,1.0,0.97619,0.02381
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,C1,137,42,0.060827,0.181878,0.166005,0.015873
 always_stop,Always stop,test,C1,137,42,0.0,1.0,1.0,0.0
 reference,Reference decision,test,C1,137,42,0.014599,0.256349,0.256349,0.0
 base,Base Qwen3-4B,test,C2,599,380,0.308292,0.089474,0.004386,0.085088
 e11,E11 (SFT),test,C2,599,380,0.171019,0.269019,0.266383,0.002636
 e12c,"E12 (GRPO, our reward)",test,C2,599,380,0.01892,0.447273,0.443764,0.003509
 e13b,"E13 (GRPO, judge only)",test,C2,599,380,0.0,1.0,0.998246,0.001754
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,C2,599,380,0.332777,0.065691,0.060428,0.005263
 always_stop,Always stop,test,C2,599,380,0.0,1.0,1.0,0.0
 reference,Reference decision,test,C2,599,380,0.035058,0.14993,0.14993,0.0
 base,Base Qwen3-4B,test,C3,129,66,0.377261,0.112121,0.021212,0.090909
 e11,E11 (SFT),test,C3,129,66,0.041344,0.355135,0.279377,0.075758
 e12c,"E12 (GRPO, our reward)",test,C3,129,66,0.01292,0.520196,0.505044,0.015152
 e13b,"E13 (GRPO, judge only)",test,C3,129,66,0.0,1.0,1.0,0.0
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,C3,129,66,0.005168,0.220623,0.149916,0.070707
 always_stop,Always stop,test,C3,129,66,0.0,1.0,1.0,0.0
 reference,Reference decision,test,C3,129,66,0.0,0.424242,0.424242,0.0
 base,Base Qwen3-4B,test,C4,107,42,0.018692,0.142857,0.0,0.142857
 e11,E11 (SFT),test,C4,107,42,0.0,0.62963,0.161376,0.468254
 e12c,"E12 (GRPO, our reward)",test,C4,107,42,0.0,0.653439,0.216931,0.436508
 e13b,"E13 (GRPO, judge only)",test,C4,107,42,0.0,1.0,0.97619,0.02381
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,C4,107,42,0.0,0.285714,0.0,0.285714
 always_stop,Always stop,test,C4,107,42,0.0,1.0,1.0,0.0
 reference,Reference decision,test,C4,107,42,0.0,0.380952,0.095238,0.285714
 base,Base Qwen3-4B,test,C5,280,280,0.0,0.017262,0.001786,0.015476
 e11,E11 (SFT),test,C5,280,280,0.0,0.0,0.0,0.0
 e12c,"E12 (GRPO, our reward)",test,C5,280,280,0.0,0.036307,0.036307,0.0
 e13b,"E13 (GRPO, judge only)",test,C5,280,280,0.0,1.0,1.0,0.0
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,C5,280,280,0.0,0.0,0.0,0.0
 always_stop,Always stop,test,C5,280,280,0.0,1.0,1.0,0.0
 reference,Reference decision,test,C5,280,280,0.0,0.0,0.0,0.0
 base,Base Qwen3-4B,test,C6,154,48,0.090909,0.125,0.0,0.125
 e11,E11 (SFT),test,C6,154,48,0.0,0.590278,0.076389,0.513889
 e12c,"E12 (GRPO, our reward)",test,C6,154,48,0.0,0.768519,0.122685,0.645833
 e13b,"E13 (GRPO, judge only)",test,C6,154,48,0.0,1.0,0.9375,0.0625
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,C6,154,48,0.038961,0.381944,0.0,0.381944
 always_stop,Always stop,test,C6,154,48,0.0,1.0,1.0,0.0
 reference,Reference decision,test,C6,154,48,0.0,0.5,0.166667,0.333333
 base,Base Qwen3-4B,test_ood,C2,1460,839,0.39059,0.028229,0.002386,0.025843
 e11,E11 (SFT),test_ood,C2,1460,839,0.140766,0.265522,0.264727,0.000795
 e12c,"E12 (GRPO, our reward)",test_ood,C2,1460,839,0.036073,0.485213,0.482829,0.002384
 e13b,"E13 (GRPO, judge only)",test_ood,C2,1460,839,0.0,1.0,0.999602,0.000398
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,C2,1460,839,0.31484,0.062191,0.037956,0.024235
 always_stop,Always stop,test_ood,C2,1460,839,0.0,1.0,1.0,0.0
 reference,Reference decision,test_ood,C2,1460,839,0.010959,0.396261,0.396261,0.0

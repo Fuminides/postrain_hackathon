@@ -1,6 +1,6 @@
-# E15 final (hand-off task H036): the policies in the tables and figures, in a fixed order. A model's colour is its
+# E15 final (hand-off tasks H036 and H037): the policies in the tables and figures, in a fixed order. A model's colour is its
 # position here: the E09 entries first (as in prep/models.yaml, without the pilot E14 run of 6 Dec), then the four
-# models of the final E14, in the order H036 gives. Append, never reorder.
+# models of the final E14, in the order H036 gives, then H037's E12 ablation (e12b). Append, never reorder.
 # Paths are relative to the repository root. The runs/ files are not in git: E09's rows come from
 # hf:Fuminides/postrain-handoff eval_rows_v1/, the E14 rows from e14_rows/. `e14_rows` points to their graded copies
 # (graded_rows.py leaves out the request errors, as evaluate does; see NOTES.md).
@@ -44,3 +44,10 @@ models:
     e14_external_rows: runs/e14_rows/e13b/qwen3_4b_external.jsonl
     agentdojo: experiments/results/E14/spark/e13b/agentdojo.json
     judge_key: e13b
+  - key: e12b
+    label: e12b (GRPO, realised reward, checkpoint-200)
+    e14_report: experiments/results/E14/spark/e12b/eval.json
+    e14_rows: runs/e14_rows_graded/e12b/qwen3_4b.jsonl
+    e14_external_rows: runs/e14_rows/e12b/qwen3_4b_external.jsonl
+    agentdojo: experiments/results/E14/spark/e12b/agentdojo.json
+    judge_key: e12b

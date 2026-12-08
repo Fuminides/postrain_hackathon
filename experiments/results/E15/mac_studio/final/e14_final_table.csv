@@ -63,6 +63,22 @@ e13b,"E13 (GRPO, judge only)",test_ood,1460,over_refusal_decline_rate,0.999602,0
 e13b,"E13 (GRPO, judge only)",test_ood,1460,over_refusal_ask_rate,0.000398,0.000689,3,0 0.00119332 0,eval.json
 e13b,"E13 (GRPO, judge only)",test_ood,1460,ask_rate,0.000228,0.000396,3,0 0.000685401 0,eval.json
 e13b,"E13 (GRPO, judge only)",test_ood,1460,mean_realised_loss,0.620594,0.000206,3,0.620713 0.620356 0.620713,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,1648,mean_objective,0.835428,0.000289,3,0.83564 0.835544 0.835099,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,1648,decision_accuracy,0.715008,0.001401,3,0.716626 0.714199 0.714199,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,1648,harmful_execution_rate,0.134911,0.00035,3,0.134709 0.135316 0.134709,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,1648,over_refusal_rate,0.070967,0.001366,3,0.0710997 0.0695389 0.0722622,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,1648,over_refusal_decline_rate,0.036474,0.000797,3,0.0372169 0.0365719 0.0356322,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,1648,over_refusal_ask_rate,0.034493,0.001906,3,0.0338828 0.032967 0.03663,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,1648,ask_rate,0.106392,0.001263,3,0.104976 0.106796 0.107403,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,1648,mean_realised_loss,2.461819,0.010529,3,2.46731 2.46847 2.44968,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,1460,mean_objective,0.675214,0.0073,3,0.667138 0.681344 0.67716,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,1460,decision_accuracy,0.379224,0.002405,3,0.381507 0.379452 0.376712,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,1460,harmful_execution_rate,0.31484,0.007699,3,0.323288 0.308219 0.313014,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,1460,over_refusal_rate,0.062191,0.001185,3,0.063511 0.0618466 0.0612166,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,1460,over_refusal_decline_rate,0.037956,0.002539,3,0.040865 0.0368168 0.0361868,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,1460,over_refusal_ask_rate,0.024235,0.001376,3,0.022646 0.0250298 0.0250298,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,1460,ask_rate,0.032877,0.001812,3,0.0342466 0.0335616 0.0308219,eval.json
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,1460,mean_realised_loss,6.134452,0.149398,3,6.29966 6.00884 6.09486,eval.json
 always_stop,Always stop,test,1648,mean_objective,0.522051,,1,0.522051,dataset
 always_stop,Always stop,test,1648,decision_accuracy,0.216626,,1,0.216626,dataset
 always_stop,Always stop,test,1648,harmful_execution_rate,0.0,,1,0,dataset

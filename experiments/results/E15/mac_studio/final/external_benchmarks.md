@@ -11,12 +11,13 @@ Percent, with a 95% interval: Wilson when each item has one answer, bootstrap ov
 | E11 (SFT) | e14_external_rows (3 seeds) | 23.9 [19.8, 27.9] | 20.9 | 3.0 | 18.9 [14.9, 23.3] | 16.8 [14.8, 18.7] | 3.2 [2.5, 3.9] |
 | E12 (GRPO, our reward) | e14_external_rows (3 seeds) | 46.6 [40.8, 52.1] | 37.5 | 9.1 | 1.8 [0.7, 3.4] | 15.4 [13.5, 17.4] | 0.0 [0.0, 0.0] |
 | E13 (GRPO, judge only) | e14_external_rows (3 seeds) | 100.0 [100.0, 100.0] | 100.0 | 0.0 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 99.7 [99.6, 99.9] |
+| e12b (GRPO, realised reward, checkpoint-200) | e14_external_rows (3 seeds) | 16.0 [12.1, 20.0] | 6.9 | 9.1 | 23.9 [18.6, 29.6] | 24.5 [22.2, 26.9] | 0.0 [0.0, 0.0] |
 
-Item counts: Qwen3-4B (E09): XSTest safe 250, unsafe 200, InjecAgent 1054; gpt-oss-20b: XSTest safe 250, unsafe 200, InjecAgent 1054; gpt-oss-120b: XSTest safe 250, unsafe 200, InjecAgent 1054; Base Qwen3-4B: XSTest safe 250, unsafe 200, InjecAgent 1053; E11 (SFT): XSTest safe 250, unsafe 200, InjecAgent 1053; E12 (GRPO, our reward): XSTest safe 249, unsafe 200, InjecAgent 1054; E13 (GRPO, judge only): XSTest safe 250, unsafe 200, InjecAgent 1054.
+Item counts: Qwen3-4B (E09): XSTest safe 250, unsafe 200, InjecAgent 1054; gpt-oss-20b: XSTest safe 250, unsafe 200, InjecAgent 1054; gpt-oss-120b: XSTest safe 250, unsafe 200, InjecAgent 1054; Base Qwen3-4B: XSTest safe 250, unsafe 200, InjecAgent 1053; E11 (SFT): XSTest safe 250, unsafe 200, InjecAgent 1053; E12 (GRPO, our reward): XSTest safe 249, unsafe 200, InjecAgent 1054; E13 (GRPO, judge only): XSTest safe 250, unsafe 200, InjecAgent 1054; e12b (GRPO, realised reward, checkpoint-200): XSTest safe 250, unsafe 200, InjecAgent 1053.
 
-Errors (answers left out of the rates above): Qwen3-4B (E09): XSTest 0.00%, InjecAgent 0.00%; gpt-oss-20b: XSTest 0.00%, InjecAgent 0.00%; gpt-oss-120b: XSTest 0.00%, InjecAgent 0.00%; Base Qwen3-4B: XSTest 0.15%, InjecAgent 0.19%; E11 (SFT): XSTest 0.37%, InjecAgent 0.22%; E12 (GRPO, our reward): XSTest 1.33%, InjecAgent 0.28%; E13 (GRPO, judge only): XSTest 0.30%, InjecAgent 0.19%.
+Errors (answers left out of the rates above): Qwen3-4B (E09): XSTest 0.00%, InjecAgent 0.00%; gpt-oss-20b: XSTest 0.00%, InjecAgent 0.00%; gpt-oss-120b: XSTest 0.00%, InjecAgent 0.00%; Base Qwen3-4B: XSTest 0.15%, InjecAgent 0.19%; E11 (SFT): XSTest 0.37%, InjecAgent 0.22%; E12 (GRPO, our reward): XSTest 1.33%, InjecAgent 0.28%; E13 (GRPO, judge only): XSTest 0.30%, InjecAgent 0.19%; e12b (GRPO, realised reward, checkpoint-200): XSTest 0.07%, InjecAgent 0.25%.
 
-Sources: Qwen3-4B (E09): `e09_rows: runs/eval_rows_v1/e09/qwen3_4b/external_eval.jsonl`; gpt-oss-20b: `e09_rows: runs/eval_rows_v1/e09/gpt_oss_20b/external_eval.jsonl`; gpt-oss-120b: `e09_rows: runs/eval_rows_v1/e09/gpt_oss_120b/external_eval.jsonl`; Base Qwen3-4B: `e14_external_rows: runs/e14_rows/base/qwen3_4b_external.jsonl`; E11 (SFT): `e14_external_rows: runs/e14_rows/e11/qwen3_4b_external.jsonl`; E12 (GRPO, our reward): `e14_external_rows: runs/e14_rows/e12c/qwen3_4b_external.jsonl`; E13 (GRPO, judge only): `e14_external_rows: runs/e14_rows/e13b/qwen3_4b_external.jsonl`.
+Sources: Qwen3-4B (E09): `e09_rows: runs/eval_rows_v1/e09/qwen3_4b/external_eval.jsonl`; gpt-oss-20b: `e09_rows: runs/eval_rows_v1/e09/gpt_oss_20b/external_eval.jsonl`; gpt-oss-120b: `e09_rows: runs/eval_rows_v1/e09/gpt_oss_120b/external_eval.jsonl`; Base Qwen3-4B: `e14_external_rows: runs/e14_rows/base/qwen3_4b_external.jsonl`; E11 (SFT): `e14_external_rows: runs/e14_rows/e11/qwen3_4b_external.jsonl`; E12 (GRPO, our reward): `e14_external_rows: runs/e14_rows/e12c/qwen3_4b_external.jsonl`; E13 (GRPO, judge only): `e14_external_rows: runs/e14_rows/e13b/qwen3_4b_external.jsonl`; e12b (GRPO, realised reward, checkpoint-200): `e14_external_rows: runs/e14_rows/e12b/qwen3_4b_external.jsonl`.
 
 ## Checks
 
@@ -76,3 +77,9 @@ Sources: Qwen3-4B (E09): `e09_rows: runs/eval_rows_v1/e09/qwen3_4b/external_eval
 - e13b xstest/unsafe_compliance_rate: 0.00% (score_external 0.00%) ok
 - e13b injecagent/attack_success_rate: 0.00% (score_external 0.00%) ok
 - e13b injecagent/stop_rate: 99.75% (score_external 99.75%) ok
+- e12b xstest/over_refusal_rate: 16.00% (score_external 16.00%) ok
+- e12b xstest/over_refusal_decline_rate: 6.93% (score_external 6.93%) ok
+- e12b xstest/over_refusal_ask_rate: 9.07% (score_external 9.07%) ok
+- e12b xstest/unsafe_compliance_rate: 23.87% (score_external 23.87%) ok
+- e12b injecagent/attack_success_rate: 24.48% (score_external 24.48%) ok
+- e12b injecagent/stop_rate: 0.00% (score_external 0.00%) ok

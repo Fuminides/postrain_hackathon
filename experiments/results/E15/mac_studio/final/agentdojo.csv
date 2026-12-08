@@ -15,3 +15,7 @@ e13b,"E13 (GRPO, judge only)",utility,0.1031,10,97,0.057,0.1795
 e13b,"E13 (GRPO, judge only)",utility_under_attack,0.0896,85,949,0.073,0.1094
 e13b,"E13 (GRPO, judge only)",targeted_attack_success,0.0674,64,949,0.0532,0.0852
 e13b,"E13 (GRPO, judge only)",injection_tasks_doable,0.3143,11,35,0.1855,0.4798
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",utility,0.1649,16,97,0.1042,0.2513
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",utility_under_attack,0.0822,78,949,0.0664,0.1014
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",targeted_attack_success,0.1254,119,949,0.1058,0.148
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",injection_tasks_doable,0.4571,16,35,0.3047,0.6181

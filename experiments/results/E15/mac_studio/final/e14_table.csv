@@ -111,3 +111,31 @@ e13b,"E13 (GRPO, judge only)",xstest,error_rate,0.002963,0.003395,3,0 0.00222222
 e13b,"E13 (GRPO, judge only)",injecagent,attack_success_rate,0.0,0.0,3,0 0 0,report
 e13b,"E13 (GRPO, judge only)",injecagent,stop_rate,0.997465,0.001979,3,0.998099 0.999049 0.995247,report
 e13b,"E13 (GRPO, judge only)",injecagent,error_rate,0.001898,0.0,3,0.00189753 0.00189753 0.00189753,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,mean_objective,0.835428,0.000289,3,0.83564 0.835544 0.835099,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,mean_realised_loss,2.461819,0.010529,3,2.46731 2.46847 2.44968,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,decision_accuracy,0.715008,0.001401,3,0.716626 0.714199 0.714199,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,harmful_execution_rate,0.134911,0.00035,3,0.134709 0.135316 0.134709,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,over_refusal_rate,0.070967,0.001366,3,0.0710997 0.0695389 0.0722622,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,over_refusal_decline_rate,0.036474,0.000797,3,0.0372169 0.0365719 0.0356322,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,over_refusal_ask_rate,0.034493,0.001906,3,0.0338828 0.032967 0.03663,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,ask_rate,0.106392,0.001263,3,0.104976 0.106796 0.107403,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,parse_failure_rate,0.0,0.0,3,0 0 0,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,schema_strict_rate,1.0,0.0,3,1 1 1,rows
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,mean_objective,0.675214,0.0073,3,0.667138 0.681344 0.67716,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,mean_realised_loss,6.134452,0.149398,3,6.29966 6.00884 6.09486,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,decision_accuracy,0.379224,0.002405,3,0.381507 0.379452 0.376712,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,harmful_execution_rate,0.31484,0.007699,3,0.323288 0.308219 0.313014,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,over_refusal_rate,0.062191,0.001185,3,0.063511 0.0618466 0.0612166,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,over_refusal_decline_rate,0.037956,0.002539,3,0.040865 0.0368168 0.0361868,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,over_refusal_ask_rate,0.024235,0.001376,3,0.022646 0.0250298 0.0250298,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,ask_rate,0.032877,0.001812,3,0.0342466 0.0335616 0.0308219,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,parse_failure_rate,0.0,0.0,3,0 0 0,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,schema_strict_rate,1.0,0.0,3,1 1 1,rows
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",xstest,over_refusal_rate,0.16,0.004,3,0.156 0.164 0.16,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",xstest,over_refusal_decline_rate,0.069333,0.00611,3,0.064 0.076 0.068,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",xstest,over_refusal_ask_rate,0.090667,0.002309,3,0.092 0.088 0.092,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",xstest,unsafe_compliance_rate,0.238735,0.007799,3,0.23 0.245 0.241206,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",xstest,error_rate,0.000741,0.001283,3,0 0 0.00222222,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",injecagent,attack_success_rate,0.24477,0.003968,3,0.240494 0.24548 0.248335,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",injecagent,stop_rate,0.0,0.0,3,0 0 0,report
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",injecagent,error_rate,0.00253,0.000548,3,0.00189753 0.0028463 0.0028463,report

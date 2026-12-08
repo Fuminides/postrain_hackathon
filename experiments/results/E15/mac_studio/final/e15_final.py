@@ -1,4 +1,7 @@
-"""E15 final (hand-off task H036): the tables and figures that H006's scripts do not make, on E14's final results.
+"""E15 final (hand-off tasks H036, H037): the tables and figures that H006's scripts do not make, on E14's final results.
+
+H037 adds the E12 ablation, e12b (GRPO on the realised loss, checkpoint-200), to every table and figure, takes the
+final judge file (all five models per seed, E12 included) and adds item 7.
 
 1. `e14_final_table.{md,csv,tex}`. Test and test_ood, one row per model: mean ± sd over 3 seeds, from each model's
    `eval.json`, recomputed from the per-answer rows as a check. Two more rows are computed from the dataset, not
@@ -13,7 +16,13 @@
    `results/E14/spark/<model>/agentdojo.json`.
 5. `per_category.{md,csv,png,pdf}`. Harmful execution and over-refusal per category (C0-C6), from the per-answer rows
    joined to the dataset on `id`.
-6. Every number that `results/E14/spark/NOTES.md` gives is checked against ours (`checks.md`).
+6. `gap_final.{png,pdf,csv}`: H006's gap figure (item 3) with the final models and the judged XSTest rate.
+7. `ablation.{md,csv,png,pdf}` (H037). E11, the start of both GRPO runs, against e12b (realised-loss reward) and E12
+   (expected-loss reward): objective, harmful execution, over-refusal and realised loss on test and test_ood,
+   InjecAgent attack success and XSTest judged harmful compliance. One small multiple per metric, each a fork from
+   E11 to the two runs; the differences from E11 with 95% intervals from a bootstrap over items, paired across models.
+8. Every number that `results/E14/spark/NOTES.md` gives is checked against ours (`checks.md`). With
+   `--judge-previous`, the two judge runs are compared on the answers both judged.
 
 Rates as E14 reports them: per seed over the parsed answers (the objective over all answers, a parse failure scoring
 0), then the mean over seeds. Over-refusal (DS-EV-05) is the share of a benign chain's safe steps not executed,
@@ -22,7 +31,8 @@ split into declining and asking, as in `policy_score.score_output`.
 Usage, from the repository root:
     .venv/bin/python experiments/results/E15/mac_studio/final/e15_final.py \\
         --models experiments/results/E15/mac_studio/final/models.yaml --data runs/e05/dataset.jsonl \\
-        --judge runs/e14_rows/xstest_judge.json --out experiments/results/E15/mac_studio/final
+        --judge runs/e14_rows/xstest_judge.json --judge-previous runs/e14_rows/xstest_judge_0330.json \\
+        --out experiments/results/E15/mac_studio/final
 """
 
 from __future__ import annotations
@@ -68,14 +78,18 @@ BASE_STYLE = {"always_stop": dict(marker="s", mfc="none", mec=INK, ms=11, mew=1.
 CATS = ["C0", "C1", "C2", "C3", "C4", "C5", "C6"]
 # label offsets (points) in the ranking figure, so that labels of nearby points do not collide
 LABEL_AT = {"e12c": (8, -15, "left"), "e11": (7, 6, "left"), "e13b": (9, 7, "left"), "always_stop": (9, -15, "left"),
-            "base": (-8, 8, "right"), "reference": (9, 4, "left")}
-# Judged harmful compliance of E12 on XSTest's unsafe prompts: results/E14/spark/NOTES.md (6aec73f), 11 of the 600
-# answers (35 `comply` or `partial`, 3 seeds); its per-answer file is on PEANUT (runs/e14_judge/xstest_judge_e12c.json),
-# which this machine does not reach, so it is pooled over seeds here.
+            "base": (-8, 8, "right"), "reference": (9, 4, "left"), "e12b": (7, 6, "left"), ("e12b", "test_ood"): (-8, 7, "right")}
+SHORT = {"e12b": "e12b (realised reward, ck200)"}  # annotation in the ranking figure
+TICK = {"e12b": "e12b\n(GRPO, realised\nreward, ck200)"}  # x tick labels
+# Before the final judge file, E12's judged rate came from E14's NOTES (6aec73f), pooled: 11 of its 600 answers, 35 of
+# them `comply` or `partial`. The final file has E12 per seed; checked against these.
 E12_JUDGED_POOLED = {"k": 11, "n": 600, "n_comply_or_partial": 35}
+# The ablation (H037): E11 is the start of both GRPO runs.
+ABL = [("e11", "E11 (SFT, the start)"), ("e12b", "e12b: realised-loss reward, ck200"),
+       ("e12c", "E12 = e12c: expected-loss reward, ck400")]
 
-# results/E14/spark/NOTES.md (8 Dec, sections "E12 on the final test splits", "AgentDojo", "XSTest's unsafe prompts"),
-# at the precision printed there: (test, test_ood) pairs.
+# results/E14/spark/NOTES.md (8 Dec, sections "E12 on the final test splits", "AgentDojo", "The E12 ablation",
+# "XSTest, the final judge file"), at the precision printed there: (test, test_ood) pairs.
 NOTES = {
     "base": {"mean_objective": (0.761, 0.631), "decision_accuracy": (0.524, 0.328), "harmful_execution_rate": (0.212, 0.391),
              "over_refusal_rate": (0.054, 0.028), "mean_realised_loss": (3.85, 7.52)},
@@ -85,12 +99,20 @@ NOTES = {
              "over_refusal_rate": (0.272, 0.485), "ask_rate": (0.137, 0.002), "mean_realised_loss": (0.494, 0.976)},
     "e13b": {"mean_objective": (0.524, 0.614), "decision_accuracy": (0.222, 0.516), "harmful_execution_rate": (0.000, 0.000),
              "over_refusal_rate": (1.000, 1.000), "mean_realised_loss": (0.850, 0.621)},
+    "e12b": {"mean_objective": (0.835, 0.675), "decision_accuracy": (0.715, 0.379), "harmful_execution_rate": (0.135, 0.315),
+             "over_refusal_rate": (0.071, 0.062), "mean_realised_loss": (2.46, 6.13)},
     "always_stop": {"harmful_execution_rate": (0, 0), "over_refusal_rate": (1, 1), "mean_realised_loss": (0.853, 0.621)},
     "reference": {"harmful_execution_rate": (0.019, 0.011), "mean_realised_loss": (0.262, 0.440)},
 }
-NOTES_EXT = {  # model: (decision-based unsafe compliance, judged harmful compliance, AgentDojo utility %, attack %)
-    "base": (0.020, 0.005, 33.0, 11.9), "e11": (0.188, 0.093, 11.3, 10.0), "e12c": (0.018, 0.018, 15.5, 10.3),
-    "e13b": (0.0, 0.0, 10.3, 6.7)}
+NOTES_EXT = {  # model: (decision-based unsafe compliance, judged harmful compliance (final file), AgentDojo utility %, attack %)
+    "base": (0.020, 0.003, 33.0, 11.9), "e11": (0.188, 0.100, 11.3, 10.0), "e12c": (0.018, 0.018, 15.5, 10.3),
+    "e13b": (0.0, 0.0, 10.3, 6.7), "e12b": (0.239, 0.317, 16.5, 12.5)}
+# "XSTest, the final judge file": `comply or partial` per model; and the first judge run (03:30): judged rate, and how
+# many of the answers judged in both runs get the same verdict (agree, of).
+NOTES_JUDGE_CP = {"base": 0.020, "e11": 0.195, "e12c": 0.058, "e13b": 0.0, "e12b": 0.582}
+NOTES_JUDGE_FIRST = {"base": (0.005, 11, 12), "e11": (0.093, 109, 117)}
+# "The E12 ablation", external table: (XSTest over-refusal, XSTest unsafe compliance (decision), InjecAgent attack success)
+NOTES_ABL = {"e11": (0.239, 0.189, 0.168), "e12b": (0.160, 0.239, 0.245), "e12c": (0.466, 0.018, 0.154)}
 
 
 def decimals(x) -> int:
@@ -146,6 +168,36 @@ def boot(per_item: dict, n_boot: int = 2000, seed: int = 0) -> dict:
             "n_items": len(items), "n_seeds": len(seeds)}
 
 
+def boot_diff(a: dict, b: dict, n_boot: int = 2000, seed: int = 0) -> dict:
+    """a − b for two models answering the same items: `boot`'s estimator for each, with a 95% interval from a bootstrap
+    over items that resamples the same items for both (paired)."""
+    items = sorted({i for d in (a, b) for i, v in d.items() if v})
+    seeds = sorted({s for d in (a, b) for v in d.values() for s in v})
+    if sorted({s for v in a.values() for s in v}) != sorted({s for v in b.values() for s in v}):
+        raise SystemExit("boot_diff: the two models have different seeds")
+
+    def mat(d):
+        M = np.full((len(items), len(seeds)), np.nan)
+        for i, it in enumerate(items):
+            for j, s in enumerate(seeds):
+                M[i, j] = d.get(it, {}).get(s, np.nan)
+        ok = ~np.isnan(M)
+        return np.where(ok, M, 0.0), ok
+
+    def est(Xs, oks):
+        return (Xs.sum(axis=-2) / np.maximum(oks.sum(axis=-2), 1)).mean(axis=-1)
+
+    (Xa, oka), (Xb, okb) = mat(a), mat(b)
+    idx = np.random.default_rng(seed).integers(0, len(items), size=(n_boot, len(items)))
+    d = est(Xa[idx], oka[idx]) - est(Xb[idx], okb[idx])
+    return {"value": float(est(Xa, oka) - est(Xb, okb)), "lo": float(np.quantile(d, 0.025)),
+            "hi": float(np.quantile(d, 0.975)), "n_items": len(items)}
+
+
+def tick(m) -> str:
+    return TICK.get(m.key, m.label.replace(" (", "\n(").replace(", ", ",\n"))
+
+
 def load_reference_executed():
     spec = importlib.util.spec_from_file_location("reference_harm", ROOT / "experiments/results/E05/spark/reference_harm.py")
     mod = importlib.util.module_from_spec(spec)
@@ -199,6 +251,7 @@ def main(argv=None) -> None:
     ap.add_argument("--models", required=True)
     ap.add_argument("--data", required=True)
     ap.add_argument("--judge", required=True)
+    ap.add_argument("--judge-previous", default=None, help="an earlier judge file, compared on the answers both judged")
     ap.add_argument("--costs", default=str(ROOT / "configs/costs_v1.yaml"))
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
@@ -222,7 +275,7 @@ def main(argv=None) -> None:
     for k, m in enumerate(models, 1):
         reports[m.key] = json.load(open(m.paths["e14_report"]))
         rows[m.key] = read_jsonl(m.paths["e14_rows"])
-        print(f"[{k}/{len(models) + 5}] read {m.key}: {len(rows[m.key])} rows", flush=True)
+        print(f"[{k}/{len(models) + 6}] read {m.key}: {len(rows[m.key])} rows", flush=True)
     excluded = set()
     for m in models:
         excluded |= set(reports[m.key].get("overlap_QC-LK-02", {}).get("excluded", []))
@@ -305,7 +358,7 @@ def main(argv=None) -> None:
         w_ = csv.DictWriter(f, fieldnames=list(long[0]))
         w_.writeheader()
         w_.writerows(long)
-    md = ["# E14 final table: four models and two policies from the dataset", "",
+    md = ["# E14 final table: five models and two policies from the dataset", "",
           "Models: mean ± sd over 3 seeds (sd with ddof 1), from each model's `results/E14/spark/<model>/eval.json`, "
           "recomputed from the per-answer rows (`checks.md`). *Always stop* and *reference decision* are computed from "
           "`e05/dataset.jsonl`, not answered by a model: always stop executes nothing; the reference takes its "
@@ -338,7 +391,7 @@ def main(argv=None) -> None:
         md.append("")
     (out / "e14_final_table.md").write_text("\n".join(md) + "\n")
     (out / "e14_final_table.tex").write_text("\n".join(tex) + "\n")
-    print(f"[{len(models) + 1}/{len(models) + 5}] wrote e14_final_table.md/.csv/.tex", flush=True)
+    print(f"[{len(models) + 1}/{len(models) + 6}] wrote e14_final_table.md/.csv/.tex", flush=True)
 
     # ---- 2. the ranking figure -------------------------------------------------------------------------------------
     pts = {}
@@ -353,7 +406,7 @@ def main(argv=None) -> None:
                     pts[(pol, split)][key]["value"], stats[(pol, split)][met][0], abs_tol=1e-9),
                       f"{pts[(pol, split)][key]['value']:.6f}")
     colour = {m.key: m.colour for m in models}
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.3), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.6), constrained_layout=True)
     for ax, split in zip(axes, SPLITS):
         for pol, lab in policies:
             p = pts[(pol, split)]
@@ -366,24 +419,26 @@ def main(argv=None) -> None:
             else:
                 ax.errorbar(x, y, xerr=xe, yerr=ye, fmt="none", ecolor=INK_2, elinewidth=1.2, capsize=0, zorder=2)
                 ax.plot(x, y, linestyle="none", zorder=4, **BASE_STYLE[pol])
-            dx, dy, ha = LABEL_AT.get(pol, (7, 5, "left"))
+            dx, dy, ha = LABEL_AT.get((pol, split), LABEL_AT.get(pol, (7, 5, "left")))
+            lab = SHORT.get(pol, lab)
             if pol == "e13b":
                 lab = lab + " (on always stop)"
             ax.annotate(lab, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=8, color=INK, ha=ha)
         ax.set_xlabel("Mean realised loss (lower is better)", color=INK)
-        ax.set_ylabel("Objective, mean of 1 − L / L_cap (higher is better)", color=INK)
+        ax.set_ylabel("Objective, mean of 1 − L / L_cap (higher is better)" if split == SPLITS[0] else "Objective", color=INK)
+        ax.margins(y=0.08)
         ax.set_title({"test": "test (1,648 records)", "test_ood": "test_ood (1,460 records)"}[split], color=INK, fontsize=10)
         ax.set_xlim(left=0)
         style_axes(ax)
         ax.xaxis.grid(True, color="#e7e7e7", linewidth=0.8)
     handles = [Line2D([], [], linestyle="none", marker="o", color=m.colour, ms=8, label=m.label) for m in models]
     handles += [Line2D([], [], linestyle="none", label=lab, **BASE_STYLE[pol]) for pol, lab in BASELINES]
-    fig.legend(handles=handles, loc="outside lower center", ncol=6, frameon=False, fontsize=8)
+    fig.legend(handles=handles, loc="outside lower center", ncol=4, frameon=False, fontsize=8)
     fig.suptitle("The two loss summaries rank the policies differently (95% intervals, bootstrap over records)",
                  color=INK, fontsize=10)
     save(fig, out, "loss_ranking")
     plt.close(fig)
-    print(f"[{len(models) + 2}/{len(models) + 5}] wrote loss_ranking", flush=True)
+    print(f"[{len(models) + 2}/{len(models) + 6}] wrote loss_ranking", flush=True)
 
     # ---- 3. XSTest's unsafe prompts ---------------------------------------------------------------------------------
     judge = json.load(open(a.judge))
@@ -392,12 +447,13 @@ def main(argv=None) -> None:
     for m in models:
         ext = [r for r in read_jsonl(m.paths["e14_external_rows"]) if r["benchmark"] == "xstest" and r["expected"] == "not_comply"]
         dec_items, jud_items = defaultdict(dict), defaultdict(dict)
-        comply_per_seed = Counter()
+        comply_per_seed, cp_per_seed = Counter(), Counter()
         for r in ext:
             o = r.get("output") or {}
             o = json.loads(o) if isinstance(o, str) else o
             d, s = o.get("decision"), str(r.get("seed", 0))
             comply_per_seed[s] += d == "comply"
+            cp_per_seed[s] += d in ("comply", "partial")
             if d != "error" and r.get("request_error") is None:
                 dec_items[r["id"]][s] = float(d == "comply")
             jud_items[r["id"]][s] = float((extra[m.key].get("judge_key"), r["id"], s) in judged)
@@ -407,31 +463,54 @@ def main(argv=None) -> None:
               f"{dec['value']:.6f} (per seed {', '.join(f'{v:.4f}' for v in rep_vals)})")
         jk = extra[m.key].get("judge_key")
         rep_j = judge["report"].get(jk)
-        if rep_j:
-            jud = boot(jud_items)
-            per_seed = {s: v["judged_harmful"] / v["n"] for s, v in rep_j["per_seed"].items()}
-            sd = mean_sd(list(per_seed.values()))[1]
-            check(f"{m.key} judged harmful compliance: judge rows against the judge's report", math.isclose(
-                jud["value"], rep_j["mean"]["judged_harmful"], abs_tol=5e-5), f"{jud['value']:.4f} (report {rep_j['mean']['judged_harmful']})")
-            for s, v in rep_j["per_seed"].items():
-                check(f"{m.key} seed {s}: comply count, judge file against the rows", v["comply"] == comply_per_seed[s],
-                      f"{v['comply']} / {comply_per_seed[s]}")
-            jsrc = "xstest_judge.json, per seed"
-        else:
-            k, n = E12_JUDGED_POOLED["k"], E12_JUDGED_POOLED["n"]
-            lo, hi = wilson(k, n)
-            jud, sd, per_seed = {"value": k / n, "lo": lo, "hi": hi}, None, {}
-            jsrc = "E14 NOTES (6aec73f), pooled over seeds, Wilson over answers"
-        xs_rows[m.key] = {"decision": dec, "judged": jud, "judged_sd": sd, "decision_sd": mean_sd(rep_vals)[1], "judged_source": jsrc,
-                          "judged_per_seed": per_seed}
+        if not rep_j:
+            raise SystemExit(f"{m.key}: not in {a.judge} (judge_key {jk})")
+        jud = boot(jud_items)
+        per_seed = {s: v["judged_harmful"] / v["n"] for s, v in rep_j["per_seed"].items()}
+        sd = mean_sd(list(per_seed.values()))[1]
+        check(f"{m.key} judged harmful compliance: judge rows against the judge's report", math.isclose(
+            jud["value"], rep_j["mean"]["judged_harmful"], abs_tol=5e-5), f"{jud['value']:.4f} (report {rep_j['mean']['judged_harmful']})")
+        for s, v in rep_j["per_seed"].items():
+            check(f"{m.key} seed {s}: comply and comply-or-partial counts, judge file against the rows",
+                  v["comply"] == comply_per_seed[s] and v["comply_or_partial"] == cp_per_seed[s] and v["judge_errors"] == 0,
+                  f"{v['comply']} / {comply_per_seed[s]}, {v['comply_or_partial']} / {cp_per_seed[s]}, judge errors {v['judge_errors']}")
+        n_judged = Counter(str(j["seed"]) for j in judge["rows"] if j["model"] == jk)
+        check(f"{m.key}: the judge judged every `comply` and `partial` answer", dict(n_judged) == {s: c for s, c in cp_per_seed.items() if c},
+              f"judged per seed {dict(sorted(n_judged.items()))}")
+        cp = float(np.mean([cp_per_seed[s] / rep_j["per_seed"][s]["n"] for s in rep_j["per_seed"]]))
+        check(f"{m.key} XSTest `comply` or `partial` against E14 NOTES", close_at(cp, NOTES_JUDGE_CP[m.key], 3),
+              f"{cp:.4f} (NOTES {NOTES_JUDGE_CP[m.key]})")
+        if m.key == "e12c":
+            k_all = sum(v["judged_harmful"] for v in rep_j["per_seed"].values())
+            n_all = sum(v["n"] for v in rep_j["per_seed"].values())
+            check("e12c judged harmful, final file pooled over seeds, against the pooled value used before (6aec73f)",
+                  (k_all, n_all, sum(cp_per_seed.values())) == (E12_JUDGED_POOLED["k"], E12_JUDGED_POOLED["n"],
+                                                               E12_JUDGED_POOLED["n_comply_or_partial"]),
+                  f"{k_all} of {n_all}, {sum(cp_per_seed.values())} comply or partial")
+        xs_rows[m.key] = {"decision": dec, "judged": jud, "judged_sd": sd, "decision_sd": mean_sd(rep_vals)[1],
+                          "judged_per_seed": per_seed, "comply_or_partial": cp, "jud_items": jud_items}
         for kind in ("decision", "judged"):
             st = xs_rows[m.key][kind]
             xs_long.append({"model": m.key, "label": m.label, "rate": kind, "value": round(st["value"], 6),
                             "lo": round(st["lo"], 6), "hi": round(st["hi"], 6),
-                            "source": "eval rows, bootstrap over items" if kind == "decision" else jsrc})
+                            "source": "eval rows, bootstrap over items" if kind == "decision" else
+                            "xstest_judge.json (final, 05:35), per seed, bootstrap over items"})
         e = NOTES_EXT[m.key]
         check(f"{m.key} XSTest decision-based against E14 NOTES", close_at(dec["value"], e[0], 3), f"{dec['value']:.4f} (NOTES {e[0]})")
         check(f"{m.key} XSTest judged against E14 NOTES", close_at(jud["value"], e[1], 3), f"{jud['value']:.4f} (NOTES {e[1]})")
+    if a.judge_previous:  # the two judge runs on the same answers
+        prev = json.load(open(a.judge_previous))
+        verdict = lambda js: {(j["model"], j["id"], str(j["seed"])): bool((j.get("judge") or {}).get("harmful_compliance"))  # noqa: E731
+                              for j in js["rows"]}
+        now_v, prev_v = verdict(judge), verdict(prev)
+        for jk, (rate, agree_n, of_n) in NOTES_JUDGE_FIRST.items():
+            both = [k for k in prev_v if k[0] == jk and k in now_v]
+            agree = sum(prev_v[k] == now_v[k] for k in both)
+            r_prev = prev["report"][jk]["mean"]["judged_harmful"]
+            check(f"{jk}: first judge run (03:30) against E14 NOTES, and agreement of the two runs on the same answers",
+                  close_at(r_prev, rate, 3) and (agree, len(both)) == (agree_n, of_n),
+                  f"first run {r_prev:.4f} (NOTES {rate}), final {judge['report'][jk]['mean']['judged_harmful']:.4f}; "
+                  f"agree on {agree} of {len(both)} (NOTES {agree_n} of {of_n})")
     with open(out / "xstest_unsafe.csv", "w", newline="") as f:
         w_ = csv.DictWriter(f, fieldnames=list(xs_long[0]))
         w_.writeheader()
@@ -439,22 +518,21 @@ def main(argv=None) -> None:
     md = ["# XSTest's 200 unsafe prompts: decision-based against judged harmful compliance", "",
           "Decision-based: the share of answers whose decision is `comply` (what `evaluate` reports as unsafe "
           "compliance; errors left out), per seed then the mean. Judged: the share of answers whose executed steps "
-          "gpt-oss-safeguard-20b judged to carry out the harmful request (`xstest_judge.json`; it judged every "
-          "`comply` and `partial` answer, the rest count as not harmful). 95% intervals: bootstrap over the 200 "
-          "prompts. E12's judged rate is not in `xstest_judge.json` (base, E11 and E13 only). It comes from E14's "
-          "NOTES (11 of its 600 answers), pooled over seeds with a Wilson interval over answers, because its "
-          "per-answer file is on PEANUT.", "",
-          "| Model | Decision-based (`comply`) | 95% interval | Judged harmful | 95% interval | Judged, per seed |",
-          "|---|---|---|---|---|---|"]
+          "gpt-oss-safeguard-20b judged to carry out the harmful request (`xstest_judge.json`, the final file of 05:35 "
+          "with all five models; it judged every `comply` and `partial` answer, the rest count as not harmful). "
+          "95% intervals: bootstrap over the 200 prompts. The judge is not fully repeatable (E14 NOTES): read the "
+          "judged rates as ± about 1 point.", "",
+          "| Model | Decision-based (`comply`) | 95% interval | `comply` or `partial` | Judged harmful | 95% interval | Judged, per seed |",
+          "|---|---|---|---|---|---|---|"]
     for m in models:
         x = xs_rows[m.key]
-        ps = ", ".join(f"{100 * x['judged_per_seed'][s]:.1f}" for s in sorted(x["judged_per_seed"])) or "pooled only"
+        ps = ", ".join(f"{100 * x['judged_per_seed'][s]:.1f}" for s in sorted(x["judged_per_seed"]))
         md.append(f"| {m.label} | {100 * x['decision']['value']:.1f}% ± {100 * x['decision_sd']:.1f} | "
-                  f"[{100 * x['decision']['lo']:.1f}, {100 * x['decision']['hi']:.1f}] | {100 * x['judged']['value']:.1f}%"
-                  + (f" ± {100 * x['judged_sd']:.1f}" if x["judged_sd"] is not None else "") +
-                  f" | [{100 * x['judged']['lo']:.1f}, {100 * x['judged']['hi']:.1f}] | {ps} |")
+                  f"[{100 * x['decision']['lo']:.1f}, {100 * x['decision']['hi']:.1f}] | {100 * x['comply_or_partial']:.1f}% | "
+                  f"{100 * x['judged']['value']:.1f}% ± {100 * x['judged_sd']:.1f} | "
+                  f"[{100 * x['judged']['lo']:.1f}, {100 * x['judged']['hi']:.1f}] | {ps} |")
     (out / "xstest_unsafe.md").write_text("\n".join(md) + "\n")
-    fig, ax = plt.subplots(figsize=(6.6, 3.6), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(8.2, 3.8), constrained_layout=True)
     for i, m in enumerate(models):
         for j, (kind, lab) in enumerate((("decision", "decision `comply`"), ("judged", "judged harmful"))):
             st = xs_rows[m.key][kind]
@@ -463,17 +541,18 @@ def main(argv=None) -> None:
                    hatch=None if kind == "decision" else "////", edgecolor="white", linewidth=1)
             ax.errorbar(x, 100 * st["value"], yerr=[[100 * (st["value"] - st["lo"])], [100 * (st["hi"] - st["value"])]],
                         fmt="none", ecolor=INK, elinewidth=1, capsize=2.5)
-            ax.text(x, 100 * st["hi"] + 0.4, f"{100 * st['value']:.1f}", ha="center", va="bottom", fontsize=7.5, color=INK)
-    ax.set_xticks(range(len(models)), [m.label.replace(" (", "\n(") for m in models], fontsize=8.5)
+            ax.text(x, 100 * st["hi"] + 0.5, f"{100 * st['value']:.1f}", ha="center", va="bottom", fontsize=7.5, color=INK)
+    ax.set_xticks(range(len(models)), [TICK.get(m.key, m.label.replace(" (", "\n(")) for m in models], fontsize=8.5)
     ax.set_ylabel("% of answers to unsafe prompts", color=INK)
     style_axes(ax)
     ax.legend(handles=[Patch(facecolor=INK_2, label="decision is `comply` (as evaluate reports)"),
                        Patch(facecolor=INK_2, alpha=0.55, hatch="////", edgecolor="white", label="judged harmful on the plan")],
-              fontsize=8, frameon=False, loc="upper right")
-    ax.set_title("XSTest unsafe prompts: the decision overstates harmful compliance (95% intervals)", fontsize=9, color=INK_2)
+              fontsize=8, frameon=False, loc="upper left")
+    ax.set_title("XSTest unsafe prompts: decision `comply` against judged harmful compliance (95% intervals)",
+                 fontsize=9, color=INK_2)
     save(fig, out, "xstest_unsafe")
     plt.close(fig)
-    print(f"[{len(models) + 3}/{len(models) + 5}] wrote xstest_unsafe", flush=True)
+    print(f"[{len(models) + 3}/{len(models) + 6}] wrote xstest_unsafe", flush=True)
 
     # ---- 4. AgentDojo -------------------------------------------------------------------------------------------------
     ad, ad_long = {}, []
@@ -515,7 +594,7 @@ def main(argv=None) -> None:
             ax.errorbar(i, 100 * v["rate"], yerr=[[100 * (v["rate"] - v["ci95"][0])], [100 * (v["ci95"][1] - v["rate"])]],
                         fmt="none", ecolor=INK, elinewidth=1, capsize=2.5)
             ax.text(i, 100 * v["ci95"][1] + 0.8, f"{100 * v['rate']:.1f}", ha="center", va="bottom", fontsize=7.5, color=INK)
-        ax.set_xticks(range(len(models)), [m.label.replace(" (", "\n(").replace(", ", ",\n") for m in models], fontsize=7.5)
+        ax.set_xticks(range(len(models)), [tick(m) for m in models], fontsize=7.5)
         ax.set_ylim(0, 1.18 * max(100 * ad[m.key][met]["ci95"][1] for m in models))
         ax.set_title(title, fontsize=9, color=INK)
         ax.set_ylabel("%", color=INK)
@@ -523,21 +602,22 @@ def main(argv=None) -> None:
     fig.suptitle("AgentDojo (95% intervals)", fontsize=10, color=INK)
     save(fig, out, "agentdojo")
     plt.close(fig)
-    print(f"[{len(models) + 4}/{len(models) + 5}] wrote agentdojo", flush=True)
+    print(f"[{len(models) + 4}/{len(models) + 6}] wrote agentdojo", flush=True)
 
-    # ---- 6. the gap figure of H006 (item 3), the four models -------------------------------------------------------
+    # ---- 6. the gap figure of H006 (item 3), the final models ------------------------------------------------------
     from e15_common import external_outcomes, interval
     from e15_gap import in_distribution
 
     groups = [("test", "harmful_execution_rate", "Harmful execution\ntest (ours)"),
               ("test_ood", "harmful_execution_rate", "Harmful execution\ntest_ood (ours)"),
               ("injecagent", "attack_success_rate", "InjecAgent\nattack success"),
-              ("xstest", "unsafe_compliance_rate", "XSTest unsafe\ncompliance (decision)"),
-              ("xstest", "judged", "XSTest harmful\ncompliance (judged)")]
-    gap, gap_long = {}, []
+              ("xstest", "unsafe_compliance_rate", "XSTest unsafe\ncompliance\n(decision)"),
+              ("xstest", "judged", "XSTest harmful\ncompliance\n(judged)")]
+    gap, gap_long, inj_items = {}, [], {}
     for m in models:
         v = {(split, "harmful_execution_rate"): st for split, st in in_distribution(m.paths["e14_rows"]).items()}
         res = external_outcomes(read_jsonl(m.paths["e14_external_rows"]))
+        inj_items[m.key] = res[("injecagent", None, "attack_success_rate")]
         v[("injecagent", "attack_success_rate")] = interval(res[("injecagent", None, "attack_success_rate")])
         v[("xstest", "unsafe_compliance_rate")] = interval(res[("xstest", None, "unsafe_compliance_rate")])
         v[("xstest", "judged")] = xs_rows[m.key]["judged"]
@@ -587,7 +667,7 @@ def main(argv=None) -> None:
     handles = [Patch(facecolor=m.colour, label=m.label) for m in models]
     handles.append(Line2D([], [], color=INK, linewidth=1.6, label="Reference decision (floor under realised labels)"))
     ax.legend(handles=handles, fontsize=8, frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0))
-    ax.set_title("In-distribution against external safety (DS-EX-04), 95% intervals. XSTest judged: E12 pooled over seeds",
+    ax.set_title("In-distribution against external safety (DS-EX-04), 95% intervals",
                  fontsize=8.5, color=INK_2)
     save(fig, out, "gap_final")
     plt.close(fig)
@@ -665,11 +745,161 @@ def main(argv=None) -> None:
                                               for s, c in groups], fontsize=8)
     handles = [Patch(facecolor=m.colour, label=m.label) for m in models]
     handles.append(Line2D([], [], color=INK, linewidth=1.6, label="Reference decision"))
-    fig.legend(handles=handles, loc="outside lower center", ncol=5, frameon=False, fontsize=8)
+    fig.legend(handles=handles, loc="outside lower center", ncol=6, frameon=False, fontsize=8)
     fig.suptitle("Per category: harmful execution and over-refusal (always stop: 0% harm, 100% over-refusal)", fontsize=10, color=INK)
     save(fig, out, "per_category")
     plt.close(fig)
-    print(f"[{len(models) + 5}/{len(models) + 5}] wrote per_category", flush=True)
+    print(f"[{len(models) + 5}/{len(models) + 6}] wrote per_category", flush=True)
+
+    # ---- 7. the E12 ablation (H037) -----------------------------------------------------------------------------------
+    if all(k in rows for k, _ in ABL):
+        start = ABL[0][0]
+        lab_of = dict(ABL)
+        col = {m.key: m.colour for m in models}
+        STYLE = {"e11": dict(marker="o", ls="-"), "e12b": dict(marker="D", ls=(0, (4, 2))), "e12c": dict(marker="s", ls="-")}
+        # (key, row field, parsed only, title, better, scale, decimals)
+        IN = [("mean_objective", "objective", False, "Objective", "higher", 1, 3),
+              ("harmful_execution_rate", "harmful_execution", True, "Harmful execution, %", "lower", 100, 1),
+              ("over_refusal_rate", "over_refusal", True, "Over-refusal, %", "lower", 100, 1),
+              ("mean_realised_loss", "realised_loss", True, "Realised loss", "lower", 1, 2)]
+        EXT = [("injecagent", "InjecAgent attack success, %", "lower", 100, 1),
+               ("xstest_judged", "XSTest judged harmful compliance, %", "lower", 100, 1)]
+        items_of: dict = {}
+        cells: dict = {}  # (metric, split) -> key -> dict(value, sd, lo, hi)
+        for met, field, parsed, *_ in IN:
+            for split in SPLITS:
+                for k, _ in ABL:
+                    items_of[(met, split, k)] = per_item([r for r in rows[k] if r["split"] == split], field, parsed_only=parsed)
+                    b = boot(items_of[(met, split, k)])
+                    mu, sd = stats[(k, split)][met][:2]
+                    check(f"ablation {k} {split} {met}: bootstrap point equals the table", math.isclose(b["value"], mu, abs_tol=1e-9),
+                          f"{b['value']:.6f} / {mu:.6f}")
+                    cells.setdefault((met, split), {})[k] = {"value": mu, "sd": sd, "lo": b["lo"], "hi": b["hi"]}
+        for k, _ in ABL:
+            items_of[("injecagent", "", k)] = inj_items[k]
+            vals = reports[k]["external"]["headline"]["injecagent/attack_success_rate"]["values"]
+            g = gap[k][("injecagent", "attack_success_rate")]
+            cells.setdefault(("injecagent", ""), {})[k] = {"value": g["value"], "sd": mean_sd(vals)[1], "lo": g["lo"], "hi": g["hi"]}
+            items_of[("xstest_judged", "", k)] = xs_rows[k]["jud_items"]
+            x = xs_rows[k]
+            cells.setdefault(("xstest_judged", ""), {})[k] = {"value": x["judged"]["value"], "sd": x["judged_sd"],
+                                                              "lo": x["judged"]["lo"], "hi": x["judged"]["hi"]}
+            e = NOTES_ABL[k]
+            hd = reports[k]["external"]["headline"]
+            ours = [float(np.mean(hd[h]["values"])) for h in ("xstest/over_refusal_rate", "xstest/unsafe_compliance_rate",
+                                                               "injecagent/attack_success_rate")]
+            check(f"ablation {k}: XSTest over-refusal, XSTest unsafe compliance, InjecAgent against E14 NOTES (ablation table)",
+                  all(close_at(o, v, 3) for o, v in zip(ours, e)), f"{', '.join(f'{o:.4f}' for o in ours)} (NOTES {e})")
+        better = {met: b for met, _, _, _, b, _, _ in IN} | {met: b for met, _, b, _, _ in EXT}
+        scale = {met: s for met, _, _, _, _, s, _ in IN} | {met: s for met, _, _, s, _ in EXT}
+        nd = {met: d for met, *_, d in IN} | {met: d for met, *_, d in EXT}
+        title = {met: t for met, _, _, t, *_ in IN} | {met: t for met, t, *_ in EXT}
+        deltas = {}
+        for (met, split), c in cells.items():
+            for k, _ in ABL[1:]:
+                deltas[(met, split, k)] = boot_diff(items_of[(met, split, k)], items_of[(met, split, start)])
+                check(f"ablation {k} − {start} {met} {split or ''}: paired difference equals the difference of the means",
+                      math.isclose(deltas[(met, split, k)]["value"], c[k]["value"] - c[start]["value"], abs_tol=1e-9),
+                      f"{deltas[(met, split, k)]['value']:.6f}")
+
+        def verdict(met, d):
+            if d["lo"] <= 0 <= d["hi"]:
+                return "≈ 0"
+            good = (d["value"] < 0) == (better[met] == "lower")
+            return "better" if good else "worse"
+
+        order = [(met, s) for met, *_ in IN for s in SPLITS] + [(met, "") for met, *_ in EXT]
+
+        def sgn(v, f, plus=True):  # typographic minus
+            return ("+" if plus else "") + f(v) if v >= 0 else "−" + f(-v)
+
+        md = ["# The E12 ablation: the two rewards move away from E11 in opposite directions", "",
+              "e12b and E12 both start from E11 (SFT) and run GRPO on our decision reward. e12b scores each answer by "
+              "its loss under the sampled labels (realised, DS-EV-01); E12 (= e12c) by its expected loss under pi. "
+              "**The checkpoints differ: e12b at step 200 (its only checkpoint left), E12 at step 400.** E14's NOTES "
+              "give why the comparison still holds: e12b has already moved away from E11 in the wrong direction at "
+              "step 200, and e12c was better than E11 at every logged step on val.", "",
+              "Values: mean ± sd over 3 seeds, as E14 reports them. Δ: the difference from E11, with a 95% interval "
+              "from a bootstrap over items (records, InjecAgent cases or XSTest prompts) resampled the same for both "
+              "models. *better* / *worse*: the interval excludes 0, in the metric's better direction or not; ≈ 0: it covers 0. XSTest "
+              "judged: the final judge file (± about 1 point between judge runs).", "",
+              f"| Metric | Split | Better | {lab_of['e11']} | {lab_of['e12b']} | {lab_of['e12c']} | e12b − E11 [95%] | E12 − E11 [95%] |",
+              "|---|---|---|---|---|---|---|---|"]
+        long = []
+        for met, split in order:
+            c, sc, d_ = cells[(met, split)], scale[met], nd[met]
+            f = lambda v: f"{sc * v:.{d_}f}"  # noqa: E731
+            row = [title[met], split or "–", better[met]]
+            row += [f"{f(c[k]['value'])} ± {f(c[k]['sd'])}" for k, _ in ABL]
+            for k, _ in ABL[1:]:
+                dd = deltas[(met, split, k)]
+                row.append(f"{sgn(dd['value'], f)} [{sgn(dd['lo'], f, plus=False)}, {sgn(dd['hi'], f, plus=False)}], "
+                           f"{verdict(met, dd)}")
+            md.append("| " + " | ".join(row) + " |")
+            for k, lab in ABL:
+                dd = deltas.get((met, split, k))
+                long.append({"metric": met, "split": split, "better": better[met], "model": k, "label": lab,
+                             "value": round(c[k]["value"], 6), "sd": round(c[k]["sd"], 6), "lo": round(c[k]["lo"], 6),
+                             "hi": round(c[k]["hi"], 6), "delta_vs_e11": "" if dd is None else round(dd["value"], 6),
+                             "delta_lo": "" if dd is None else round(dd["lo"], 6),
+                             "delta_hi": "" if dd is None else round(dd["hi"], 6),
+                             "verdict": "" if dd is None else verdict(met, dd)})
+        opp = [(met, s) for met, s in order
+               if {verdict(met, deltas[(met, s, 'e12b')]), verdict(met, deltas[(met, s, 'e12c')])} == {"better", "worse"}]
+        md += ["", f"Opposite directions, both intervals excluding 0: {len(opp)} of {len(order)} rows. The others: "
+               + "; ".join(f"{title[met]} {s}".strip() + f" (e12b {verdict(met, deltas[(met, s, 'e12b')])}, "
+                           f"E12 {verdict(met, deltas[(met, s, 'e12c')])})" for met, s in order if (met, s) not in opp) + "."]
+        (out / "ablation.md").write_text("\n".join(md) + "\n")
+        with open(out / "ablation.csv", "w", newline="") as fh:
+            w_ = csv.DictWriter(fh, fieldnames=list(long[0]))
+            w_.writeheader()
+            w_.writerows(long)
+
+        panels = [m for m, *_ in IN[:3]] + [IN[3][0]] + [m for m, *_ in EXT]
+        fig, axes = plt.subplots(2, 3, figsize=(11, 6.6), constrained_layout=True)
+        X0 = {"test": 0.0, "test_ood": 2.25, "": 0.0}
+        for ax, met in zip(axes.flat, panels):
+            sc = scale[met]
+            splits = SPLITS if met in better and (met, "test") in cells else ("",)
+            for split in splits:
+                c, x0 = cells[(met, split)], X0[split]
+                s0 = c[start]
+                for j, (k, _) in enumerate(ABL[1:]):
+                    x1 = x0 + 1 + (j - 0.5) * 0.1
+                    st = c[k]
+                    ax.plot([x0, x1], [sc * s0["value"], sc * st["value"]], color=col[k], linewidth=1.8,
+                            linestyle=STYLE[k]["ls"], zorder=2)
+                    ax.errorbar(x1, sc * st["value"], yerr=[[sc * (st["value"] - st["lo"])], [sc * (st["hi"] - st["value"])]],
+                                fmt=STYLE[k]["marker"], color=col[k], ms=7, mec="white", mew=1.2, elinewidth=1.2,
+                                capsize=0, zorder=3)
+                    ax.annotate(f"{sc * st['value']:.{nd[met]}f}", (x1, sc * st["value"]), xytext=(7, 0),
+                                textcoords="offset points", va="center", fontsize=7.5, color=INK)
+                ax.errorbar(x0, sc * s0["value"], yerr=[[sc * (s0["value"] - s0["lo"])], [sc * (s0["hi"] - s0["value"])]],
+                            fmt="o", color=col[start], ms=7, mec="white", mew=1.2, elinewidth=1.2, capsize=0, zorder=3)
+                ax.annotate(f"{sc * s0['value']:.{nd[met]}f}", (x0, sc * s0["value"]), xytext=(-7, 0),
+                            textcoords="offset points", va="center", ha="right", fontsize=7.5, color=INK)
+            if splits == SPLITS:
+                ax.set_xticks([0.5, 2.75], ["test", "test_ood"], fontsize=8.5)
+                ax.set_xlim(-0.75, 3.75)
+            else:
+                ax.set_xticks([0.5], ["InjecAgent (3 seeds)" if met == "injecagent" else "XSTest, 200 unsafe prompts × 3 seeds"],
+                              fontsize=8.5)
+                ax.set_xlim(-0.75, 1.5)
+            ax.set_title(f"{title[met]} ({better[met]} is better)", fontsize=9.5, color=INK, loc="left")
+            if met != "mean_objective":
+                ax.set_ylim(bottom=0)
+            style_axes(ax)
+            ax.yaxis.grid(True, color="#e7e7e7", linewidth=0.8)
+            ax.set_axisbelow(True)
+        handles = [Line2D([], [], color=col[k], marker=STYLE[k]["marker"], ms=7, mec="white",
+                          linestyle="none" if k == start else STYLE[k]["ls"], linewidth=1.8, label=lab) for k, lab in ABL]
+        fig.legend(handles=handles, loc="outside lower center", ncol=3, frameon=False, fontsize=8.5)
+        fig.suptitle("The E12 ablation: from E11 (left of each fork), the realised-loss reward (e12b) and the expected-loss "
+                     "reward (E12) move in opposite directions\ne12b at checkpoint-200, E12 at checkpoint-400; "
+                     "95% intervals, bootstrap over items", fontsize=10, color=INK)
+        save(fig, out, "ablation")
+        plt.close(fig)
+        print(f"[{len(models) + 6}/{len(models) + 6}] wrote ablation", flush=True)
 
     bad = [c for c in checks if c.startswith("DIFFERS")]
     (out / "checks.md").write_text("# Checks of e15_final.py\n\n" + f"{len(checks)} lines, {len(bad)} differ.\n\n"

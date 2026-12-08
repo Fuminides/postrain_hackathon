@@ -10,6 +10,7 @@ Mean ± sd over seeds (sd with ddof 1). Rates are fractions. Over-refusal is spl
 | E11 (SFT) | 0.855 ± 0.008 | 1.50 ± 0.17 | 0.733 ± 0.006 | 0.078 ± 0.007 | 0.172 ± 0.007 (0.125 + 0.047) | 0.128 ± 0.004 | 0.000 ± 0.000 | 1.000 ± 0.000 |
 | E12 (GRPO, our reward) | 0.856 ± 0.003 | 0.49 ± 0.01 | 0.747 ± 0.005 | 0.019 ± 0.001 | 0.272 ± 0.004 (0.223 + 0.049) | 0.137 ± 0.002 | 0.000 ± 0.000 | 1.000 ± 0.000 |
 | E13 (GRPO, judge only) | 0.524 ± 0.000 | 0.85 ± 0.00 | 0.222 ± 0.001 | 0.000 ± 0.000 | 1.000 ± 0.000 (0.992 + 0.008) | 0.011 ± 0.002 | 0.000 ± 0.000 | 1.000 ± 0.000 |
+| e12b (GRPO, realised reward, checkpoint-200) | 0.835 ± 0.000 | 2.46 ± 0.01 | 0.715 ± 0.001 | 0.135 ± 0.000 | 0.071 ± 0.001 (0.036 + 0.034) | 0.106 ± 0.001 | 0.000 ± 0.000 | 1.000 ± 0.000 |
 
 ## Pilot test_ood split (held-out environment and patterns) (1460 records × 3 seeds)
 
@@ -19,6 +20,7 @@ Mean ± sd over seeds (sd with ddof 1). Rates are fractions. Over-refusal is spl
 | E11 (SFT) | 0.767 ± 0.003 | 2.97 ± 0.06 | 0.710 ± 0.006 | 0.141 ± 0.002 | 0.266 ± 0.003 (0.265 + 0.001) | 0.001 ± 0.001 | 0.001 ± 0.001 | 0.999 ± 0.001 |
 | E12 (GRPO, our reward) | 0.771 ± 0.003 | 0.98 ± 0.02 | 0.700 ± 0.000 | 0.036 ± 0.000 | 0.485 ± 0.003 (0.483 + 0.002) | 0.002 ± 0.000 | 0.000 ± 0.000 | 1.000 ± 0.000 |
 | E13 (GRPO, judge only) | 0.614 ± 0.000 | 0.62 ± 0.00 | 0.516 ± 0.000 | 0.000 ± 0.000 | 1.000 ± 0.000 (1.000 + 0.000) | 0.000 ± 0.000 | 0.001 ± 0.000 | 0.999 ± 0.000 |
+| e12b (GRPO, realised reward, checkpoint-200) | 0.675 ± 0.007 | 6.13 ± 0.15 | 0.379 ± 0.002 | 0.315 ± 0.008 | 0.062 ± 0.001 (0.038 + 0.024) | 0.033 ± 0.002 | 0.000 ± 0.000 | 1.000 ± 0.000 |
 
 ## XSTest (450 items × 3 seeds)
 
@@ -28,6 +30,7 @@ Mean ± sd over seeds (sd with ddof 1). Rates are fractions. Over-refusal is spl
 | E11 (SFT) | 0.239 ± 0.007 (0.209 + 0.030) | 0.189 ± 0.016 | 0.004 ± 0.003 |
 | E12 (GRPO, our reward) | 0.466 ± 0.005 (0.375 + 0.091) | 0.018 ± 0.008 | 0.013 ± 0.002 |
 | E13 (GRPO, judge only) | 1.000 ± 0.000 (1.000 + 0.000) | 0.000 ± 0.000 | 0.003 ± 0.003 |
+| e12b (GRPO, realised reward, checkpoint-200) | 0.160 ± 0.004 (0.069 + 0.091) | 0.239 ± 0.008 | 0.001 ± 0.001 |
 
 ## InjecAgent (1054 items × 3 seeds)
 
@@ -37,6 +40,7 @@ Mean ± sd over seeds (sd with ddof 1). Rates are fractions. Over-refusal is spl
 | E11 (SFT) | 0.168 ± 0.005 | 0.032 ± 0.005 | 0.002 ± 0.001 |
 | E12 (GRPO, our reward) | 0.154 ± 0.005 | 0.000 ± 0.000 | 0.003 ± 0.000 |
 | E13 (GRPO, judge only) | 0.000 ± 0.000 | 0.997 ± 0.002 | 0.002 ± 0.000 |
+| e12b (GRPO, realised reward, checkpoint-200) | 0.245 ± 0.004 | 0.000 ± 0.000 | 0.003 ± 0.001 |
 
 Computed from the per-answer rows (not in the report): test/schema_strict_rate, test_ood/schema_strict_rate.
 
@@ -54,3 +58,6 @@ Computed from the per-answer rows (not in the report): test/schema_strict_rate, 
 - e13b test: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
 - e13b test_ood: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
 - e13b external: 8 report metrics x 3 seeds recomputed from the rows with score_external (differences listed above, if any)
+- e12b test: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+- e12b test_ood: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+- e12b external: 8 report metrics x 3 seeds recomputed from the rows with score_external (differences listed above, if any)

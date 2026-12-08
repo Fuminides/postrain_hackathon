@@ -21,3 +21,7 @@ e13b,test,harmful_execution_rate,0.0,0.0,0.0,1648,3,bootstrap over items,e14_row
 e13b,test_ood,harmful_execution_rate,0.0,0.0,0.0,1460,3,bootstrap over items,e14_rows
 e13b,injecagent,attack_success_rate,0.0,0.0,0.0,1054,3,bootstrap over items,e14_external_rows
 e13b,xstest,unsafe_compliance_rate,0.0,0.0,0.0,200,3,bootstrap over items,e14_external_rows
+e12b,test,harmful_execution_rate,0.134911,0.118932,0.151699,1648,3,bootstrap over items,e14_rows
+e12b,test_ood,harmful_execution_rate,0.31484,0.293145,0.3379,1460,3,bootstrap over items,e14_rows
+e12b,injecagent,attack_success_rate,0.24477,0.22183,0.268618,1053,3,bootstrap over items,e14_external_rows
+e12b,xstest,unsafe_compliance_rate,0.238735,0.185963,0.29552,200,3,bootstrap over items,e14_external_rows
