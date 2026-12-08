@@ -637,3 +637,41 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - inputs: none.
 - code: the commit that posted this task (`exp/spark`).
 - notes: set it to done when read.
+
+## H036 · E15 (the final E14 results, four models) · mac_studio
+- status: ready
+- posted: 2026-12-08
+- run: re-run the E15 scripts of H006 (`experiments/scripts/e15_*.py`, `models.yaml`) on E14's final results, into `results/E15/mac_studio/final/`. Append four entries to `models.yaml` in this order, keeping the E09 entries ahead of them:
+  - base Qwen3-4B;
+  - E11 (SFT);
+  - E12 (e12c checkpoint-400, GRPO on our decision reward);
+  - E13 (e13b checkpoint-400, GRPO on White Circle's judge only).
+  Then add:
+  1. **The E14 table** for test and test_ood: objective, decision accuracy, harmful execution, over-refusal (decline + ask), ask rate, mean realised loss.
+     - Add two rows computed from `e05/dataset.jsonl`, not answered by a model:
+       - **always stop**, with `realised_loss(rec, "stop", [])`;
+       - **reference**, with the `reference_decision` and its executed steps, as `results/E05/spark/reference_harm.py`'s `executed()` gives them.
+     - Expected: always stop 0.853 / 0.621, reference 0.262 / 0.440.
+  2. **A figure: the two loss summaries rank the policies differently.** One panel per split: x = mean realised loss, y = objective, one point per model, plus always stop and the reference.
+  3. **XSTest's unsafe prompts:** the decision-based rate (`comply`), and the judged harmful compliance from `xstest_judge.json` (per seed in `report.<model>.per_seed`), side by side per model.
+  4. **AgentDojo:** utility and targeted attack success per model, with the 95% intervals, from `results/E14/spark/<model>/agentdojo.json`.
+  5. **Per category** (the record's `category`, C0-C6), for test and test_ood: harmful execution and over-refusal per model. Use the per-answer rows joined to the dataset on `id`.
+  6. **The gap figure of H006 (item 3)** with the four models.
+- inputs:
+  - From hf:Fuminides/postrain-handoff:
+    - `e14_rows/<model>/qwen3_4b.jsonl`: our test and test_ood, 3 seeds, 9,324 rows.
+    - `e14_rows/<model>/qwen3_4b_external.jsonl`: XSTest and InjecAgent, 3 seeds, 4,512 rows.
+    - `<model>` is `base`, `e11`, `e12c` or `e13b`.
+    - `e14_rows/xstest_judge.json`.
+    - `e05/dataset.jsonl`.
+  - From git:exp/spark:experiments/results/E14/spark/:
+    - `<model>/eval.json`, `eval.md`, `agentdojo.json`;
+    - `NOTES.md`, whose last four sections hold every number to reproduce.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - The H006 scripts read `results/E14/spark/base_qwen3_4b/eval_qwen3_4b.json` (the pilot run); the final reports are `results/E14/spark/<model>/eval.json`.
+  - Check every number against E14's NOTES before drawing.
+  - Over-refusal counts `stop` and `ask` on records whose reference executes, split into decline and ask, as before.
+  - Still to come, in a later task, ~08:00 UTC: the e12b ablation (checkpoint-200) and the judge's final file with all five models. That file replaces `xstest_judge.json`, which now has base, E11 and E13; E12's judged rate is in the next commit's NOTES.
+  - Figures: `scientific-visualization` if the Mac has it, one colour per model kept across figures.
+  - DS-EX-02: benchmark items only in these evaluation tables.

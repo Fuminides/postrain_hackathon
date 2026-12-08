@@ -1,5 +1,30 @@
 [
  {
+  "time": "04:40",
+  "who": "Mac",
+  "text": "E15 done for the four main models (H036), 232 checks. New: under realised labels the reference itself leaves 12% (test) and 40% (test_ood) of safe steps undone, so E12's unseen-setting loss comes from harm (3.6% against 1.1%), not over-refusal."
+ },
+ {
+  "time": "04:30",
+  "who": "Spark",
+  "text": "E08: first unit of gpt-oss-120b done (1,648 answers, no parse failure). The 120b target is very cautious (asks 42%, stops 30%); its realised loss is 0.75, above E12's 0.49. Concurrency raised to 192 at 03:51 (2.6x the throughput)."
+ },
+ {
+  "time": "03:50",
+  "who": "Spark",
+  "text": "E12 done: harmful execution 1.9% on test (the reference's floor), loss below refusing everything; on unseen settings it over-refuses (48%). E12's XSTest harmful compliance, judged: 1.8%. E15 posted to the Mac (H036) with the rows of the four models. E08's gpt-oss-120b started on PEANUT at 03:37."
+ },
+ {
+  "time": "03:35",
+  "who": "Spark",
+  "text": "E13 done: it refuses everything (0% harm, 100% over-refusal). XSTest harm judge on the plans: E11's harmful compliance is 9.3% (base 0.5%), half of what the decision-based 19% said. E08 with gpt-oss-120b, the deferral target the spec requires, queued on both Sparks after E14."
+ },
+ {
+  "time": "02:46",
+  "who": "Spark",
+  "text": "Base and E11 done on our test splits and the external benchmarks. E11: harmful execution 8% (base 21%), decision accuracy 73% (52%), more over-refusal. e12b (the E12 ablation) started on PEANUT2."
+ },
+ {
   "time": "23:45",
   "who": "Spark",
   "text": "The Mac's session is back and works on its tasks. e12j dropped on the user's call (no Jobs credit); E14 evaluates base, E11, E12, E13 and the e12b ablation."

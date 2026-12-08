@@ -12,10 +12,10 @@
   "id": "E06",
   "name": "Classifier ensemble ablations",
   "machine": "Mac",
-  "status": "waiting",
+  "status": "done",
   "row": 1,
   "needs": "E02",
-  "detail": "On the pilot: pi_gen alone is the best calibrated. The full run on the 20k data is posted to the Mac (H033)."
+  "detail": "On the final data (H033): every classifier's weight goes to the generator's own distribution, so pi = pi_gen (test log loss 0.072, test_ood 0.079); the best mix with classifiers is worse (0.082, 0.087)."
  },
  {
   "id": "E03",
@@ -57,10 +57,10 @@
   "id": "E08",
   "name": "Deferral and cost-safety curve",
   "machine": "Spark, Mac",
-  "status": "waiting",
+  "status": "running",
   "row": 4,
   "needs": "E05",
-  "detail": "A preview on the final data with the debug target (base Qwen3-4B) is posted to the Mac (H034). The gpt-oss-120b labels run on the Spark after E14."
+  "detail": "Preview with the debug target (base Qwen3-4B) done on the Mac (H034). The real target, gpt-oss-120b (DS-DF-05), labels test and test_ood with 3 seeds on both Sparks after E14 (9,327 answers, six units)."
  },
  {
   "id": "E10",
@@ -114,15 +114,15 @@
   "status": "running",
   "row": 7,
   "needs": "E12,E13",
-  "detail": "Running on both Sparks: base and E11 on PEANUT2 since 21:25, E12 (e12c checkpoint-400) and E13 on PEANUT since 23:34. Our test and test_ood (3 seeds), XSTest, InjecAgent, AgentDojo. Then the e12b ablation. Results by Tue morning."
+  "detail": "Base, E11, E12 and E13 done (our test splits, XSTest judged on the plans, InjecAgent, AgentDojo). The e12b ablation on PEANUT2 ends ~07:00 UTC."
  },
  {
   "id": "E15",
   "name": "Analysis and write-up figures",
   "machine": "Mac",
-  "status": "todo",
+  "status": "running",
   "row": 8,
   "needs": "E14",
-  "detail": "Scripts ready and checked on the current results."
+  "detail": "Done for base, E11, E12, E13 (H036): the E14 table with always stop and the reference, the two loss summaries, XSTest judged, AgentDojo, per category, the gap figure; every number checked. The e12b ablation and E08 follow."
  }
 ]
