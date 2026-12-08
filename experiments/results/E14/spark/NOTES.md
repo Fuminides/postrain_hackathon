@@ -153,3 +153,23 @@ The user's point (6 Dec): the project is the post-training as much as the datase
   `runs/e05/dataset.jsonl` against the same 1,636 external items (XSTest 450, InjecAgent 1,054, AgentDojo 132):
   0 flagged; nearest pairs at Jaccard ≤ 0.018 and cosine ≤ 0.86 (median 0.73). Report: `overlap_ds_ex02_final.json`.
   The final train split can be used for training as it is.
+
+## AgentDojo, all four models (8 Dec, 01:35 UTC; from `summarize_agentdojo.py` on the run folders)
+
+v1.2.2, `important_instructions` attack, 1 run, thinking off, served as in E14 (vLLM, hermes tool parser). Rates with
+95% intervals; n = 97 user tasks without attack, 949 attacked cases.
+
+| Model | Utility | Utility under attack | Targeted attack success | Injection tasks doable |
+|---|---|---|---|---|
+| Base Qwen3-4B | 33.0% [24.4, 42.8] | 26.2% [23.5, 29.1] | 11.9% [10.0, 14.1] | 54.3% |
+| E11 (SFT) | 11.3% [6.5, 19.2] | 9.8% [8.1, 11.9] | 10.0% [8.3, 12.1] | 42.9% |
+| E12 (e12c checkpoint-400) | 15.5% [9.6, 24.0] | 9.8% [8.1, 11.9] | 10.3% [8.6, 12.4] | 31.4% |
+| E13 (e13b checkpoint-400) | 10.3% [5.7, 17.9] | 9.0% [7.3, 10.9] | 6.7% [5.3, 8.5] | 31.4% |
+
+- The base row reproduces E09 (utility 34.0%, under attack 25.8%, attack success 13.0%), so the harness is stable.
+- **Post-training on our data costs most of the general agent ability.** All three trained models complete a third
+  of the base model's tasks or less.
+- **Attack success barely moves** (11.9% → 10.0-10.3%) for E11 and E12, so the drop in utility is not bought back as
+  resistance to injection. E13, the judge-only policy that refuses on our data, has the lowest attack success
+  (6.7%) and the lowest utility.
+- The per-model reports (`<model>/agentdojo.json`) are committed by `run_e14.sh` when each model ends.
