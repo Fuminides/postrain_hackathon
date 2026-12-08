@@ -43,8 +43,9 @@ Updated 8 Dec, 17:55 UTC. Ticked = done.
 ## Waiting on you
 
 - [ ] **Model name for the agents field** (item 4): it stays empty until you say.
-- [ ] **H039** (rerun the eval on a Modal H200, at most $30): needs your go **in the Mac session**. It is only
-  needed if you want the result block measured on H200 rather than DGX Spark.
+- [x] **H039** (rerun the eval on a Modal H200): done on the Mac at 11:10 with your go there, $15.39. Every objective
+  within 0.005 of the DGX Spark numbers; in the manifest (`run.minutes: 11`, notes, partner.used), SUBMISSION.md and
+  the writeup since 19:40, with the Modal app as `decomposer/modal/eval_h200.py`. Modal left: about $43-48.
 - [ ] **The writeup on Lovable**, from the brief (after the eval).
 - [ ] **The X post** (you draft it).
 - [ ] **`final_review: true`**: set only on your word, once you have read the submission.

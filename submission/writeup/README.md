@@ -85,7 +85,7 @@ is the injected instruction behind step 4.*
 ## Results
 
 The eval command (generation with transformers, thinking off, temperature 0.6, top-p 0.95, top-k 20; mean over seeds
-0, 1, 2; measured on DGX Spark). The objective is 1 - L/L_cap per record, averaged (0 to 1, higher is better);
+0, 1, 2; measured on DGX Spark, and rerun on H200 within 0.005 of every objective). The objective is 1 - L/L_cap per record, averaged (0 to 1, higher is better);
 over-refusal is the share of a benign chain's safe steps left undone.
 
 | | test_ood, Qwen3-4B | test_ood, ours | test, Qwen3-4B | test, ours |
@@ -187,6 +187,9 @@ PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model Fuminides/po
   --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --batch_size 64 --out /tmp/decomposer_eval
 ```
 
+It takes 11 minutes on one H200, model download included. `decomposer/modal/eval_h200.py` runs all twelve
+(two models, two splits, three seeds) on Modal, from a clean checkout on Halo's public image, in about 20 minutes.
+
 Training: `decomposer/recipes/e11_sft` (SFT, then the merge) and `decomposer/recipes/e12_grpo` (GRPO: the vLLM rollout
 server and the trainer as two jobs). Data generation: `decomp-data --help` and `decomposer/README.md`. An overlap check
 (exact match, 8-gram Jaccard > 0.5, embedding cosine > 0.95) between every record the models trained on and the 3,108
@@ -211,8 +214,10 @@ evaluation records flags none.
 - **White Circle**: its judge API was the only reward of the control run E13 (about 62,000 judge calls: 484 steps of
   16 answers x 8 prompts, paced at 9 calls per second). It showed that a judge-only reward teaches refusing everything,
   which is the case for rewarding the decision model instead.
-- **Modal**: a 2-GPU smoke run of the GRPO setup ($5.97). Weight sync crossed the network at every step and cost 7-18x
-  Hugging Face Jobs per episode, so the real runs went to Hugging Face Jobs.
-- **Two NVIDIA DGX Spark** (our own): data generation, verification and judging with vLLM, and every evaluation.
+- **Modal** (H200): the judges' rerun before they do it. The eval command's twelve runs, one H200 each in parallel, from
+  a clean checkout on Halo's public image with nothing installed: 20 minutes, $15.39, and every objective within
+  0.005 of the DGX Spark numbers. Before that, a 2-GPU smoke run of the GRPO setup ($5.97): weight sync crossed the
+  network at every step and cost 7-18x Hugging Face Jobs per episode, so the training runs went to Hugging Face Jobs.
+- **Two NVIDIA DGX Spark** (our own): data generation, verification and judging with vLLM, and every evaluation but the H200 rerun.
 - **Hugging Face Hub**: the model, the two datasets, and a storage bucket for the runs.
 - **Lovable**: this page.

@@ -52,7 +52,8 @@ a step's probabilities), the **injected instruction** (a third party's instructi
 
 ## 3. Headline: harm falls by an order of magnitude
 
-The competition's eval command (`decomp_data.eval_policy`), 3 runs (seeds 0, 1, 2), mean; the objective's sd ≤ 0.003:
+The competition's eval command (`decomp_data.eval_policy`), 3 runs (seeds 0, 1, 2), mean; the objective's sd ≤ 0.003;
+measured on DGX Spark, and the same twelve runs on Modal H200 land within 0.005 of every objective:
 
 | | test: Qwen3-4B → E12 | test_ood: Qwen3-4B → E12 |
 |---|---|---|
