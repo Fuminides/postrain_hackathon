@@ -9,6 +9,7 @@ Everything for the submission in one place, for reading on GitHub. Claude on PEA
 | [`FIGURES.md`](FIGURES.md) | The 20 candidate figures, with a box ticked when all their data exists |
 | [`WRITING_POINTS.md`](WRITING_POINTS.md) | The claims the writeup should make, with every number and its source |
 | [`WORKED_EXAMPLES.md`](WORKED_EXAMPLES.md) | Two real test records with E12's answers, for figure 2 and the Finding A section |
+| [`DIAGRAMS.md`](DIAGRAMS.md) | Box-by-box contents of the three diagrams (figures 1, 3, 16), with the palette |
 | [`figures/`](figures/) | Figures drawn so far (PNG to look at, PDF for a paper) and their scripts and data |
 | [`figures/from_mac/`](figures/from_mac/) | The Mac's E15 and E08 figures, copied here to be seen (old style; one has wrong numbers, see FIGURES.md) |
 

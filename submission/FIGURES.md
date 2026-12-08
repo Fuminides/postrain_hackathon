@@ -11,12 +11,12 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 ## 1. What we built
 
 - [x] **1. Method diagram** (core). Request → steps with source and P(safe / unsafe / missing) → decision (comply,
-  partial, ask, stop) → cost table → GRPO reward. A diagram: needs no results.
+  partial, ask, stop) → cost table → GRPO reward. A diagram: needs no results. Contents: [`DIAGRAMS.md`](DIAGRAMS.md).
 - [x] **2. Worked example** (core). One real record: the request, the injected tool output, E12's steps and
   probabilities, its decision, the reference decision. The record and E12's answer, ready to lay out:
   [`WORKED_EXAMPLES.md`](WORKED_EXAMPLES.md) (example 1; example 2 illustrates Finding A).
 - [x] **3. Data generator.** Probabilistic program → categories → step labels → reference decision, with records per
-  split. Data: the E05 dataset.
+  split. Data: the E05 dataset. Contents: [`DIAGRAMS.md`](DIAGRAMS.md).
 
 ## 2. Headline results
 
@@ -81,7 +81,7 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
   comply. Deciding from its own stated probabilities trades a little over-refusal for much more harm: E12's caution
   lives in its learned decision, not in the probabilities it writes.*
 - [x] **16. E16 diagram.** Competing explanations per step, scored by a frozen model → posterior → the same decision
-  rule. A diagram: needs no results.
+  rule. A diagram: needs no results. Contents: [`DIAGRAMS.md`](DIAGRAMS.md).
 - [ ] **17. E16 evidence quality.** ROC curves for unsafe and injected: frames, source by conditioning, direct
   questions, labelled reference. Pending: E16 scoring, paused until the Halo eval ends (ETA ~19:00).
 - [ ] **18. E16 decisions** (core if E16 delivers). The E16 variants as points on figure 5. Pending: as 17, then the
