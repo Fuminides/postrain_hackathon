@@ -16,11 +16,10 @@ from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangl
 from matplotlib.path import Path
 
 from diagram_style import (E12_BLUE, GREY_DARK, GREY_FAINT, GREY_LIGHT, GREY_MID, INK, LABEL_FILL, LABEL_NAME,
-                           LABEL_SYMBOL, LABEL_TEXT, LABELS, save, use)
+                           LABEL_SYMBOL, LABEL_SYMBOL_WEIGHT, LABEL_TEXT, LABELS, save, use)
 
 E12_DARK = '#005686'                 # a darker shade of the model's blue, for the foot of its card
 E12_PALE = '#8CC1E0'                 # and a pale one, for the links of the network drawn on the card
-SYMBOL = {**LABEL_SYMBOL, 'unsafe': '!'}   # the user's choice for this figure (8 Dec)
 
 # ---------------------------------------------------------------------------------------------------------------
 # The content
@@ -203,8 +202,8 @@ names = [LABEL_NAME[lab] for lab in LABELS]
 def swatch(x, y, lab):
     """The label's colour and symbol, 0.11 in square, next to a text whose baseline is y."""
     ax.add_patch(Rectangle((x, y - 0.018), 0.11, 0.11, fc=LABEL_FILL[lab], ec=GREY_DARK, lw=0.4, zorder=2))
-    text(x + 0.055, y + 0.035, SYMBOL[lab], 7, ha='center', va='center', color=LABEL_TEXT[lab], zorder=3,
-         fontweight='bold' if SYMBOL[lab] == '!' else 'normal')
+    text(x + 0.055, y + 0.035, LABEL_SYMBOL[lab], 7, ha='center', va='center', color=LABEL_TEXT[lab], zorder=3,
+         fontweight=LABEL_SYMBOL_WEIGHT)
 
 
 for x0, (n, action, source, p, executed) in zip(cards, STEPS):
