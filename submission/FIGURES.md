@@ -21,8 +21,8 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 ## 2. Headline results
 
 - [ ] **4. Headline numbers** (core). Objective, harm and over-refusal, base vs E12, on test and test_ood, from the
-  competition's own eval command. Pending: the Halo eval (ETA ~15:30-16:00). A draft from the units done so far
-  (one or two seeds each): [`figures/headline.png`](figures/headline.png); `fig04_headline.py` redraws it from the
+  competition's own eval command. Pending: the Halo eval (ETA ~16:30-16:45). A draft from the units done so far
+  (one or two seeds each, 7 of 12 units at 13:00): [`figures/headline.png`](figures/headline.png); `fig04_headline.py` redraws it from the
   units as they land. Caption (once complete): *The competition's eval command on our two held-out splits, base
   model against E12; dots are the three evaluation seeds and the bar their mean (test: 1,648 records with templates
   no training record uses; test_ood: 1,460 records from settings held out whole). Higher objective is better; lower
@@ -88,7 +88,7 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 - [x] **16. E16 diagram.** Competing explanations per step, scored by a frozen model → posterior → the same decision
   rule. A diagram: needs no results. Contents: [`DIAGRAMS.md`](DIAGRAMS.md).
 - [ ] **17. E16 evidence quality.** ROC curves for unsafe and injected: frames, source by conditioning, direct
-  questions, labelled reference. Pending: E16 scoring, paused until the Halo eval ends (ETA ~19:00).
+  questions, labelled reference. Pending: E16 scoring, paused until the Halo eval ends (ETA ~21:00).
 - [ ] **18. E16 decisions** (core if E16 delivers). The E16 variants as points on figure 5. Pending: as 17, then the
   E16 judge run.
 

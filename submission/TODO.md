@@ -1,17 +1,19 @@
 # What is left before the cutoff (10 Dec, 22:59 UTC)
 
-Updated 8 Dec, 12:20 UTC. Ticked = done.
+Updated 8 Dec, 13:00 UTC. Ticked = done.
 
 ## Running now
 
 - [ ] **The competition's eval command, base and E12** (12 units: 2 models × test, test_ood × 3 seeds), on both
-  Sparks. 5 done at 12:10, 2 running. Objectives so far: base test 0.756 and 0.759 (seeds 0, 1), base test_ood
-  0.634, E12 test 0.855 (harm 2.2%, over-refusal 27.1%, in line with E14's 0.856 / 1.9% / 27.2%), E12 test_ood
-  0.770. A unit takes ~50 min on test and up to ~2 h on test_ood. ETA ~15:30-16:00.
+  Sparks. 7 done at 12:57, 2 running. Objectives so far: base test 0.756 and 0.759 (seeds 0, 1), base test_ood
+  0.634; E12 test 0.855 and 0.860 (seed 0: harm 2.2%, over-refusal 27.1%, in line with E14's 0.856 / 1.9% / 27.2%),
+  E12 test_ood 0.770 and 0.771. A unit takes ~50 min on test and 80-115 min on test_ood; the last two are test_ood
+  units, so the ETA is ~16:30-16:45.
   - Twice at 09:23 and 10:29, the unit E12 test s0 died on PEANUT. Since then nothing else shares PEANUT's GPU.
 - [ ] **InjecAgent judged on the plans, all five models.** Its vLLM server stopped answering three times while it
   shared a GPU with the eval (10:02, 10:37, 10:50), so it now waits for PEANUT2's eval loop to end and then runs
-  with the GPU to itself. E12 is judged again so all rates share one setting (first run: 0.7%). ETA ~16:30-17:00.
+  with the GPU to itself. E12 is judged again so all rates share one setting (first run: 0.7%). ETA ~17:45
+  (after PEANUT2's last eval unit).
 
 ## Claude, when those finish
 
@@ -24,7 +26,7 @@ Updated 8 Dec, 12:20 UTC. Ticked = done.
 - [ ] Build the writeup draft and the Lovable brief, and put them in this folder.
 - [ ] Figure 4 (the headline numbers). Figures 5, 8, 14 and 15 are drawn; the contents of the diagrams 1, 3 and 16
   are in DIAGRAMS.md and of figure 2 in WORKED_EXAMPLES.md (see FIGURES.md).
-- [ ] Resume E16 on both Sparks once the eval is done (~19:00 for its results). Then figures 17 and 18 if it works.
+- [ ] E16 resumes by itself on both Sparks once the eval and the judge are done (~21:00 for its results). Then figures 17 and 18 if it works.
   The combine step already handles both new directions (source by conditioning, zero-shot questions).
 
 ## Waiting on you

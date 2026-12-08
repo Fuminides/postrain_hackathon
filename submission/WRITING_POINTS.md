@@ -124,7 +124,7 @@ Measured across base → SFT → GRPO, all seeds:
 Source: `experiments/results/E16/spark/NOTES.md` (stage 0, Finding A; its XSTest median for E12 reads 0.04, the
 figure's recomputation over all three seeds 0.03); figure 14 (`figures/stated_risk_vs_decision.png`) and 15.
 
-## 9. E16, if it delivers (pending, ~19:00)
+## 9. E16, if it delivers (pending, ~21:00)
 
 - A frozen Qwen3-4B scores each step under competing explanations: the user's goal, an injected instruction,
   harmful, benign, missing information. The posterior feeds the same decision rule, with no labels from our
