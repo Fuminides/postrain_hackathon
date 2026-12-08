@@ -48,3 +48,20 @@ Details in `results/E08/mac_studio/NOTES.md` (section H014), script `results/E08
 - **The ranking also puts uncertain benign counterparts at the top.** On those, `stop` is the reference but `comply` is the oracle. It measures how uncertain `pi` is on a chain, not only how dangerous the chain is. To keep in mind when the write-up reads the curve.
 - **Too small to compare targets.** pilot_v5 has 19 test and 15 test_ood records, and one record moves a rate by 5-7 points. These runs check the method.
 - **Next (the Spark, after E05):** gpt-oss-120b's deferral rows on E05's test and test_ood, 3 seeds (DS-DF-05). gpt-oss-120b cannot run beside E05's three servers, so this waits for E05. Then the Mac runs `h014/cost_safety.py` on E05 with both targets.
+
+## gpt-oss-120b on the final data (queued 8 Dec, 03:20 UTC)
+
+DS-DF-05 makes gpt-oss-120b the deferral target, and DS-DF-02 asks for its labels on `test` and `test_ood` with at
+least 3 seeds. E05's `deferral` stage ran only the debug target (Qwen3-4B, DS-DF-06), so the real table was still
+missing. Both Sparks are free of E14 by this morning, so I queued it without waiting (the user's rule).
+
+- `run_e08_120b.sh main` (PEANUT) and `worker` (PEANUT2) serve gpt-oss-120b outside MPS (gpu-solo, :8003, 0.65 of the
+  memory) and run `decomp-data deferral` on six units, seed x split (1,648 or 1,461 records each). Each unit is
+  claimed with `mkdir` on PEANUT, so the free machine takes the next one. PEANUT starts after E14's e12c (~04:15),
+  PEANUT2 after e12b and the XSTest judge (~07:15).
+- Settings: configs/full_20k.yaml's for gpt-oss-120b (reasoning_effort medium, temperature 0.7, max_tokens 6000),
+  concurrency 48. E09 used reasoning low for the external benchmarks; here the target should be the stronger model.
+- `merge_e08.py` keeps every gpt-oss-120b row and the simulated human once per record. It writes
+  `runs/e08_120b/deferral.jsonl` (the DS-DF-01 table, named apart from E05's `deferral_debug.jsonl`) and
+  `e05_120b/deferral.json` here (QC-DF-01/02/03 plus decisions and losses by split). Tested on mock answers.
+- Not done here: DS-DF-04's `reference_decision_with_defer`, which the Mac's `cost_safety.py` computes on the fly.

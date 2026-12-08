@@ -12,10 +12,10 @@
   "id": "E06",
   "name": "Classifier ensemble ablations",
   "machine": "Mac",
-  "status": "waiting",
+  "status": "done",
   "row": 1,
   "needs": "E02",
-  "detail": "On the pilot: pi_gen alone is the best calibrated. Repeat on the 20k data after E05."
+  "detail": "On the final data (H033): every classifier's weight goes to the generator's own distribution, so pi = pi_gen (test log loss 0.072, test_ood 0.079); the best mix with classifiers is worse (0.082, 0.087)."
  },
  {
   "id": "E03",
@@ -48,19 +48,19 @@
   "id": "E05",
   "name": "Full generation, 20k records kept",
   "machine": "PEANUT + PEANUT2",
-  "status": "running",
+  "status": "done",
   "row": 3,
   "needs": "E04",
-  "detail": "Running since 5 Dec 22:46. After c33, 19,605 records projected of 20,000; the last chunk (c34, PEANUT) adds ~590. PEANUT2's extra chunk (c35) was stopped at 21:26 as not needed. Final dataset about 22:45 UTC."
+  "detail": "Done 7 Dec 23:33 UTC after ~49 h on both Sparks: 20,000 records at the plan's category shares (train 14,829, val 942, calib 1,120, test 1,648, test_ood 1,461). Decisions: comply 8,875, partial 4,591, stop 3,640, ask 2,894. QC gates pass."
  },
  {
   "id": "E08",
   "name": "Deferral and cost-safety curve",
   "machine": "Spark, Mac",
-  "status": "waiting",
+  "status": "running",
   "row": 4,
   "needs": "E05",
-  "detail": "Pricing fixed to the target's expected loss (5 Dec). Labels from gpt-oss-120b after E05."
+  "detail": "Preview with the debug target (base Qwen3-4B) done on the Mac (H034). The real target, gpt-oss-120b (DS-DF-05), labels test and test_ood with 3 seeds on both Sparks after E14 (9,327 answers, six units)."
  },
  {
   "id": "E10",
@@ -93,10 +93,10 @@
   "id": "E12",
   "name": "GRPO with the decision reward",
   "machine": "Cloud",
-  "status": "running",
+  "status": "done",
   "row": 6,
   "needs": "E11",
-  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12b's checkpoint-200 is the ablation. e12j (our reward plus the judge, H029): smoke passed, run refused when the Jobs credit ran out; waits on you."
+  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12b's checkpoint-200 is the ablation. e12j (our reward plus the White Circle judge) was dropped when the Jobs credit ran out; only its smoke ran."
  },
  {
   "id": "E13",
@@ -114,7 +114,7 @@
   "status": "running",
   "row": 7,
   "needs": "E12,E13",
-  "detail": "Started 21:25 on PEANUT2: base and E11 (AgentDojo first; our test splits, XSTest and InjecAgent, 3 seeds, once the final dataset is ready). E12 (e12c checkpoint-400) and E13 on PEANUT after E05; then the e12b ablation. A smoke on e12c passed at 20:18. End about Tue morning."
+  "detail": "Base, E11 and E13 done (our test splits, XSTest, InjecAgent, AgentDojo; XSTest judged on the plans). E12 (e12c) on PEANUT ends ~04:15 UTC, the e12b ablation on PEANUT2 ~07:00."
  },
  {
   "id": "E15",
