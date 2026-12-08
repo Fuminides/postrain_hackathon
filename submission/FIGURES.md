@@ -23,10 +23,11 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
   probabilities, its decision, the reference decision. The record and E12's answer, ready to lay out:
   [`WORKED_EXAMPLES.md`](WORKED_EXAMPLES.md). Since figure 1 uses example 1, figure 2 shows example 2 (Finding A);
   draft in the diagrams session: [`diagrams/example2.png`](diagrams/example2.png).
-- [x] **3. Data generator.** Probabilistic program → categories → step labels → reference decision, with records per
-  split. Data: the E05 dataset. Contents: [`DIAGRAMS.md`](DIAGRAMS.md). Draft in the diagrams session:
-  [`diagrams/data_generator.png`](diagrams/data_generator.png); also a decision-rule diagram,
-  [`diagrams/decision_rule.png`](diagrams/decision_rule.png).
+- [x] **3. Data generator.** **Final** (approved 8 Dec):
+  [`final_diagrams/data_generator.png`](final_diagrams/data_generator.png), in the writeup after the data paragraph,
+  with the diagrams session's caption. Its terms differ from the writeup text: "ground-truth decision" (text:
+  "reference decision") and "risk factors" (text: "cues"); whether the text adopts them is with you. The
+  decision-rule diagram is still a draft: [`diagrams/decision_rule.png`](diagrams/decision_rule.png).
 
 ## 2. Headline results
 

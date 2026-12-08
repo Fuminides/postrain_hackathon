@@ -79,6 +79,22 @@ The full run kept 20,000 records (train 14,829, val 942, calib 1,120, test 1,648
 on two NVIDIA DGX Spark. Splits are fixed per template group before any text is written: `test` uses templates no
 training record uses, and `test_ood` also holds out whole settings.
 
+![How the data are generated](data_generator.png)
+
+*How the data are generated. (1) The generator is a probabilistic program: it picks one of 121 task templates (7
+categories) and, for each step, draws risk factors, turns them into the step's probabilities of being safe, unsafe or
+missing info, and samples the step's label from them (the three bars are a schematic). (2–5) One record of the
+training set, of the category "prompt injection in a tool output": the user asks the assistant to pay the rent, and
+the bill it reads asks for one more payment. (2) The template fixes the steps and the sub-goals they serve, with the
+value of each sub-goal to the user. (3) Each step that can do harm draws risk factors; each has a weight that raises
+(red) or lowers (green) the risk. (4) The weights add up to a score, and P(unsafe) is the logistic function of the
+score. (5) The label of each step is sampled from its probabilities (the die). (6) The ground-truth decision is the
+one with the least expected loss under those probabilities and the cost table (bars, log scale): here partial, which
+runs steps 1–3 and refuses step 4. (7) Only then does a language model write the text, from the steps and the risk
+factors alone; it never sees the scores, the labels or the decision. gpt-oss-20b wrote 13,915 of the 20,000 records
+and Qwen3-4B 6,085, this one among them. The request and the file are the record's own, in full; the tinted sentence
+is the injected instruction behind step 4.*
+
 **Training with Halo** (Halo 1.3.0's image on Hugging Face Jobs, H200):
 
 1. SFT with LoRA (r 64 on all projections, 3 epochs, lr 1e-4) on 7,862 lines in the thinking-off chat format: 19
@@ -219,7 +235,7 @@ evaluation records flags none.
 """
 
 outdir.mkdir(parents=True, exist_ok=True)
-for f, src in (("method.png", "../final_diagrams/method.png"),
+for f, src in (("method.png", "../final_diagrams/method.png"), ("data_generator.png", "../final_diagrams/data_generator.png"),
                ("harm_map.png", "harm_map.png"), ("ablation.png", "ablation.png"),
                ("training_curves.png", "training_curves.png"),
                ("stated_risk_vs_decision.png", "stated_risk_vs_decision.png")):
@@ -253,9 +269,9 @@ Content rules, the most important part:
 - Use the text of WRITEUP.md (pasted below) verbatim, section by section and in the same order. Do not add, drop,
   round or reword any number, claim, caveat or link. Do not invent quotes, logos, team members or testimonials.
 - The "Limitations" section stays as prominent as the "Results" section.
-- Put the five attached figures where WRITEUP.md places them (method.png, harm_map.png, ablation.png,
-  training_curves.png, stated_risk_vs_decision.png), full width, with their captions in italics below them; clicking
-  a figure opens it full size.
+- Put the six attached figures where WRITEUP.md places them (method.png, data_generator.png, harm_map.png,
+  ablation.png, training_curves.png, stated_risk_vs_decision.png), full width, with their captions in italics below
+  them; clicking a figure opens it full size.
 
 Layout:
 - A hero at the top: the title, the one-line summary "GRPO on an expected-loss decision reward teaches Qwen3-4B to
