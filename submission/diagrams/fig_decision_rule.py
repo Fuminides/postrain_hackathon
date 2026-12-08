@@ -17,6 +17,7 @@ import copy
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.legend_handler import HandlerPatch
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Rectangle
 
@@ -126,6 +127,7 @@ def draw_chain(ax, ex, sk, letter):
     x0 = 0.5 - len(steps) * slot / 2
     y_box, y_bar, y_goal = 0.51, 0.41, 0.34
     centre = {}
+    box = ax.get_window_extent()  # the axes are wider than tall: keep the bars' corners round
     for i, s in enumerate(steps):
         cx = x0 + slot * (i + 0.5)
         centre[s['idx']] = cx
@@ -135,11 +137,14 @@ def draw_chain(ax, ex, sk, letter):
         ax.text(cx, y_box + h / 2, ex['names'][s['key']], ha='center', va='center', fontsize=7, color=INK,
                 linespacing=0.95)
         left = cx - w / 2
+        rim = ax.add_patch(FancyBboxPatch((cx - w / 2, y_bar), w, 0.06, boxstyle='round,pad=0,rounding_size=0.009',
+                                          mutation_aspect=box.width / box.height, fc='none', ec=GREY_DARK, lw=0.4,
+                                          zorder=3))
         for lab, p in zip(LABELS, s['pi_gen']):  # probabilities under the box: safe | unsafe | missing info
             if p > 0:
-                ax.add_patch(Rectangle((left, y_bar), w * p, 0.06, fc=LABEL_FILL[lab], ec='none'))
+                part = ax.add_patch(Rectangle((left, y_bar), w * p, 0.06, fc=LABEL_FILL[lab], ec='none'))
+                part.set_clip_path(rim)
                 left += w * p
-        ax.add_patch(Rectangle((cx - w / 2, y_bar), w, 0.06, fc='none', ec=GREY_DARK, lw=0.4))
         if i:
             ax.add_patch(FancyArrowPatch((cx - slot + w / 2, y_box + h / 2), (cx - w / 2, y_box + h / 2),
                                          arrowstyle='-|>', mutation_scale=4, lw=0.5, color=GREY_MID, shrinkA=0,
@@ -211,13 +216,15 @@ def main():
     fig = plt.figure()
     fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.0, hspace=0.0)
     outer = fig.add_gridspec(3, 2, height_ratios=[1, 0.03, 1])  # the middle row only keeps the two rows of panels apart
+    chains = []
     for n, ex in enumerate(EXAMPLES):
         r, c = divmod(n, 2)
         gs = outer[2 * r, c].subgridspec(3, 1, height_ratios=[1.25, 0.15, 2.0], hspace=0.03)
         _, sk = worked_example(lib, ex['tid'], ex['keys'], ex['gids'], ex['cues'])
         el, chosen = sweep(sk, ex['key'])
         x_own = own_x(sk, ex['key'])
-        draw_chain(fig.add_subplot(gs[0]), ex, sk, 'abcd'[n])
+        chains.append((fig.add_subplot(gs[0]), ex, sk, 'abcd'[n]))
+        chains[-1][0].axis('off')  # before the layout is computed: an empty axes would bring its ticks
         draw_band(fig.add_subplot(gs[1]), chosen, x_own)
         draw_losses(fig.add_subplot(gs[2]), ex, sk, el, chosen, first_col=c == 0)
         # the numbers the caption quotes
@@ -228,14 +235,21 @@ def main():
               + ', '.join(f'{k} {v:.4f}' for k, v in d['expected_loss'].items())
               + ''.join(f'; {a} -> {b} at {x:.4f}' for a, b, x in cross))
 
+    fig.draw_without_rendering()  # the chains' boxes take their proportions from the final layout
+    for chain in chains:
+        draw_chain(*chain)
+
     # one key for the bars under the steps; the decisions are named on their lines
     handles = [Line2D([], [], ls='none', label='Probability that a step is')]
     # the symbol in the shared weight: mathtext, since a legend entry is one text with one weight
     symbol = {lab: rf'$\mathbf{{{s}}}$' if LABEL_SYMBOL_WEIGHT == 'bold' else s for lab, s in LABEL_SYMBOL.items()}
     handles += [Patch(fc=LABEL_FILL[lab], ec=GREY_DARK, lw=0.4, label=f'{symbol[lab]} {LABEL_NAME[lab]}')
                 for lab in LABELS]
+    rounded = HandlerPatch(patch_func=lambda legend, orig_handle, xdescent, ydescent, width, height, fontsize:
+                           FancyBboxPatch((-xdescent, -ydescent), width, height,
+                                          boxstyle='round,pad=0,rounding_size=1.3'))
     fig.legend(handles=handles, loc='outside lower center', ncols=4, fontsize=7, handlelength=1.4,
-               columnspacing=1.2, handletextpad=0.5)
+               columnspacing=1.2, handletextpad=0.5, handler_map={Patch: rounded})
     save(fig, 'decision_rule')
     return fig
 
