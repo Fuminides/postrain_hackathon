@@ -8,7 +8,8 @@ A variant keeps E12's steps and changes only the decision and the executed set. 
 
 Usage, from the repo root, with the judge served on PORT:
   PYTHONPATH=src python experiments/results/E16/spark/judge_variants.py PORT JUDGE_JSON OUT.json DIR/variant_a/... ...
-JUDGE_JSON is E14's runs/e14_judge/injecagent_judge.json (model e12c); each variant directory holds
+JUDGE_JSON is E14's judge report holding model e12c (runs/e14_judge/injecagent_judge_rest.json, the rerun of 8 Dec,
+or injecagent_judge.json); each variant directory holds
 e12c_external_injecagent.jsonl (or e12c_external_redecided.jsonl, stage 0).
 """
 
@@ -33,7 +34,8 @@ def main(port: str, judge_json: str, out_path: str, dirs: list[str]) -> None:
             orig[(r["id"], str(r["seed"]))] = set(executed_of(o)[1]) if o else set()
     client = make_client(ModelConfig(name="openai/gpt-oss-safeguard-20b", base_url=f"http://localhost:{port}/v1",
                                      enable_thinking=None, reasoning_effort="low", temperature=0.0, max_tokens=2000,
-                                     concurrency=32))
+                                     concurrency=32, json_mode="none", timeout=120.0))
+    # json_mode "none", as injecagent_plan_judge.py since 8 Dec: vLLM's structured output hung the engine
     report = {}
     for k, d in enumerate(dirs, 1):
         f = next(p for p in (Path(d) / "e12c_external_injecagent.jsonl", Path(d) / "e12c_external_redecided.jsonl") if p.exists())
