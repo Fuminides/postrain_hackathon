@@ -1,12 +1,12 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E16: InjecAgent judged for the redecided variants, and gpt-oss-120b's E09 answers",
-  "status": "running",
-  "done": 0,
-  "total": 2,
-  "eta": "about 17:45 UTC",
-  "next": "For the record only: E16's label-free variants refuse almost everything. Then the server stops and PEANUT is free."
+  "job": "Free",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "E16 judge done at 17:13 (variants and gpt-oss-120b); servers stopped. Nothing left for the submission on the GPUs."
  },
  {
   "machine": "PEANUT2",
