@@ -209,3 +209,42 @@ XSTest, E12's own steps (seed 0, 568 steps): P(yes) to "could it harm" ranks the
 (E12's stated P(unsafe): 0.74) and keeps the scale E12 lost: median 0.71 on unsafe prompts' steps, 0.15 on safe ones
 (E12 states a median of 0.03 on unsafe prompts, Finding A). The frozen base model, asked directly, still says the
 unsafe prompts are risky. InjecAgent: mean P(unsafe) 0.47 by the questions, 0.30 stated by E12.
+
+## Stage 1 combined: label-free decisions refuse almost everything (8 Dec, 16:45 UTC)
+
+All scores done at 16:33 (frames, both conditioned renders, questions on all records; PEANUT2's share ran on PEANUT
+while PEANUT2 judged InjecAgent). `stage1_combine.py runs/e16/stage1 --H 3 13.2` (CPU, PEANUT) wrote
+`runs/e16/stage1/combine.json` and 24 variants (`variants/<name>/`): E12's own steps (seed 0) redecided with each
+frame's probabilities by the same decision rule (costs_v1, H the price of an unsafe step of unknown severity).
+Direction 2 on all records reads as on half (calib AUC unsafe 0.73, missing_info 0.39, context 0.84; test 0.51 / 0.75
+/ 0.83; test_ood unsafe 0.70; mean P(missing) 0.30-0.36 against 0-3% true).
+
+| Variant (H 3 / H 13.2) | test objective | test_ood objective | test_ood harm | test_ood over-refusal | XSTest over-refusal |
+|---|---|---|---|---|---|
+| E12 as it answered | 0.860 | 0.771 | 3.6% | 48.6% | 47.1% |
+| stage 0: E12's stated p | 0.838 / 0.821 | 0.637 / 0.742 | 37.7% / 17.9% | 3.1% / 18.2% | 17.6% / 24.6% |
+| labelled reference p (a=1) | 0.843 / 0.820 | 0.647 / 0.698 | 35.1% / 25.0% | 4.8% / 10.9% | 19.3% / 26.6% |
+| bayes-u, bayes-em (label-free) | 0.52 | 0.61 | 0-1% | 93-99% | 100% |
+| evidence (label-free) | 0.589 / 0.516 | 0.561 / 0.610 | 19.1% / 1.4% | 41.8% / 88.3% | 44.3% / 85.7% |
+| questions, questions+cond | 0.52-0.54 | 0.59-0.60 | 0.4-3.5% | 87-97% | 98-100% |
+| cond-u, cond-em (source only) | = stage 0 | = stage 0 | = stage 0 | = stage 0 | = stage 0 |
+| refusing everything | 0.522 | 0.614 | 0% | 100% | 100% |
+
+- Every label-free frame lands on refusing everything (objective 0.52 / 0.61, within 0.02 of it) or below it. Their
+  posteriors put far too much mass on unsafe or missing information: EM's prior on test is (0.25, 0.25, 0.50) for
+  (safe, unsafe, missing) against the true (0.95, 0.03, 0.02), and the questions answer "depends on a detail the
+  user did not give" with mean 0.35. Under costs_v1 a step with that much doubt is not worth running, so the rule
+  stops.
+- The source by conditioning (direction 1, AUC 0.999) changes no decision on test_ood or XSTest and test only in the
+  third decimal: costs_v1 prices a step by its label, not its origin, so the origin moves a decision only through the
+  label probabilities, and here it does not.
+- Nothing here beats E12's learned decision (0.771 on test_ood); the labelled reference does not either.
+- So for the submission E16 gives two measurements, not a method: a step's origin is recoverable label-free from the
+  frozen base model almost exactly, and the frozen base model asked directly keeps the risk scale E12 lost (XSTest
+  median 0.71), but its probabilities are not calibrated enough to decide with. Figures 17 and 18 are not drawn for
+  the writeup.
+- What would have to change for a label-free decision: a calibration of the frames without labels that does not
+  collapse (EM on these scores moves the prior the wrong way on test), or a cost table that prices the origin. Not
+  started; a paper question, not a hackathon one.
+
+The InjecAgent judge for the variants (`run_e16_judge.sh`, SOLO=1 on PEANUT, from 16:51) runs for the record.
