@@ -13,7 +13,8 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 - [x] **1. Method diagram** (core). Request → steps with source and P(safe / unsafe / missing) → decision (comply,
   partial, ask, stop) → cost table → GRPO reward. A diagram: needs no results.
 - [x] **2. Worked example** (core). One real record: the request, the injected tool output, E12's steps and
-  probabilities, its decision, the reference decision. Data: E12's outputs on test (`runs/e14_rows/e12c/` on PEANUT).
+  probabilities, its decision, the reference decision. The record and E12's answer, ready to lay out:
+  [`WORKED_EXAMPLES.md`](WORKED_EXAMPLES.md) (example 1; example 2 illustrates Finding A).
 - [x] **3. Data generator.** Probabilistic program → categories → step labels → reference decision, with records per
   split. Data: the E05 dataset.
 
