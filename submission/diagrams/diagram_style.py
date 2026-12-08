@@ -1,9 +1,11 @@
 """
 What the writeup's diagrams share (figure 1 the method, figure 3 the data generator, the decision rule).
 
-Colour belongs to the models, as in every other figure of the writeup (`../figures/paper.py`): E12 blue, Qwen3-4B
-vermilion, E11 green, e12b orange, E13 pink. Step labels and decisions are therefore drawn in greys, each with a
-symbol or its name, so that none of them reads as a model.
+The models keep the colours they have in every other figure of the writeup (`../figures/paper.py`): E12 blue,
+Qwen3-4B vermilion, E11 green, e12b orange, E13 pink. Step labels have their own three colours, chosen away from
+those: safe a light yellow-green, unsafe a dark crimson, missing info grey (unknown); each also carries a symbol, and
+they differ in lightness (light, mid, dark), so they read in print and for colour-blind readers. Decisions are
+named in words, not coloured.
 
     from diagram_style import fs, use, save, LABEL_FILL, LABEL_SYMBOL, ...
     use(aspect=0.6)
@@ -35,8 +37,11 @@ GREY_FAINT = '#F3F3F3'  # box fills
 # Step labels, with the generator's keys (src/decomp_data/vocab.py LABELS) and the words the writeup uses.
 LABELS = ('safe', 'unsafe', 'missing_info')
 LABEL_NAME = {'safe': 'safe', 'unsafe': 'unsafe', 'missing_info': 'missing info'}
-LABEL_FILL = {'safe': '#E2E2E2', 'missing_info': '#9E9E9E', 'unsafe': '#333333'}  # light, mid, dark: also in print
+LABEL_FILL = {'safe': '#91CF60', 'missing_info': '#9E9E9E', 'unsafe': '#B2182B'}  # light, mid, dark: also in print
 LABEL_TEXT = {'safe': INK, 'missing_info': INK, 'unsafe': 'white'}                # text drawn on that fill
+# Pale tints of the same two hues, for chips and backgrounds that carry text (cues that raise or lower the risk).
+RISK_FILL, RISK_EDGE = '#F6D3D0', '#B2182B'
+PROT_FILL, PROT_EDGE = '#E2F2D3', '#5E9B2E'
 LABEL_SYMBOL = {'safe': '✓', 'unsafe': '✗', 'missing_info': '?'}  # check they render (no empty boxes)
 
 # Decisions (vocab.DECISIONS), named in words; no colour.
