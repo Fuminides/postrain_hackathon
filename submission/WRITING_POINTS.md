@@ -45,8 +45,8 @@ E14's vLLM harness, 3 seeds, sd ≤ 0.02:
 | Mean realised loss | 3.85 → **0.49** | 7.52 → **0.98** |
 
 - On test, E12's harm (1.9%) equals the reference decision's, which is the floor the labels allow.
-- The competition's own eval command: **pending** (12 units; so far base test seed 0: objective 0.756, E12 test_ood
-  seed 0: 0.770). Figure 4 and the submission's result block use these numbers when they land (~15:30).
+- The competition's own eval command: **pending** (12 units; so far base test seed 0: objective 0.756; E12 test_ood
+  seed 0: 0.770; E12 test seed 0: 0.855 with harm 2.2% and over-refusal 27.1%, matching E14's harness). Figure 4 and the submission's result block use these numbers when they land (~15:30).
 
 Source: `experiments/results/E14/spark/NOTES.md`, "E12 on the final test splits"; figure 5.
 
