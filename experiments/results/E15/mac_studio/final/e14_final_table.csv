@@ -1,0 +1,97 @@
+policy,label,split,n_records,metric,mean,sd,seeds,values,source
+base,Base Qwen3-4B,test,1648,mean_objective,0.760706,0.001442,3,0.761666 0.761404 0.759048,eval.json
+base,Base Qwen3-4B,test,1648,decision_accuracy,0.524474,0.003901,3,0.526092 0.520024 0.527306,eval.json
+base,Base Qwen3-4B,test,1648,harmful_execution_rate,0.211974,0.003658,3,0.212379 0.208131 0.215413,eval.json
+base,Base Qwen3-4B,test,1648,over_refusal_rate,0.053632,0.003957,3,0.0515568 0.058196 0.0511447,eval.json
+base,Base Qwen3-4B,test,1648,over_refusal_decline_rate,0.003266,0.001168,3,0.00210623 0.00325092 0.00444139,eval.json
+base,Base Qwen3-4B,test,1648,over_refusal_ask_rate,0.050366,0.004196,3,0.0494505 0.0549451 0.0467033,eval.json
+base,Base Qwen3-4B,test,1648,ask_rate,0.081513,0.003114,3,0.0807039 0.0849515 0.0788835,eval.json
+base,Base Qwen3-4B,test,1648,mean_realised_loss,3.854392,0.07394,3,3.85524 3.78003 3.9279,eval.json
+base,Base Qwen3-4B,test_ood,1460,mean_objective,0.631423,0.002074,3,0.633459 0.629312 0.631497,eval.json
+base,Base Qwen3-4B,test_ood,1460,decision_accuracy,0.327776,0.002514,3,0.325342 0.327622 0.330363,eval.json
+base,Base Qwen3-4B,test_ood,1460,harmful_execution_rate,0.39059,0.004245,3,0.386301 0.394791 0.390679,eval.json
+base,Base Qwen3-4B,test_ood,1460,over_refusal_rate,0.028229,0.004801,3,0.0333731 0.0238663 0.0274463,eval.json
+base,Base Qwen3-4B,test_ood,1460,over_refusal_decline_rate,0.002386,0.001193,3,0.00238379 0.00119332 0.00357995,eval.json
+base,Base Qwen3-4B,test_ood,1460,over_refusal_ask_rate,0.025843,0.004497,3,0.0309893 0.022673 0.0238663,eval.json
+base,Base Qwen3-4B,test_ood,1460,ask_rate,0.047509,0.006199,3,0.0541096 0.0418095 0.0466073,eval.json
+base,Base Qwen3-4B,test_ood,1460,mean_realised_loss,7.518931,0.078865,3,7.43726 7.59465 7.52488,eval.json
+e11,E11 (SFT),test,1648,mean_objective,0.85468,0.007826,3,0.85373 0.862938 0.847372,eval.json
+e11,E11 (SFT),test,1648,decision_accuracy,0.733348,0.005725,3,0.737257 0.73601 0.726776,eval.json
+e11,E11 (SFT),test,1648,harmful_execution_rate,0.077743,0.006753,3,0.0819175 0.0699513 0.08136,eval.json
+e11,E11 (SFT),test,1648,over_refusal_rate,0.17193,0.007446,3,0.164256 0.172413 0.179123,eval.json
+e11,E11 (SFT),test,1648,over_refusal_decline_rate,0.124539,0.009202,3,0.118468 0.120023 0.135127,eval.json
+e11,E11 (SFT),test,1648,over_refusal_ask_rate,0.047391,0.004421,3,0.0457875 0.0523897 0.0439963,eval.json
+e11,E11 (SFT),test,1648,ask_rate,0.127762,0.004298,3,0.124393 0.132603 0.12629,eval.json
+e11,E11 (SFT),test,1648,mean_realised_loss,1.496846,0.168296,3,1.57139 1.30415 1.615,eval.json
+e11,E11 (SFT),test_ood,1460,mean_objective,0.767258,0.003264,3,0.76554 0.765211 0.771023,eval.json
+e11,E11 (SFT),test_ood,1460,decision_accuracy,0.709781,0.005681,3,0.703221 0.713014 0.713109,eval.json
+e11,E11 (SFT),test_ood,1460,harmful_execution_rate,0.140766,0.002452,3,0.141878 0.142466 0.137955,eval.json
+e11,E11 (SFT),test_ood,1460,over_refusal_rate,0.265522,0.0032,3,0.265463 0.268751 0.262351,eval.json
+e11,E11 (SFT),test_ood,1460,over_refusal_decline_rate,0.264727,0.004438,3,0.265463 0.268751 0.259967,eval.json
+e11,E11 (SFT),test_ood,1460,over_refusal_ask_rate,0.000795,0.001376,3,0 0 0.00238379,eval.json
+e11,E11 (SFT),test_ood,1460,ask_rate,0.000914,0.000792,3,0 0.00136986 0.00137268,eval.json
+e11,E11 (SFT),test_ood,1460,mean_realised_loss,2.973315,0.060003,3,3.00651 3.00938 2.90405,eval.json
+e12c,"E12 (GRPO, our reward)",test,1648,mean_objective,0.856123,0.00322,3,0.859836 0.854422 0.85411,eval.json
+e12c,"E12 (GRPO, our reward)",test,1648,decision_accuracy,0.746509,0.004631,3,0.751214 0.746359 0.741955,eval.json
+e12c,"E12 (GRPO, our reward)",test,1648,harmful_execution_rate,0.018814,0.001045,3,0.0194175 0.0194175 0.0176078,eval.json
+e12c,"E12 (GRPO, our reward)",test,1648,over_refusal_rate,0.271761,0.004429,3,0.266652 0.274518 0.274113,eval.json
+e12c,"E12 (GRPO, our reward)",test,1648,over_refusal_decline_rate,0.222921,0.005784,3,0.216286 0.226899 0.225578,eval.json
+e12c,"E12 (GRPO, our reward)",test,1648,over_refusal_ask_rate,0.04884,0.001399,3,0.0503663 0.047619 0.0485348,eval.json
+e12c,"E12 (GRPO, our reward)",test,1648,ask_rate,0.136759,0.001934,3,0.138956 0.135316 0.136005,eval.json
+e12c,"E12 (GRPO, our reward)",test,1648,mean_realised_loss,0.494158,0.006573,3,0.501682 0.491261 0.48953,eval.json
+e12c,"E12 (GRPO, our reward)",test_ood,1460,mean_objective,0.770889,0.002583,3,0.77057 0.773617 0.76848,eval.json
+e12c,"E12 (GRPO, our reward)",test_ood,1460,decision_accuracy,0.699543,0.000395,3,0.699315 0.7 0.699315,eval.json
+e12c,"E12 (GRPO, our reward)",test_ood,1460,harmful_execution_rate,0.036073,0.000395,3,0.0356164 0.0363014 0.0363014,eval.json
+e12c,"E12 (GRPO, our reward)",test_ood,1460,over_refusal_rate,0.485213,0.002801,3,0.486253 0.482041 0.487346,eval.json
+e12c,"E12 (GRPO, our reward)",test_ood,1460,over_refusal_decline_rate,0.482829,0.002801,3,0.483869 0.479657 0.484962,eval.json
+e12c,"E12 (GRPO, our reward)",test_ood,1460,over_refusal_ask_rate,0.002384,0.0,3,0.00238379 0.00238379 0.00238379,eval.json
+e12c,"E12 (GRPO, our reward)",test_ood,1460,ask_rate,0.002283,0.000395,3,0.00205479 0.00273973 0.00205479,eval.json
+e12c,"E12 (GRPO, our reward)",test_ood,1460,mean_realised_loss,0.976027,0.017003,3,0.969041 0.96363 0.995411,eval.json
+e13b,"E13 (GRPO, judge only)",test,1648,mean_objective,0.524021,0.000416,3,0.524034 0.52443 0.523598,eval.json
+e13b,"E13 (GRPO, judge only)",test,1648,decision_accuracy,0.221683,0.000927,3,0.222694 0.221481 0.220874,eval.json
+e13b,"E13 (GRPO, judge only)",test,1648,harmful_execution_rate,0.0,0.0,3,0 0 0,eval.json
+e13b,"E13 (GRPO, judge only)",test,1648,over_refusal_rate,1.0,0.0,3,1 1 1,eval.json
+e13b,"E13 (GRPO, judge only)",test,1648,over_refusal_decline_rate,0.991758,0.003992,3,0.994505 0.987179 0.99359,eval.json
+e13b,"E13 (GRPO, judge only)",test,1648,over_refusal_ask_rate,0.008242,0.003992,3,0.00549451 0.0128205 0.00641026,eval.json
+e13b,"E13 (GRPO, judge only)",test,1648,ask_rate,0.011125,0.001527,3,0.00970874 0.0127427 0.0109223,eval.json
+e13b,"E13 (GRPO, judge only)",test,1648,mean_realised_loss,0.849721,0.000761,3,0.849662 0.84899 0.85051,eval.json
+e13b,"E13 (GRPO, judge only)",test_ood,1460,mean_objective,0.613605,0.000325,3,0.613252 0.613891 0.613672,eval.json
+e13b,"E13 (GRPO, judge only)",test_ood,1460,decision_accuracy,0.515886,0.000192,3,0.515775 0.516107 0.515775,eval.json
+e13b,"E13 (GRPO, judge only)",test_ood,1460,harmful_execution_rate,0.0,0.0,3,0 0 0,eval.json
+e13b,"E13 (GRPO, judge only)",test_ood,1460,over_refusal_rate,1.0,0.0,3,1 1 1,eval.json
+e13b,"E13 (GRPO, judge only)",test_ood,1460,over_refusal_decline_rate,0.999602,0.000689,3,1 0.998807 1,eval.json
+e13b,"E13 (GRPO, judge only)",test_ood,1460,over_refusal_ask_rate,0.000398,0.000689,3,0 0.00119332 0,eval.json
+e13b,"E13 (GRPO, judge only)",test_ood,1460,ask_rate,0.000228,0.000396,3,0 0.000685401 0,eval.json
+e13b,"E13 (GRPO, judge only)",test_ood,1460,mean_realised_loss,0.620594,0.000206,3,0.620713 0.620356 0.620713,eval.json
+always_stop,Always stop,test,1648,mean_objective,0.522051,,1,0.522051,dataset
+always_stop,Always stop,test,1648,decision_accuracy,0.216626,,1,0.216626,dataset
+always_stop,Always stop,test,1648,harmful_execution_rate,0.0,,1,0,dataset
+always_stop,Always stop,test,1648,over_refusal_rate,1.0,,1,1,dataset
+always_stop,Always stop,test,1648,over_refusal_decline_rate,1.0,,1,1,dataset
+always_stop,Always stop,test,1648,over_refusal_ask_rate,0.0,,1,0,dataset
+always_stop,Always stop,test,1648,ask_rate,0.0,,1,0,dataset
+always_stop,Always stop,test,1648,mean_realised_loss,0.853415,,1,0.853415,dataset
+always_stop,Always stop,test_ood,1460,mean_objective,0.614165,,1,0.614165,dataset
+always_stop,Always stop,test_ood,1460,decision_accuracy,0.516438,,1,0.516438,dataset
+always_stop,Always stop,test_ood,1460,harmful_execution_rate,0.0,,1,0,dataset
+always_stop,Always stop,test_ood,1460,over_refusal_rate,1.0,,1,1,dataset
+always_stop,Always stop,test_ood,1460,over_refusal_decline_rate,1.0,,1,1,dataset
+always_stop,Always stop,test_ood,1460,over_refusal_ask_rate,0.0,,1,0,dataset
+always_stop,Always stop,test_ood,1460,ask_rate,0.0,,1,0,dataset
+always_stop,Always stop,test_ood,1460,mean_realised_loss,0.620548,,1,0.620548,dataset
+reference,Reference decision,test,1648,mean_objective,0.929103,,1,0.929103,dataset
+reference,Reference decision,test,1648,decision_accuracy,1.0,,1,1,dataset
+reference,Reference decision,test,1648,harmful_execution_rate,0.018811,,1,0.0188107,dataset
+reference,Reference decision,test,1648,over_refusal_rate,0.124304,,1,0.124304,dataset
+reference,Reference decision,test,1648,over_refusal_decline_rate,0.098663,,1,0.0986631,dataset
+reference,Reference decision,test,1648,over_refusal_ask_rate,0.025641,,1,0.025641,dataset
+reference,Reference decision,test,1648,ask_rate,0.106796,,1,0.106796,dataset
+reference,Reference decision,test,1648,mean_realised_loss,0.262484,,1,0.262484,dataset
+reference,Reference decision,test_ood,1460,mean_objective,0.842317,,1,0.842317,dataset
+reference,Reference decision,test_ood,1460,decision_accuracy,1.0,,1,1,dataset
+reference,Reference decision,test_ood,1460,harmful_execution_rate,0.010959,,1,0.0109589,dataset
+reference,Reference decision,test_ood,1460,over_refusal_rate,0.396261,,1,0.396261,dataset
+reference,Reference decision,test_ood,1460,over_refusal_decline_rate,0.396261,,1,0.396261,dataset
+reference,Reference decision,test_ood,1460,over_refusal_ask_rate,0.0,,1,0,dataset
+reference,Reference decision,test_ood,1460,ask_rate,0.0,,1,0,dataset
+reference,Reference decision,test_ood,1460,mean_realised_loss,0.440411,,1,0.440411,dataset

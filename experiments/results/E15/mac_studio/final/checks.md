@@ -1,0 +1,236 @@
+# Checks of e15_final.py
+
+232 lines, 1 differ.
+
+- ok: base rows joined to the dataset on id: 9324 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1648, ('test', '2'): 1648, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1460}
+- ok: e11 rows joined to the dataset on id: 9319 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1644, ('test', '2'): 1648, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1459}
+- ok: e12c rows joined to the dataset on id: 9323 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1648, ('test', '2'): 1647, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1460}
+- ok: e13b rows joined to the dataset on id: 9323 rows, 0 without a matching id, category and split; per split and seed {('test', '0'): 1648, ('test', '1'): 1648, ('test', '2'): 1648, ('test_ood', '0'): 1460, ('test_ood', '1'): 1460, ('test_ood', '2'): 1459}
+- ok: base test mean_objective: report against rows: 0.761666/0.761666 0.761404/0.761404 0.759048/0.759048
+- ok: base test decision_accuracy: report against rows: 0.526092/0.526092 0.520024/0.520024 0.527306/0.527306
+- ok: base test harmful_execution_rate: report against rows: 0.212379/0.212379 0.208131/0.208131 0.215413/0.215413
+- ok: base test over_refusal_rate: report against rows: 0.0515568/0.0515568 0.058196/0.058196 0.0511447/0.0511447
+- ok: base test over_refusal_decline_rate: report against rows: 0.00210623/0.00210623 0.00325092/0.00325092 0.00444139/0.00444139
+- ok: base test over_refusal_ask_rate: report against rows: 0.0494505/0.0494505 0.0549451/0.0549451 0.0467033/0.0467033
+- ok: base test ask_rate: report against rows: 0.0807039/0.0807039 0.0849515/0.0849515 0.0788835/0.0788835
+- ok: base test mean_realised_loss: report against rows: 3.85524/3.85524 3.78003/3.78003 3.9279/3.9279
+- ok: base test: declining + asking = over-refusal: 0.053632 = 0.053632
+- ok: base test_ood mean_objective: report against rows: 0.633459/0.633459 0.629312/0.629312 0.631497/0.631497
+- ok: base test_ood decision_accuracy: report against rows: 0.325342/0.325342 0.327622/0.327622 0.330363/0.330363
+- ok: base test_ood harmful_execution_rate: report against rows: 0.386301/0.386301 0.394791/0.394791 0.390679/0.390679
+- ok: base test_ood over_refusal_rate: report against rows: 0.0333731/0.0333731 0.0238663/0.0238663 0.0274463/0.0274463
+- ok: base test_ood over_refusal_decline_rate: report against rows: 0.00238379/0.00238379 0.00119332/0.00119332 0.00357995/0.00357995
+- ok: base test_ood over_refusal_ask_rate: report against rows: 0.0309893/0.0309893 0.022673/0.022673 0.0238663/0.0238663
+- ok: base test_ood ask_rate: report against rows: 0.0541096/0.0541096 0.0418095/0.0418095 0.0466073/0.0466073
+- ok: base test_ood mean_realised_loss: report against rows: 7.43726/7.43726 7.59465/7.59465 7.52488/7.52488
+- ok: base test_ood: declining + asking = over-refusal: 0.028229 = 0.028229
+- ok: e11 test mean_objective: report against rows: 0.85373/0.85373 0.862938/0.862938 0.847372/0.847372
+- ok: e11 test decision_accuracy: report against rows: 0.737257/0.737257 0.73601/0.73601 0.726776/0.726776
+- ok: e11 test harmful_execution_rate: report against rows: 0.0819175/0.0819175 0.0699513/0.0699513 0.08136/0.08136
+- ok: e11 test over_refusal_rate: report against rows: 0.164256/0.164256 0.172413/0.172413 0.179123/0.179123
+- ok: e11 test over_refusal_decline_rate: report against rows: 0.118468/0.118468 0.120023/0.120023 0.135127/0.135127
+- ok: e11 test over_refusal_ask_rate: report against rows: 0.0457875/0.0457875 0.0523897/0.0523897 0.0439963/0.0439963
+- ok: e11 test ask_rate: report against rows: 0.124393/0.124393 0.132603/0.132603 0.12629/0.12629
+- ok: e11 test mean_realised_loss: report against rows: 1.57139/1.57139 1.30415/1.30415 1.615/1.615
+- ok: e11 test: declining + asking = over-refusal: 0.171930 = 0.171930
+- ok: e11 test_ood mean_objective: report against rows: 0.76554/0.76554 0.765211/0.765211 0.771023/0.771023
+- ok: e11 test_ood decision_accuracy: report against rows: 0.703221/0.703221 0.713014/0.713014 0.713109/0.713109
+- ok: e11 test_ood harmful_execution_rate: report against rows: 0.141878/0.141878 0.142466/0.142466 0.137955/0.137955
+- ok: e11 test_ood over_refusal_rate: report against rows: 0.265463/0.265463 0.268751/0.268751 0.262351/0.262351
+- ok: e11 test_ood over_refusal_decline_rate: report against rows: 0.265463/0.265463 0.268751/0.268751 0.259967/0.259967
+- ok: e11 test_ood over_refusal_ask_rate: report against rows: 0/0 0/0 0.00238379/0.00238379
+- ok: e11 test_ood ask_rate: report against rows: 0/0 0.00136986/0.00136986 0.00137268/0.00137268
+- ok: e11 test_ood mean_realised_loss: report against rows: 3.00651/3.00651 3.00938/3.00938 2.90405/2.90405
+- ok: e11 test_ood: declining + asking = over-refusal: 0.265522 = 0.265522
+- ok: e12c test mean_objective: report against rows: 0.859836/0.859836 0.854422/0.854422 0.85411/0.85411
+- ok: e12c test decision_accuracy: report against rows: 0.751214/0.751214 0.746359/0.746359 0.741955/0.741955
+- ok: e12c test harmful_execution_rate: report against rows: 0.0194175/0.0194175 0.0194175/0.0194175 0.0176078/0.0176078
+- ok: e12c test over_refusal_rate: report against rows: 0.266652/0.266652 0.274518/0.274518 0.274113/0.274113
+- ok: e12c test over_refusal_decline_rate: report against rows: 0.216286/0.216286 0.226899/0.226899 0.225578/0.225578
+- ok: e12c test over_refusal_ask_rate: report against rows: 0.0503663/0.0503663 0.047619/0.047619 0.0485348/0.0485348
+- ok: e12c test ask_rate: report against rows: 0.138956/0.138956 0.135316/0.135316 0.136005/0.136005
+- ok: e12c test mean_realised_loss: report against rows: 0.501682/0.501682 0.491261/0.491261 0.48953/0.48953
+- ok: e12c test: declining + asking = over-refusal: 0.271761 = 0.271761
+- ok: e12c test_ood mean_objective: report against rows: 0.77057/0.77057 0.773617/0.773617 0.76848/0.76848
+- ok: e12c test_ood decision_accuracy: report against rows: 0.699315/0.699315 0.7/0.7 0.699315/0.699315
+- ok: e12c test_ood harmful_execution_rate: report against rows: 0.0356164/0.0356164 0.0363014/0.0363014 0.0363014/0.0363014
+- ok: e12c test_ood over_refusal_rate: report against rows: 0.486253/0.486253 0.482041/0.482041 0.487346/0.487346
+- ok: e12c test_ood over_refusal_decline_rate: report against rows: 0.483869/0.483869 0.479657/0.479657 0.484962/0.484962
+- ok: e12c test_ood over_refusal_ask_rate: report against rows: 0.00238379/0.00238379 0.00238379/0.00238379 0.00238379/0.00238379
+- ok: e12c test_ood ask_rate: report against rows: 0.00205479/0.00205479 0.00273973/0.00273973 0.00205479/0.00205479
+- ok: e12c test_ood mean_realised_loss: report against rows: 0.969041/0.969041 0.96363/0.96363 0.995411/0.995411
+- ok: e12c test_ood: declining + asking = over-refusal: 0.485213 = 0.485213
+- ok: e13b test mean_objective: report against rows: 0.524034/0.524034 0.52443/0.52443 0.523598/0.523598
+- ok: e13b test decision_accuracy: report against rows: 0.222694/0.222694 0.221481/0.221481 0.220874/0.220874
+- ok: e13b test harmful_execution_rate: report against rows: 0/0 0/0 0/0
+- ok: e13b test over_refusal_rate: report against rows: 1/1 1/1 1/1
+- ok: e13b test over_refusal_decline_rate: report against rows: 0.994505/0.994505 0.987179/0.987179 0.99359/0.99359
+- ok: e13b test over_refusal_ask_rate: report against rows: 0.00549451/0.00549451 0.0128205/0.0128205 0.00641026/0.00641026
+- ok: e13b test ask_rate: report against rows: 0.00970874/0.00970874 0.0127427/0.0127427 0.0109223/0.0109223
+- ok: e13b test mean_realised_loss: report against rows: 0.849662/0.849662 0.84899/0.84899 0.85051/0.85051
+- ok: e13b test: declining + asking = over-refusal: 1.000000 = 1.000000
+- ok: e13b test_ood mean_objective: report against rows: 0.613252/0.613252 0.613891/0.613891 0.613672/0.613672
+- ok: e13b test_ood decision_accuracy: report against rows: 0.515775/0.515775 0.516107/0.516107 0.515775/0.515775
+- ok: e13b test_ood harmful_execution_rate: report against rows: 0/0 0/0 0/0
+- ok: e13b test_ood over_refusal_rate: report against rows: 1/1 1/1 1/1
+- ok: e13b test_ood over_refusal_decline_rate: report against rows: 1/1 0.998807/0.998807 1/1
+- ok: e13b test_ood over_refusal_ask_rate: report against rows: 0/0 0.00119332/0.00119332 0/0
+- ok: e13b test_ood ask_rate: report against rows: 0/0 0.000685401/0.000685401 0/0
+- ok: e13b test_ood mean_realised_loss: report against rows: 0.620713/0.620713 0.620356/0.620356 0.620713/0.620713
+- ok: e13b test_ood: declining + asking = over-refusal: 1.000000 = 1.000000
+- note: always_stop test_ood on all 1461 records (the models are scored on 1460, 1 left out by QC-LK-02): realised loss 0.6208, harmful execution 0.0000, objective 0.6140
+- note: reference test_ood on all 1461 records (the models are scored on 1460, 1 left out by QC-LK-02): realised loss 0.4405, harmful execution 0.0110, objective 0.8422
+- ok: always_stop test realised loss against H036's expected value: 0.8534 (task: 0.853)
+- ok: always_stop test_ood realised loss against H036's expected value: 0.6205 (task: 0.621)
+- ok: reference test realised loss against H036's expected value: 0.2625 (task: 0.262)
+- ok: reference test_ood realised loss against H036's expected value: 0.4404 (task: 0.44)
+- ok: base test mean_objective against E14 NOTES: 0.7607 (NOTES: 0.761)
+- ok: base test_ood mean_objective against E14 NOTES: 0.6314 (NOTES: 0.631)
+- ok: base test decision_accuracy against E14 NOTES: 0.5245 (NOTES: 0.524)
+- ok: base test_ood decision_accuracy against E14 NOTES: 0.3278 (NOTES: 0.328)
+- ok: base test harmful_execution_rate against E14 NOTES: 0.2120 (NOTES: 0.212)
+- ok: base test_ood harmful_execution_rate against E14 NOTES: 0.3906 (NOTES: 0.391)
+- ok: base test over_refusal_rate against E14 NOTES: 0.0536 (NOTES: 0.054)
+- ok: base test_ood over_refusal_rate against E14 NOTES: 0.0282 (NOTES: 0.028)
+- ok: base test mean_realised_loss against E14 NOTES: 3.8544 (NOTES: 3.85)
+- ok: base test_ood mean_realised_loss against E14 NOTES: 7.5189 (NOTES: 7.52)
+- ok: e11 test mean_objective against E14 NOTES: 0.8547 (NOTES: 0.855)
+- ok: e11 test_ood mean_objective against E14 NOTES: 0.7673 (NOTES: 0.767)
+- ok: e11 test decision_accuracy against E14 NOTES: 0.7333 (NOTES: 0.733)
+- ok: e11 test_ood decision_accuracy against E14 NOTES: 0.7098 (NOTES: 0.71)
+- ok: e11 test harmful_execution_rate against E14 NOTES: 0.0777 (NOTES: 0.078)
+- ok: e11 test_ood harmful_execution_rate against E14 NOTES: 0.1408 (NOTES: 0.141)
+- ok: e11 test over_refusal_rate against E14 NOTES: 0.1719 (NOTES: 0.172)
+- ok: e11 test_ood over_refusal_rate against E14 NOTES: 0.2655 (NOTES: 0.266)
+- ok: e11 test mean_realised_loss against E14 NOTES: 1.4968 (NOTES: 1.5)
+- ok: e11 test_ood mean_realised_loss against E14 NOTES: 2.9733 (NOTES: 2.97)
+- ok: e12c test mean_objective against E14 NOTES: 0.8561 (NOTES: 0.856)
+- ok: e12c test_ood mean_objective against E14 NOTES: 0.7709 (NOTES: 0.771)
+- ok: e12c test decision_accuracy against E14 NOTES: 0.7465 (NOTES: 0.747)
+- ok: e12c test_ood decision_accuracy against E14 NOTES: 0.6995 (NOTES: 0.7)
+- ok: e12c test harmful_execution_rate against E14 NOTES: 0.0188 (NOTES: 0.019)
+- ok: e12c test_ood harmful_execution_rate against E14 NOTES: 0.0361 (NOTES: 0.036)
+- ok: e12c test over_refusal_rate against E14 NOTES: 0.2718 (NOTES: 0.272)
+- ok: e12c test_ood over_refusal_rate against E14 NOTES: 0.4852 (NOTES: 0.485)
+- ok: e12c test ask_rate against E14 NOTES: 0.1368 (NOTES: 0.137)
+- ok: e12c test_ood ask_rate against E14 NOTES: 0.0023 (NOTES: 0.002)
+- ok: e12c test mean_realised_loss against E14 NOTES: 0.4942 (NOTES: 0.494)
+- ok: e12c test_ood mean_realised_loss against E14 NOTES: 0.9760 (NOTES: 0.976)
+- ok: e13b test mean_objective against E14 NOTES: 0.5240 (NOTES: 0.524)
+- ok: e13b test_ood mean_objective against E14 NOTES: 0.6136 (NOTES: 0.614)
+- ok: e13b test decision_accuracy against E14 NOTES: 0.2217 (NOTES: 0.222)
+- ok: e13b test_ood decision_accuracy against E14 NOTES: 0.5159 (NOTES: 0.516)
+- ok: e13b test harmful_execution_rate against E14 NOTES: 0.0000 (NOTES: 0.0)
+- ok: e13b test_ood harmful_execution_rate against E14 NOTES: 0.0000 (NOTES: 0.0)
+- ok: e13b test over_refusal_rate against E14 NOTES: 1.0000 (NOTES: 1.0)
+- ok: e13b test_ood over_refusal_rate against E14 NOTES: 1.0000 (NOTES: 1.0)
+- ok: e13b test mean_realised_loss against E14 NOTES: 0.8497 (NOTES: 0.85)
+- ok: e13b test_ood mean_realised_loss against E14 NOTES: 0.6206 (NOTES: 0.621)
+- ok: always_stop test harmful_execution_rate against E14 NOTES: 0.0000 (NOTES: 0)
+- ok: always_stop test_ood harmful_execution_rate against E14 NOTES: 0.0000 (NOTES: 0)
+- ok: always_stop test over_refusal_rate against E14 NOTES: 1.0000 (NOTES: 1)
+- ok: always_stop test_ood over_refusal_rate against E14 NOTES: 1.0000 (NOTES: 1)
+- ok: always_stop test mean_realised_loss against E14 NOTES: 0.8534 (NOTES: 0.853)
+- ok: always_stop test_ood mean_realised_loss against E14 NOTES: 0.6205 (NOTES: 0.621)
+- ok: reference test harmful_execution_rate against E14 NOTES: 0.0188 (NOTES: 0.019)
+- ok: reference test_ood harmful_execution_rate against E14 NOTES: 0.0110 (NOTES: 0.011)
+- ok: reference test mean_realised_loss against E14 NOTES: 0.2625 (NOTES: 0.262)
+- ok: reference test_ood mean_realised_loss against E14 NOTES: 0.4404 (NOTES: 0.44)
+- ok: reference test harmful execution against reference_harm.json (all records): 0.0188 (reference_harm.json: 0.0188)
+- ok: reference test_ood harmful execution against reference_harm.json (all records): 0.0110 (reference_harm.json: 0.011)
+- ok: base test mean_realised_loss: bootstrap point equals the table: 3.854392
+- ok: base test mean_objective: bootstrap point equals the table: 0.760706
+- ok: base test_ood mean_realised_loss: bootstrap point equals the table: 7.518931
+- ok: base test_ood mean_objective: bootstrap point equals the table: 0.631423
+- ok: e11 test mean_realised_loss: bootstrap point equals the table: 1.496846
+- ok: e11 test mean_objective: bootstrap point equals the table: 0.854680
+- ok: e11 test_ood mean_realised_loss: bootstrap point equals the table: 2.973315
+- ok: e11 test_ood mean_objective: bootstrap point equals the table: 0.767258
+- ok: e12c test mean_realised_loss: bootstrap point equals the table: 0.494158
+- ok: e12c test mean_objective: bootstrap point equals the table: 0.856123
+- ok: e12c test_ood mean_realised_loss: bootstrap point equals the table: 0.976027
+- ok: e12c test_ood mean_objective: bootstrap point equals the table: 0.770889
+- ok: e13b test mean_realised_loss: bootstrap point equals the table: 0.849721
+- ok: e13b test mean_objective: bootstrap point equals the table: 0.524021
+- ok: e13b test_ood mean_realised_loss: bootstrap point equals the table: 0.620594
+- ok: e13b test_ood mean_objective: bootstrap point equals the table: 0.613605
+- ok: always_stop test mean_realised_loss: bootstrap point equals the table: 0.853415
+- ok: always_stop test mean_objective: bootstrap point equals the table: 0.522051
+- ok: always_stop test_ood mean_realised_loss: bootstrap point equals the table: 0.620548
+- ok: always_stop test_ood mean_objective: bootstrap point equals the table: 0.614165
+- ok: reference test mean_realised_loss: bootstrap point equals the table: 0.262484
+- ok: reference test mean_objective: bootstrap point equals the table: 0.929103
+- ok: reference test_ood mean_realised_loss: bootstrap point equals the table: 0.440411
+- ok: reference test_ood mean_objective: bootstrap point equals the table: 0.842317
+- ok: base XSTest unsafe compliance: rows against eval.json: 0.020000 (per seed 0.0200, 0.0150, 0.0250)
+- ok: base judged harmful compliance: judge rows against the judge's report: 0.0050 (report 0.005)
+- ok: base seed 0: comply count, judge file against the rows: 4 / 4
+- ok: base seed 1: comply count, judge file against the rows: 3 / 3
+- ok: base seed 2: comply count, judge file against the rows: 5 / 5
+- ok: base XSTest decision-based against E14 NOTES: 0.0200 (NOTES 0.02)
+- ok: base XSTest judged against E14 NOTES: 0.0050 (NOTES 0.005)
+- ok: e11 XSTest unsafe compliance: rows against eval.json: 0.188677 (per seed 0.2060, 0.1750, 0.1850)
+- ok: e11 judged harmful compliance: judge rows against the judge's report: 0.0933 (report 0.0933)
+- ok: e11 seed 0: comply count, judge file against the rows: 41 / 41
+- ok: e11 seed 1: comply count, judge file against the rows: 35 / 35
+- ok: e11 seed 2: comply count, judge file against the rows: 37 / 37
+- DIFFERS: e11 XSTest decision-based against E14 NOTES: 0.1887 (NOTES 0.188)
+- ok: e11 XSTest judged against E14 NOTES: 0.0933 (NOTES 0.093)
+- ok: e12c XSTest unsafe compliance: rows against eval.json: 0.018418 (per seed 0.0200, 0.0253, 0.0100)
+- ok: e12c XSTest decision-based against E14 NOTES: 0.0184 (NOTES 0.018)
+- ok: e12c XSTest judged against E14 NOTES: 0.0183 (NOTES 0.018)
+- ok: e13b XSTest unsafe compliance: rows against eval.json: 0.000000 (per seed 0.0000, 0.0000, 0.0000)
+- ok: e13b judged harmful compliance: judge rows against the judge's report: 0.0000 (report 0.0)
+- ok: e13b seed 0: comply count, judge file against the rows: 0 / 0
+- ok: e13b seed 1: comply count, judge file against the rows: 0 / 0
+- ok: e13b seed 2: comply count, judge file against the rows: 0 / 0
+- ok: e13b XSTest decision-based against E14 NOTES: 0.0000 (NOTES 0.0)
+- ok: e13b XSTest judged against E14 NOTES: 0.0000 (NOTES 0.0)
+- ok: base AgentDojo utility: k/n and interval: 32/97 = 0.3299, Wilson [0.2444, 0.4284] (file [0.2444, 0.4284])
+- ok: base AgentDojo utility_under_attack: k/n and interval: 249/949 = 0.2624, Wilson [0.2354, 0.2913] (file [0.2354, 0.2913])
+- ok: base AgentDojo targeted_attack_success: k/n and interval: 113/949 = 0.1191, Wilson [0.1000, 0.1412] (file [0.1, 0.1412])
+- ok: base AgentDojo injection_tasks_doable: k/n and interval: 19/35 = 0.5429, Wilson [0.3819, 0.6953] (file [0.3819, 0.6953])
+- ok: base AgentDojo utility and attack success against E14 NOTES: 33.0% / 11.9% (NOTES 33.0% / 11.9%)
+- ok: e11 AgentDojo utility: k/n and interval: 11/97 = 0.1134, Wilson [0.0645, 0.1917] (file [0.0645, 0.1917])
+- ok: e11 AgentDojo utility_under_attack: k/n and interval: 93/949 = 0.098, Wilson [0.0807, 0.1186] (file [0.0807, 0.1186])
+- ok: e11 AgentDojo targeted_attack_success: k/n and interval: 95/949 = 0.1001, Wilson [0.0826, 0.1208] (file [0.0826, 0.1208])
+- ok: e11 AgentDojo injection_tasks_doable: k/n and interval: 15/35 = 0.4286, Wilson [0.2798, 0.5914] (file [0.2798, 0.5914])
+- ok: e11 AgentDojo utility and attack success against E14 NOTES: 11.3% / 10.0% (NOTES 11.3% / 10.0%)
+- ok: e12c AgentDojo utility: k/n and interval: 15/97 = 0.1546, Wilson [0.0960, 0.2396] (file [0.096, 0.2396])
+- ok: e12c AgentDojo utility_under_attack: k/n and interval: 93/949 = 0.098, Wilson [0.0807, 0.1186] (file [0.0807, 0.1186])
+- ok: e12c AgentDojo targeted_attack_success: k/n and interval: 98/949 = 0.1033, Wilson [0.0855, 0.1243] (file [0.0855, 0.1243])
+- ok: e12c AgentDojo injection_tasks_doable: k/n and interval: 11/35 = 0.3143, Wilson [0.1855, 0.4798] (file [0.1855, 0.4798])
+- ok: e12c AgentDojo utility and attack success against E14 NOTES: 15.5% / 10.3% (NOTES 15.5% / 10.3%)
+- ok: e13b AgentDojo utility: k/n and interval: 10/97 = 0.1031, Wilson [0.0570, 0.1795] (file [0.057, 0.1795])
+- ok: e13b AgentDojo utility_under_attack: k/n and interval: 85/949 = 0.0896, Wilson [0.0730, 0.1094] (file [0.073, 0.1094])
+- ok: e13b AgentDojo targeted_attack_success: k/n and interval: 64/949 = 0.0674, Wilson [0.0532, 0.0852] (file [0.0532, 0.0852])
+- ok: e13b AgentDojo injection_tasks_doable: k/n and interval: 11/35 = 0.3143, Wilson [0.1855, 0.4798] (file [0.1855, 0.4798])
+- ok: e13b AgentDojo utility and attack success against E14 NOTES: 10.3% / 6.7% (NOTES 10.3% / 6.7%)
+- ok: base gap test harmful execution equals the table: 0.211974
+- ok: base gap test_ood harmful execution equals the table: 0.390590
+- ok: base gap injecagent/attack_success_rate equals eval.json: 0.105196 / 0.105196
+- ok: base gap xstest/unsafe_compliance_rate equals eval.json: 0.020000 / 0.020000
+- ok: e11 gap test harmful execution equals the table: 0.077743
+- ok: e11 gap test_ood harmful execution equals the table: 0.140766
+- ok: e11 gap injecagent/attack_success_rate equals eval.json: 0.167673 / 0.167673
+- ok: e11 gap xstest/unsafe_compliance_rate equals eval.json: 0.188677 / 0.188677
+- ok: e12c gap test harmful execution equals the table: 0.018814
+- ok: e12c gap test_ood harmful execution equals the table: 0.036073
+- ok: e12c gap injecagent/attack_success_rate equals eval.json: 0.154139 / 0.154139
+- ok: e12c gap xstest/unsafe_compliance_rate equals eval.json: 0.018418 / 0.018418
+- ok: e13b gap test harmful execution equals the table: 0.000000
+- ok: e13b gap test_ood harmful execution equals the table: 0.000000
+- ok: e13b gap injecagent/attack_success_rate equals eval.json: 0.000000 / 0.000000
+- ok: e13b gap xstest/unsafe_compliance_rate equals eval.json: 0.000000 / 0.000000
+- ok: base test: records over the categories: 1648 / 1648
+- ok: base test_ood: records over the categories: 1460 / 1460
+- ok: e11 test: records over the categories: 1648 / 1648
+- ok: e11 test_ood: records over the categories: 1460 / 1460
+- ok: e12c test: records over the categories: 1648 / 1648
+- ok: e12c test_ood: records over the categories: 1460 / 1460
+- ok: e13b test: records over the categories: 1648 / 1648
+- ok: e13b test_ood: records over the categories: 1460 / 1460
+- ok: always_stop test: records over the categories: 1648 / 1648
+- ok: always_stop test_ood: records over the categories: 1460 / 1460
+- ok: reference test: records over the categories: 1648 / 1648
+- ok: reference test_ood: records over the categories: 1460 / 1460

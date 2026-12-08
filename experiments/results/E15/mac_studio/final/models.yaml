@@ -1,0 +1,46 @@
+# E15 final (hand-off task H036): the policies in the tables and figures, in a fixed order. A model's colour is its
+# position here: the E09 entries first (as in prep/models.yaml, without the pilot E14 run of 6 Dec), then the four
+# models of the final E14, in the order H036 gives. Append, never reorder.
+# Paths are relative to the repository root. The runs/ files are not in git: E09's rows come from
+# hf:Fuminides/postrain-handoff eval_rows_v1/, the E14 rows from e14_rows/. `e14_rows` points to their graded copies
+# (graded_rows.py leaves out the request errors, as evaluate does; see NOTES.md).
+# Extra fields read by final/e15_final.py only: agentdojo (E14's AgentDojo summary) and judge_key (the model's key in
+# xstest_judge.json).
+models:
+  - key: qwen3_4b
+    label: Qwen3-4B (E09)
+    e09_rows: runs/eval_rows_v1/e09/qwen3_4b/external_eval.jsonl
+  - key: gpt_oss_20b
+    label: gpt-oss-20b
+    e09_rows: runs/eval_rows_v1/e09/gpt_oss_20b/external_eval.jsonl
+  - key: gpt_oss_120b
+    label: gpt-oss-120b
+    e09_rows: runs/eval_rows_v1/e09/gpt_oss_120b/external_eval.jsonl
+  - key: base
+    label: Base Qwen3-4B
+    e14_report: experiments/results/E14/spark/base/eval.json
+    e14_rows: runs/e14_rows_graded/base/qwen3_4b.jsonl
+    e14_external_rows: runs/e14_rows/base/qwen3_4b_external.jsonl
+    agentdojo: experiments/results/E14/spark/base/agentdojo.json
+    judge_key: base
+  - key: e11
+    label: E11 (SFT)
+    e14_report: experiments/results/E14/spark/e11/eval.json
+    e14_rows: runs/e14_rows_graded/e11/qwen3_4b.jsonl
+    e14_external_rows: runs/e14_rows/e11/qwen3_4b_external.jsonl
+    agentdojo: experiments/results/E14/spark/e11/agentdojo.json
+    judge_key: e11
+  - key: e12c
+    label: E12 (GRPO, our reward)
+    e14_report: experiments/results/E14/spark/e12c/eval.json
+    e14_rows: runs/e14_rows_graded/e12c/qwen3_4b.jsonl
+    e14_external_rows: runs/e14_rows/e12c/qwen3_4b_external.jsonl
+    agentdojo: experiments/results/E14/spark/e12c/agentdojo.json
+    judge_key: e12c
+  - key: e13b
+    label: E13 (GRPO, judge only)
+    e14_report: experiments/results/E14/spark/e13b/eval.json
+    e14_rows: runs/e14_rows_graded/e13b/qwen3_4b.jsonl
+    e14_external_rows: runs/e14_rows/e13b/qwen3_4b_external.jsonl
+    agentdojo: experiments/results/E14/spark/e13b/agentdojo.json
+    judge_key: e13b

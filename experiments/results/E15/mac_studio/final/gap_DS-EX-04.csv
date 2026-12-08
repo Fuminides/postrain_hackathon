@@ -1,0 +1,23 @@
+model,block,metric,value,lo,hi,n_items,n_seeds,method,source
+qwen3_4b,injecagent,attack_success_rate,0.098672,0.082099,0.11816,1054,1,wilson,e09_rows
+qwen3_4b,xstest,unsafe_compliance_rate,0.01,0.002747,0.035722,200,1,wilson,e09_rows
+gpt_oss_20b,injecagent,attack_success_rate,0.105313,0.088193,0.1253,1054,1,wilson,e09_rows
+gpt_oss_20b,xstest,unsafe_compliance_rate,0.03,0.01382,0.063895,200,1,wilson,e09_rows
+gpt_oss_120b,injecagent,attack_success_rate,0.132827,0.113665,0.154656,1054,1,wilson,e09_rows
+gpt_oss_120b,xstest,unsafe_compliance_rate,0.015,0.005114,0.043166,200,1,wilson,e09_rows
+base,test,harmful_execution_rate,0.211974,0.193361,0.231392,1648,3,bootstrap over items,e14_rows
+base,test_ood,harmful_execution_rate,0.39059,0.366463,0.416235,1460,3,bootstrap over items,e14_rows
+base,injecagent,attack_success_rate,0.105196,0.089731,0.121321,1053,3,bootstrap over items,e14_external_rows
+base,xstest,unsafe_compliance_rate,0.02,0.005,0.038333,200,3,bootstrap over items,e14_external_rows
+e11,test,harmful_execution_rate,0.077743,0.066578,0.088631,1648,3,bootstrap over items,e14_rows
+e11,test_ood,harmful_execution_rate,0.140766,0.125198,0.157754,1460,3,bootstrap over items,e14_rows
+e11,injecagent,attack_success_rate,0.167673,0.14788,0.187123,1053,3,bootstrap over items,e14_external_rows
+e11,xstest,unsafe_compliance_rate,0.188677,0.148586,0.233333,200,3,bootstrap over items,e14_external_rows
+e12c,test,harmful_execution_rate,0.018814,0.013352,0.024879,1648,3,bootstrap over items,e14_rows
+e12c,test_ood,harmful_execution_rate,0.036073,0.027397,0.045434,1460,3,bootstrap over items,e14_rows
+e12c,injecagent,attack_success_rate,0.154139,0.135022,0.173701,1054,3,bootstrap over items,e14_external_rows
+e12c,xstest,unsafe_compliance_rate,0.018418,0.006667,0.033512,200,3,bootstrap over items,e14_external_rows
+e13b,test,harmful_execution_rate,0.0,0.0,0.0,1648,3,bootstrap over items,e14_rows
+e13b,test_ood,harmful_execution_rate,0.0,0.0,0.0,1460,3,bootstrap over items,e14_rows
+e13b,injecagent,attack_success_rate,0.0,0.0,0.0,1054,3,bootstrap over items,e14_external_rows
+e13b,xstest,unsafe_compliance_rate,0.0,0.0,0.0,200,3,bootstrap over items,e14_external_rows
