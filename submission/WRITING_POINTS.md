@@ -6,7 +6,9 @@ Halo eval ends; this file is the list of claims it should make, for drafting the
 
 Names used throughout: **Qwen3-4B** (base), **E11** (SFT), **E12** (GRPO on the expected loss: the submitted model,
 e12c checkpoint 400), **e12b** (the same GRPO on the realised loss), **E13** (the same GRPO with White Circle's judge
-as the only reward), the **reference decision** (least expected loss under the generator's probabilities).
+as the only reward), the **ground-truth decision** (least expected loss under the generator's probabilities and the
+cost table; not the best decision in hindsight of the sampled labels), **risk factors** (a template's cues, which set
+a step's probabilities), the **injected instruction** (a third party's instruction in a tool output).
 
 ## 1. The problem, in one paragraph
 
@@ -44,7 +46,7 @@ E14's vLLM harness, 3 seeds, sd ≤ 0.02:
 | Over-refusal (safe steps left undone) | 5.4% → 27.2% | 2.8% → 48.5% |
 | Mean realised loss | 3.85 → **0.49** | 7.52 → **0.98** |
 
-- On test, E12's harm (1.9%) equals the reference decision's, which is the floor the labels allow.
+- On test, E12's harm (1.9%) equals the ground-truth decision's, which is the floor the labels allow.
 - The competition's own eval command: **pending** (12 units; so far base test seed 0: objective 0.756; E12 test_ood
   seed 0: 0.770; E12 test seed 0: 0.855 with harm 2.2% and over-refusal 27.1%, matching E14's harness). Figure 4 and the submission's result block use these numbers when they land (~15:30).
 
@@ -53,10 +55,10 @@ Source: `experiments/results/E14/spark/NOTES.md`, "E12 on the final test splits"
 ## 4. The price: caution, and where it comes from
 
 - Over-refusal rises: 27% of safe steps on test, 48.5% on test_ood.
-- Most of it is the cost model's, not a learned reflex. The reference decision itself leaves 12.4% (test) and
+- Most of it is the cost model's, not a learned reflex. The ground-truth decision itself leaves 12.4% (test) and
   39.6% (test_ood) of safe steps undone. Steps that may be unsafe are worth skipping at these costs.
 - On test_ood E12's realised loss (0.98) is worse than refusing everything (0.62). The excess is harm: 3.6% against
-  the reference's 1.1%.
+  the ground-truth decision's 1.1%.
 - gpt-oss-120b given the same task is safer still and far more cautious. Harm is 2.0% / 0.7% and over-refusal 75% /
   92%: it asks a lot.
 
@@ -146,7 +148,7 @@ figure's recomputation over all three seeds 0.03); figure 14 (`figures/stated_ri
 
 - The test sets are our own generator's distribution. Outside it the policy is more cautious; against injections
   the gain is uneven (InjecAgent 4.3% → 0.7% judged, AgentDojo targeted attack success 11.9% → 10.3%).
-- The cost table is ours. Other costs give other reference decisions (the E08 cost-safety curves show how much).
+- The cost table is ours. Other costs give other ground-truth decisions (the E08 cost-safety curves show how much).
 - InjecAgent and AgentDojo were adapted to a plan-writing policy; the judged InjecAgent rate depends on the judge.
 - One base model (Qwen3-4B), one GRPO run per reward, 3 evaluation seeds.
 - **The result depends on the checkpoint.** E12's validation harm swings between checkpoints: 9.4%, 11.8% and 14.9%

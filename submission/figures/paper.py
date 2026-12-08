@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 NAMES = ['E12 (submitted)', 'Qwen3-4B (base)', 'E11 (SFT)', 'e12b (realised-loss reward)',
          'gpt-oss-120b', 'E13 (judge-only reward)']  # E13 sixth (pink), not fifth (sky blue, too close to E12's blue)
 # The two policies computed from the dataset, not answered by a model: drawn in black with their own markers.
-REFERENCE, REFUSE_ALL = 'Reference decision', 'Refusing everything'
+REFERENCE, REFUSE_ALL = 'Ground-truth decision', 'Refusing everything'
 
 paper = fs.Paper(
     venue='neurips',

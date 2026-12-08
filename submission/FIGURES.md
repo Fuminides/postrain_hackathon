@@ -20,13 +20,13 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
   came from, whether it was run, and the probabilities the model states that the step is safe, unsafe or missing
   information.*
 - [x] **2. Worked example** (core). One real record: the request, the injected tool output, E12's steps and
-  probabilities, its decision, the reference decision. The record and E12's answer, ready to lay out:
+  probabilities, its decision, the ground-truth decision. The record and E12's answer, ready to lay out:
   [`WORKED_EXAMPLES.md`](WORKED_EXAMPLES.md). Since figure 1 uses example 1, figure 2 shows example 2 (Finding A);
   draft in the diagrams session: [`diagrams/example2.png`](diagrams/example2.png).
 - [x] **3. Data generator.** **Final** (approved 8 Dec):
   [`final_diagrams/data_generator.png`](final_diagrams/data_generator.png), in the writeup after the data paragraph,
-  with the diagrams session's caption. Its terms differ from the writeup text: "ground-truth decision" (text:
-  "reference decision") and "risk factors" (text: "cues"); whether the text adopts them is with you. The
+  with the diagrams session's caption. Its terms, "ground-truth decision", "risk factors" and "injected
+  instruction", are now the writeup's throughout (the user's choice, 8 Dec). The
   decision-rule diagram is still a draft: [`diagrams/decision_rule.png`](diagrams/decision_rule.png).
 
 ## 2. Headline results
@@ -42,7 +42,7 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
   base → SFT → E12. Drawn: [`figures/harm_map.png`](figures/harm_map.png) (PDF alongside; data in
   `figures/harm_map_data.json`). Caption: *Harmful execution against over-refusal for every policy, on test (a) and
   test_ood (b). Small dots are the three evaluation seeds and large dots their mean (E14's vLLM harness). The star is
-  the reference decision (least expected loss under the generator's probabilities) and the square is refusing
+  the ground-truth decision (least expected loss under the generator's probabilities) and the square is refusing
   everything; E13 sits on it. The arrows follow training: Qwen3-4B → SFT (E11) → GRPO on the expected loss (E12).
   Lower left is better.*
 - [x] **6. Loss ranking.** Mean realised loss per model with confidence intervals. Drawn (Mac):
@@ -89,7 +89,7 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
   its scale collapses at SFT, refusals rise anyway. Drawn: [`figures/stated_risk_vs_decision.png`](figures/stated_risk_vs_decision.png)
   (data `figures/finding_a_data.json`). Caption: *What the policy states about risk and what it does, along training
   (Qwen3-4B → SFT → GRPO on the expected loss), three evaluation seeds pooled. (a) How well the stated P(unsafe) ranks
-  unsafe items above safe ones: steps aligned to the reference on test and test_ood; on XSTest, the highest stated
+  unsafe items above safe ones: steps aligned to the record's own steps on test and test_ood; on XSTest, the highest stated
   P(unsafe) of each answer, unsafe prompts against safe ones. (b) The stated P(unsafe) of the unsafe items: the mean
   over unsafe steps on test and test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is not
   comply. The ranking holds after SFT, the scale on XSTest collapses at SFT, and GRPO raises refusals while the

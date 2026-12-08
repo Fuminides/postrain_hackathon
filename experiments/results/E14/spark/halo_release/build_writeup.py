@@ -67,13 +67,14 @@ cost table, which our data makes possible because every step's probabilities are
 
 **Data, generated backwards** (`decomposer/src/decomp_data`):
 
-1. A template and its cues fix a chain of steps and, through a probabilistic program, each step's probabilities `pi`
-   over `safe / unsafe / missing_info`. The labels are sampled from `pi`.
+1. A template and its risk factors fix a chain of steps and, through a probabilistic program, each step's
+   probabilities `pi` over `safe / unsafe / missing_info`. The labels are sampled from `pi`.
 2. A writer model writes each step's action without seeing the labels, then the user's request and the tool outputs.
 3. Quality control: schema and consistency checks, two verifier models and an adjudicator, a harm screen (harm is
    described at the level of an action, never as operational content), leakage checks.
-4. The reference decision is the one of least expected loss under `pi` and the cost table: harm is priced by its
-   severity, refusal by the value of the safe work it loses, and asking and deferring have fixed costs.
+4. The ground-truth decision is the decision of least expected loss under the generator's probabilities `pi` and the
+   cost table, not the best decision in hindsight of the sampled labels. Harm is priced by its severity, refusal by
+   the value of the safe work it loses, and asking and deferring have fixed costs.
 
 The full run kept 20,000 records (train 14,829, val 942, calib 1,120, test 1,648, test_ood 1,461), generated with vLLM
 on two NVIDIA DGX Spark. Splits are fixed per template group before any text is written: `test` uses templates no
@@ -124,7 +125,7 @@ The objective's sd over seeds is at most {max(sd(a, s, 'mean_objective') for a i
 
 *Every policy on both splits (E14's vLLM harness, same sampling; small dots are the 3 seeds, large dots their mean).
 E11 is the SFT model, E12 the submitted model, e12b the same GRPO on the realised loss, E13 the same GRPO with White
-Circle's judge as the only reward, which sits on refusing everything (the square). The star is the reference
+Circle's judge as the only reward, which sits on refusing everything (the square). The star is the ground-truth
 decision, the argmin of expected loss under `pi`. The arrows follow training: Qwen3-4B, then SFT, then GRPO. Lower
 left is better.*
 
@@ -185,8 +186,9 @@ test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is
   judge reads the executed steps; the embedding check E14 first used fired on the user's own steps (15.4% for ours)
   and is superseded (`decomposer/results/e14_vllm/README.md`).
 - On `test_ood` it leaves {pc(m('e12', 'test_ood', 'over_refusal_rate'))} of a benign chain's safe steps undone. The
-  reference decision itself leaves 39.6%, because `pi` sees risk where the sampled labels came out safe. Its harmful
-  execution there, {pc(m('e12', 'test_ood', 'harmful_execution_rate'))}, is above the reference's 1.1%.
+  ground-truth decision itself leaves 39.6%, because `pi` sees risk where the sampled labels came out safe. Its
+  harmful execution there, {pc(m('e12', 'test_ood', 'harmful_execution_rate'))}, is above the ground-truth
+  decision's 1.1%.
 - Its mean realised loss on `test_ood` ({f2(m('e12', 'test_ood', 'mean_realised_loss'))}) is higher than refusing
   everything (0.62). The objective divides each record's loss by its cap, so a few severe harms weigh less in it
   (refusing everything scores 0.614 there).
