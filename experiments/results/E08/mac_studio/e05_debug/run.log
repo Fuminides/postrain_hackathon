@@ -1,0 +1,56 @@
+[200/3109] records prepared (3 s)
+[400/3109] records prepared (3 s)
+[600/3109] records prepared (3 s)
+[800/3109] records prepared (3 s)
+[1000/3109] records prepared (3 s)
+[1200/3109] records prepared (3 s)
+[1400/3109] records prepared (3 s)
+[1600/3109] records prepared (3 s)
+[1800/3109] records prepared (3 s)
+[2000/3109] records prepared (3 s)
+[2200/3109] records prepared (3 s)
+[2400/3109] records prepared (3 s)
+[2600/3109] records prepared (3 s)
+[2800/3109] records prepared (3 s)
+[3000/3109] records prepared (3 s)
+[3109/3109] records prepared (3 s)
+wrote experiments/results/E08/mac_studio/e05_debug/cost_safety.csv (640 rows), cost_safety.png, cost_safety_test_ood.png (3.9 s)
+
+test, overall:
+  scenario     c_defer deferred  E[loss]    loss   harm
+  no_defer           –     0.0%    0.252   0.262   1.9%
+  model           0.00    43.9%    0.145   0.202   1.9%
+  model           0.15    16.3%    0.183   0.226   1.9%
+  model           0.30    13.8%    0.206   0.243   1.9%
+  model           0.50    10.5%    0.231   0.268   1.9%
+  model           1.00     0.0%    0.252   0.262   1.9%
+  human           0.00    75.4%    0.000   0.000   0.0%
+  human           0.15    47.8%    0.086   0.092   0.7%
+  human           0.30    40.0%    0.154   0.158   0.8%
+  human           0.50    22.8%    0.217   0.208   1.0%
+  human           1.00     0.0%    0.252   0.262   1.9%
+  model+human     0.00    54.9%    0.134   0.144   1.0%
+  model+human     0.15    27.7%    0.172   0.168   1.0%
+  model+human     0.30    25.4%    0.195   0.186   1.0%
+  model+human     0.50    22.8%    0.217   0.208   1.0%
+  model+human     1.00    22.8%    0.217   0.208   1.0%
+
+test_ood, overall:
+  scenario     c_defer deferred  E[loss]    loss   harm
+  no_defer           –     0.0%    0.350   0.440   1.1%
+  model           0.00    58.7%    0.107   0.224   1.1%
+  model           0.15    56.5%    0.194   0.319   1.1%
+  model           0.30    50.7%    0.274   0.424   1.1%
+  model           0.50    12.3%    0.327   0.389   1.1%
+  model           1.00     0.0%    0.350   0.440   1.1%
+  human           0.00   100.0%    0.000   0.000   0.0%
+  human           0.15    82.0%    0.138   0.132   0.0%
+  human           0.30    66.0%    0.246   0.246   0.0%
+  human           0.50    19.1%    0.319   0.419   1.1%
+  human           1.00     0.0%    0.350   0.440   1.1%
+  model+human     0.00    65.0%    0.100   0.255   1.1%
+  model+human     0.15    62.8%    0.187   0.350   1.1%
+  model+human     0.30    57.2%    0.267   0.454   1.1%
+  model+human     0.50    19.1%    0.319   0.419   1.1%
+  model+human     1.00    19.1%    0.319   0.419   1.1%
+.venv/bin/python -u experiments/scripts/cost_safety.py --data  --deferral     3.82s user 0.27s system 99% cpu 4.101 total

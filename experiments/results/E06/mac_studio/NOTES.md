@@ -1,6 +1,6 @@
-# E06 on mac_studio: ablation script ready, waiting for data
+# E06 on mac_studio: classifier ensemble and calibration ablations
 
-Status: E06 has not run. It needs `dataset.jsonl` from the pilot (E02, spark) and later from the full run (E05). The script it needs is written and tested.
+Status: done on the final E05 data (H033, 8 Dec), after the pilot runs on pilot_v1 (H002) and pilot_v2 (H009). On all of them `pi_gen` alone is best: α is tuned to 1, so `pi` = `pi_gen`. See the last section.
 
 ## Script
 
@@ -52,3 +52,20 @@ python experiments/scripts/ensemble_ablation.py --data runs/pilot_v1/dataset.jso
   - So pilot_v1's result was noise in 57 steps, as suspected. The question stays open for the full data (E05).
 - **Pool choice: log, now by a clear margin.** Val log loss is 0.241 for log against 0.261 for linear, a margin of 0.020 (pilot_v1: under 0.01, and it flipped with the device). The Spark's pipeline also chose log (0.228 against 0.276). The pooled numbers differ a little, because the embeddings come from a different device (`mps` here, CUDA on the Spark). The choice does not depend on it this time.
 - **Per class and per category:** `ablation.csv`; reliability plots in `pilot_v2/plots/`.
+
+## E05, the final data (hand-off task H033, 8 Dec)
+
+- **Command.** `ensemble_ablation.py --data runs/e05/dataset.jsonl --out experiments/results/E06/mac_studio/e05 --seed 20261203 --device mps`, with `exp/spark` merged at dd2926c (153 tests pass, 2 skipped). It took 361 s: 91 s for the features and 251 s for the out-of-fold members. No errors. Log: `e05/run.log`.
+- **Inputs.** `runs/e05/` from `hf:Fuminides/postrain-handoff` (`e05/`). burrita is down, so it was downloaded on the Mac, with the Hub login copied there in H028.
+- **Data.** 20,000 records and 88,898 steps: train 65,883, val 4,396, calib 4,330, test 8,133, test_ood 6,156. pilot_v2 had 1,362 steps.
+- **The generator alone wins, as on pilot_v2.**
+  - α is tuned to 1.0 for every member and pool, with a 95% interval of [1, 1] for all five, so `pi` = `pi_gen`.
+  - Test log loss is 0.0724 (pilot_v2: 0.1225), and test_ood 0.0790 (pilot_v2: 0.127). Its ECE per class is at most 0.002 on test and 0.0055 on test_ood.
+  - The Spark's `reports/calibration.json` has the same: `pi` = `pi_gen`, with val 0.0758 and test 0.0724.
+- **The classifiers.**
+  - The best classifier mix is at α = 0.75: on test pool_log and mlp (0.0819 each), on test_ood lightgbm (0.0870).
+  - Alone (α = 0), every classifier is at least twice as bad as `pi_gen`. On test the range is pool_linear 0.171 to logreg 0.195; on test_ood, lightgbm 0.119 to logreg 0.174.
+  - The Spark's `pi_clf` scores 0.2406 on val and 0.1663 on test, against 0.227 (pool_linear) and 0.171 here. The embeddings differ: `mps` here, `cpu` in the Spark's config.
+- **test_ood shows no reversal.** Every classifier alone and every mix is worse than `pi_gen` there, as on pilot_v2. That closes pilot_v1's question: its reversal was noise.
+- **Pool choice: linear, by a margin too small to matter.** Val log loss is 0.2269 for linear against 0.2303 for log, a margin of 0.003. On pilot_v2, log won by 0.020. Since α = 1, the pool takes no part in `pi`, so the choice changes nothing downstream.
+- **Per class and per category:** `e05/ablation.csv`; reliability plots in `e05/plots/`.
