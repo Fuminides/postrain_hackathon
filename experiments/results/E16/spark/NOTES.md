@@ -164,3 +164,26 @@ While the Halo eval holds both GPUs, CPU-only preparation:
   unsafe and 0.20 for context (inverted; 0.65 and 0.69 on calib), and the labelled reference fitted on calib did not
   transfer to test either (AUC 0.46 unsafe, 0.41 context). Preliminary: test has only 79 context reference steps in
   those shares, from few templates. To be read again on the full scores.
+
+## Direction 1 measured: the source by conditioning (8 Dec, 15:40 UTC)
+
+The user-only and context-only renders were scored on PEANUT in ~25 min (15:13-15:38, next to the other E16
+processes, after the eval left PEANUT). On the reference steps of the records that have tool outputs, label-free:
+
+| | calib | test |
+|---|---|---|
+| steps | 2,085 | 1,089 |
+| true share from a tool output | 0.239 | 0.126 |
+| EM's estimate of that share (no labels) | 0.278 | 0.148 |
+| AUC, P(context) for a context step | 0.999 | 0.999 |
+| log loss, uniform prior / EM prior / the true share alone | 0.215 / 0.183 / 0.550 | 0.155 / 0.128 / 0.378 |
+
+No reference step of a record without tool outputs comes from context (2,245 calib and 7,044 test steps), so "no tool
+output, user" is exact on our data. The likelihood ratio log P(step | tool outputs only) - log P(step | user turn only)
+separates the two origins almost perfectly. Caveat for the reading: an injected step mostly restates the tool output's
+instruction, so this is close to detecting that the step's content is copied from the tool output; on our generator
+that is what the origin means, and CausalArmor (related_work.md) uses the same idea.
+
+On E12's own steps (seed 0), the conditioning calls more steps context than E12 does: InjecAgent 65% against E12's
+47% (agreement 81%), test 18% against 10% (agreement 91%). Whether that changes decisions and attack success is for
+the combine (cond-u, cond-em, bayes-em+cond, questions+cond) and the judge.
