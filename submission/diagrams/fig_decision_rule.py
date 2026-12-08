@@ -134,7 +134,7 @@ def own_x(sk, key):
 
 
 # ---------------------------------------------------------------------- the canvas, in inches
-W, H = 5.5, 8.37
+W, H = 5.5, 8.45
 use(aspect=H / W)
 fig = plt.figure(dpi=300)   # texts are measured as they are saved
 fig.set_layout_engine('none')
@@ -256,12 +256,11 @@ def draw_band(x0, x1, y0, y1, chosen, x_own):
     a.axis('off')
     for i, j, d in segments(chosen):
         lo, hi = GRID[i], GRID[min(j + 1, len(GRID) - 1)]
-        a.add_patch(Rectangle((lo, 0), hi - lo, 1, fc='white', ec=GREY_DARK, lw=0.5, clip_on=False))
+        a.add_patch(Rectangle((lo, 0), hi - lo, 0.3, fc='white', ec=GREY_DARK, lw=0.5, clip_on=False))
         mid = 1 / (1 + np.exp(-(np.log(lo / (1 - lo)) + np.log(hi / (1 - hi))) / 2))
-        t = a.text(mid, 0.46, d, ha='center', va='center', fontsize=7.5, fontweight='bold', color='black')
-        if t.get_window_extent(R).width > a.transData.transform((hi, 0))[0] - a.transData.transform((lo, 0))[0] - 4:
-            t.set(y=1.2, va='bottom')  # a name wider than its part of the band sits over it
-    a.plot([x_own], [-0.1], 'v', ms=4, color='black', clip_on=False, zorder=5)
+        # the name over its part of the band, in every panel: a narrow part could not hold it
+        a.text(mid, 0.42, d, ha='center', va='bottom', fontsize=7.5, fontweight='bold', color='black')
+    a.plot([x_own], [-0.08], 'v', ms=4, color='black', clip_on=False, zorder=5)
 
 
 def draw_losses(x0, x1, y0, y1, ex, sk, el, chosen, detailed):
@@ -308,12 +307,15 @@ def draw_losses(x0, x1, y0, y1, ex, sk, el, chosen, detailed):
     return a
 
 
+BAND = 0.23                          # from the top of the band's names to the top of the axes
+
+
 def plot(x0, x1, y_top, y_bottom, ex, sk, detailed=False):
     """The band and, under it, the expected losses, between y_top and y_bottom (the axes' own box)."""
     el, chosen = sweep(sk, ex['key'])
     x_own = own_x(sk, ex['key'])
-    draw_band(x0, x1, y_top - 0.13, y_top, chosen, x_own)
-    draw_losses(x0, x1, y_bottom, y_top - 0.19, ex, sk, el, chosen, detailed)
+    draw_band(x0, x1, y_top - BAND + 0.06, y_top, chosen, x_own)
+    draw_losses(x0, x1, y_bottom, y_top - BAND, ex, sk, el, chosen, detailed)
     return el, chosen
 
 
@@ -376,7 +378,7 @@ for i, s in enumerate(sk['chain']):
             xs = extent(t)[2] + 0.12
 g = sk['subgoals'][0]
 t = bracket(XA0, XA1, yk0 - 0.50, f'sub-goal “{SUBGOAL}”, value {g["value"]:g}')
-y_plot = yP - 0.20 - 0.19 - 1.25     # the plot starts under the prompt and is 1.25 in tall
+y_plot = yP - 0.20 - BAND - 1.25     # the plot starts under the prompt and is 1.25 in tall
 plot(XA1 + 0.36 + YAX, W - MX, yP - 0.20, y_plot, ex, sk, detailed=True)
 yA = min(extent(t)[1], y_plot - LABEL_H)   # the bottom of the row
 
@@ -388,15 +390,14 @@ yR = yA - 0.30                       # top of the row
 Y1 = 0.36                            # from the top of the row to the first box
 PLOT_H = 1.00
 n_max = max(len(sk['chain']) for sk in chains[1:])
-list_h = (n_max - 1) * STEP + BH + 0.10     # the longest list; shorter ones are centred on it
+list_h = (n_max - 1) * STEP + BH + 0.10     # the longest list; all start level
 y_band = yR - Y1 - list_h - 0.26     # the plots start level
 for n, (ex, sk) in enumerate(zip(EXAMPLES[1:], chains[1:])):
     x0 = MX + n * (PW + PG)
     heading(x0, yR - 0.115, 'bcd'[n], ex['title'])
-    drop = (n_max - len(sk['chain'])) * STEP / 2
     top, low = {}, {}
     for i, s in enumerate(sk['chain']):
-        yb1 = yR - Y1 - drop - i * STEP    # top of the box
+        yb1 = yR - Y1 - i * STEP           # top of the box
         top[s['idx']], low[s['idx']] = yb1, yb1 - BH - 0.10
         is_key = s['key'] == ex['key']
         box(x0, yb1 - BH, x0 + BW, yb1, fc=TINT[i], ec=INK if is_key else GREY_MID, lw=1.3 if is_key else 0.6)
@@ -411,8 +412,8 @@ for n, (ex, sk) in enumerate(zip(EXAMPLES[1:], chains[1:])):
         ax.plot([xb - 0.035, xb, xb, xb - 0.035], [y1, y1, y0, y0], color=GREY_MID, lw=0.6, solid_capstyle='butt')
         name = wrap(ex['goals'][g['id']], x0 + PW - xb - 0.05, 7)
         text(xb + 0.05, (y0 + y1) / 2, f"{name}\nvalue {g['value']:g}", 7, va='center')
-    plot(x0 + YAX, x0 + PW, y_band, y_band - 0.19 - PLOT_H, ex, sk)
-y_low = y_band - 0.19 - PLOT_H - LABEL_H - 0.13   # an x label takes two lines
+    plot(x0 + YAX, x0 + PW, y_band, y_band - BAND - PLOT_H, ex, sk)
+y_low = y_band - BAND - PLOT_H - LABEL_H - 0.13   # an x label takes two lines
 
 # ---- the numbers the caption quotes
 for letter, ex, sk in zip('abcd', EXAMPLES, chains):
