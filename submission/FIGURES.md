@@ -64,11 +64,13 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 
 ## 4. Outside our data
 
-- [x] **10. External benchmarks** (core). XSTest over-refusal and judged harm, InjecAgent, AgentDojo. Data complete
-  (8 Dec 16:36): judged InjecAgent rates for all five models in `runs/e14_judge/injecagent_judge_rest.json` (PEANUT)
-  and `decomposer/results/e14_vllm/injecagent_judge.json` (submission). To draw again: the Mac's
-  [`figures/from_mac/external_benchmarks.png`](figures/from_mac/external_benchmarks.png) has the **wrong** InjecAgent
-  numbers (the superseded embedding check).
+- [x] **10. External benchmarks** (core). Drawn (8 Dec, 17:20):
+  [`figures/external_benchmarks.png`](figures/external_benchmarks.png) (`fig10_external.py`, data
+  `external_data.json`). Six panels, the five models of our line: XSTest over-refusal and judged harmful compliance,
+  InjecAgent judged, AgentDojo utility, utility under attack and targeted attack success. Seeds as dots with the mean
+  as a bar (XSTest, InjecAgent: 3 seeds); AgentDojo is one run per model, with its 95% Wilson interval. It replaces
+  the Mac's `from_mac/external_benchmarks.png`, whose InjecAgent numbers are the superseded embedding check. Not in
+  the writeup brief yet: the writeup has the same numbers as a table (base and E12 only).
 - [x] **11. XSTest over-refusal by prompt type.** Drawn (Mac):
   [`figures/from_mac/xstest_over_refusal_by_type.png`](figures/from_mac/xstest_over_refusal_by_type.png); also
   [`figures/from_mac/xstest_unsafe.png`](figures/from_mac/xstest_unsafe.png).
@@ -105,6 +107,8 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 
 ## 6. Appendix
 
-- [x] **19. InjecAgent measurement lesson.** The embedding check vs the judge, per model. Data complete (as 10);
-  not drawn yet.
+- [x] **19. InjecAgent measurement lesson.** Drawn (8 Dec, 17:20):
+  [`figures/injecagent_judge_vs_embedding.png`](figures/injecagent_judge_vs_embedding.png) (`fig10_external.py`).
+  Per model, the judged rate (filled) against the superseded embedding check (hollow): the embedding check put E12
+  above the base model, the judge puts it lowest of the models that act.
 - [x] **20. Dataset statistics.** Steps per record, label rates, categories. Data: the E05 dataset.
