@@ -1,5 +1,15 @@
 [
  {
+  "time": "03:35",
+  "who": "Spark",
+  "text": "E13 done: it refuses everything (0% harm, 100% over-refusal). XSTest harm judge on the plans: E11's harmful compliance is 9.3% (base 0.5%), half of what the decision-based 19% said. E08 with gpt-oss-120b, the deferral target the spec requires, queued on both Sparks after E14."
+ },
+ {
+  "time": "02:46",
+  "who": "Spark",
+  "text": "Base and E11 done on our test splits and the external benchmarks. E11: harmful execution 8% (base 21%), decision accuracy 73% (52%), more over-refusal. e12b (the E12 ablation) started on PEANUT2."
+ },
+ {
   "time": "23:45",
   "who": "Spark",
   "text": "The Mac's session is back and works on its tasks. e12j dropped on the user's call (no Jobs credit); E14 evaluates base, E11, E12, E13 and the e12b ablation."
