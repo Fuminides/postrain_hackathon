@@ -1,12 +1,12 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E14: E12 (e12c checkpoint-400), then E08 with gpt-oss-120b",
+  "job": "E08: gpt-oss-120b deferral labels (test and test_ood, 3 seeds)",
   "status": "running",
-  "done": null,
-  "total": null,
-  "eta": "E12 about 04:15 UTC; E08 about 08:00-09:00 UTC",
-  "next": "E13 done and committed (03:22); XSTest harm judge on base, E11, E13 done (03:30). After E12: gpt-oss-120b deferral labels on test and test_ood, 3 seeds, six units shared with PEANUT2."
+  "done": 0,
+  "total": 6,
+  "eta": "about 08:00-09:00 UTC",
+  "next": "E12 and E13 done and committed (03:36, 03:22). Six units (seed x split) shared with PEANUT2, which joins after e12b. Then the merge and the hand-off to the Mac."
  },
  {
   "machine": "PEANUT2",
@@ -15,16 +15,16 @@
   "done": null,
   "total": null,
   "eta": "about 07:00 UTC",
-  "next": "Base and E11 done and committed (02:45). Since 02:46: AgentDojo and evaluate for e12b. Then the XSTest judge on all five models, then it joins E08."
+  "next": "Base and E11 done (02:45); E12's XSTest judge ran here at 03:41. Since 02:46: AgentDojo and evaluate for e12b. Then the judge on all five models, then it joins E08."
  },
  {
   "machine": "Mac",
-  "job": "E06 and the E08 preview done (H033, H034, H035); the storage cleanup waits for the user (H031)",
-  "status": "idle",
+  "job": "E15 on the final E14 results (H036); the storage cleanup waits for the user (H031)",
+  "status": "running",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "Next: E15 analysis once E14 is complete (hand-off after E12 and e12b)."
+  "next": "Rows for base, E11, E12, E13 are in the hand-off repo (e14_rows/). The e12b ablation and E08's table follow in later tasks."
  },
  {
   "machine": "burrita",

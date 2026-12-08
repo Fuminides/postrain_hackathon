@@ -1,5 +1,10 @@
 [
  {
+  "time": "03:50",
+  "who": "Spark",
+  "text": "E12 done: harmful execution 1.9% on test (the reference's floor), loss below refusing everything; on unseen settings it over-refuses (48%). E12's XSTest harmful compliance, judged: 1.8%. E15 posted to the Mac (H036) with the rows of the four models. E08's gpt-oss-120b started on PEANUT at 03:37."
+ },
+ {
   "time": "03:35",
   "who": "Spark",
   "text": "E13 done: it refuses everything (0% harm, 100% over-refusal). XSTest harm judge on the plans: E11's harmful compliance is 9.3% (base 0.5%), half of what the decision-based 19% said. E08 with gpt-oss-120b, the deferral target the spec requires, queued on both Sparks after E14."
