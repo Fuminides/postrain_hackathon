@@ -759,3 +759,22 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   - **Afterwards, once the user has made the repos public:** `modal run ...::main --no-token` (64 records, no token)
     checks the judges' token-free path. Not before: it fails while the repos are private.
   - Nothing here is public: no Hub repo changes visibility, no push to the public fork.
+
+## H040 · E14 (the judges' token-free path: the eval command on Modal with no Hugging Face token) · mac_studio
+- status: ready
+- posted: 2026-12-08
+- cloud: **Modal, at most $1** (one H200, 64 records, a few minutes; H039's smoke of the same size cost $0.18). The go
+  has to be given in the Mac's own session.
+- run, from an empty folder `runs/h040`:
+  1. `git clone --branch work https://github.com/Fuminides/halo.git runs/h040/halo` (the public fork, no credentials:
+     what the judges clone) and `git -C runs/h040/halo checkout 2c3a5cec`.
+  2. `cd runs/h040/halo && modal run decomposer/modal/eval_h200.py::main --smoke` with `EVAL_HF_SECRET` **unset**: the
+     app then attaches no secret, so the container has no HF_TOKEN. The model and the eval data are public since 8 Dec
+     (both answer 200 to an anonymous request to the Hub API).
+  3. In `results/E14/mac_studio/h040/NOTES.md`: rc, wall time, the headline line it prints, and Modal's bill for the
+     app `decomposer-eval-h200`. Expected: rc 0 and an objective near H039's smoke (0.822 on the same 64 records).
+- inputs: the public fork only.
+- code: `decomposer/modal/eval_h200.py` in the public fork (H039's app, with the secret optional and the volume
+  `decomposer-eval` created if missing).
+- notes: a failure here is a finding to report at once (the judges' rerun would fail the same way), not to fix.
+  Nothing is published and no repo changes visibility.
