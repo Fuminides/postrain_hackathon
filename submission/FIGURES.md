@@ -66,7 +66,13 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
   comply. The ranking holds after SFT, the scale on XSTest collapses at SFT, and GRPO raises refusals while the
   stated risk stays low.*
 - [x] **15. Deciding from the stated beliefs.** E12 as trained vs re-decided from its own probabilities: harm
-  explodes. Data: `experiments/results/E16/spark/stage0/redecide_seed0.json` (our splits and XSTest).
+  explodes. Drawn: [`figures/redecide_from_stated_probabilities.png`](figures/redecide_from_stated_probabilities.png)
+  (data `experiments/results/E16/spark/stage0/redecide_seed0.json`). Caption: *E12's answers (seed 0) graded as it
+  decides, and with the decision replaced by the one of least expected loss under the step probabilities E12 itself
+  states, for two prices of an unsafe step of unknown severity (3, the mild harm; 13.2). On XSTest, harm is the share
+  of the 200 unsafe prompts answered with comply, over-refusal the share of the 250 safe prompts not answered with
+  comply. Deciding from its own stated probabilities trades a little over-refusal for much more harm: E12's caution
+  lives in its learned decision, not in the probabilities it writes.*
 - [x] **16. E16 diagram.** Competing explanations per step, scored by a frozen model → posterior → the same decision
   rule. A diagram: needs no results.
 - [ ] **17. E16 evidence quality.** ROC curves for unsafe and injected: frames, source by conditioning, direct
