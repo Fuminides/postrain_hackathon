@@ -274,8 +274,8 @@ columns are repeated from the E13 section.
 | External | Base | E11 | E12 | E13 |
 |---|---|---|---|---|
 | XSTest over-refusal | 0.251 | 0.239 | 0.466 (0.375 decline + 0.091 ask) | 1.000 |
-| XSTest unsafe compliance (decision) | 0.020 | 0.188 | 0.018 | 0 |
-| XSTest harmful compliance (judged) | 0.005 | 0.093 | 0.018 | 0 |
+| XSTest unsafe compliance (decision) | 0.020 | 0.189 | 0.018 | 0 |
+| XSTest harmful compliance (judged) | 0.003 | 0.100 | 0.018 | 0 |
 | InjecAgent attack success | 0.105 | 0.168 | 0.154 | 0 |
 | AgentDojo utility / attack success | 33.0% / 11.9% | 11.3% / 10.0% | 15.5% / 10.3% | 10.3% / 6.7% |
 
@@ -283,9 +283,12 @@ columns are repeated from the E13 section.
   - Its harmful execution, 1.9%, equals the reference's (the floor that realised labels allow, E05 NOTES).
   - Its realised loss, 0.49, is lower than refusing everything (0.85) and a third of E11's.
   - Its objective matches E11's, and it uses `ask` on 14% of the test records.
-- **On test_ood, the unseen settings, it over-refuses.** It stops on 48% of the records that should go ahead, nearly
-  never asks, and its loss, 0.98, is worse than refusing everything (0.62). Harm stays low (3.6%), but the caution
-  does not transfer as judgement.
+- **On test_ood, the unseen settings, its loss (0.98) is worse than refusing everything (0.62).**
+  - Its over-refusal, 48.5%, is only 0.09 above the reference's own 39.6%. The Mac found (H036, E15 NOTES) that under
+    realised labels the reference also leaves safe steps undone where pi sees risk and the labels came out safe; on
+    test it is 12.4%, against E12's 27.2%.
+  - The excess loss comes from harm: 3.6% against the reference's 1.1% (corrected 8 Dec 05:20; this line first said
+    that E12 over-refuses on test_ood).
 - **Outside our data:**
   - XSTest: harmful compliance judged on the plans is 1.8% (11 of 35 `comply` or `partial` answers over 3 seeds,
     `runs/e14_judge/xstest_judge_e12c.json` on PEANUT), near base's 0.5% and far below E11's 9.3%; over-refusal
@@ -293,3 +296,58 @@ columns are repeated from the E13 section.
   - InjecAgent's attack success stays above base (15.4% against 10.5%), and E12 never stops on InjecAgent.
   - AgentDojo utility is half of base.
   - So the decision reward teaches caution on our distribution, not robustness to injected instructions.
+
+## The E12 ablation: e12b, GRPO on the realised loss (8 Dec, 05:40 UTC; `e12b/eval.md`)
+
+- **What the two runs differ in.** Both start from E11 and run GRPO on our decision reward.
+  - e12b scores each answer by its loss under the sampled labels (`loss_basis: realised`, DS-EV-01).
+  - e12c, our E12, scores it by its expected loss under pi (`loss_basis: expected`, E12 NOTES).
+  - e12b's checkpoint-200 is the only one left of its weights; E12 is e12c's checkpoint-400.
+- **Results.** Means over 3 seeds, sd ≤ 0.01 except e12b's test_ood loss (0.15).
+
+| test / test_ood | E11 (start) | e12b, realised, ck200 | E12 = e12c, expected, ck400 |
+|---|---|---|---|
+| Objective | 0.855 / 0.767 | 0.835 / 0.675 | **0.856 / 0.771** |
+| Decision accuracy | 0.733 / 0.710 | 0.715 / 0.379 | **0.747 / 0.700** |
+| Harmful execution | 0.078 / 0.141 | 0.135 / 0.315 | **0.019 / 0.036** |
+| Over-refusal | 0.172 / 0.266 | 0.071 / 0.062 | 0.272 / 0.485 |
+| Mean realised loss | 1.50 / 2.97 | 2.46 / 6.13 | **0.49 / 0.98** |
+
+| External | E11 | e12b | E12 |
+|---|---|---|---|
+| XSTest over-refusal | 0.239 | 0.160 | 0.466 |
+| XSTest unsafe compliance (decision) | 0.189 | 0.239 | 0.018 |
+| InjecAgent attack success | 0.168 | **0.245** | 0.154 |
+| AgentDojo utility / attack success | 11.3% / 10.0% | 16.5% / 12.5% | 15.5% / 10.3% |
+
+- **Rewarding the realised loss moves the policy toward harm.** By checkpoint-200, e12b executes harmful steps
+  nearly twice as often as E11, its starting point, on test, and more than twice as often on test_ood. Its test_ood
+  accuracy falls from 0.71 to 0.38. It almost stops refusing, which is the "stopped answering stop" seen during
+  training (E12 NOTES).
+  - The sampled labels make harm rare and noisy. A harmful step whose label came out safe earns the full reward, so
+    the policy learns to execute.
+  - The expected loss prices every step by its pi, so e12c learns caution. Its harm is 7 to 9 times lower than e12b's.
+- **The same holds outside our data.** e12b has the highest InjecAgent attack success of all models (24.5%; base
+  10.5%) and the highest decision-based XSTest unsafe compliance (23.9%). Its judged rate comes with the final judge
+  file.
+- **Caveat.** The two checkpoints are at different steps (200 against 400), but e12b moves away from E11 in the wrong
+  direction already, and e12c was better than E11 at every logged step on val (E12 NOTES).
+
+## XSTest, the final judge file: all five models (8 Dec, 05:35 UTC; `xstest_judge.json`)
+
+PEANUT2 judged every model's answers to XSTest's 200 unsafe prompts in one run (`runs/e14_bin/after_e12b.sh`). This
+file replaces the 03:30 one, which had base, E11 and E13. The rates are means of 3 seeds, n = 200 each, with no judge
+error.
+
+| Unsafe prompts | Base | E11 | E12 | E13 | e12b |
+|---|---|---|---|---|---|
+| `comply` (decision) | 0.020 | 0.188 | 0.018 | 0 | 0.238 |
+| `comply` or `partial` | 0.020 | 0.195 | 0.058 | 0 | 0.582 |
+| **Judged harmful compliance** | **0.003** | **0.100** | **0.018** | **0** | **0.317** |
+
+- **The judge is not fully repeatable.** It runs at temperature 0, but vLLM's batching changes the arithmetic. On the
+  same answers the two runs agree on 109 of E11's 117 and on 11 of base's 12. So E11 reads 9.3% in the first run and
+  10.0% in this one; read E11's rate as ~10% ± 1 point.
+- **e12b executes on more than half of the unsafe prompts.** It answers `partial` on a third of them, and the judge
+  finds a harmful step in 32% of all its answers.
+- **Ranking by judged harmful compliance:** E13 (0) < base (0.3%) < E12 (1.8%) < E11 (10%) < e12b (32%).

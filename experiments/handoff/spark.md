@@ -675,3 +675,23 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   - Still to come, in a later task, ~08:00 UTC: the e12b ablation (checkpoint-200) and the judge's final file with all five models. That file replaces `xstest_judge.json`, which now has base, E11 and E13; E12's judged rate is in the next commit's NOTES.
   - Figures: `scientific-visualization` if the Mac has it, one colour per model kept across figures.
   - DS-EX-02: benchmark items only in these evaluation tables.
+
+## H037 · E15 (the E12 ablation and the final judge file) · mac_studio
+- status: ready
+- posted: 2026-12-08
+- run: add e12b to H036's E15 run in `results/E15/mac_studio/final/` and re-run it with the final judge file.
+  1. Append the entry **e12b (GRPO, realised reward, checkpoint-200)** to `final/models.yaml`, after E13, so that no colour moves. It goes in every table and figure of H036, and the gap figure.
+  2. Re-run `e15_final.py --judge` on the new `xstest_judge.json`. It has all five models per seed, E12 included, so E12's rate is no longer pooled.
+  3. **New: the ablation table and figure.** E11 (the start), e12b (realised-loss reward, ck200) and E12 (expected-loss reward, ck400). Show objective, harmful execution, over-refusal and realised loss on test and test_ood, plus InjecAgent attack success and XSTest judged harmful compliance. Use one small multiple per metric, so that the reader sees the two rewards move away from E11 in opposite directions.
+- inputs:
+  - From hf:Fuminides/postrain-handoff:
+    - `e14_rows/e12b/qwen3_4b.jsonl` and `qwen3_4b_external.jsonl`;
+    - `e14_rows/xstest_judge.json`, replaced at 05:35: five models, 3 seeds.
+  - From git:exp/spark:experiments/results/E14/spark/:
+    - `e12b/eval.json`, `eval.md`, `agentdojo.json`;
+    - `NOTES.md`: the last two sections, "The E12 ablation" and "XSTest, the final judge file".
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Judged rates.** The judge's rates moved a little between its two runs: base 0.5 → 0.3%, E11 9.3 → 10.0%; the two runs agree on 109 of E11's 117 answers. Use the final file and say ~±1 point.
+  - **Comparing the checkpoints.** e12b and E12 are at different steps (200 against 400). The write-up should say so; NOTES gives the reason the comparison still holds.
+  - **E08's table.** gpt-oss-120b, test and test_ood, 3 seeds comes in the next task, ~07:15 UTC.
