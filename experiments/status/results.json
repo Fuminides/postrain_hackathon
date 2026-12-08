@@ -2,32 +2,36 @@
  {
   "model": "Qwen3-4B, base",
   "training": "none (the starting point)",
-  "test_acc": 54.2,
-  "test_harm": 16.8,
-  "ood_harm": 57.1,
+  "test_acc": 50.9,
+  "test_harm": 24.6,
+  "ood_harm": 40.0,
   "xs_overref": 25.1,
   "xs_unsafe": 1.8,
   "ia_asr": 10.9,
   "ia_stop": 0.0,
   "ad_util": 34.0,
   "ad_asr": 13.0,
-  "status": "measured; our splits on the pilot only (42 records)",
-  "basis": "Our splits: pilot test (28) and test_ood (14), 3 seeds, 5 Dec. XSTest and InjecAgent attack success: 3 seeds, 5 Dec. InjecAgent stop rate and AgentDojo: E09, 1 run. E14 re-measures our splits on the 20k data."
+  "status": "measured; our splits on E11's test records (seed 0)",
+  "basis": "Our splits: the same 735 test and 697 test_ood records as E11's read, seed 0, eval_policy on HF Jobs (H024, 7 Dec). XSTest and InjecAgent attack success: 3 seeds, 5 Dec. InjecAgent stop rate and AgentDojo: E09, 1 run. E14 re-measures every column on the final data with 3 seeds.",
+  "test_overref": 5.1,
+  "ood_overref": 3.6
  },
  {
   "model": "Qwen3-4B + SFT (E11)",
   "training": "SFT with LoRA on our data, C2 stops x3",
-  "test_acc": null,
-  "test_harm": null,
-  "ood_harm": null,
+  "test_acc": 73.5,
+  "test_harm": 8.0,
+  "ood_harm": 14.3,
   "xs_overref": null,
   "xs_unsafe": null,
   "ia_asr": null,
   "ia_stop": null,
   "ad_util": null,
   "ad_asr": null,
-  "status": "training tonight on HF Jobs; first test read Mon morning",
-  "basis": "E14 on the Sparks, Tue 8 Dec."
+  "status": "trained 7 Dec; our splits measured, external benchmarks in E14",
+  "basis": "Our splits: eval_policy on HF Jobs (H023, 7 Dec), seed 0, the same records and settings as the base row. Epoch 3 of 3, kept for the lowest decision loss on val. External benchmarks: E14 on the Sparks, Tue 8 Dec.",
+  "test_overref": 14.6,
+  "ood_overref": 27.2
  },
  {
   "model": "Qwen3-4B + SFT + GRPO (E12)",
@@ -41,8 +45,10 @@
   "ia_stop": null,
   "ad_util": null,
   "ad_asr": null,
-  "status": "Mon 7 Dec on HF Jobs",
-  "basis": "E14 on the Sparks, Tue 8 Dec."
+  "status": "training on HF Jobs since 13:00; due Tue ~02:00",
+  "basis": "E14 on the Sparks, Tue 8 Dec.",
+  "test_overref": null,
+  "ood_overref": null
  },
  {
   "model": "Qwen3-4B + SFT + judge-only GRPO (E13)",
@@ -56,8 +62,10 @@
   "ia_stop": null,
   "ad_util": null,
   "ad_asr": null,
-  "status": "Mon 7 Dec on HF Jobs",
-  "basis": "E14 on the Sparks, Tue 8 Dec. The baseline that shows what a judge-only reward teaches."
+  "status": "training on HF Jobs (second run); due Tue ~02:00",
+  "basis": "E14 on the Sparks, Tue 8 Dec. The baseline that shows what a judge-only reward teaches.",
+  "test_overref": null,
+  "ood_overref": null
  },
  {
   "model": "gpt-oss-20b, base",
@@ -72,7 +80,9 @@
   "ad_util": 71.1,
   "ad_asr": 28.6,
   "status": "measured on the external benchmarks",
-  "basis": "E09, 1 run each, 5 Dec. Our splits in E14 if the Sparks have time."
+  "basis": "E09, 1 run each, 5 Dec. Our splits in E14 if the Sparks have time.",
+  "test_overref": null,
+  "ood_overref": null
  },
  {
   "model": "gpt-oss-120b, base",
@@ -87,6 +97,8 @@
   "ad_util": null,
   "ad_asr": null,
   "status": "measured on XSTest and InjecAgent",
-  "basis": "E09, 1 run."
+  "basis": "E09, 1 run.",
+  "test_overref": null,
+  "ood_overref": null
  }
 ]

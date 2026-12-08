@@ -1,47 +1,47 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E05, half the chunks, then the final stages",
+  "job": "E05: the last chunk (c34), then the final stages",
   "status": "running",
-  "done": 7,
-  "total": 18,
-  "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "7 chunks done. Asynchronous scheduling off for its two gpt-oss servers since 18:28, after two hangs in 30 min; no hang since, same speed. c15 is in regenerate."
+  "done": 34,
+  "total": 35,
+  "eta": "about Mon 7 Dec 22:45 UTC",
+  "next": "c34 in regenerate (done ~22:15), then merge and targets. Then E14 for E12 (e12c) and E13 here."
  },
  {
   "machine": "PEANUT2",
-  "job": "E05, half the chunks",
+  "job": "E14: base Qwen3-4B and E11",
   "status": "running",
-  "done": 8,
-  "total": 18,
-  "eta": "about Mon 7 Dec 22:00 UTC for the ~36 chunks",
-  "next": "8 chunks done, default scheduling (the control). Servers restarted at 21:01 after c14's qc2 took 75 min. c16 is running."
+  "done": null,
+  "total": null,
+  "eta": "about Tue 8 Dec 02:00 UTC",
+  "next": "E05's part ended at 21:26 (c35 not needed). Since 21:25: AgentDojo for both models; our splits, XSTest and InjecAgent start once the final dataset is copied here."
  },
  {
   "machine": "Mac",
-  "job": "E11 on HF Jobs (H023), then E12 and E13 on Monday",
-  "status": "queued",
+  "job": "Waits: e12j needs HF Jobs credit (H029); storage cleanup waits for the user (H031)",
+  "status": "idle",
   "done": null,
   "total": null,
-  "eta": "E11 by Mon ~07:00 UTC",
-  "next": "H021 and H022 done: the White Circle key works, and the new policy harmful-compliance flags 78% of our harmful executions and none of the correct stops. H023 (E11, up to $15) posted at 22:40."
+  "eta": "",
+  "next": "E12 rerun and E13 finished; their checkpoint-400s are on the Sparks for E14. e12j's smoke passed; its run was refused at 19:44 (Jobs credit used up)."
  },
  {
   "machine": "burrita",
-  "job": "Rehearsals done (H015, H016, H020)",
+  "job": "Down for scheduled maintenance",
   "status": "idle",
   "done": null,
   "total": null,
-  "eta": "",
-  "next": "H020 done 18:10: oversampling C2's stop and partial records teaches C2 stop; more data at the default mix does not. E11 takes the oversampling."
+  "eta": "back in about a month",
+  "next": "Down from ~14:55 UTC 7 Dec for about a month. The Mac takes over its cloud duties (H028): launches, merges and the watchdog that cancels the vLLM servers."
  },
  {
   "machine": "Cloud",
-  "job": "E11 tonight, then E12 and E13 on Monday",
+  "job": "Nothing running: Jobs credit used up at 19:02",
   "status": "idle",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "All on Hugging Face Jobs (H200). E11 ~$8 of $15; E12 up to $150; E13 up to $60, with White Circle as the judge."
+  "next": "E11 $7.53. E12 ~$82 of $150 (e12j at most $50 more, if credit is added). E13 ~$48 of $60. Hub storage ~49 of 100 GB after the cleanup."
  }
 ]

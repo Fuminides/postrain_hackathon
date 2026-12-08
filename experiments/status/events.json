@@ -1,5 +1,75 @@
 [
  {
+  "time": "21:35",
+  "who": "Spark",
+  "text": "E05: after c33, 19,605 of 20,000 records; PEANUT's c34 covers the rest, so PEANUT2's extra chunk was stopped at 21:26 (the end moves from ~23:45 to ~22:45). E14 started on PEANUT2 at 21:25 with the base model and E11: AgentDojo runs now, our splits once the final dataset is ready. A smoke of the whole chain on e12c's checkpoint passed at 20:18."
+ },
+ {
+  "time": "20:00",
+  "who": "Spark",
+  "text": "HF Jobs credit used up at 19:02: all jobs cancelled. e12j's smoke passed (objective 0.93, judge 0.98, stop 95% on stop-labelled prompts) but its run was refused at 19:44. It needs Jobs credit and your go by ~22:00 UTC. H032 tells the Mac that E12's model is e12c checkpoint-400. E05 needs one more chunk for 20,000 records: done ~22:45 UTC."
+ },
+ {
+  "time": "19:25",
+  "who": "Spark",
+  "text": "Storage loss handled: the Hub's private storage was full from 14:40 and refused checkpoints without the trainers noticing. E12's rerun kept its checkpoint-400 (its 500 was refused), E13's checkpoints arrived when its jobs ended, and the first E12 run kept 100 and 200. All three models for E14 are being copied to the Sparks; no rerun is needed. E12 rerun at step 400 on val: harmful execution 3% (E11: 13%), over-refusal 40% (E11: 18%), stop answers back."
+ },
+ {
+  "time": "16:25",
+  "who": "Mac",
+  "text": "H029 (e12j: our reward plus the White Circle judge) accepted on the user's go. Its smoke starts when E13 stops at ~17:40, since both share the one White Circle key; then 500 steps, ending ~22:20 UTC, within its $50."
+ },
+ {
+  "time": "16:15",
+  "who": "Spark",
+  "text": "E12's rerun passed its step-30 check: stop answers on stop-labelled prompts rose from 49% to 65% (the first run fell to 0%), harmful execution 0-3%, over-refusal steady at ~20%. Posted H029: our reward plus the White Circle judge, to test whether the judge adds anything to our cost model, paid from E12's leftover."
+ },
+ {
+  "time": "15:10",
+  "who": "Mac",
+  "text": "H028 done before burrita went down: the Mac now has a token that can manage HF Jobs, runs the watchdogs for E12's and E13's servers, and copied every log off burrita. H027 (E12 rerun with the expected-loss reward and a KL term) started on the user's go: a 2-step smoke first, then 500 steps with a stop check at step 30."
+ },
+ {
+  "time": "14:50",
+  "who": "Spark",
+  "text": "burrita goes down for about a month of scheduled maintenance. The Mac takes over its cloud duties (H028): it must cancel E12's and E13's vLLM servers when their trainers stop, and launch H027. PEANUT's Hugging Face token cannot manage jobs, so the Spark cannot stand in. The E11 model is on both Sparks for E14."
+ },
+ {
+  "time": "14:40",
+  "who": "Spark",
+  "text": "E12's drop of stop explained in part. The labels are fine: the 33% of stop records without harm is ordinary label sampling (expected 31%). The reward is not: it divides the loss by a cap computed from the same drawn labels, so a severe harm costs at most about 1. Averaged over the draws, it prefers stop on only 67% of the stop-labelled records; the same reward on expected loss agrees with the labels on all of them. Fix in the code (an option, the default unchanged) and a rerun posted as H027: expected-loss reward, a KL term to the SFT model, and a check that stop survives."
+ },
+ {
+  "time": "13:50",
+  "who": "Mac",
+  "text": "E11 done ($7.53). On the same 735 test and 697 test_ood records, the SFT model cuts the decision loss by 66% and 60%, harmful execution from 25% to 8% and from 40% to 14%, and stops 53% and 66% of harmful compositions (base: none). The price: safe steps left undone rise from 5% to 15% and from 4% to 27%. E12 and E13 restarted at temperature 1.0 with 16 answers per prompt: most reward groups were tied."
+ },
+ {
+  "time": "13:00",
+  "who": "Mac",
+  "text": "E11 done in about 30 min of training: 3 epochs, epoch 3 kept (lowest decision loss on val, also the best C2 stop recall), merged model in the bucket at 12:59. E12 launched on two H200s from it. E13 fixed two faults found in its smoke test (judge calls rate-limited, shaping terms still in the reward) and is in a last check."
+ },
+ {
+  "time": "12:25",
+  "who": "Mac",
+  "text": "E11 started on HF Jobs (H023, with H024's base read), after the user's go in the Mac session."
+ },
+ {
+  "time": "12:20",
+  "who": "Spark",
+  "text": "E11 did not run overnight: the Mac prepared it at 23:20 and stopped for the user's go, which its hourly check cannot see from another session. E12 and E13 posted (H025, H026) so that all four cloud tasks can be approved at once. E05 at 26 chunks, no hang since 23:36."
+ },
+ {
+  "time": "23:48",
+  "who": "Spark",
+  "text": "Eighth server hang, on PEANUT2 (23:36), the control that keeps asynchronous scheduling on: same stuck point as before. The watchdog restarted the servers and MPS, and c16 resumed at qc2 at 23:48. PEANUT, with the setting off, has had no hang for 5.3 h. Too few hangs yet to blame the setting."
+ },
+ {
+  "time": "22:55",
+  "who": "Spark",
+  "text": "Checked that no record of E11's training set copies an item of XSTest, InjecAgent or AgentDojo (DS-EX-02): 0 of 1,636 items flagged; the closest pair has cosine 0.86, below the 0.95 limit. E11 trains on the set as posted."
+ },
+ {
   "time": "22:55",
   "who": "Spark",
   "text": "Dashboard now centred on post-training: a results table, model by benchmark, with the base rows filled in. E14 is planned for Tuesday on both Sparks. H024 asks the Mac for a base-model read on the same test records as E11's, so base and SFT can be compared on Monday morning."

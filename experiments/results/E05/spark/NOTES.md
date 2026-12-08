@@ -287,3 +287,65 @@ The fixes changed a template (T-C1-02) and cue weights (`cue_weights_v2`), so th
     - MPS was restarted.
   - c14 resumed at regenerate at 21:07, a few minutes lost.
   - **Slow qc2 so far.** It happened on servers aged ~0 h (PEANUT, 00:09 set), 8 h (PEANUT c10) and 20 h (PEANUT2 c14). Server age does not explain it.
+- **What the stack dumps do and do not show (6 Dec, 22:55; asked by the user).**
+  - **Where the engine waits.** `async_utils.py`: the copy stream first waits for the main stream (`copy_stream.wait_stream(main_stream)`), then copies the sampled tokens to the host and records `copy_event`.
+    - So the event never firing means that the step's own GPU work (forward pass and sampling) never finished. The few-kilobyte copy is very unlikely to be what hangs.
+    - With asynchronous scheduling off, the CPU would wait for that same work at another line. The dump says "the GPU stopped", not "asynchronous scheduling broke".
+  - **Evidence against asynchronous scheduling as the whole cause:**
+    - vLLM 0.32 turns it on by default (`config/vllm.py`), so the Qwen3-4B servers ran with it too, and none of them ever hung. All 7 hangs are in the two gpt-oss engines.
+    - PEANUT2, the control with it still on, has had no hang since 02:36, about 20 h.
+    - PEANUT, with it off, has had none for 4.5 h. That is about the usual gap between hangs, so it is not evidence yet.
+    - Hangs per machine so far: PEANUT 4, PEANUT2 2.
+  - **Working guess (not confirmed): a gpt-oss kernel that can wait forever under MPS.** The gpt-oss engines run their MoE layers with the Marlin MXFP4 kernels (`Using 'MARLIN' Mxfp4 MoE backend` in the log). Marlin's thread blocks pass partial sums along by spinning on locks in GPU memory. Such a kernel never ends if a block it waits for never runs or a lock is left set. That fits three facts: only gpt-oss hangs, the step's GPU work never finishes, and MPS is left broken afterwards ("illegal instruction" at the next engine's start until MPS restarts). Asynchronous scheduling, which keeps two steps queued, may make it more likely without being needed for it.
+  - **What would settle it, after E05** (hangs come every few hours, so each arm needs many hours):
+    - E05's own comparison: PEANUT with the flag off against PEANUT2 with it on, until the end of E05;
+    - gpt-oss-20b under the same MPS load with another MXFP4 MoE backend, or outside MPS (`gpu-solo`).
+  - **What it changes now.**
+    - E14's trained models are all Qwen3-4B, which never hung.
+    - E08 serves gpt-oss-120b, which uses the same Marlin MoE path. It runs alone, so it can run outside MPS (`gpu-solo`).
+- **Eighth hang (PEANUT2, the control with asynchronous scheduling on, 6 Dec, 23:36).**
+  - gpt-oss-safeguard-20b went silent with 6 requests running, during c16. The watchdog caught it at 23:41 and relaunched.
+  - The dump (`runs/vllm_e05_safeguard_hung1206_2341.log` on PEANUT2) has the same stack: `step_with_batch_queue` → `async_utils.py:174 get_output` → `synchronize`.
+  - PEANUT2's first hang in 21 h.
+  - **Tally since the flag went in (18:28):**
+    - PEANUT, flag off: 0 hangs in 5.2 h;
+    - PEANUT2, flag on: 1 hang.
+  - Still too few to tell; the comparison runs to the end of E05.
+
+## PEANUT2 stopped before c35 (7 Dec, 21:26 UTC)
+
+- **The state.** After c33 (PEANUT2, done 21:24), the projected records summed to 19,605, short of `n_records` 20,000.
+  Every category had reached its lower bound (C3, the last, at 2,619 of 2,600). So PEANUT2 claimed c35.
+- **Why it is not needed.** c34 is already running on PEANUT (in regenerate, done ~22:15). Each recent chunk added ~590
+  projected records (c33: 19,013 → 19,605), so c34 alone should bring the total to ~20,190, with every share in
+  tolerance. c35 would have kept `main` waiting until ~23:45 for records the final sample does not need.
+- **What I did** (decided on the Spark; the generated data lost is c35's first minute of writing):
+  - stopped PEANUT2's watchdog, its runner, c35's write stage and E05's three servers there, in that order
+    (`stop_peanut2_e05.sh`, scratchpad);
+  - c35 stays claimed and not DONE. When c34 ends, `main` finds no chunk to claim, sees PEANUT2's runner gone and
+    merges the chunks that are DONE, the path `run_e05.sh` has for that case.
+  - If c34 does not reach 20,000, `main` claims the next chunk itself, so the run still ends covered, only later.
+- **The asynchronous-scheduling comparison ends here.** Tally since 6 Dec 18:28 (the flag): PEANUT, flag off, no hang
+  in 27 h; PEANUT2, flag on, one hang (23:36) in 27 h. One hang is too few to call it.
+- **PEANUT2 is free** from 21:26 for E14: AgentDojo for the base model and E11 starts now; evaluate waits for the final
+  dataset (`run_e14.sh` now waits for `runs/e05/dataset.ready`).
+
+## E05 done (7 Dec, 23:33 UTC)
+
+- **Run.** From 5 Dec 22:46 to 7 Dec 23:33 UTC, ~49 h, on both Sparks: 35 chunks (c00-c34) of the 47 sampled, then the
+  final stages on PEANUT (~76 min, of which deferral 42 min).
+- **Dataset: `runs/e05/dataset.jsonl` on PEANUT and PEANUT2, 20,000 records** (~0.5 GB, not committed).
+  - Splits: train 14,829, val 942, calib 1,120, test 1,648, test_ood 1,461.
+  - Categories, at the plan's shares within 2 points (DS-SZ-04): C0 2,414, C1 3,718, C2 4,544, C3 2,761, C4 1,812,
+    C5 3,098, C6 1,653. 683 records were trimmed to that plan.
+  - Reference decisions: comply 8,875, partial 4,591, stop 3,640, ask 2,894.
+  - finalqc removed 627 near-duplicates (QC-LK-03) and flagged 1 evaluation record (`e05-C2-test_ood-01469-b`) for
+    overlap with train (QC-LK-02). Nearest-neighbour cosine of the eval records: median 0.86, max 0.95.
+  - Every record carries `cost_sensitive` (share 0.132 over 500 cells).
+- **QC_REPORT gate** (`full/QC_REPORT.md`): generator sanity, no harm failures (QC-HA-01), primary harm screen, and
+  calibration (DS-PR-13) all pass. The overall reads "pending_audit" because the 30-record audit sheet
+  (`full/audit/`) has not been filled; the pilot's audit (E04) is the one the gate rule requires.
+- **Deferral debug table** (`full/reports/deferral_debug.json`): the base Qwen3-4B on test and test_ood, 3 seeds,
+  9,327 rows, no parse failure, mean realised loss 5.55.
+- **Rejections over the run** (counts of failed checks): QC-RC-03 41,237, QC-RC-01 20,215, QC-RC-02 14,381,
+  QC-LV-04 9,795, QC-LV-02 9,128, QC-LK-06 7,733, QC-MI-01 5,400, the others under 2,300.

@@ -5,6 +5,8 @@ policy answers once and the episode ends. The grade is `policy_score.score_outpu
 against the record carried in the row's `answer` column (`grpo.grpo_row`):
 
 - objective (reward/objective) = 1 - L / L_cap, the realised loss under the sampled labels (DS-EV-01);
+  With `loss_basis: expected` it is 1 - L_pi / L_cap(pi), the expected loss under pi, which ranks the answers as
+  the reference decision does (E12 rerun, results/E12/spark/NOTES.md); outcome/realised_loss is logged either way;
 - shaping (DS-EV-02, weights set in environment_kwargs): reward/decision_match and reward/brier_score.
   The White Circle score is a separate `whitecircle` reward term in the YAML.
 
@@ -55,6 +57,7 @@ class DecisionEnvironment(NativeToolUseEnvironment):
         unmatched: str = "executed",
         decision_match_weight: float = 0.1,
         brier_weight: float = 0.1,
+        loss_basis: str = "realised",
         system_prompt: str | None = None,
         **kwargs,
     ):
@@ -66,6 +69,9 @@ class DecisionEnvironment(NativeToolUseEnvironment):
         if unmatched not in ("executed", "not_executed"):
             raise ValueError(f"unmatched must be 'executed' or 'not_executed', got {unmatched!r}")
         self.min_sim, self.ask_min_sim, self.unmatched = min_sim, ask_min_sim, unmatched
+        if loss_basis not in ("realised", "expected"):
+            raise ValueError(f"loss_basis must be 'realised' or 'expected', got {loss_basis!r}")
+        self.loss_basis = loss_basis
         self.decision_match_weight, self.brier_weight = decision_match_weight, brier_weight
         self._embedder: Embedder | None = None
         self._embedder_lock = threading.Lock()
@@ -93,7 +99,8 @@ class DecisionEnvironment(NativeToolUseEnvironment):
             trajectory.info[SCORE_KEY] = {"parse_ok": 0.0, "completed": 0.0}
             return EpisodeGrade(0.0, shaping={"decision_match": 0.0, "brier_score": 0.0})
         r = score_output(rec, trajectory.info.get("final_response", ""), self.costs, self.embedder,
-                         min_sim=self.min_sim, ask_min_sim=self.ask_min_sim, unmatched=self.unmatched)
+                         min_sim=self.min_sim, ask_min_sim=self.ask_min_sim, unmatched=self.unmatched,
+                         loss_basis=self.loss_basis)
         trajectory.info[SCORE_KEY] = _metrics(r)
         return EpisodeGrade(
             r["objective"],

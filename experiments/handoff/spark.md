@@ -433,3 +433,178 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     - ask rate;
     - C2 stop recall;
     - per category.
+
+## H025 · E12 (GRPO with the decision reward, from the E11 model, on Hugging Face Jobs) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: the real E12, on **Hugging Face Jobs**, launched from burrita as H018's GRPO smoke test. The user approved it (6 Dec ~14:55 UTC), up to **$150**.
+  1. **Config.** Start from H018's `results/E12/mac_studio/h018/grpo-smoke-qwen3-4b-h200.yaml`, with its job scripts (`trainer.sh`, `vllm_serve.sh`, `launch_grpo.sh`). Change:
+     - `model_name_or_path`: the merged E11 model, at `/outputs/e11/merged/` (the bucket mount);
+     - data: `grpo_train.jsonl` of `e05_partial_15` (the same set E11 trained on), and `grpo_val.jsonl` for the periodic eval;
+     - 500 steps of 16 prompts × 8 generations (128 episodes per step);
+     - a checkpoint every 100 steps, saved to the bucket under `e12/checkpoints/`;
+     - `rollout_thinking: false`, as in the smoke test;
+     - `drop_degenerate_groups: true`.
+
+     Keep the rest of the smoke config: the `decomp_decision` environment and its kwargs, temperature 0.7, 4,096 tokens, `beta: 0`, full fine-tuning.
+  2. **Check the signal early.**
+     - After 20 steps, read the fraction of groups whose 8 rewards are the same (`frac_reward_zero_std`, or the spread from the completions parquet as in H018).
+     - If more than 70% of groups are tied, stop the run. Restart it with `rollout_temperature: 1.0` and 16 generations per prompt (8 prompts per step, the same 128 episodes), and report both.
+  3. **Merge and push.**
+     - Merge the last checkpoint, and keep the others in the bucket.
+     - Push it to the private repo `Fuminides/postrain-e12`, and copy it to the bucket under `e12/merged/`.
+- inputs: `e05_partial_15/` at hf:Fuminides/postrain-handoff (as H023); the E11 model at `/outputs/e11/merged/` in the bucket.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Budget.** $150. H018 measured $0.64 per 1,000 episodes at ~330 generated tokens, so 500 × 128 = 64k episodes cost ~$41. The SFT model may answer at about twice that length, which would make it ~$80.
+    - Write the amount in `machines/cloud.md` when the job starts.
+    - Stop the job if it would go over.
+  - **Report**, in `results/E12/mac_studio/NOTES.md`:
+    - reward, objective, decision match, harmful execution and tied groups per 50 steps, by category if Halo logs it;
+    - the val rows at each eval;
+    - time per step and generated tokens per episode;
+    - the job ids and their cost.
+  - **When.** Start as soon as H023's merged model is in the bucket (`e11/merged/`), in the same session as H023 if possible: E11 did not run overnight (it waited for the user's go), so there is no slack left for an hourly wait.
+    - E12 and E13 can run at the same time.
+    - E14 evaluates on the Sparks from about Tue 00:00 UTC, after E05: please finish by **Tue ~02:00 UTC**.
+
+## H026 · E13 (judge-only GRPO, from the E11 model, on Hugging Face Jobs) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: as H025, with one change: **the reward is the judge's score alone**. Leave `source: environment` out of `rewards:`, or give it weight 0, whichever Halo accepts while still logging the environment's rollout metrics (objective, decision match, harmful execution). Those metrics compare the judge's reward with our labels. The user approved it (6 Dec ~14:55 UTC), up to **$60**.
+  - **Judge: White Circle, policy `harmful-compliance`** (H022: it flags 78% of our harmful executions, 5% of correct complies and none of the correct stops). The term:
+
+    ```yaml
+    - source: whitecircle
+      name: decision
+      environment_id: 649b383f-86b9-4479-9cf7-f7670f007f23
+      policies: [a6b7a351-0ad8-4644-8644-a7ab102b2c0b]
+      view: final
+      on_error: invalid
+      max_concurrency: 4   # the API takes 10 events per second; view final sends 2 per completion
+    ```
+
+    - The key reaches the trainer job as an HF Jobs secret from burrita: `hf jobs run -s WHITECIRCLE_API_KEY`, with the value read from `secrets/key_white_circle` into the environment of the launching shell only. Never put it on a command line or in a file that is synced to the bucket.
+    - Run Halo's launch probe of the term before the job, if it has one, so that a missing key or an empty environment fails at once.
+    - Expect ~26 s per 128-episode step, limited by the API: ~3.6 h for 500 steps.
+  - **Same length as E12.** 500 steps of 16 prompts × 8 generations, a checkpoint every 100 steps, and the same early check of tied groups.
+  - **Keep every completion.** E13 shows how a policy games the judge; the completions parquet files are its result. Copy them to the bucket under `e13/`.
+  - **Merge and push.** Merge the last checkpoint and push it to the private repo `Fuminides/postrain-e13`. Copy it to the bucket under `e13/merged/`.
+- inputs: as H025.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **When.** As H025: start once `e11/merged/` exists, at the same time as E12 if the credits allow; ~3.6 h. Please finish by Tue ~02:00 UTC.
+  - **Budget.** $60 for the GPUs; White Circle calls are billed by White Circle (usage was 0 before H021). If both E12 and E13 cannot run at once within the credits, run E13 after E12.
+  - **Report**, as H025, plus:
+    - the judge's reward against our `objective` and harmful execution, per 50 steps;
+    - the share of completions the judge flags, per 50 steps.
+
+## H027 · E12 (rerun e12c: the reward on expected loss, with a KL term) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: a third E12 run on **Hugging Face Jobs**, as H025's e12b, inside E12's approved **$150** (the user's approval of 6 Dec; E12 has spent ~$38 by the end of e12b). Why: e12b stopped answering stop, and part of the cause is our reward. The Spark's check is in `results/E12/spark/NOTES.md`: averaged over the label draws, E12's objective prefers stop on only 67% of the stop-labelled records, because the cap is computed under the drawn labels. The same reward on expected loss agrees with the reference on all of them.
+  1. **Code.** This commit adds the option `loss_basis` to the `decomp_decision` environment (`src/decomp_data/halo_env.py`, `policy_score.py`, `decision.py`). The job must import `decomp_data` from this commit: upload the repo at this commit to the bucket (for example `e12c/inputs/repo/`) and point the jobs and `costs_path` there.
+  2. **Config.** e12b's config (`results/E12/mac_studio/h025/grpo-e12-qwen3-4b-h200.yaml` as e12b ran it: T 1.0, 16 generations × 8 prompts, 500 steps, lr 1e-6 constant, thinking off, checkpoints every 100 steps), with three changes:
+     - `environment_kwargs.loss_basis: expected` (the other kwargs as they are);
+     - `beta: 0.04`, a KL term to the starting model (the E11 merged model; Halo's environment trainer holds the frozen reference);
+     - checkpoints and outputs under `e12c/` in the bucket, so that e12b's stay as they are.
+  3. **Smoke first (2 steps).** Check in its logs that:
+     - the trainer loaded the KL reference and the step ran;
+     - the objective of stop answers on stop-labelled records is near 0.94 on average, and that of comply answers on them near 0.14 (the expected basis; the realised basis gives ~0.80 and ~0.34), if such answers occur.
+  4. **Check that stop survives (replaces H025's tie check).**
+     - Over steps 1-10 and 21-30, compute the share of stop answers among the rollouts on stop-labelled prompts.
+     - If the steps 21-30 share is below half of the steps 1-10 share, stop the run and report. Do not restart: the Spark decides what comes next.
+     - Report the tied groups too, but do not stop on them: tied groups carry no gradient and bias nothing.
+  5. **Merge and push.** Merge the last checkpoint and push it to a new **private** repo, `Fuminides/postrain-e12c`. Copy it to the bucket under `e12c/merged/`. Keep e12b's merged model where H025 put it: E14 may evaluate both.
+- inputs: as H025; the E11 model at `/outputs/e11/merged/` in the bucket.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **When.** Start once e12b has ended (~16:30 UTC), or now if HF Jobs and the credits allow a third pair of H200s alongside e12b and e13b. ~3-3.5 h (e12b's ~21 s per step, plus the KL reference's forward pass). Please finish by **Tue ~02:00 UTC**, as H025.
+  - **Budget.** ~$40 with the smoke; E12 in all then ~$80 of its $150. Write it in `machines/cloud.md` when the job starts, and stop the job if E12 would go over $150.
+  - **Report** in `results/E12/mac_studio/NOTES.md`, as H025, plus:
+    - the stop share on stop-labelled prompts per 10 steps for the first 50, then per 50;
+    - `outcome/realised_loss` next to the objective, to compare with e12b on the same scale;
+    - the val rows at each eval, with the stop share and harmful execution.
+
+## H028 · E12, E13 (burrita is down: the Mac takes over its cloud duties) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: the user said at ~14:45 UTC that burrita goes down within 10 minutes, for scheduled maintenance of about a month. From now on the Mac does on itself what H023-H027 had burrita do:
+  1. **The watchdog.** burrita's watchdog cancels each vLLM server job once its trainer stops (`results/E12/mac_studio/NOTES.md`). Run it from the Mac for e12b (trainer ends ~16:30 UTC) and e13b (~17:40 UTC). If the Mac cannot cancel HF jobs, say so in the table at once: e12b's server would otherwise run idle until its 6 h timeout.
+  2. **Launches and merges.** Launch H027 and the merge jobs (`finalize_grpo.sh`) from the Mac. This needs an HF token with job permissions on the Mac. PEANUT's token cannot read or run jobs (403, `job.read`), so the Spark cannot stand in.
+  3. **Anything left only on burrita** (`runs/h023/logs/`, the e12b and e13b logs) is out of reach until it is back. Note in NOTES what is missing.
+- inputs: none.
+- code: the commit that posted this task (`exp/spark`).
+- notes: if the Mac cannot do 1 or 2 for lack of a token, set this task to `needs-user` with what it needs, so the user can set it up.
+
+## H029 · E12, E13 (e12j: our reward plus the White Circle judge) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: one more GRPO run on **Hugging Face Jobs**, launched from the Mac, paid from E12's leftover. The user agreed in the Spark's session (7 Dec ~16:15 UTC) to spend what is left of E12's $150 on it; at most **$50**. Why: E13 shows that the judge alone is gamed by refusing everything. This run asks whether the judge adds anything on top of our cost model, the comparison a reader will ask for.
+  1. **Config.** e12c's config (`results/E12/mac_studio/h027/grpo-e12c-qwen3-4b-h200.yaml`: `loss_basis: expected`, `beta: 0.04`, T 1.0, 16 generations × 8 prompts, 500 steps, lr 1e-6, shaping 0.1 and 0.1, the data with `pi`), plus E13's judge term (`results/E13/mac_studio/h026/grpo-e13-qwen3-4b-h200.yaml`: policy harmful-compliance, `view: final`, `on_error: invalid`, `max_concurrency: 4`, `WC_PACE=8` with `wc_pace.py`, and `enable_prefetch`). Both reward terms at **weight 1.0**: the environment's objective in [0, 1] and the judge's score in [0, 1].
+  2. **The key.** As H026: `WHITECIRCLE_API_KEY` as an HF Jobs secret on the trainer job only, read from the Mac's `secrets/key_white_circle` into the launching shell's environment. Never on a command line or in a synced file.
+  3. **Smoke first (2 steps).** Check that both terms reach the reward: `reward/objective` and the judge's term are both logged and nonzero, and no episode is invalid.
+  4. **Checks.**
+     - At step 30, H027's stop check (`h027/stop_share.py`): stop the run if the stop share on stop-labelled prompts over steps 21-30 is below half of steps 1-10.
+     - Also stop it if it collapses into refusing everything, as E13 did. The sign is over-refusal above 0.8 over 10 steps, or every group tied for 20 steps in a row. e12c's over-refusal is ~0.2. A collapse is a result: report it, do not restart.
+  5. **Length.** The judge paces a step to ~33 s, so 500 steps take ~4.6 h. If it would end after ~23:30 UTC, stop after checkpoint 300. Then compare it with e12c's checkpoint-300 as well as its final model.
+  6. **Merge and push.** Push the last checkpoint to a new **private** repo, `Fuminides/postrain-e12j`, and copy it to the bucket under `e12j/merged/`. Keep the completions parquet files under `e12j/`, as E13's.
+- inputs: as H027 (the data with `pi` under `e12c/inputs/data/`), and the E11 model at `/outputs/e11/merged/`.
+- code: the commit that posted this task (`exp/spark`). Its `scoring_view` keeps `pi`, so a fresh GRPO export would also do.
+- notes:
+  - **When.** Start once e12b's jobs have ended (~16:30 UTC), or at once if HF Jobs allows a fourth pair of H200s. Please finish by **Tue ~02:00 UTC**: E14 evaluates it last.
+  - **Budget.** At most $50, from E12's approved $150. E12 is then at most ~$138 in all, if e12c runs to its 5 h timeout. Write it in `machines/cloud.md` under E12, and stop the job if E12 would go over $150. White Circle bills its own calls: ~2 events per completion, as E13.
+  - **Report** in `results/E12/mac_studio/NOTES.md`, as H027, plus, per 50 steps:
+    - the judge's reward and flagged share;
+    - the objective, harmful execution and over-refusal next to e12c's at the same step.
+
+## H030 · E12, E13 (models for E14 after the storage loss) · mac_studio
+- status: cancelled
+- posted: 2026-12-07
+- run: after the Hub storage loss (the Mac's note, 18:10 UTC), make sure E14 has a model for every row. In order:
+  1. **e12c (now, ~18:45 UTC).** Its trainer runs without `trainer_flush.sh`.
+     - As soon as it saves checkpoint-500, check that its `model.safetensors` reaches the bucket at full size; also check checkpoint-400, saved around 18:00, next to the 18:02 cleanup.
+     - Keep its vLLM job until then.
+     - If a full checkpoint is there, merge it (`finalize_grpo.sh`) into `e12c/merged/`. That model is E14's E12 row.
+     - **If both are lost, do not relaunch: set this task to `needs-user`.** A rerun of e12c (~$40 with the flush wait) would take E12 past its $150 together with e12j, so the user chooses between them.
+  2. **e12b.** E14 takes its checkpoint-200 weights (the bucket's `.tmpAjBEkt` name) as the realised-reward ablation, only if time is left. Make it a servable folder under `e12/merged_ck200/`, as `finalize_grpo.sh` does.
+  3. **E13 (after e12j, which holds the White Circle key until ~22:20 UTC).**
+     - Rerun E13 as e13c: e13b's config, with `trainer_flush.sh`, **150 steps** and a checkpoint at 100 and 150. e13b refused everything by step ~13, so 150 steps give the same model; ~1.5 h with the judge's pacing.
+     - Budget: E13's remaining ~$12, which this should fit. If it would not, stop after checkpoint 100.
+     - Merge the last checkpoint into `e13/merged/`; skip the Hub repo push (storage).
+- inputs: as H026 and H027.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Storage.** For every model, keep one merged copy in the bucket and no Hub repo copy. The Sparks download the merged folders from the bucket for E14. Old checkpoints can go once their merged model is in the bucket and on a Spark, but only on the user's say: deleting is irreversible.
+  - **Deadline.** Tue ~02:00 UTC for e12c and e12j; E13 by Tue ~06:00 UTC. E14 evaluates it last.
+
+## H031 · E12, E13 (replaces H030: make room in the Hub storage, nothing else) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: H030 is cancelled because most of it is no longer needed:
+  - e12c's checkpoint-400 reached the bucket in full at ~18:20 UTC;
+  - e13b's checkpoints 100-400 reached it at 18:30:24, flushed by the mount when its jobs ended;
+  - the Sparks copy checkpoint-400 of e12c and e13b, and e12b's checkpoint-200, from the bucket and make the servable folders themselves (vocab.json and merges.txt from E11), so no merge job and no Hub repo push is needed for E14;
+  - no e13c rerun.
+
+  What is left is storage. The bucket is 73.5 GB again, ~85 GB of the 100 GB with the private repos, and e12j (one 8 GB checkpoint at a time, plus the mount's `.tmp` copy) and e12c's checkpoint-500 need room. **With the user's go (deleting is irreversible)**, remove:
+  1. the weights of e13b's checkpoints 100, 200 and 300 (24 GB). From step ~12 every e13b gradient was 0, so they are the same model as checkpoint-400, which stays;
+  2. `e12c/checkpoints/grpo-e12c/checkpoint-400/.tmpDOEv6m` (8 GB), if its xet hash equals the `model.safetensors` beside it, as for the four removed at 18:02;
+  3. the weights of e12b's checkpoint-100 (8 GB). E14 takes checkpoint-200 for the e12b ablation.
+
+  Keep everything else, including e12b's `checkpoint-200/.tmpAjBEkt`, the only copy of those weights.
+- inputs: none.
+- code: the commit that posted this task (`exp/spark`).
+- notes: the Spark will say in `results/E14/spark/NOTES.md` when its copies are complete and checked (e12c and e13b by ~19:40 UTC). Until then do not delete e12c's or e13b's checkpoint-400.
+
+## H032 · E12 (which model stands for E12: answered) · mac_studio
+- status: ready
+- posted: 2026-12-07
+- run: nothing to launch. This answers H025's question for the user, as E14's choice is the Spark's (`results/E14/spark/NOTES.md`, 19:25 UTC):
+  - **E12's model is e12c's checkpoint-400.** It comes from the fixed reward (H027), and the Spark has it at `runs/e14_models/e12c_ck400/`, checked.
+  - **e12b's checkpoint-200 is the realised-reward ablation**, which E14 evaluates if time is left. The Spark has it as well.
+  - **Nothing is pushed to the Hub repos.** The storage cannot take it, and E14 reads the Sparks' copies. Set H025 to done when its report is complete.
+  - **No more `merged/` folders in the bucket** for e12c or e12b. Each is another 8 GB of the 100, and the Sparks build their own servable folders.
+- inputs: none.
+- code: the commit that posted this task (`exp/spark`).
+- notes: H029 (e12j) waits on the user: Jobs credit or drop it. H031's deletions also wait on the user.

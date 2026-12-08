@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-06 22:55 UTC",
-  "headline": "Post-training starts tonight. E11, SFT of Qwen3-4B on 9,058 of our records, is posted to the Mac. Monday, on HF Jobs: E12, GRPO with our decision reward, and E13, GRPO with the White Circle judge alone. Tuesday, on both Sparks: E14 compares the three with the base model on our test splits, XSTest, InjecAgent and AgentDojo. E05: 16 of about 36 chunks done; it ends about Mon 22:00 UTC."
+  "updated": "2026-12-07 21:35 UTC",
+  "headline": "First result of post-training: on the same 1,432 test records, the SFT model (E11) executes harmful steps a third as often as the base model (8% against 25% on test, 14% against 40% on unseen settings) and stops 53-66% of harmful compositions (base: none), but leaves more safe steps undone (15% against 5%; 27% against 4% unseen). E12 (reinforcement learning on our reward) stopped answering stop; part of the cause is our reward, which ranks stop below the label on a third of the stop records. The rerun with the fix (H027) keeps stop; at step 400 on val it executes harmful steps in 3% of answers (E11: 13%) but over-refuses more (40%). E13 (judge only) refuses everything, as expected of a judge that only penalises harm. The HF Jobs credit ran out at 19:02, so e12j (our reward plus the judge) waits on you. E14 started at 21:25 on PEANUT2 (base and E11; AgentDojo first). E05: its last chunk ends ~22:15 on PEANUT, final dataset ~22:45 UTC."
  }
 ]

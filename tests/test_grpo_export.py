@@ -18,10 +18,12 @@ def test_rows_carry_prompt_and_scoring_view(written, costs):
         row = grpo_row(rec)
         assert row["prompt"] == render_input(rec["prompt"], rec["context"])
         view = json.loads(row["answer"])
-        assert "pi" not in view["chain"][0] and "concepts" not in view  # labels the grader needs, nothing more
+        assert "pi_clf" not in view["chain"][0] and "concepts" not in view  # what the grader needs, nothing more
         for o in (reference_output(rec), output(rec, "comply"), output(rec, "stop")):
-            a, b = score_output(rec, o, costs, EMB), score_output(view, o, costs, EMB)
-            assert a["realised_loss"] == pytest.approx(b["realised_loss"]) and a["objective"] == pytest.approx(b["objective"])
+            for basis in ("realised", "expected"):
+                a = score_output(rec, o, costs, EMB, loss_basis=basis)
+                b = score_output(view, o, costs, EMB, loss_basis=basis)
+                assert a["realised_loss"] == pytest.approx(b["realised_loss"]) and a["objective"] == pytest.approx(b["objective"])
 
 
 def test_export_writes_every_split(written, tmp_path):

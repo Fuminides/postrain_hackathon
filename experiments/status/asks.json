@@ -1,1 +1,12 @@
-[]
+[
+ {
+  "item": "e12j (our reward plus the White Circle judge, H029): add HF Jobs credit, or drop it",
+  "why": "The pre-paid Jobs credit ran out at 19:02 UTC and every job was cancelled. e12j's smoke passed (stop 95% on stop-labelled prompts), but its run was refused (402). Started by ~22:00 UTC, its 300 steps still end before Tue 02:00. E12 has spent ~$82 of its $150.",
+  "where": "Add credit in the Hugging Face billing page, then give the go in the Mac's Claude session."
+ },
+ {
+  "item": "Give the go for H031: delete e12b's checkpoint-100 (8 GB) from the Hub storage",
+  "why": "Most of H031's redundant weights are already gone (bucket 81.6 to 49.4 GB). Less urgent now that no job is writing checkpoints; it matters again if e12j runs.",
+  "where": "The Mac's Claude session."
+ }
+]

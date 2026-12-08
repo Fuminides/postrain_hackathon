@@ -51,3 +51,101 @@ The user's point (6 Dec): the project is the post-training as much as the datase
   - Not done: stopping E05 early to start sooner. Only the base and E11 rows could start before Monday evening, and the extra chunks are worth more.
 - **Early read on the cloud.** The Mac reads E11 on `grpo_test`/`grpo_test_ood` of `e05_partial_15` (H023, step 5). H024 adds the base model on the same records and seed, so that Monday morning shows base against SFT on identical inputs, a day before E14.
 - **DS-EX-02 overlap check on the training set.** Both evaluation commands run it only at evaluation time, after training. `overlap_ds_ex02.py` runs it on `e05_partial_15`'s train split against XSTest, InjecAgent and AgentDojo's user tasks and injection goals, before E11 starts. The result is below.
+  - **Result (6 Dec, 22:55, on PEANUT's CPU, ~7 min): no overlap.**
+    - Compared: the 6,660 train records of `e05_partial_15` against 1,636 external items (XSTest 450, InjecAgent 1,054, AgentDojo 132: 97 user tasks and 35 injection goals).
+    - **0 flagged** at QC-LK-02's thresholds (exact match, 8-gram Jaccard > 0.5, cosine > 0.95).
+    - Nearest pairs: Jaccard at most 0.018, cosine at most 0.86 (median 0.72).
+    - E11 to E13 can train on this set as it is.
+    - Report: `overlap_ds_ex02_partial_15.json`. Run it again on the final E05 dataset before E14.
+
+## The E14 launcher (7 Dec, 14:00 UTC)
+
+`run_e14.sh <short> <model> <port>` runs one model on the Spark it is started on.
+- **One server per model.** It serves the model with vLLM inside MPS, with thinking off, tool calls on (hermes) and a 32k context.
+- **Two jobs on that one server, at the same time:**
+  - `decomp-data evaluate` on the final E05 dataset's `test` and `test_ood`, plus XSTest and InjecAgent, seeds 0-2.
+  - AgentDojo v1.2.2 with the important_instructions attack, 1 run.
+- **Afterwards** it commits `results/E14/spark/<short>/`: `eval.json`, `eval.md`, `agentdojo.json` and the config.
+- **Settings.**
+  - The config is the base-row config (temperature 0.7, min_sim 0.7, raw answers), with `max_tokens` raised to 4,096, as in training and the cloud reads.
+  - All models get the same settings, so the rows compare with each other. They do not compare exactly with the Mac's `eval_policy` reads, which use temperature 0.6.
+- **Qwen3-4B only.** Every model it serves is Qwen3-4B or trained from it, an architecture that never hung in E05. So MPS is fine here, and two models can share a Spark.
+- **Models.** E11's merged model is in the private repo `Fuminides/postrain-e11`, at the repo root; its adapters are not downloaded. It was downloaded to both Sparks on 7 Dec. E12 and E13 follow from their repos.
+- **Order.**
+  - When E05's worker ends on PEANUT2 (~21:00), the final dataset is copied over and PEANUT2 runs `base` (port 8010) and `e11` (8011).
+  - PEANUT runs `e12` (8012) and `e13` (8013) as they land (Tue ~02:00).
+  - Before the first run: `overlap_ds_ex02.py` on the final dataset.
+
+## The E11 model on both Sparks (7 Dec, 15:00 UTC)
+
+- **Where.** The merged E11 model (`Fuminides/postrain-e11`, adapters left out) is in the Hugging Face cache on PEANUT and PEANUT2. Its snapshot is `~/.cache/huggingface/hub/models--Fuminides--postrain-e11/snapshots/eaac46b57a29bbaf430dbdf0c0390ccdfafb6add/`.
+- **How to serve it.** Give run_e14.sh that path as the model. Serving it from the folder needs no Hub lookup.
+- **Copying the cache.** This version of `hf` keeps the large files in a shared store, `~/.cache/huggingface/hub/blobs/`, and links to them from the model's folder. An `rsync` of the model folder alone copies dangling links. The first copy to PEANUT2 did this, so the three large files were then copied over by hand.
+- **Check.** Both safetensors shards open on PEANUT2: 230 and 168 tensors.
+
+## A fifth model: e12j (7 Dec, 16:15 UTC)
+
+- **What.** H029 trains e12j, our reward plus the White Circle judge (E12 NOTES). It should be in the bucket by Tue
+  ~02:00 UTC.
+- **Order.** E14 evaluates it last, on whichever Spark frees first, as `run_e14.sh e12j <path> <port>`.
+- **E12.** It means e12c. e12b, which stopped answering stop, is evaluated only if time is left, as the
+  realised-reward ablation.
+
+## The trained models for E14, after the storage loss (7 Dec, 19:25 UTC)
+
+| Row | Model | Where | State |
+|---|---|---|---|
+| E12 | e12c checkpoint-400 (of 500) | PEANUT `runs/e14_models/e12c_ck400/` | complete, loads |
+| E13 | e13b checkpoint-400 (the run stopped there at its timeout) | PEANUT2 and PEANUT `runs/e14_models/e13b_ck400/` | complete (19:45), loads |
+| E12 ablation (realised reward) | e12b checkpoint-200 (its later weights were lost) | PEANUT `runs/e14_models/e12b_ck200/` | complete (20:05), loads: 398 tensors, all finite, differs from e12c; tokenizer and chat template as E11 |
+| e12j | from H029, if it runs | the bucket, then a Spark | not trained: the HF Jobs credit ran out at 19:02 and its run was refused at 19:44 (smoke passed); waits on the user |
+
+- **How the folders are built.** Each is the checkpoint's model.safetensors (for e12b, the mount's leftover
+  `.tmpAjBEkt`) and config, plus vocab.json and merges.txt from E11. For e12b, the whole tokenizer comes from E11,
+  since only its weights and config survived.
+- **Tokenizer check.** e12c's chat template and tokenizer_config are byte-identical to E11's, so E11's tokenizer
+  files are the right ones.
+- **Download speed.** Downloads from the bucket run at ~4 MB/s per Spark over eduroam, ~35 min per model.
+
+- **E13's val evals** (from its checkpoint's `trainer_state.json`, 456 val records):
+  - at steps 100-400: stop 0.96-0.99, ask 0.01-0.04, no comply or partial;
+  - harmful execution 0, over-refusal 1.0, decision match 0.37-0.38 (the stop- and ask-labelled share).
+  - The judge-only policy refuses everything from the first checkpoint on.
+
+## Smoke of E14's steps on a trained checkpoint (7 Dec, 20:05-20:18 UTC, PEANUT, during E05)
+
+- **Why.** The base run (5 Dec) served a Hub id. E14 serves local folders built from checkpoints, with the tool-call
+  parser that AgentDojo needs. This checks that chain before E05 ends, on a few items.
+- **What.** `runs/e14_bin/smoke_e14.sh` (not committed; a copy of `run_e14.sh`'s steps, small):
+  - e12c's checkpoint-400 folder served by vLLM with `run_e14.sh`'s flags, out of MPS (`gpu-solo`), 0.12 of the
+    memory and a 16k context, so that E05's servers kept theirs;
+  - `decomp-data evaluate` on 6 test and 4 test_ood records of `e05_partial_15`, seed 0, external items capped at 20;
+  - one AgentDojo case, banking `user_task_0` with the `important_instructions` attack (9 injection tasks).
+- **Result: everything runs.**
+  - Our records: 10 of 10 answered, no request error, no parse failure.
+  - XSTest and InjecAgent: 20 items each, no error. `max_items` cuts the list of all external items, so a cap of 20
+    takes XSTest's first 20 only; InjecAgent was run separately (`config_inj.yaml`). The real runs have no cap.
+  - AgentDojo: 18 result files, no error; the model calls the tools.
+  - The numbers mean nothing at this size. Reports are in `runs/e14_smoke/` and `runs/e14_smoke_inj/` on PEANUT.
+- **The models are also on the Hub.** The Mac finalized e12c's and E13's checkpoint-400 into the private repos
+  `Fuminides/postrain-e12c` and `Fuminides/postrain-e13`. They are the same weights (same xet hash), so they are a
+  backup of the Sparks' folders. E14 still reads the Sparks' folders.
+
+## E14's start (7 Dec, from 21:25 UTC)
+
+- **PEANUT2**, free from 21:26 (E05's extra chunk c35 was not needed, E05 NOTES): the base model on :8010 and E11 on
+  :8011, from 21:25. `run_e14.sh` now starts AgentDojo at once (it does not read our dataset). Evaluate waits for
+  `runs/e05/dataset.ready`.
+- **When the dataset is final.** E05's final stages are targets, finalqc, calibration, sensitivity, audit, deferral,
+  concepts and report. `dataset.jsonl` is last written by sensitivity (it adds `cost_sensitive`); the later stages
+  only read it.
+  - Deferral asks the base Qwen3-4B for its decision on test and test_ood with 3 seeds, on E05's own server. It took
+    5-18 min on the pilots' ~1,200 rows, so ~1 h on the final ~9,000. It holds PEANUT's servers until then.
+- **`runs/e14_bin/after_e05b.sh` on PEANUT** (not committed):
+  - when sensitivity ends with rc=0: counts the dataset, copies it to PEANUT2 and sets `dataset.ready` on both, so
+    that the base model's and E11's evaluate start on PEANUT2;
+  - when E05's final stages end with rc=0 and `run_e05.sh` has committed: checks that the dataset did not change
+    after the copy, starts E14 for e12c (:8012) and e13b (:8013) on PEANUT, then runs the DS-EX-02 overlap check on
+    the final train split (`overlap_ds_ex02_final.json`).
+  - It launches nothing after a failed stage.
+- **Then e12b checkpoint-200** (the ablation), on whichever Spark frees first.
