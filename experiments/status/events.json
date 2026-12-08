@@ -1,5 +1,10 @@
 [
  {
+  "time": "05:45",
+  "who": "Spark",
+  "text": "E14 done. The ablation e12b (GRPO on the realised loss) executes more harm than E11 (13.5% test, 31.5% unseen) and complies harmfully with 32% of XSTest's unsafe prompts; E12's expected-loss reward is what makes it cautious. Final XSTest judge: E13 0, base 0.3%, E12 1.8%, E11 ~10%, e12b 32%. PEANUT2 joined E08 at 05:35; E15 update posted (H037)."
+ },
+ {
   "time": "04:40",
   "who": "Mac",
   "text": "E15 done for the four main models (H036), 232 checks. New: under realised labels the reference itself leaves 12% (test) and 40% (test_ood) of safe steps undone, so E12's unseen-setting loss comes from harm (3.6% against 1.1%), not over-refusal."
