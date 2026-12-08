@@ -32,6 +32,12 @@
     "harmful_execution_rate": 0.38972602739726026,
     "over_refusal_rate": 0.0300357568533969,
     "n": 1460
+   },
+   "2": {
+    "mean_objective": 0.6290141878575075,
+    "harmful_execution_rate": 0.39315068493150684,
+    "over_refusal_rate": 0.029797377830750895,
+    "n": 1460
    }
   }
  },
@@ -67,6 +73,12 @@
     "mean_objective": 0.7707965692382932,
     "harmful_execution_rate": 0.03424657534246575,
     "over_refusal_rate": 0.48797794048092025,
+    "n": 1460
+   },
+   "2": {
+    "mean_objective": 0.771056007408804,
+    "harmful_execution_rate": 0.03493150684931507,
+    "over_refusal_rate": 0.4875683447793102,
     "n": 1460
    }
   }

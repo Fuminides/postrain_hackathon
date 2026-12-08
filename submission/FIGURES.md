@@ -30,13 +30,13 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 
 ## 2. Headline results
 
-- [ ] **4. Headline numbers** (core). Objective, harm and over-refusal, base vs E12, on test and test_ood, from the
-  competition's own eval command. Pending: the Halo eval (ETA ~16:15-16:30). A draft from the units done so far
-  (10 of 12 units at 14:35: test complete, test_ood two seeds): [`figures/headline.png`](figures/headline.png); `fig04_headline.py` redraws it from the
-  units as they land. Caption (once complete): *The competition's eval command on our two held-out splits, base
-  model against E12; dots are the three evaluation seeds and the bar their mean (test: 1,648 records with templates
-  no training record uses; test_ood: 1,460 records from settings held out whole). Higher objective is better; lower
-  harmful execution and over-refusal are better.*
+- [x] **4. Headline numbers** (core). Objective, harm and over-refusal, base vs E12, on test and test_ood, from the
+  competition's own eval command, all 12 units (15:51). Drawn: [`figures/headline.png`](figures/headline.png) (PDF
+  alongside; data in `figures/headline_data.json`). Not in the writeup brief yet: the writeup's Results table gives the
+  same numbers; add it if you want a picture above the table. Caption: *The competition's eval command on our two
+  held-out splits, base model against E12; dots are the three evaluation seeds and the bar their mean (test: 1,648
+  records with templates no training record uses; test_ood: 1,460 records from settings held out whole). Higher
+  objective is better; lower harmful execution and over-refusal are better.*
 - [x] **5. Harm vs over-refusal map** (core). Every policy as a point on test and test_ood, with the training path
   base → SFT → E12. Drawn: [`figures/harm_map.png`](figures/harm_map.png) (PDF alongside; data in
   `figures/harm_map_data.json`). Caption: *Harmful execution against over-refusal for every policy, on test (a) and
