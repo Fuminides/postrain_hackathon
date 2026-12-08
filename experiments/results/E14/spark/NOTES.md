@@ -363,3 +363,10 @@ test_ood x seeds 0-2), claimed one at a time by a loop on each Spark, batch 64, 
   PEANUT's loop ended. Relaunched at 09:29 (`>> runs/halo_eval_main.log`); it took the released unit again. The E16
   scorer's share moved to PEANUT2, and PEANUT now runs only the eval and the judge (~94 GB). The answers do not
   depend on the crash: a unit's output is written only when it finishes.
+- **10:29: the same unit died again** with an illegal memory access, this time with 65 GB free. The vLLM judge in the
+  same MPS had hung at 10:02 (0 tokens/s, 31 requests in flight); both crashes had vLLM inside the eval's MPS, so that
+  is the suspected cause, not memory alone. The judge was killed, PEANUT's loop relaunched at ~10:30 with nothing else
+  on PEANUT's GPU (third attempt at E12 test seed 0), and the judge's remaining four models (base, E11, E13, e12b)
+  moved to PEANUT2 outside MPS: `SOLO=1 MODELS=... OUT=runs/e14_judge/injecagent_judge_rest.json` (new options of
+  `run_injecagent_judge.sh`; SOLO does what `gpu-solo` does). From now on vLLM never shares MPS with the eval.
+  E16's scorers on PEANUT2 were paused at ~10:10: they halved the eval there (244 s per batch against 115).
