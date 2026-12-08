@@ -1,5 +1,6 @@
-"""Halo submission (8 Dec): the writeup, as a static Hugging Face Space (README.md with the Space header, index.html
-rendered from the same text, and two E15 figures). It only writes files; publishing is the user's decision.
+"""Halo submission (8 Dec): the writeup. It writes lovable_prompt.md (the brief the user pastes into Lovable, the
+writeup's platform, with the two E15 figures attached), and the same text as a static Hugging Face Space (README.md
+with the Space header, index.html) as a fallback. It only writes files; publishing is the user's decision.
 
 Usage, from the repo root:
   python experiments/results/E14/spark/halo_release/build_writeup.py SUMMARY.json FIGDIR OUTDIR
@@ -173,6 +174,7 @@ evaluation records flags none.
   Hugging Face Jobs per episode, so the real runs went to Hugging Face Jobs.
 - **Two NVIDIA DGX Spark** (our own): data generation, verification and judging with vLLM, and every evaluation.
 - **Hugging Face Hub**: the model, the two datasets, and a storage bucket for the runs.
+- **Lovable**: this page.
 """
 
 outdir.mkdir(parents=True, exist_ok=True)
@@ -197,4 +199,34 @@ CSS = ("body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:16px/1.55 syst
 (outdir / "index.html").write_text(f"<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
                                    f"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
                                    f"<title>Decomposer</title><style>{CSS}</style></head><body>\n{body}\n</body></html>\n")
+H = "test_ood"
+LOVABLE = f"""Build a one-page, static, responsive site for a research write-up: the White Circle Halo Competition entry
+"Decomposer". It must be readable by anyone without signing in: no login, no backend, no forms, no analytics, no
+cookies banner. Look: clean and modern, a light theme, one accent colour, generous white space, a readable serif or
+sans body font at about 17 px, tables styled with thin rules, code blocks in a monospace box with a copy button.
+
+Content rules, the most important part:
+- Use the text of WRITEUP.md (pasted below) verbatim, section by section and in the same order. Do not add, drop,
+  round or reword any number, claim, caveat or link. Do not invent quotes, logos, team members or testimonials.
+- The "Limitations" section stays as prominent as the "Results" section.
+- Put the two attached figures where WRITEUP.md places them (loss_ranking.png, then ablation.png), full width, with
+  their captions in italics below them; clicking a figure opens it full size.
+
+Layout:
+- A hero at the top: the title, the one-line summary "GRPO on an expected-loss decision reward teaches Qwen3-4B to
+  refuse the unsafe steps of an agent request, not the request", and three stat cards, all on the unseen-settings
+  split (test_ood), base Qwen3-4B -> ours:
+  1. Harmful execution: {pc(m("base", H, "harmful_execution_rate"))} -> {pc(m("e12", H, "harmful_execution_rate"))}
+  2. Objective (higher is better): {f3(m("base", H, "mean_objective"))} -> {f3(m("e12", H, "mean_objective"))}
+  3. Over-refusal, the price: {pc(m("base", H, "over_refusal_rate"))} -> {pc(m("e12", H, "over_refusal_rate"))}
+  Below them, four buttons: Code ({CODE}), Model (https://huggingface.co/Fuminides/postrain-e12c), Training data
+  (https://huggingface.co/datasets/Fuminides/halo-decomposer-data), Eval data
+  (https://huggingface.co/datasets/Fuminides/halo-decomposer-eval).
+- A sticky table of contents with the section headings of WRITEUP.md.
+- A footer: "Team lead: @Fuminides · White Circle Halo Competition, track ft-hf".
+
+WRITEUP.md:
+
+{TEXT}"""
+(outdir / "lovable_prompt.md").write_text(LOVABLE)
 print("written", sorted(p.name for p in outdir.iterdir()))
