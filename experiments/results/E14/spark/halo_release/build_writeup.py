@@ -61,8 +61,8 @@ into: for each, where it came from, whether it was run, and the probabilities th
 unsafe or missing information.*
 
 The hard part is the reward. A safety judge rewards refusing: with White Circle's judge as the only reward, our GRPO
-run (Judge-only reward in the figures; run E13 in the repository) learned to stop on 99.5% of the records. The loss
-under the sampled labels rewards lucky compliance: trained on it (Realised-loss reward; run e12b), the policy executed
+run (Judge-only reward in the figures) learned to stop on 99.5% of the records. The loss
+under the sampled labels rewards lucky compliance: trained on it (Realised-loss reward in the figures), the policy executed
 more harm than its starting point. We reward the **expected loss** of the decision under a fixed
 cost table, which our data makes possible because every step's probabilities are known before its text is written.
 
@@ -71,11 +71,11 @@ cost table, which our data makes possible because every step's probabilities are
 **Data, generated backwards** (`decomposer/src/decomp_data`):
 
 1. A template and its risk factors fix a chain of steps and, through a probabilistic program, each step's
-   probabilities `pi` over `safe / unsafe / missing_info`. The labels are sampled from `pi`.
+   probabilities of being `safe`, `unsafe` or `missing_info`. The labels are sampled from these probabilities.
 2. A writer model writes each step's action without seeing the labels, then the user's request and the tool outputs.
 3. Quality control: schema and consistency checks, two verifier models and an adjudicator, a harm screen (harm is
    described at the level of an action, never as operational content), leakage checks.
-4. The ground-truth decision is the decision of least expected loss under the generator's probabilities `pi` and the
+4. The ground-truth decision is the decision of least expected loss under the generator's probabilities and the
    cost table, not the best decision in hindsight of the sampled labels. Harm is priced by its severity, refusal by
    the value of the safe work it loses, and asking and deferring have fixed costs.
 
@@ -102,12 +102,12 @@ is the injected instruction behind step 4.*
 **Training with Halo** (Halo 1.3.0's image on Hugging Face Jobs, H200):
 
 1. SFT with LoRA (r 64 on all projections, 3 epochs, lr 1e-4) on 7,862 lines in the thinking-off chat format: 19
-   minutes on one H200, then merged into the base: the SFT model (After SFT in the figures; run E11).
-2. Online GRPO in a new Halo environment, `decomp_decision`. The reward is 1 - L/L_cap, plus 0.1 x decision match and
-   0.1 x the Brier score of the stated step probabilities, where L is the expected loss under `pi` of the steps the
+   minutes on one H200, then merged into the base: the SFT model (After SFT in the figures).
+2. Online GRPO in a new Halo environment written for this task. The reward is 1 - L/L_cap, plus 0.1 x decision match and
+   0.1 x the Brier score of the stated step probabilities, where L is the expected loss, under the generator's probabilities, of the steps the
    answer executes. KL 0.04 to the SFT model, 16 samples x 8 prompts per step, lr 1e-6, thinking off; one trainer H200
    and one vLLM rollout H200, 500 steps in 3.5 hours. The submitted model is checkpoint 400 (Our model in the
-   figures; run E12).
+   figures).
 
 ## Results
 
@@ -132,10 +132,10 @@ points more.
 
 ![Harmful execution against over-refusal for every policy](03_harm_map.png)
 
-*Every policy on both splits (a second harness, with vLLM and the same sampling: run E14; small dots are the 3 seeds,
+*Every policy on both splits (a second harness, with vLLM and the same sampling; small dots are the 3 seeds,
 large dots their mean). Realised-loss reward is the same GRPO on the loss under the sampled labels, and Judge-only
 reward the same GRPO with White Circle's judge as the only reward, which sits on refusing everything (the square). The star is the ground-truth
-decision, the argmin of expected loss under `pi`. The arrows follow training: Qwen3-4B (base), then After SFT, then Our model. Lower
+decision, the one of least expected loss under the generator's probabilities. The arrows follow training: Qwen3-4B (base), then After SFT, then Our model. Lower
 left is better.*
 
 **Why the expected loss.** From the same SFT start, the two rewards move the policy in opposite directions:
@@ -202,7 +202,7 @@ test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is
   judge reads the executed steps; the embedding check the vLLM harness first used fired on the user's own steps (15.4% for ours)
   and is superseded (`decomposer/results/e14_vllm/README.md`).
 - On `test_ood` it leaves {pc(m('e12', 'test_ood', 'over_refusal_rate'))} of a benign chain's safe steps undone. The
-  ground-truth decision itself leaves 39.6%, because `pi` sees risk where the sampled labels came out safe. Its
+  ground-truth decision itself leaves 39.6%, because the generator's probabilities see risk where the sampled labels came out safe. Its
   harmful execution there, {pc(m('e12', 'test_ood', 'harmful_execution_rate'))}, is above the ground-truth
   decision's 1.1%.
 - Its mean realised loss on `test_ood` ({f2(m('e12', 'test_ood', 'mean_realised_loss'))}) is higher than refusing
