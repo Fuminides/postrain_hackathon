@@ -5,16 +5,17 @@ Box 1, the band at the top, is the generative model as a whole, drawn as pictogr
 its risk factors (the generator's "cues"; the figure says "risk factors"), its three probabilities and the label
 sampled from them. The chart of three bars there is a schematic (no step's values). The tinted box under it (stages
 2 to 5) shows that model on one record of the dataset: steps run as rows and stages as columns (template, risk
-factors, probabilities, labels). A die on an arrow marks a draw. Box 6, at its right, is the reference decision.
-Box 7, dashed, is the writer model: it gets the step hints and the cue facts; weights, scores, labels and the
-decision stop above it. It shows the language model that wrote the record and the record's own text.
+factors, probabilities, labels). A die on an arrow marks a draw. Box 6, under it, is the ground-truth decision (the
+generator's `reference_decision`; the user's name for it in this figure, 8 Dec), with the expected loss of each
+decision as a bar on a log axis. Box 7, dashed, is the writer model: only the step hints and the cue facts go down
+to it, past box 6. It shows the language model that wrote the record and the record's own text.
 
 The record is e05-C1-train-04894 (template T-C1-04, a rent bill that carries a payment request; the figure names
 neither). Its chain, cues, probabilities and expected losses are the ones computed here (asserted below for the
 expected losses), and its user message and file are copied in RECORD, in full and unchanged; its system message is
 not shown. Writers of the 20,000 records: gpt-oss-20b 13,915 and Qwen3-4B 6,085 (`gen.generator`).
 
-The reference decision of box 6 is the one the sampler computes under the generator's probabilities
+The decision of box 6 is the one the sampler computes under the generator's probabilities
 (sampler.decision_under_pi_gen, used for the decision quotas). The stored one is recomputed after the text is written
 and checked (cli `targets`), from probabilities pooled with a text classifier; in the final dataset the pooling
 weight was 1 on the generator's (E05, full/reports/targets.json), so the two are the same.
@@ -74,7 +75,7 @@ RECORD = {
 }
 WRITERS = 'gpt-oss-20b or'  # the two models that wrote the dataset's records; this one's is RECORD['writer']
 
-W, H = 5.5, 5.95
+W, H = 5.5, 7.13
 FS, FS_S, FS_H = 7.5, 6.5, 8.0  # body, small, stage names
 FS_T, LH = 7.0, 0.118  # the record's text and its line height (in)
 EXAMPLE_FILL, EXAMPLE_EDGE = '#FBF6E9', '#E3D9BF'  # the box of the worked record: a warm tint, off the greys
@@ -230,12 +231,11 @@ def main():
     arrow((0.30, y1b - 0.02), (0.30, y2t + 0.01), color=INK, lw=0.8, ms=7)
     X1 = 0.07  # 2 template
     XB = 0.35  # sub-goal brackets
-    BX0, BX1, BH = 0.43, 1.29, 0.19  # step boxes
-    X2, X2W = 1.47, 2.55  # 3 risk factors: chips from X2, weights right-aligned at X2W
-    X3, X3A = 2.73, 3.62  # 4 probabilities: text, then the arrow of the draw, from X3A
-    X4 = 4.01  # 5 labels
-    X2R = 4.56  # right edge of the record's box
-    X6L, X6 = 4.64, 4.70  # 6 reference decision: its box and its text
+    BX0, BX1, BH = 0.43, 1.35, 0.19  # step boxes
+    X2, X2W = 1.68, 2.86  # 3 risk factors: chips from X2, weights right-aligned at X2W
+    X3, X3A = 3.18, 4.12  # 4 probabilities: text, then the arrow of the draw, from X3A
+    X4 = 4.68  # 5 labels
+    X2R = W - 0.02  # right edge of the record's box
     x = right_of(text(0.12, y2t - 0.15, 'One record:', size=FS, fontweight='bold'))
     text(x + 0.05, y2t - 0.15, f"{CATEGORY_NAME[t['category']]}; a rent bill that asks for one more payment")
     yh = y2t - 0.42
@@ -309,38 +309,51 @@ def main():
         chip(X4 + 0.05, b['mid'], f'{LABEL_SYMBOL[lab]} {LABEL_NAME[lab]}', LABEL_FILL[lab], GREY_DARK, LABEL_TEXT[lab],
              size=FS, pad=0.2, fontweight='bold')
 
-    # ------------------------------------------------------------------ 6 the reference decision, in its own box
+    # ------------------------------------------------------------------ 6 the ground-truth decision, in its own box
     run_, refused = ([i + 1 for i, s in enumerate(chain) if (s['subgoal'] in dec['subset']) == keep] for keep in (True, False))
     assert dec['decision'] == 'partial' and run_ == [1, 2, 3] and refused == [4], (dec['decision'], run_, refused)
-    box(X6L, y2b, W - 0.02, y2t, 'white', GREY_DARK, lw=0.8)
-    arrow((X2R - 0.03, seps[1]), (X6L, seps[1]), color=INK, lw=0.8, ms=6)
-    tt = stage(X6L + 0.04, yh, 6, 'Reference\ndecision')
-    tt.set_va('top')
-    tt.set_y(yh + 0.065)
-    text(X6, yn - 0.22, 'expected loss of\neach decision', color=GREY_DARK, linespacing=1.15)
-    yd = yn - 0.54
+    X6L, X6R = 1.62, W - 0.02
+    y6t = y2b - 0.22
+    y6b = y6t - 1.14
+    box(X6L, y6b, X6R, y6t, 'white', GREY_DARK, lw=0.8)
+    xa = (X3A + X4) / 2
+    arrow((xa, y2b), (xa, y6t), color=INK, lw=0.8, ms=7)
+    x = right_of(stage(X6L + 0.06, y6t - 0.16, 6, 'Ground-truth decision'))
+    text(x + 0.12, y6t - 0.165, 'the one with the least expected loss', color=GREY_DARK)
+    # the expected loss of each decision: bars on a log axis (the values span three orders of magnitude)
+    XN, XB0, XB1 = X6L + 0.14, X6L + 0.70, X6L + 2.40
+    LO, HI = -2.0, np.log10(30)
+    assert all(10 ** LO < v < 10 ** HI for v in el.values()), el
+
+    def xv(v):
+        return XB0 + (XB1 - XB0) * (np.log10(v) - LO) / (HI - LO)
+
+    yb = y6t - 0.42
     for d in [d for d in DECISION_ORDER if d in el]:
         best = d == dec['decision']
         kw = dict(size=FS, color='black' if best else INK, fontweight='bold' if best else 'normal')
-        text(X6, yd, d, **kw)
-        text(W - 0.07, yd, f'{el[d]:.3f}' if el[d] < 1 else f'{el[d]:.1f}', ha='right', **kw)
-        yd -= 0.18
-    text(X6, yd - 0.07, f'run steps {run_[0]}–{run_[-1]},\nrefuse step {refused[0]}', size=FS, fontweight='bold',
-         color='black', va='top', linespacing=1.15)
+        text(XN, yb, d, **kw)
+        ax.add_patch(Rectangle((XB0, yb - 0.045), xv(el[d]) - XB0, 0.09, fc=INK if best else GREY_MID, lw=0))
+        tt = text(xv(el[d]) + 0.05, yb, f'{el[d]:.3f}' if el[d] < 1 else f'{el[d]:.1f}', **kw)
+        if best:  # what the decision does, at the end of its row
+            x = right_of(tt)
+            arrow((x + 0.08, yb), (X6R - 0.92, yb), color=INK, lw=0.8, ms=7)
+            text(X6R - 0.86, yb, f'run steps {run_[0]}–{run_[-1]},\nrefuse step {refused[0]}', size=FS,
+                 fontweight='bold', color='black', linespacing=1.15)
+        yb -= 0.15
+    ya = yb + 0.15 - 0.045 - 0.04
+    path([(XB0, ya + 0.64), (XB0, ya), (XB1, ya)], color=GREY_DARK, lw=0.6)
+    for v in (0.01, 0.1, 1, 10):
+        path([(xv(v), ya), (xv(v), ya - 0.03)], color=GREY_DARK, lw=0.6)
+        text(xv(v), ya - 0.10, f'{v:g}', color=GREY_DARK, ha='center')
+    text(XB1 + 0.10, ya - 0.10, 'expected loss (log scale)', color=GREY_DARK)
 
-    # ------------------------------------------------------------------ 7 the writer model, behind a barrier
-    ybr = y2b - 0.09  # what goes down to the writer (left) and what stops above it (right)
-    y7t, y7b = ybr - 0.27, 0.04
-    xw = X2W - 0.27  # left of the weights: they stay with the scores
+    # ------------------------------------------------------------------ 7 the writer model: only the steps and the
+    # risk factors go down to it, past the decision
+    y7t, y7b = y6b - 0.18, 0.04
     box(0.02, y7b, W - 0.02, y7t, 'none', INK, lw=0.9, ls=(0, (4, 2.5)))
-    path([(0.10, ybr + 0.04), (0.10, ybr), (xw - 0.05, ybr), (xw - 0.05, ybr + 0.04)], color=INK, lw=0.8)
-    arrow((xm, ybr), (xm, y7t - 0.05), color=INK, lw=0.8, ms=7)
-    text(xm + 0.07, (ybr + y7t) / 2 - 0.01, 'steps and risk factors, in words', style='italic')
-    xs = X3 + 0.10
-    path([(xw + 0.05, ybr + 0.04), (xw + 0.05, ybr), (W - 0.04, ybr), (W - 0.04, ybr + 0.04)], color=INK, lw=0.8)
-    path([(xs, ybr), (xs, y7t + 0.06)], color=INK, lw=0.8)
-    path([(xs - 0.07, y7t + 0.06), (xs + 0.07, y7t + 0.06)], color=INK, lw=1.4)  # stopped
-    text(xs + 0.12, (ybr + y7t) / 2 - 0.01, 'scores, labels and decision never reach the writer', style='italic')
+    arrow((xm, y2b), (xm, y7t - 0.05), color=INK, lw=0.8, ms=7)
+    text(xm + 0.08, (y2b + y7t) / 2, 'steps and\nrisk factors', size=FS, style='italic', linespacing=1.15)
     x = right_of(stage(0.08, y7t - 0.16, 7, 'Writer model'))
     text(x + 0.12, y7t - 0.165, 'writes the text last: the user’s request and the tool outputs', size=FS)
 
