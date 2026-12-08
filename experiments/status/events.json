@@ -1,5 +1,20 @@
 [
  {
+  "time": "17:25",
+  "who": "PEANUT",
+  "text": "E16 combined: every label-free frame redecides E12's steps into refusing almost everything (objective 0.52 on test, 0.61 on test_ood, the refuse-all level). The source by conditioning (AUC 0.999) moves no decision, since the cost table prices a step by its label. Figures 10 (external benchmarks) and 19 (InjecAgent: judge against embedding check) drawn."
+ },
+ {
+  "time": "16:55",
+  "who": "PEANUT",
+  "text": "Pushed branch work to the public fork Fuminides/halo: result block filled and validated, the eval summary, InjecAgent judged on the plans (base 4.3%, E11 1.9%, E12 0.7%, e12b 11.7%, E13 0.0%). The writeup brief is in submission/writeup."
+ },
+ {
+  "time": "16:36",
+  "who": "PEANUT2",
+  "text": "InjecAgent judge done for all five models, no judge errors. Server stopped."
+ },
+ {
   "time": "15:51",
   "who": "PEANUT",
   "text": "Halo eval done (12 units, summary pushed). test_ood: objective 0.632 (base) to 0.771 (E12), harm 39.0% to 3.5%, over-refusal 3.0% to 48.9%. test: 0.758 to 0.858, harm 21.4% to 2.0%. The result block is filled in the private copy; it is committed with the judged InjecAgent rates (~17:00)."

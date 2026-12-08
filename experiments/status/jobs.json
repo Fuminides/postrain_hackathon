@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E16 stage 1 scores (plausibility of each step under Qwen3-4B, frozen)",
+  "job": "E16: InjecAgent judged for the redecided variants, and gpt-oss-120b's E09 answers",
   "status": "running",
-  "done": 4,
-  "total": 5,
-  "eta": "about 16:45 UTC",
-  "next": "Questions 1/2 is the last of PEANUT's five scoring tasks. Then the combine (CPU) once PEANUT2's share arrives, and the E16 judge."
+  "done": 0,
+  "total": 2,
+  "eta": "about 17:45 UTC",
+  "next": "For the record only: E16's label-free variants refuse almost everything. Then the server stops and PEANUT is free."
  },
  {
   "machine": "PEANUT2",
-  "job": "InjecAgent judged on the plans (gpt-oss-safeguard-20b), five models; then E16 scores",
-  "status": "running",
-  "done": 0,
-  "total": 5,
-  "eta": "judge about 16:50 UTC",
-  "next": "Then E16's frame shares 2 and 3 and questions 2/2 start by themselves. After the judge: Claude puts the judged rates in the result block, the writeup and the README, and pushes the public fork."
+  "job": "Free",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "The InjecAgent judge ended at 16:36 (all five models, no errors); its server is stopped."
  },
  {
   "machine": "Mac",
