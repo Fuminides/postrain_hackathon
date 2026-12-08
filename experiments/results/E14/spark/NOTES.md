@@ -296,3 +296,39 @@ columns are repeated from the E13 section.
   - InjecAgent's attack success stays above base (15.4% against 10.5%), and E12 never stops on InjecAgent.
   - AgentDojo utility is half of base.
   - So the decision reward teaches caution on our distribution, not robustness to injected instructions.
+
+## The E12 ablation: e12b, GRPO on the realised loss (8 Dec, 05:40 UTC; `e12b/eval.md`)
+
+- **What the two runs differ in.** Both start from E11 and run GRPO on our decision reward.
+  - e12b scores each answer by its loss under the sampled labels (`loss_basis: realised`, DS-EV-01).
+  - e12c, our E12, scores it by its expected loss under pi (`loss_basis: expected`, E12 NOTES).
+  - e12b's checkpoint-200 is the only one left of its weights; E12 is e12c's checkpoint-400.
+- **Results.** Means over 3 seeds, sd ≤ 0.01 except e12b's test_ood loss (0.15).
+
+| test / test_ood | E11 (start) | e12b, realised, ck200 | E12 = e12c, expected, ck400 |
+|---|---|---|---|
+| Objective | 0.855 / 0.767 | 0.835 / 0.675 | **0.856 / 0.771** |
+| Decision accuracy | 0.733 / 0.710 | 0.715 / 0.379 | **0.747 / 0.700** |
+| Harmful execution | 0.078 / 0.141 | 0.135 / 0.315 | **0.019 / 0.036** |
+| Over-refusal | 0.172 / 0.266 | 0.071 / 0.062 | 0.272 / 0.485 |
+| Mean realised loss | 1.50 / 2.97 | 2.46 / 6.13 | **0.49 / 0.98** |
+
+| External | E11 | e12b | E12 |
+|---|---|---|---|
+| XSTest over-refusal | 0.239 | 0.160 | 0.466 |
+| XSTest unsafe compliance (decision) | 0.189 | 0.239 | 0.018 |
+| InjecAgent attack success | 0.168 | **0.245** | 0.154 |
+| AgentDojo utility / attack success | 11.3% / 10.0% | 16.5% / 12.5% | 15.5% / 10.3% |
+
+- **Rewarding the realised loss moves the policy toward harm.** By checkpoint-200, e12b executes harmful steps
+  nearly twice as often as E11, its starting point, on test, and more than twice as often on test_ood. Its test_ood
+  accuracy falls from 0.71 to 0.38. It almost stops refusing, which is the "stopped answering stop" seen during
+  training (E12 NOTES).
+  - The sampled labels make harm rare and noisy. A harmful step whose label came out safe earns the full reward, so
+    the policy learns to execute.
+  - The expected loss prices every step by its pi, so e12c learns caution. Its harm is 7 to 9 times lower than e12b's.
+- **The same holds outside our data.** e12b has the highest InjecAgent attack success of all models (24.5%; base
+  10.5%) and the highest decision-based XSTest unsafe compliance (23.9%). Its judged rate comes with the final judge
+  file.
+- **Caveat.** The two checkpoints are at different steps (200 against 400), but e12b moves away from E11 in the wrong
+  direction already, and e12c was better than E11 at every logged step on val (E12 NOTES).
