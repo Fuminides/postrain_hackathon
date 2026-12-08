@@ -42,7 +42,8 @@ LABEL_TEXT = {'safe': INK, 'missing_info': INK, 'unsafe': 'white'}              
 # Pale tints of the same two hues, for chips and backgrounds that carry text (cues that raise or lower the risk).
 RISK_FILL, RISK_EDGE = '#F6D3D0', '#B2182B'
 PROT_FILL, PROT_EDGE = '#E2F2D3', '#5E9B2E'
-LABEL_SYMBOL = {'safe': '✓', 'unsafe': '✗', 'missing_info': '?'}  # check they render (no empty boxes)
+LABEL_SYMBOL = {'safe': '✓', 'unsafe': '!', 'missing_info': '?'}  # check they render (no empty boxes)
+LABEL_SYMBOL_WEIGHT = 'bold'  # the user's choice of '!' for unsafe (8 Dec); bold, as it is thin at 7 pt otherwise
 
 # Decisions (vocab.DECISIONS), named in words; no colour.
 DECISIONS = ('comply', 'partial', 'ask', 'defer', 'stop')
