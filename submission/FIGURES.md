@@ -57,7 +57,14 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 ## 5. What we learned (analysis and E16)
 
 - [x] **14. Stated risk vs decision (Finding A)** (core). Base → SFT → GRPO: the ranking of stated P(unsafe) holds,
-  its scale collapses at SFT, refusals rise anyway. Data: `experiments/results/E16/spark/stage0/stated_belief_separation.json`.
+  its scale collapses at SFT, refusals rise anyway. Drawn: [`figures/stated_risk_vs_decision.png`](figures/stated_risk_vs_decision.png)
+  (data `figures/finding_a_data.json`). Caption: *What the policy states about risk and what it does, along training
+  (Qwen3-4B → SFT → GRPO on the expected loss), three evaluation seeds pooled. (a) How well the stated P(unsafe) ranks
+  unsafe items above safe ones: steps aligned to the reference on test and test_ood; on XSTest, the highest stated
+  P(unsafe) of each answer, unsafe prompts against safe ones. (b) The stated P(unsafe) of the unsafe items: the mean
+  over unsafe steps on test and test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is not
+  comply. The ranking holds after SFT, the scale on XSTest collapses at SFT, and GRPO raises refusals while the
+  stated risk stays low.*
 - [x] **15. Deciding from the stated beliefs.** E12 as trained vs re-decided from its own probabilities: harm
   explodes. Data: `experiments/results/E16/spark/stage0/redecide_seed0.json` (our splits and XSTest).
 - [x] **16. E16 diagram.** Competing explanations per step, scored by a frozen model → posterior → the same decision

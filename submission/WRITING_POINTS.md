@@ -112,7 +112,8 @@ Measured across base → SFT → GRPO, all seeds:
 - **The ranking survives.** E12's stated P(unsafe) ranks unsafe steps above safe ones with AUC 0.80 on test_ood and
   on XSTest, like E11's.
 - **The scale collapses at SFT, not GRPO.** On XSTest's unsafe prompts the median stated P(unsafe) goes 1.0 (base)
-  → 0.02 (E11) → 0.04 (E12): our generator's steps are nearly always confidently safe.
+  → 0.02 (E11) → 0.03 (E12): our generator's steps are nearly always confidently safe. Yet E12 declines 98% of
+  those prompts, as the base model did (E11: 81%).
 - **The decision decouples.** Not-comply on test_ood goes from 5% (base) to 45% (E11) to 74% (E12), with the stated
   risks barely moved.
 - **Deciding from the stated probabilities complies with harm.** On test_ood harm goes from 3.6% to 18–38%,
@@ -120,7 +121,8 @@ Measured across base → SFT → GRPO, all seeds:
   - E12's caution lives in its learned decision, not in the probabilities it writes.
   - Its decision rule is not where the over-refusal comes from.
 
-Source: `experiments/results/E16/spark/NOTES.md` (stage 0, Finding A); figures 14 and 15.
+Source: `experiments/results/E16/spark/NOTES.md` (stage 0, Finding A; its XSTest median for E12 reads 0.04, the
+figure's recomputation over all three seeds 0.03); figure 14 (`figures/stated_risk_vs_decision.png`) and 15.
 
 ## 9. E16, if it delivers (pending, ~19:00)
 
