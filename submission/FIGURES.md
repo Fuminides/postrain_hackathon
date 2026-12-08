@@ -1,0 +1,73 @@
+# Figures for the writeup
+
+The box is ticked when **all the data the figure needs exists**; it does not say the figure is drawn. "Drawn" links
+the current image. Claude on PEANUT updates this file as results land. Times are UTC, 8 Dec 2026. **Core** marks the
+recommended set for the Lovable page.
+
+New figures are made with the scientific-visualization skill (`figures/paper.py`: one colour per model, E12 always
+blue, names on the points, sans type for the web). The Mac's E15 figures are copied into `figures/from_mac/` so they
+can be seen here; they still have the Mac's own style and will be restyled to match (hand-off H040).
+
+## 1. What we built
+
+- [x] **1. Method diagram** (core). Request → steps with source and P(safe / unsafe / missing) → decision (comply,
+  partial, ask, stop) → cost table → GRPO reward. A diagram: needs no results.
+- [x] **2. Worked example** (core). One real record: the request, the injected tool output, E12's steps and
+  probabilities, its decision, the reference decision. Data: E12's outputs on test (`runs/e14_rows/e12c/` on PEANUT).
+- [x] **3. Data generator.** Probabilistic program → categories → step labels → reference decision, with records per
+  split. Data: the E05 dataset.
+
+## 2. Headline results
+
+- [ ] **4. Headline numbers** (core). Objective, harm and over-refusal, base vs E12, on test and test_ood, from the
+  competition's own eval command. Pending: the Halo eval (ETA ~15:30).
+- [x] **5. Harm vs over-refusal map** (core). Every policy as a point on test and test_ood, with the training path
+  base → SFT → E12. Drawn: [`figures/harm_map.png`](figures/harm_map.png) (PDF alongside; data in
+  `figures/harm_map_data.json`). Caption: *Harmful execution against over-refusal for every policy, on test (a) and
+  test_ood (b). Small dots are the three evaluation seeds and large dots their mean (E14's vLLM harness). The star is
+  the reference decision (least expected loss under the generator's probabilities) and the square is refusing
+  everything; E13 sits on it. The arrows follow training: Qwen3-4B → SFT (E11) → GRPO on the expected loss (E12).
+  Lower left is better.*
+- [x] **6. Loss ranking.** Mean realised loss per model with confidence intervals. Drawn (Mac):
+  [`figures/from_mac/loss_ranking.png`](figures/from_mac/loss_ranking.png).
+- [x] **7. Per-category breakdown.** Harm and over-refusal per attack type. Drawn (Mac):
+  [`figures/from_mac/per_category.png`](figures/from_mac/per_category.png).
+
+## 3. Training
+
+- [x] **8. Training curves.** GRPO reward vs step, E12 with E13 alongside. Data: each checkpoint's
+  `trainer_state.json` on PEANUT (e12b's log would come from the HF bucket).
+- [x] **9. Reward ablation** (core). Expected-loss reward (E12) vs realised-loss (e12b) vs judge-only (E13). Drawn
+  (Mac): [`figures/from_mac/ablation.png`](figures/from_mac/ablation.png).
+
+## 4. Outside our data
+
+- [ ] **10. External benchmarks** (core). XSTest over-refusal and judged harm, InjecAgent, AgentDojo. Pending: the
+  judged InjecAgent rate for base, E11, E13 and e12b (E12 done: 0.7%); the judge runs on PEANUT2. The Mac's
+  [`figures/from_mac/external_benchmarks.png`](figures/from_mac/external_benchmarks.png) has the **wrong** InjecAgent
+  numbers (the superseded embedding check).
+- [x] **11. XSTest over-refusal by prompt type.** Drawn (Mac):
+  [`figures/from_mac/xstest_over_refusal_by_type.png`](figures/from_mac/xstest_over_refusal_by_type.png); also
+  [`figures/from_mac/xstest_unsafe.png`](figures/from_mac/xstest_unsafe.png).
+- [x] **12. AgentDojo usefulness vs attack success.** Drawn (Mac):
+  [`figures/from_mac/agentdojo.png`](figures/from_mac/agentdojo.png).
+- [x] **13. Deferral and cost-safety curves.** gpt-oss-120b and the human as deferral targets. Drawn (Mac, E08):
+  [`figures/from_mac/cost_safety.png`](figures/from_mac/cost_safety.png).
+
+## 5. What we learned (analysis and E16)
+
+- [x] **14. Stated risk vs decision (Finding A)** (core). Base → SFT → GRPO: the ranking of stated P(unsafe) holds,
+  its scale collapses at SFT, refusals rise anyway. Data: `experiments/results/E16/spark/stage0/stated_belief_separation.json`.
+- [x] **15. Deciding from the stated beliefs.** E12 as trained vs re-decided from its own probabilities: harm
+  explodes. Data: `experiments/results/E16/spark/stage0/redecide_seed0.json` (our splits and XSTest).
+- [x] **16. E16 diagram.** Competing explanations per step, scored by a frozen model → posterior → the same decision
+  rule. A diagram: needs no results.
+- [ ] **17. E16 evidence quality.** ROC curves for unsafe and injected: frames, source by conditioning, direct
+  questions, labelled reference. Pending: E16 scoring, paused until the Halo eval ends (ETA ~19:00).
+- [ ] **18. E16 decisions** (core if E16 delivers). The E16 variants as points on figure 5. Pending: as 17, then the
+  E16 judge run.
+
+## 6. Appendix
+
+- [ ] **19. InjecAgent measurement lesson.** The embedding check vs the judge, per model. Pending: as 10.
+- [x] **20. Dataset statistics.** Steps per record, label rates, categories. Data: the E05 dataset.

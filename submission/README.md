@@ -1,0 +1,19 @@
+# Halo Competition submission: working folder
+
+Everything for the submission in one place, for reading on GitHub. Claude on PEANUT keeps it current. Cutoff:
+**10 Dec 2026, 22:59 UTC** (11:59 PM CET); only what is on the public fork's `work` branch by then counts.
+
+| File | What it is |
+|---|---|
+| [`TODO.md`](TODO.md) | What is left before the cutoff, who does it, and what waits on you |
+| [`FIGURES.md`](FIGURES.md) | The 20 candidate figures, with a box ticked when all their data exists |
+| [`WRITING_POINTS.md`](WRITING_POINTS.md) | The claims the writeup should make, with every number and its source |
+| [`figures/`](figures/) | Figures drawn so far (PNG to look at, PDF for a paper) and their scripts and data |
+| [`figures/from_mac/`](figures/from_mac/) | The Mac's E15 and E08 figures, copied here to be seen (old style; one has wrong numbers, see FIGURES.md) |
+
+Where the submission itself lives:
+- The code, recipes and result block: branch `work` of the public fork `Fuminides/halo` (pushed once the result block
+  is filled; until then on the private copy `Fuminides/halo-private`).
+- The model: Hugging Face `Fuminides/postrain-e12c`. Data and eval rows: `Fuminides/halo-decomposer-data` and
+  `Fuminides/halo-decomposer-eval`.
+- The writeup: built by you on Lovable, from the brief that `build_writeup.py` writes once the eval ends.
