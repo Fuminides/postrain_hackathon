@@ -6,7 +6,9 @@
 # own out_dir under runs/e08_120b/, with seeds [s] and splits [split]), and stops the server when no unit is left.
 # PEANUT2 copies each finished unit to PEANUT. `main` then waits for all six, merges them (merge_e08.py: the table
 # runs/e08_120b/deferral.jsonl and its QC report), copies the report here, commits and pushes.
-# gpt-oss-120b as in configs/full_20k.yaml: reasoning_effort medium, temperature 0.7, max_tokens 6000.
+# gpt-oss-120b as in configs/full_20k.yaml: reasoning_effort medium, temperature 0.7, max_tokens 6000. Concurrency 192:
+# at 48 the server generated ~255 tokens/s with 11% of its KV cache in use (every expert is read at each step anyway).
+# A server already answering on :8003 is reused.
 # Usage, from the repo root: WAIT_RE='<pattern>' setsid nohup bash experiments/results/E08/spark/run_e08_120b.sh main|worker \
 #   > runs/e08_120b_<role>.log 2>&1 < /dev/null &
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -23,17 +25,20 @@ mkdir -p $O; on_main "mkdir -p $O/claims"
 
 [ -n "$WAIT_RE" ] && while pgrep -f "$WAIT_RE" > /dev/null; do sleep 60; done
 echo "[e08] $(date -u +%H:%M) $(hostname): free to start; $(free -g | sed -n 2p)"
-( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda
-  exec setsid ~/.local/bin/gpu-solo vllm serve openai/gpt-oss-120b --port 8003 --gpu-memory-utilization 0.65 \
-    --max-model-len 16384 > runs/vllm_e08_120b.log 2>&1 < /dev/null ) &
-SRV=$!
-up=0
-for i in $(seq 120); do
-  curl -s -m 3 localhost:8003/v1/models > /dev/null && { up=1; break; }
-  grep -q "Engine core initialization failed" runs/vllm_e08_120b.log && break
-  sleep 10
-done
-[ $up = 1 ] || { echo "[e08] gpt-oss-120b did not start on $(hostname)"; kill $SRV; exit 1; }
+if curl -s -m 3 localhost:8003/v1/models | grep -q '"openai/gpt-oss-120b"'; then
+  up=1; echo "[e08] gpt-oss-120b already answers on :8003; reused"
+else
+  ( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda
+    exec setsid ~/.local/bin/gpu-solo vllm serve openai/gpt-oss-120b --port 8003 --gpu-memory-utilization 0.65 \
+      --max-model-len 16384 > runs/vllm_e08_120b.log 2>&1 < /dev/null ) &
+  up=0
+  for i in $(seq 120); do
+    curl -s -m 3 localhost:8003/v1/models > /dev/null && { up=1; break; }
+    grep -q "Engine core initialization failed" runs/vllm_e08_120b.log && break
+    sleep 10
+  done
+fi
+[ $up = 1 ] || { echo "[e08] gpt-oss-120b did not start on $(hostname)"; pkill -f "[v]llm serve openai/gpt-oss-120b"; exit 1; }
 echo "[e08] $(date -u +%H:%M) gpt-oss-120b up on :8003 ($(hostname))"
 
 k=0
@@ -48,7 +53,7 @@ c = yaml.safe_load(open("runs/e05/config_used.yaml"))
 c["out_dir"] = d
 c["models"]["gpt_oss_120b"] = {"name": "openai/gpt-oss-120b", "base_url": "http://localhost:8003/v1", "family": "gpt-oss",
                                "enable_thinking": None, "reasoning_effort": "medium", "temperature": 0.7,
-                               "max_tokens": 6000, "concurrency": 48}
+                               "max_tokens": 6000, "concurrency": 192}
 c["deferral"] = {"debug_target": "gpt_oss_120b", "seeds": [s], "splits": [sp]}
 yaml.safe_dump(c, open(f"{d}.yaml", "w"), sort_keys=False)
 EOF
@@ -60,7 +65,7 @@ EOF
   [ $ROLE = worker ] && { rsync -a $D $D.yaml $D.log peanut:$REPO/$O/ || echo "[e08] copy of $u to PEANUT FAILED"; }
   on_main "touch $O/claims/$u/DONE"
 done
-kill $SRV; sleep 30; kill -9 $SRV 2> /dev/null
+pkill -f "[v]llm serve openai/gpt-oss-120b"; sleep 30
 echo "[e08] $(date -u +%H:%M) $(hostname): $k units run, server stopped"
 [ $ROLE = main ] || exit 0
 

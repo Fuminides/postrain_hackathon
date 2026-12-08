@@ -60,7 +60,13 @@ missing. Both Sparks are free of E14 by this morning, so I queued it without wai
   claimed with `mkdir` on PEANUT, so the free machine takes the next one. PEANUT starts after E14's e12c (~04:15),
   PEANUT2 after e12b and the XSTest judge (~07:15).
 - Settings: configs/full_20k.yaml's for gpt-oss-120b (reasoning_effort medium, temperature 0.7, max_tokens 6000),
-  concurrency 48. E09 used reasoning low for the external benchmarks; here the target should be the stronger model.
+  concurrency 192. E09 used reasoning low for the external benchmarks; here the target should be the stronger model.
+- Concurrency: started at 48 (03:45), where the server generated ~255 tokens/s with 11% of its KV cache in use. At
+  that batch every expert is read at each step anyway, so the step time is set by memory. At 03:51 I restarted the
+  launcher with 192 (`runs/e08_bin/run_e08_120b_v2.sh`, reusing the running server; the 6 minutes of seed 0 on test
+  were dropped). It now generates ~670 tokens/s with 42% of the KV cache in use. Medium reasoning writes ~1,300
+  tokens per answer, so about 0.5 answers/s per Spark: ~5 h for the 9,327 answers on PEANUT alone, ~4 h with
+  PEANUT2 joining at ~07:15.
 - `merge_e08.py` keeps every gpt-oss-120b row and the simulated human once per record. It writes
   `runs/e08_120b/deferral.jsonl` (the DS-DF-01 table, named apart from E05's `deferral_debug.jsonl`) and
   `e05_120b/deferral.json` here (QC-DF-01/02/03 plus decisions and losses by split). Tested on mock answers.
