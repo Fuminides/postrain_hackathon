@@ -140,3 +140,27 @@ Corrected reading (stage 0's "the probabilities barely separate" was too strong)
 
 The literature check (`related_work.md`) also finds that source attribution by leaving the user's turn or a tool output
 out (direction 1 above) is CausalArmor (Kim et al., ICML 2026): a component or a baseline, not a contribution.
+
+## Directions 1 and 2 in the combine step; a linear-time decision (8 Dec, ~12:30 UTC)
+
+While the Halo eval holds both GPUs, CPU-only preparation:
+- `stage1_combine.py` reads the direction-1 scores (`cond_user_only.jsonl`, `cond_context_only.jsonl`: the null
+  frame on the request without the tool outputs, and without the user turn) and the direction-2 answers
+  (`questions_p*.jsonl`). Direction 1: P(context) is the posterior of the context-only conditioning, uniform
+  (`cond-u`) or with the EM prior of the evaluation set (`cond-em`); a step of a record without tool outputs is user.
+  Direction 2: with h, m, u the P(yes) among yes / no for harm, missing and user_asked, P = ((1-h)(1-m), h, (1-h)m)
+  and P(context) = 1 - u. New variants per H: cond-u, cond-em (E12's stated probabilities, the source by
+  conditioning), bayes-em+cond, questions, questions+cond. The report gains "directions": AUC and log loss of both on
+  the reference steps of calib, test and test_ood. The labelled reference now skips a split with no scores yet.
+- **Decision speed.** `redecide.py` decided with `DecisionProblem.decide`, which enumerates every subset for every
+  combination of answers to the missing-info steps. With E12's own probabilities few steps have missing_info > 0;
+  with any posterior of E16 every step has, and one variant ran for more than 8 minutes without finishing. The
+  problems redecide builds are separable (one sub-goal per step, no `requires`, no composition patterns), so
+  `decide_separable` decides each step on its own and sums the per-step expectations for `ask`, with the same tie
+  rules. It matched `decide` (decision, executed steps, every expected loss to 1e-9) on 4,000 random problems of 1 to
+  7 steps at H 3, 13.2 and 20 (all five decisions represented); stage 0's numbers are unchanged.
+- Tested end to end on a scratch copy with made-up direction scores (not kept); the partial frame scores of shares 2
+  and 3 (calib and test reference steps only, about a third of the items) gave, label-free on test, AUC 0.49 for
+  unsafe and 0.20 for context (inverted; 0.65 and 0.69 on calib), and the labelled reference fitted on calib did not
+  transfer to test either (AUC 0.46 unsafe, 0.41 context). Preliminary: test has only 79 context reference steps in
+  those shares, from few templates. To be read again on the full scores.

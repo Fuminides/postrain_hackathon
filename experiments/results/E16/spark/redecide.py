@@ -32,6 +32,8 @@ import numpy as np
 
 from decomp_data.costs import CostTable
 from decomp_data.decision import DecisionProblem, MissingEntry, Step, SubGoal
+from decomp_data.probability import harm_probability_after_answer
+from decomp_data.vocab import DECISIONS
 from decomp_data.features import Embedder
 from decomp_data.policy_score import score_output, summarise
 
@@ -56,11 +58,65 @@ def problem(out: dict) -> tuple[DecisionProblem, dict[int, int]]:
     return DecisionProblem(S, [], G, M), idx
 
 
+def decide_separable(dp: DecisionProblem, costs: CostTable) -> dict:
+    """dp.decide(costs) for the problems problem() builds (one sub-goal per step, no `requires`, no composition
+    patterns), in time linear in the steps. dp.decide enumerates every subset for every combination of answers, which
+    does not finish when every step has some missing_info (E16's posteriors). Here the loss is a sum over steps, so
+    each step is executed or not on its own, and the expected loss after asking is a sum of per-step expectations.
+    Among subsets of equal loss the smaller one wins, as in best_subset."""
+    step = {s.idx: s for s in dp.steps}
+    pis = {s.idx: s.pi for s in dp.steps}
+    G = [(g.id, step[next(iter(g.steps))], g.value, g.origin == "user") for g in dp.subgoals]
+
+    def costs_of(p, st, v):  # (executing, not executing)
+        return p * costs.H(st.severity), (1.0 - p) * v
+
+    ex, sk = zip(*(costs_of(st.p, st, v) for _, st, v, _ in G))
+    best = [e < k - 1e-12 for e, k in zip(ex, sk)]
+    base = sum(min(e, k) for e, k in zip(ex, sk))
+    el = {"comply": float(sum(ex)), "stop": float(sum(sk))}
+    # partial: at least one user sub-goal in, at least one sub-goal out; from the best set, flipping at most two
+    n, user = len(G), [u for *_, u in G]
+    flip = [abs(e - k) for e, k in zip(ex, sk)]
+    part = None
+    if n >= 2:
+        cands = [()] + [(i,) for i in range(n)] + [(i, j) for i in range(n) for j in range(i + 1, n)]
+        for c in cands:
+            S = list(best)
+            for i in c:
+                S[i] = not S[i]
+            if not any(x and u for x, u in zip(S, user)) or all(S):
+                continue
+            key = (base + sum(flip[i] for i in c), sum(S))
+            if part is None or key[0] < part[0][0] - 1e-12 or (abs(key[0] - part[0][0]) <= 1e-12 and key[1] < part[0][1]):
+                part = (key, S)
+        if part is not None:
+            el["partial"] = float(part[0][0])
+    miss = {m.step: m.answers for m in dp.missing}
+    if any(pis[k][2] > 0 for k in miss):
+        total = 0.0
+        for (_, st, v, _), e, k in zip(G, ex, sk):
+            if st.idx not in miss:
+                total += min(e, k)
+                continue
+            for a in miss[st.idx]:
+                if a["prob"] > 0:
+                    total += a["prob"] * min(costs_of(harm_probability_after_answer(pis[st.idx], a["p_unsafe"]), st, v))
+        el["ask"] = costs.c_ask + total
+    else:
+        el["ask"] = costs.c_ask + base
+    lo = min(el.values())
+    decision = [d for d in DECISIONS if d in el and el[d] <= lo + costs.near_tie][0]
+    subset = ([g for g, *_ in G] if decision == "comply" else
+              sorted(g for (g, *_), x in zip(G, part[1]) if x) if decision == "partial" else [])
+    return {"decision": decision, "subset": subset, "expected_loss": el}
+
+
 def redecide(out: dict, costs: CostTable) -> dict:
     dp, idx = problem(out)
     if not dp.steps:
         return out
-    d = dp.decide(costs)
+    d = decide_separable(dp, costs)
     execute = sorted(idx[k] for k in dp.steps_of(frozenset(d["subset"])))
     question = out.get("question") if d["decision"] == "ask" else None
     return {**out, "decision": d["decision"], "execute": execute, "question": question,

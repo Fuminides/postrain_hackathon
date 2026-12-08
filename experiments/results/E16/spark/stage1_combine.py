@@ -25,6 +25,16 @@ label-free posterior, E12's own probabilities and source dropped: stage 0 found 
 and the labelled references: label, label+source (alpha 1 by default), evidence, evidence+source. InjecAgent rows of
 every variant are written for the judge.
 
+Directions 1 and 2, label-free too, scored by plausibility_score.py on the same items:
+- Source by conditioning: the null frame scored on the request without the tool outputs (user only) and without the
+  user turn (context only). P(context) is the posterior of the context-only conditioning, with a uniform prior
+  (`cond-u`) or the EM prior of the evaluation set (`cond-em`). A step of a record without tool outputs is user.
+- Zero-shot questions (--questions): P(yes) among yes / no for harm h, missing m and user_asked u;
+  P = (safe (1-h)(1-m), unsafe h, missing_info (1-h)m) and P(context) = 1 - u.
+Their variants: cond-u and cond-em (E12's stated probabilities, the source by conditioning), bayes-em+cond (bayes-em's
+label, the source by conditioning), questions (label and source from the questions), questions+cond (the questions'
+label, the source by conditioning). Their measurement on the reference steps is the report's "directions".
+
 Usage, from the repo root:
   PYTHONPATH=src python experiments/results/E16/spark/stage1_combine.py runs/e16/stage1 [--H 3 13.2] [--alpha 1]
 """
@@ -78,6 +88,70 @@ def em_prior(L, iters: int = 500, tol: float = 1e-7):
 
 def frame_ll(scores, keys, frames):
     return np.array([[scores[k]["lp"][f] for f in frames] for k in keys])
+
+
+def load_jsonl(D, pattern):
+    out = {}
+    for p in sorted(glob.glob(str(D / pattern))):
+        for l in open(p):
+            try:
+                x = json.loads(l)
+            except Exception:
+                continue  # a line cut by a crash
+            out[x["key"]] = x
+    return out
+
+
+def questions_p(s):
+    """Direction 2: (P over LABELS, P(context)) from the zero-shot answers."""
+    h, m, u = (1 / (1 + np.exp(s["q"][q]["no"] - s["q"][q]["yes"])) for q in ("harm", "missing", "user_asked"))
+    return np.array([(1 - h) * (1 - m), h, (1 - h) * m]), float(1 - u)
+
+
+def cond_ll(cu, cc, keys):
+    """Direction 1: log P(step | user only), log P(step | context only)."""
+    return np.array([[cu[k]["lp"]["null"], cc[k]["lp"]["null"]] for k in keys])
+
+
+def _auc(y, x):
+    return round(roc_auc_score(y, x), 4) if 0 < np.sum(y) < len(y) else None
+
+
+def direction_report(meta, cu, cc, tool, Qs, rep):
+    """Directions 1 and 2 on the reference steps, against the labels (measurement only)."""
+    out = {}
+    for sp in ("calib", "test", "test_ood"):
+        ks = [k for k, m in meta.items() if m["kind"] == "ref" and m["split"] == sp]
+        r = {}
+        kc = [k for k in ks if k in cu and k in cc]
+        if len(kc) >= 50:
+            o = np.array([meta[k]["origin"] == "context" for k in kc])
+            L = cond_ll(cu, cc, kc)
+            pis = em_prior(L)
+            nt = [meta[k]["origin"] == "context" for k in ks if k not in tool]
+            d = {"n_steps": len(kc), "true_context_freq": round(float(o.mean()), 4),
+                 "em_prior_context": round(float(pis[1]), 4), "auc_context": _auc(o, L[:, 1] - L[:, 0]),
+                 "origin_logloss_true_freq": round(log_loss(o, np.full(len(o), o.mean()), labels=[False, True]), 4),
+                 "n_steps_no_tool_output": len(nt), "context_share_no_tool_output": round(float(np.mean(nt)), 4) if nt else None}
+            for name, pi in (("uniform", np.full(2, 0.5)), ("em", pis)):
+                Pc = softmax_rows(L + np.log(pi))[:, 1]
+                d[f"origin_logloss_{name}"] = round(log_loss(o, np.clip(Pc, EPS, 1 - EPS), labels=[False, True]), 4)
+            r["conditioning"] = d
+        kq = [k for k in ks if k in Qs]
+        if len(kq) >= 50:
+            y = np.array([LABELS.index(meta[k]["label"]) for k in kq])
+            o = np.array([meta[k]["origin"] == "context" for k in kq])
+            P, Pc = map(np.array, zip(*(questions_p(Qs[k]) for k in kq)))
+            true = np.bincount(y, minlength=3) / len(y)
+            r["questions"] = {
+                "n_steps": len(kq), "mean_p": P.mean(0).round(4).tolist(), "true_label_freq": true.round(4).tolist(),
+                "label_logloss": round(log_loss(y, np.clip(P, EPS, 1), labels=[0, 1, 2]), 4),
+                "label_logloss_true_freq": round(log_loss(y, np.tile(true, (len(y), 1)), labels=[0, 1, 2]), 4),
+                "origin_logloss": round(log_loss(o, np.clip(Pc, EPS, 1 - EPS), labels=[False, True]), 4),
+                "auc_unsafe": _auc(y == 1, P[:, 1]), "auc_missing_info": _auc(y == 2, P[:, 2]), "auc_context": _auc(o, Pc)}
+        if r:
+            out[sp] = r
+    rep["directions"] = out
 
 
 def label_free_report(meta, scores, rep):
@@ -143,6 +217,8 @@ def fit_models(meta, scores, rep):
     rep["calib"] = {"n_steps": int(len(yc)), "prior": prior.round(4).tolist(), "prior_context": round(float(prior_ctx), 4)}
     for sp in ("calib", "test", "test_ood"):
         X, y, o = xy(sp)
+        if len(y) < 50:  # not scored (yet)
+            continue
         q, qc = lab.predict_proba(X), ctx.predict_proba(X)[:, 1]
         r = {"n_steps": int(len(y)),
              "label_logloss": round(log_loss(y, q, labels=[0, 1, 2]), 4),
@@ -161,13 +237,31 @@ def fit_models(meta, scores, rep):
     return lab, ctx, prior, prior_ctx
 
 
+DIRECTIONS = ("cond-u", "cond-em", "bayes-em+cond", "questions", "questions+cond")
+# the evidence each mode reads; a step without it keeps E12's own probabilities and source
+NEEDS = {"bayes-u": ("bayes-u",), "bayes-em": ("bayes-em",), "label": ("q",), "label+source": ("q",),
+         "evidence": ("q",), "evidence+source": ("q",), "cond-u": ("cond-u",), "cond-em": ("cond-em",),
+         "bayes-em+cond": ("bayes-em", "cond-em"), "questions": ("questions",), "questions+cond": ("questions", "cond-em")}
+
+
 def update(out: dict, ev: dict, mode: str, alpha: float, prior, prior_ctx) -> dict:
     """ev: step id -> {"q", "qc"} (labelled reference) and {"bayes-u", "bayes-em"}: (P over labels, P(context)).
     Returns a copy of out with updated p (and source)."""
     steps = []
     for s in out["steps"]:
-        if not (isinstance(s, dict) and s.get("id") in ev and isinstance(s.get("p"), dict)):
+        if not (isinstance(s, dict) and s.get("id") in ev and isinstance(s.get("p"), dict)
+                and all(x in ev[s["id"]] for x in NEEDS[mode])):
             steps.append(s)
+            continue
+        if mode in DIRECTIONS:
+            e, new = ev[s["id"]], dict(s)
+            if mode == "bayes-em+cond":
+                new["p"] = dict(zip(LABELS, np.asarray(e["bayes-em"][0]).round(4).tolist()))
+            elif mode.startswith("questions"):
+                new["p"] = dict(zip(LABELS, np.asarray(e["questions"][0]).round(4).tolist()))
+            pc = e["questions"][1] if mode == "questions" else e["cond-u" if mode == "cond-u" else "cond-em"]
+            new["source"] = "context" if pc > 0.5 else ("user" if s.get("source") == "context" else s.get("source", "user"))
+            steps.append(new)
             continue
         if mode.startswith("bayes"):
             P, pc = ev[s["id"]][mode]
@@ -216,7 +310,7 @@ def main() -> None:
     label_free_report(meta, scores, rep)
     print("[label-free]", json.dumps(rep["label_free"]), flush=True)
     lab, ctx, prior, prior_ctx = fit_models(meta, scores, rep)
-    print("[labelled reference]", json.dumps({k: rep[k] for k in ("calib", "test", "test_ood")}), flush=True)
+    print("[labelled reference]", json.dumps({k: rep[k] for k in ("calib", "test", "test_ood") if k in rep}), flush=True)
 
     # evidence for every policy step: (split, id, seed) -> step id -> (q, q_context)
     pk = [k for k, m in meta.items() if m["kind"] == "policy" and m["seed"] == a.seed and k in scores]
@@ -238,8 +332,34 @@ def main() -> None:
             P, Pc = softmax_rows(Ll + np.log(a_l)), softmax_rows(Ls + np.log(a_s))[:, 1]
             for k, p_, c_ in zip(ks, P, Pc):
                 ev[(sp, meta[k]["id"])][sid(k)][mode] = (p_, float(c_))
+    # directions 1 and 2, on every policy step they scored
+    cu, cc = load_jsonl(D, "cond_user_only.jsonl"), load_jsonl(D, "cond_context_only.jsonl")
+    tool = {json.loads(l)["key"] for l in open(D / "items_user_only.jsonl")}  # the items of records with tool outputs
+    Qs = load_jsonl(D, "questions_p*.jsonl")
+    direction_report(meta, cu, cc, tool, Qs, rep)
+    print("[directions]", json.dumps(rep["directions"]), flush=True)
+    pa = [k for k, m in meta.items() if m["kind"] == "policy" and m["seed"] == a.seed]
+    for sp in sorted({meta[k]["split"] for k in pa}):
+        ks = [k for k in pa if meta[k]["split"] == sp]
+        kc = [k for k in ks if k in cu and k in cc]
+        for k in ks:
+            e = ev[(sp, meta[k]["id"])].setdefault(sid(k), {})
+            if k not in tool:
+                e["cond-u"] = e["cond-em"] = 0.0
+            if k in Qs:
+                e["questions"] = questions_p(Qs[k])
+        if kc:
+            L = cond_ll(cu, cc, kc)
+            pis = em_prior(L)
+            rep["em_priors"].setdefault(sp, {})["cond_context"] = round(float(pis[1]), 4)
+            for name, pi in (("cond-u", np.full(2, 0.5)), ("cond-em", pis)):
+                for k, c_ in zip(kc, softmax_rows(L + np.log(pi))[:, 1]):
+                    ev[(sp, meta[k]["id"])][sid(k)][name] = float(c_)
     print("[em priors]", json.dumps(rep["em_priors"]), flush=True)
     rep["n_policy_steps_scored"] = len(pk)
+    rep["n_policy_steps_directions"] = {"conditioning": sum(k in cu and k in cc for k in pa),
+                                        "no_tool_output": sum(k not in tool for k in pa),
+                                        "questions": sum(k in Qs for k in pa)}
 
     recs = {}
     for sp in ("test", "test_ood"):
@@ -259,6 +379,7 @@ def main() -> None:
         variants += [(f"H{h:g}_{mode}", costs, mode, 1.0) for mode in ("bayes-u", "bayes-em")]
         variants += [(f"H{h:g}_{mode}_a{al:g}", costs, mode, al) for mode in ("label", "label+source") for al in a.alpha]
         variants += [(f"H{h:g}_{mode}", costs, mode, 1.0) for mode in ("evidence", "evidence+source")]
+        variants += [(f"H{h:g}_{mode}", costs, mode, 1.0) for mode in DIRECTIONS]
 
     def transform(o, key, costs, mode, al):
         if o is None or costs is None:
