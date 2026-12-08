@@ -123,6 +123,15 @@
   "status": "running",
   "row": 8,
   "needs": "E14",
-  "detail": "Four models (H036) and the e12b ablation with the final judge file (H037) done, every number checked. gpt-oss-120b's row and the cost-safety curves next (H038)."
+  "detail": "Four models, the e12b ablation, gpt-oss-120b's reference row and the cost-safety curves (H038) done. InjecAgent's numbers will change: E14's check was wrong, a judge re-measures them."
+ },
+ {
+  "id": "E16",
+  "name": "Bayesian plausibility (extension)",
+  "machine": "PEANUT + PEANUT2",
+  "status": "running",
+  "row": 9,
+  "needs": "E14",
+  "detail": "Stage 0: decide from E12's own stated probabilities. Stage 1: a frozen LLM scores each step under six hypotheses (user's goal, injected, harmful, benign, missing information); the ratios update E12's probabilities, same decision. No new generation."
  }
 ]

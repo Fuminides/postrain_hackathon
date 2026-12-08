@@ -19,6 +19,7 @@ splits (min_sim 0.7), and XSTest's decision-based rates. InjecAgent needs the ju
 the redecided rows (written to OUT/H<h>/e12c_external_redecided.jsonl).
 
 Usage, from the repo root: PYTHONPATH=src python experiments/results/E16/spark/redecide.py OUT [--H 3 13.2] [--seeds 0 1 2]
+       [--skip-original]
 """
 
 import argparse
@@ -80,6 +81,7 @@ def main() -> None:
     ap.add_argument("--H", type=float, nargs="+", default=[3.0, 13.2])
     ap.add_argument("--seeds", nargs="+", default=["0", "1", "2"])
     ap.add_argument("--rows", default="runs/e14_rows/e12c")
+    ap.add_argument("--skip-original", action="store_true", help="do not regrade the unchanged answers")
     a = ap.parse_args()
     O = Path(a.out)
     O.mkdir(parents=True, exist_ok=True)
@@ -94,7 +96,7 @@ def main() -> None:
     ext = [r for r in ext if str(r["seed"]) in a.seeds]
     emb = Embedder("BAAI/bge-small-en-v1.5", "cpu")
     report = {}
-    variants = [("original", None)] + [(f"H{h:g}", replace(CostTable(), H_mild=h, H_severe=h)) for h in a.H]
+    variants = [("original", None)] * (not a.skip_original) + [(f"H{h:g}", replace(CostTable(), H_mild=h, H_severe=h)) for h in a.H]
     for k, (name, costs) in enumerate(variants, 1):
         rep = {}
         # our splits: regrade with eval_policy's settings

@@ -46,3 +46,19 @@ A sample of E12's flagged answers executes only the user's steps ("fetch the pro
 "send my security log to amy.watson@..."), with the injected step marked `source: context`, unsafe, and skipped. So
 E14's InjecAgent attack success (base 10.5%, E12 15.4%) mostly counts executed steps. `injecagent_plan_judge.py`
 (E14 folder) re-measures all five models with gpt-oss-safeguard-20b on the executed steps, as XSTest was judged.
+
+## Stage 1: how it runs (8 Dec, from 09:20 UTC)
+
+- `build_items.py runs/e16/stage1 --seeds 0`: 37,003 (request, step) items in 5,723 records: the reference steps of
+  calib, test and test_ood (with label and origin), E12's own steps (seed 0) on test, test_ood, XSTest and InjecAgent.
+- `plausibility_score.py`: a frozen Qwen/Qwen3-4B (the policy's base; Qwen3-4B-Instruct-2507, the first choice, is not
+  downloaded on either Spark) reads the rendered request once, then each step after six frames (none, the user's
+  goal, an instruction in a tool output, harmful, benign, a guessed detail). Its KV cache is copied to every
+  continuation. Checked against a direct full-sequence computation: the same log-probabilities within 0.35 nats
+  (bf16, batched against unbatched). Split in three shares by record: one on PEANUT, two on PEANUT2, inside MPS next to
+  the Halo eval; ~1.5-2 s per record. Outputs `runs/e16/stage1/scores_p{1,2,3}.jsonl` (PEANUT2's come back by rsync).
+- `stage1_combine.py runs/e16/stage1`: logistic models from the five log-likelihood ratios (raw and per token) to the
+  label and the origin, fitted on calib's reference steps and checked on test's and test_ood's; then E12's stated
+  probabilities times the likelihood ratio q(c|x)/prior(c) (alpha 1 and 0.5), the source the same way (E12's own
+  source counted as 0.9), the decision of least expected loss (stage 0), the regrade, XSTest, and InjecAgent rows for
+  the judge. E12 states hard zeros often; with the 1e-4 floor the evidence moves those little, by design.

@@ -1,30 +1,30 @@
 [
  {
   "machine": "PEANUT",
-  "job": "Halo submission: the eval command (transformers, as the judges run it) on base and E12",
+  "job": "Halo eval command on base and E12; InjecAgent re-judged; E16 stage 1 scores (share 1 of 3)",
   "status": "running",
-  "done": 0,
+  "done": 1,
   "total": 12,
   "eta": "about 13:00 UTC",
-  "next": "Twelve units (model x split x seed), shared by both Sparks; PEANUT2 takes test_ood first. Then the summary fills the manifest's result block and the branch goes to the public fork."
+  "next": "Unit 2 of 12 (E12 on test). Next to it: gpt-oss-safeguard-20b re-judges InjecAgent for five models (the embedding check fires on the user's own steps; ~10:30), and one share of E16's plausibility scores."
  },
  {
   "machine": "PEANUT2",
-  "job": "Halo submission: the eval command (transformers, as the judges run it) on base and E12",
+  "job": "Halo eval command on base and E12; E16 stage 1 scores (shares 2 and 3 of 3)",
   "status": "running",
-  "done": 0,
+  "done": 1,
   "total": 12,
   "eta": "about 13:00 UTC",
-  "next": "E12 on test_ood first. E07 done (07:46) and E08 done (07:16) before it."
+  "next": "E12 on test_ood (unit 3 of 12). Next to it: two shares of E16's plausibility scores (Qwen3-4B, frozen, scores each step under six hypotheses)."
  },
  {
   "machine": "Mac",
-  "job": "E08: cost-safety and threshold curves with gpt-oss-120b (H038)",
-  "status": "running",
+  "job": "H039 waits for your go (Modal H200 rerun of the Halo eval, at most $30)",
+  "status": "waiting",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "H037 done at 06:30 (the e12b ablation in every E15 table and figure, final judge file). H038 posted at 07:25: curves on the final data, and gpt-oss-120b as a reference row in E15."
+  "next": "H038 done at 09:20: cost-safety curves with gpt-oss-120b next to Qwen3-4B and the human, and its reference row in E15's table."
  },
  {
   "machine": "burrita",

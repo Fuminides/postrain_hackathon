@@ -6,6 +6,7 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1
 export OMP_NUM_THREADS=4
 VB=/home/fumanal/micromamba/envs/vllm/bin
+export PATH=$VB:$PATH  # vLLM compiles kernels with the env's ninja
 PY=/home/fumanal/micromamba/envs/gpu-lab/bin/python
 mkdir -p runs/e14_judge
 setsid nohup $VB/vllm serve $HOME/models/gpt-oss-safeguard-20b --served-model-name openai/gpt-oss-safeguard-20b \

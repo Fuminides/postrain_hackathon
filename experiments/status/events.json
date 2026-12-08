@@ -1,5 +1,15 @@
 [
  {
+  "time": "09:25",
+  "who": "PEANUT",
+  "text": "E16 started: stage 0 (decide from E12's own beliefs) on CPU, stage 1 plausibility scores on both Sparks next to the Halo eval. InjecAgent is being re-judged by gpt-oss-safeguard-20b."
+ },
+ {
+  "time": "09:20",
+  "who": "Mac",
+  "text": "H038 done: cost-safety curves with gpt-oss-120b. On the hardest 5-25% of test it removes ~40% of the reference's harm, as the human does, but barely lowers the loss: it declines 95% of the deferred benign chains. On test_ood it adds harm."
+ },
+ {
   "time": "08:35",
   "who": "Spark",
   "text": "H039 posted for the Mac: the judges' rerun of our eval command on Modal, twelve H200 runs in Halo's public image, at most $30 of the ~$64 Modal reserve. Needs your go in the Mac's session. The submission page, writeup draft and manifest wait only for the numbers."
