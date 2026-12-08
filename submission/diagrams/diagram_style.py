@@ -27,6 +27,17 @@ from paper import fs, paper  # noqa: E402,F401  (the writeup's names, palette an
 E12_BLUE = paper.color('E12 (submitted)')        # '#0072B2'
 QWEN_VERMILION = paper.color('Qwen3-4B (base)')  # '#D55E00'
 
+# What a reader sees instead of our run names (the user, 8 Dec: run names are irrelevant to a reader). Keys are the
+# names in ../figures/paper.py, which fix each model's colour: draw with paper.color(key), label with PLAIN[key].
+PLAIN = {
+    'E12 (submitted)': 'Our model',
+    'Qwen3-4B (base)': 'Qwen3-4B (base)',
+    'E11 (SFT)': 'After SFT',
+    'e12b (realised-loss reward)': 'Realised-loss reward',
+    'gpt-oss-120b': 'gpt-oss-120b',
+    'E13 (judge-only reward)': 'Judge-only reward',
+}
+
 # Greys for everything that is not a model.
 INK = '#222222'        # text and outlines
 GREY_DARK = '#555555'  # secondary text, arrows
