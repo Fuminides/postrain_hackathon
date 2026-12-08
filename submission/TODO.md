@@ -7,8 +7,9 @@ Updated 8 Dec, 10:45 UTC. Ticked = done.
 - [ ] **The competition's eval command, base and E12** (12 units: 2 models × test, test_ood × 3 seeds), on both
   Sparks. 2 done (base test s0: objective 0.756; E12 test_ood s0: 0.770), 2 running. ETA ~15:30.
   - Twice at 09:23 and 10:29, the unit E12 test s0 died on PEANUT. Since then nothing else shares PEANUT's GPU.
-- [ ] **InjecAgent judged on the plans, all five models**, on PEANUT2. Relaunched at 10:46 after vLLM's structured
-  output hung the judge twice; E12 is judged again so all rates share one setting (first run: 0.7%). ETA ~12:30.
+- [ ] **InjecAgent judged on the plans, all five models.** Its vLLM server stopped answering three times while it
+  shared a GPU with the eval (10:02, 10:37, 10:50), so it now waits for PEANUT2's eval loop to end and then runs
+  with the GPU to itself. E12 is judged again so all rates share one setting (first run: 0.7%). ETA ~16:30-17:00.
 
 ## Claude, when those finish
 

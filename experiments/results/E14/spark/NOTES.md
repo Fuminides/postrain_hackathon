@@ -377,3 +377,7 @@ test_ood x seeds 0-2), claimed one at a time by a loop on each Spark, batch 64, 
   five models, E12 included, so that every rate comes from the same setting; the 10:02-era E12 rate (0.70%, with
   structured output) is kept as a check. Whether the vLLM server in the eval's MPS also caused the 10:29 crash stays
   open; the rule (no vLLM in the eval's MPS) stays.
+- **10:50: the relaunched server never answered**, not even a plain 20-token request (curl timed out at 60 s); the
+  engine logged no step at all, busy at ~40% CPU. Both PEANUT2 runs shared the GPU with an eval unit (in MPS) while
+  the server ran outside it. Stopped at 11:00; `after_eval_judge_peanut2.sh` now waits on PEANUT2 until its eval loop
+  has ended, then judges the five models with the GPU to itself (ETA: eval ~15:30, judge ~16:30-17:00).
