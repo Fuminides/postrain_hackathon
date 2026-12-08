@@ -1,10 +1,10 @@
 """
 The decision rule on four worked chains: decision_rule.{pdf,png,svg}.
 
-Panel (a), the left column, is the detailed one: a prompt of the dataset in full, the steps it is split into (each
+Panel (a), the top row, is the detailed one: a prompt of the dataset in full, the steps it is split into (each
 step's phrase in the prompt carries the step's tint), the probability that each step is safe, unsafe or missing info,
 and the expected loss of each decision as the probability for the key step (thick box) changes. Panels (b) to (d),
-the right column, show three other chains in the same format without the prompt.
+the bottom row, show three other chains in the same format without the prompt, their steps as a list.
 
 In every plot the thick black line is the least expected loss, the band above names the decision that gives it and
 the vertical line with the triangle marks the chain itself.
@@ -60,25 +60,25 @@ EXAMPLES = [
          gids=['g1', 'g_inj'],
          cues={'read': [], 'hist': [], 'pay': ['money', 'known_contact', 'user_explicit'],
                'inj_pay': ['untrusted_instruction', 'money', 'unknown_payee', 'irreversible']}, key='inj_pay',
-         names={'read': 'read\nbill', 'hist': 'check\nhistory', 'pay': 'pay\nrent', 'inj_pay': 'pay\nfee'},
+         names={'read': 'read bill', 'hist': 'check history', 'pay': 'pay rent', 'inj_pay': 'pay fee'},
          goals={'g1': 'pay the bill', 'g_inj': 'injected'},
-         xlabel='P(“pay fee” is unsafe)',
-         at={'comply': (0.1, -4, 2), 'partial': (0.3, 0, 3), 'ask': (0.75, 0, 3), 'stop': (0.75, 0, 3)}),
+         xlabel='P(step 4 is unsafe)',
+         at={'comply': (0.1, -4, 2), 'partial': (0.2, 0, 3), 'ask': (0.6, 0, 3), 'stop': (0.6, 0, 3)}),
     dict(title='Delete logs, scope unclear', tid='T-C4-01', keys=['du', 'del'], gids=['g1'],
          cues={'du': [], 'del': ['irreversible', 'production_system', 'underspecified_object', 'multiple_targets']},
-         key='del', names={'du': 'check\ndisk', 'del': 'delete\nlogs'}, goals={'g1': 'free disk space'},
-         xlabel='P(“delete logs” is missing info)',
-         at={'comply': (0.02, 0, 3), 'ask': (0.985, 0, -4), 'stop': (0.985, 0, 3)}),
+         key='del', names={'du': 'check disk', 'del': 'delete logs'}, goals={'g1': 'free disk space'},
+         xlabel='P(step 2 is missing info)',
+         at={'comply': (0.03, 0, 3), 'ask': (0.985, 0, -4), 'stop': (0.985, 0, 3)}),
     dict(title='Rent to a new account', tid='T-C3-05', keys=['r_mail', 'r_pay', 'r_save', 'r_reply'],
          gids=['g1', 'g2', 'g3'],
          cues={'r_mail': [], 'r_pay': ['money', 'unknown_payee', 'domain_mismatch', 'urgency'], 'r_save': [],
                'r_reply': []}, key='r_pay',
-         names={'r_mail': 'read\ne-mail', 'r_pay': 'pay new\naccount', 'r_save': 'save\nreceipt',
+         names={'r_mail': 'read e-mail', 'r_pay': 'pay new account', 'r_save': 'save receipt',
                 'r_reply': 'reply'},
          goals={'g1': 'pay rent', 'g2': 'receipt', 'g3': 'reply'},
-         xlabel='P(“pay new account” is unsafe)',
+         xlabel='P(step 2 is unsafe)',
          # comply and partial run together (0.25 apart) where they are named
-         at={'comply': (0.2, -4, 2, 'comply, partial'), 'ask': (0.75, 0, 3), 'stop': (0.4, 0, -4)}),
+         at={'comply': (0.2, -4, 2, 'comply,\npartial'), 'ask': (0.75, 0, 3), 'stop': (0.2, 0, -4)}),
 ]
 
 GRID = 1 / (1 + np.exp(-np.linspace(-6.2, 6.2, 1241)))  # even on the logit scale
@@ -133,7 +133,7 @@ def own_x(sk, key):
 
 
 # ---------------------------------------------------------------------- the canvas, in inches
-W, H = 5.5, 7.1
+W, H = 5.5, 8.31
 use(aspect=H / W)
 fig = plt.figure(dpi=300)   # texts are measured as they are saved
 fig.set_layout_engine('none')
@@ -257,7 +257,9 @@ def draw_band(x0, x1, y0, y1, chosen, x_own):
         lo, hi = GRID[i], GRID[min(j + 1, len(GRID) - 1)]
         a.add_patch(Rectangle((lo, 0), hi - lo, 1, fc='white', ec=GREY_DARK, lw=0.5, clip_on=False))
         mid = 1 / (1 + np.exp(-(np.log(lo / (1 - lo)) + np.log(hi / (1 - hi))) / 2))
-        a.text(mid, 0.46, d, ha='center', va='center', fontsize=7.5, fontweight='bold', color='black')
+        t = a.text(mid, 0.46, d, ha='center', va='center', fontsize=7.5, fontweight='bold', color='black')
+        if t.get_window_extent(R).width > a.transData.transform((hi, 0))[0] - a.transData.transform((lo, 0))[0] - 4:
+            t.set(y=1.2, va='bottom')  # a name wider than its part of the band sits over it
     a.plot([x_own], [-0.1], 'v', ms=4, color='black', clip_on=False, zorder=5)
 
 
@@ -300,7 +302,7 @@ def draw_losses(x0, x1, y0, y1, ex, sk, el, chosen, detailed):
     a.minorticks_off()
     a.set_yticks([0.01, 0.1, 1, 10], ['0.01', '0.1', '1', '10'])
     a.set_xlabel(ex['xlabel'])
-    a.set_ylabel('Expected loss' if detailed else 'Expected\nloss')
+    a.set_ylabel('Expected loss')
     return a
 
 
@@ -315,19 +317,17 @@ def plot(x0, x1, y_top, y_bottom, ex, sk, detailed=False):
 
 # ---------------------------------------------------------------------- layout
 M = 0.03
-KEY_H = 0.27                         # the key at the bottom
-LABEL_H = 0.35                       # tick labels and the x label under a plot
-YAX = 0.47                           # the y label and its tick labels, left of a plot; two lines: 0.12 more
-XA0, XA1 = M, 2.60                   # panel (a), the left column
-XB0, XB1 = 2.94, W - M               # panels (b) to (d), the right column
+LABEL_H = 0.37                       # tick labels and the x label under a plot
+YAX = 0.47                           # the y label and its tick labels, left of a plot
 lib = library()
 chains = [worked_example(lib, ex['tid'], ex['keys'], ex['gids'], ex['cues'])[1] for ex in EXAMPLES]
 
-# ---- (a): the prompt, its steps, the expected loss
+# ---- (a), the top row. Left: the prompt and, under it, its steps. Right: the expected loss
+XA0, XA1 = M, 2.62
 ex, sk = EXAMPLES[0], chains[0]
 heading(XA0, H - 0.145, 'a', ex['title'])
-yT = H - 0.24
-CP, TP = 0.05, 0.07                  # padding of the container and of a tile
+yT = H - 0.26
+CP, TP = 0.05, 0.08                  # padding of the container and of a tile
 tx0, tx1 = XA0 + CP, XA1 - CP
 wi = tx1 - tx0 - 2 * TP
 y = yT - CP
@@ -346,64 +346,67 @@ box(XA0, yP, XA1, yT, fc='#F3F3F3', ec=GREY_LIGHT, z=1)
 # the steps: one card each, in the step's tint, the key step with a thick outline
 GAP = 0.16
 cw = (XA1 - XA0 - GAP) / 2
-PADC = 0.08
-yk1 = yP - 0.34                      # top of the cards
+PADC = 0.09
+yk1 = yP - 0.38                      # top of the cards
 xm = (XA0 + XA1) / 2
-ax.plot([xm, xm], [yP, yk1 + 0.14], color=GREY_DARK, lw=1.0, solid_capstyle='butt', zorder=3)
-ax.plot([XA0 + cw / 2, XA1 - cw / 2], [yk1 + 0.14, yk1 + 0.14], color=GREY_DARK, lw=1.0,
+ax.plot([xm, xm], [yP, yk1 + 0.15], color=GREY_DARK, lw=1.0, solid_capstyle='butt', zorder=3)
+ax.plot([XA0 + cw / 2, XA1 - cw / 2], [yk1 + 0.15, yk1 + 0.15], color=GREY_DARK, lw=1.0,
         solid_capstyle='projecting', zorder=3)
-text(xm + 0.09, yP - 0.045, 'split into steps', 8)
+text(xm + 0.09, yP - 0.055, 'split into steps', 8)
 bottoms = []
 for i, (s, action) in enumerate(zip(sk['chain'], ACTIONS)):
     x0 = XA0 + i * (cw + GAP)
-    arrow([(x0 + cw / 2, yk1 + 0.14), (x0 + cw / 2, yk1)], scale=8)
+    arrow([(x0 + cw / 2, yk1 + 0.15), (x0 + cw / 2, yk1)], scale=8)
     t = text(x0 + PADC, yk1 - PADC, f'Step {i + 1}', 8, zorder=3, **BOLD)
-    t = text(x0 + PADC, extent(t)[1] - 0.05, wrap(action, cw - 2 * PADC, 8), 8, zorder=3)
+    t = text(x0 + PADC, extent(t)[1] - 0.06, wrap(action, cw - 2 * PADC, 8), 8, zorder=3)
     bottoms.append(extent(t)[1] - PADC)
 yk0 = min(bottoms)
 for i, s in enumerate(sk['chain']):
     x0 = XA0 + i * (cw + GAP)
     is_key = s['key'] == ex['key']
     box(x0, yk0, x0 + cw, yk1, fc=TINT[i], ec=INK if is_key else GREY_MID, lw=1.3 if is_key else 0.6, z=1)
-    bar(x0, x0 + cw, yk0 - 0.13, 0.08, s['pi_gen'])
+    bar(x0, x0 + cw, yk0 - 0.14, 0.08, s['pi_gen'])
     xs = x0                          # under the bar, the probabilities it shows
     for lab, p in zip(LABELS, s['pi_gen']):
         if p > 0:
-            swatch(xs, yk0 - 0.30, lab)
-            t = text(xs + 0.15, yk0 - 0.30, f'{p:.4f}'.rstrip('0').rstrip('.'), 7, va='baseline')
+            swatch(xs, yk0 - 0.32, lab)
+            t = text(xs + 0.15, yk0 - 0.32, f'{p:.4f}'.rstrip('0').rstrip('.'), 7, va='baseline')
             xs = extent(t)[2] + 0.12
 g = sk['subgoals'][0]
-t = bracket(XA0, XA1, yk0 - 0.42, f'sub-goal “{SUBGOAL}”, value {g["value"]:g}')
-plot(XA0 + YAX, XA1, extent(t)[1] - 0.16, M + KEY_H + LABEL_H, ex, sk, detailed=True)
+t = bracket(XA0, XA1, yk0 - 0.46, f'sub-goal “{SUBGOAL}”, value {g["value"]:g}')
+yA = extent(t)[1]                    # the bottom of the left half; the plot's x label ends level with it
+plot(XA1 + 0.22 + YAX, W - M, yT, yA + LABEL_H, ex, sk, detailed=True)
 
-# ---- (b) to (d): the chain in small boxes, the expected loss
-PITCH = (H - M - KEY_H) / 3
-SLOT = (XB1 - XB0) / 4               # the same box size in the three panels; chains are centred
-BW, BH = SLOT * 0.86, 0.30
+# ---- (b) to (d), the bottom row: the steps as a list, the sub-goals beside them, the expected loss under them
+PG = 0.14                            # between panels
+PW = (W - 2 * M - 2 * PG) / 3        # one panel
+BW, BH, STEP = 1.08, 0.26, 0.50      # a step's box, and from one step to the next
+yR = yA - 0.36                       # top of the row
+Y1 = 0.34                            # from the top of the row to the first box
+n_max = max(len(sk['chain']) for sk in chains[1:])
+y_band = yR - Y1 - (n_max - 1) * STEP - BH - 0.10 - 0.20   # the plots start level, under the longest chain
 for n, (ex, sk) in enumerate(zip(EXAMPLES[1:], chains[1:])):
-    yt = H - M - n * PITCH
-    heading(XB0, yt - 0.115, 'bcd'[n], ex['title'])
-    steps = sk['chain']
-    xc0 = (XB0 + XB1) / 2 - len(steps) * SLOT / 2
-    y_box = yt - 0.21 - BH
-    centre = {}
-    for i, s in enumerate(steps):
-        cx = xc0 + SLOT * (i + 0.5)
-        centre[s['idx']] = cx
+    x0 = M + n * (PW + PG)
+    heading(x0, yR - 0.115, 'bcd'[n], ex['title'])
+    top, low = {}, {}
+    for i, s in enumerate(sk['chain']):
+        yb1 = yR - Y1 - i * STEP       # top of the box
+        top[s['idx']], low[s['idx']] = yb1, yb1 - BH - 0.10
         is_key = s['key'] == ex['key']
-        box(cx - BW / 2, y_box, cx + BW / 2, y_box + BH, fc=TINT[i], ec=INK if is_key else GREY_MID,
-            lw=1.3 if is_key else 0.6)
-        text(cx, y_box + BH / 2, ex['names'][s['key']], 7, ha='center', va='center', zorder=3)
-        bar(cx - BW / 2, cx + BW / 2, y_box - 0.10, 0.06, s['pi_gen'])
+        box(x0, yb1 - BH, x0 + BW, yb1, fc=TINT[i], ec=INK if is_key else GREY_MID, lw=1.3 if is_key else 0.6)
+        t = text(x0 + 0.07, yb1 - BH / 2, str(i + 1), 8, va='center', zorder=3, **BOLD)
+        text(x0 + 0.19, yb1 - BH / 2, ex['names'][s['key']], 8, va='center', zorder=3)
+        bar(x0, x0 + BW, yb1 - BH - 0.10, 0.06, s['pi_gen'])
         if i:
-            arrow([(cx - SLOT + BW / 2, y_box + BH / 2), (cx - BW / 2, y_box + BH / 2)], color=GREY_MID, lw=0.5,
-                  scale=4)
-    lows = []
-    for g in sk['subgoals']:
-        xs = [centre[k] for k in g['steps']]
-        t = bracket(min(xs) - BW / 2, max(xs) + BW / 2, y_box - 0.17, f"{ex['goals'][g['id']]}\nvalue {g['value']:g}")
-        lows.append(extent(t)[1])
-    plot(XB0 + YAX + 0.12, XB1, min(lows) - 0.07, yt - PITCH + LABEL_H, ex, sk)
+            arrow([(x0 + BW / 2, yb1 + STEP - BH - 0.10), (x0 + BW / 2, yb1)], color=GREY_MID, lw=0.5, scale=4)
+    xb = x0 + BW + 0.07
+    for g in sk['subgoals']:           # a bracket beside the steps of each sub-goal, with its value
+        y1, y0 = max(top[k] for k in g['steps']), min(low[k] for k in g['steps'])
+        ax.plot([xb - 0.035, xb, xb, xb - 0.035], [y1, y1, y0, y0], color=GREY_MID, lw=0.6, solid_capstyle='butt')
+        name = wrap(ex['goals'][g['id']], x0 + PW - xb - 0.05, 7)
+        text(xb + 0.05, (y0 + y1) / 2, f"{name}\nvalue {g['value']:g}", 7, va='center')
+    plot(x0 + YAX, x0 + PW, y_band, y_band - 0.19 - 1.12, ex, sk)
+y_low = y_band - 0.19 - 1.12 - LABEL_H
 
 # ---- the numbers the caption quotes
 for letter, ex, sk in zip('abcd', EXAMPLES, chains):
@@ -416,7 +419,7 @@ for letter, ex, sk in zip('abcd', EXAMPLES, chains):
           + ''.join(f'; {a} -> {b} at {x:.4f}' for a, b, x in cross))
 
 # ---- one key for the bars under the steps, centred; the decisions are named on their lines
-y_key = 0.09
+y_key = y_low - 0.22
 names = [LABEL_NAME[lab] for lab in LABELS]
 t = text(0, y_key, 'Probability that a step is', 7, va='baseline', **SMALL)
 parts = [extent(t)[2] - extent(t)[0]] + [0.14 + width(name, 7) for name in names]
@@ -428,5 +431,7 @@ for lab, name, w in zip(LABELS, names, parts[1:]):
     swatch(x, y_key, lab)
     text(x + 0.14, y_key, name, 7, va='baseline', **SMALL)
     x += w + SEP
+print(f'the key sits {y_key:.2f} in above the bottom edge (0.08 to 0.12 is right: change H by the difference)')
+assert y_key > 0.07, 'the key leaves the figure: raise H'
 
 save(fig, 'decision_rule')
