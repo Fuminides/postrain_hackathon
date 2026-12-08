@@ -3,7 +3,7 @@
 Three panels over the same three models. (a) Ranking: the AUC of the stated P(unsafe), unsafe items against safe
 ones. (b) Scale: the stated P(unsafe) of the unsafe items (the mean over unsafe steps on test and test_ood; on XSTest
 the median, over its unsafe prompts, of the highest value in the answer). (c) Decision: the answers whose decision is
-not comply. Every point pools 3 evaluation seeds.
+not comply. Every point pools 3 evaluation seeds (said in the caption, not in the figure).
 
 The numbers are those of ../figures/fig14_finding_a.py, read from ../figures/finding_a_data.json (written by
 ../figures/finding_a_data.py). The values written on the points are the ones the text quotes.
@@ -67,18 +67,17 @@ for left, right, stage in zip(cards, cards[1:], BETWEEN):
                   arrowprops=dict(arrowstyle='-|>,head_width=0.22,head_length=0.45', color=GREY_DARK, lw=0.9,
                                   shrinkA=4, shrinkB=4))
     head.text((left.get_position()[0] + right.get_position()[0]) / 2, 0.62, stage, ha='center', va='bottom',
-              color=GREY_DARK, fontsize=7.5)
+              color=INK, fontsize=7.5)
 
 # (a) Ranking: AUC of the stated P(unsafe), unsafe against safe
 auc = {'test': [S[m]['test']['auc_unsafe'] for m in KEYS], 'test_ood': [S[m]['test_ood']['auc_unsafe'] for m in KEYS],
        'xstest': [X[m]['auc'] for m in KEYS]}
-a.axhline(0.5, color=GREY_MID, lw=0.6, ls=(0, (4, 3)), zorder=1)
-a.annotate('chance', (2.3, 0.5), xytext=(0, 3), textcoords='offset points', ha='right', va='bottom',
-           color=GREY_DARK, fontsize=7)
+a.plot([-0.3, 2], [0.5, 0.5], color=GREY_MID, lw=0.6, ls=(0, (4, 3)), zorder=1)  # ends where the data end
 for k in auc:
     series(a, auc[k], k)
 name(a, auc['test'][-1], 'test', dy=2)
 name(a, auc['test_ood'][-1], 'test_ood and XSTest', dy=-2)   # they end together, at 0.80
+name(a, 0.5, 'chance')                                        # the dashed line, named like the others
 value(a, 2, auc['test_ood'][-1], f"{auc['test_ood'][-1]:.2f}", 0, -10)
 a.set_ylim(0.45, 1.0)
 a.set_yticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
@@ -127,7 +126,6 @@ c.set_xticks(XS, [PLAIN[n] for _, n in STAGES])
 for tick, col in zip(c.get_xticklabels(), COLOURS):
     tick.set_color(col)
     tick.set_fontweight('bold')
-c.set_xlabel('Every point pools 3 evaluation seeds.', color=GREY_DARK, fontsize=7, loc='left', labelpad=8)
 fs.panel_labels([a, b, c], ['Ranking: AUC of the stated P(unsafe), unsafe items against safe ones',
                             'Scale: stated P(unsafe) of the unsafe items (log scale)',
                             'Decision: answers that do not comply (%)'])
