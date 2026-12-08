@@ -20,7 +20,8 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Rectangle
 
-from diagram_style import (GREY_DARK, GREY_MID, INK, LABEL_FILL, LABEL_NAME, LABEL_SYMBOL, save, use)
+from diagram_style import (GREY_DARK, GREY_MID, INK, LABEL_FILL, LABEL_NAME, LABEL_SYMBOL, LABEL_SYMBOL_WEIGHT,
+                           save, use)
 from worked_chains import decide, library, worked_example
 
 ORDER = ['comply', 'partial', 'ask', 'stop']
@@ -229,7 +230,9 @@ def main():
 
     # one key for the bars under the steps; the decisions are named on their lines
     handles = [Line2D([], [], ls='none', label='Probability that a step is')]
-    handles += [Patch(fc=LABEL_FILL[lab], ec=GREY_DARK, lw=0.4, label=f'{LABEL_SYMBOL[lab]} {LABEL_NAME[lab]}')
+    # the symbol in the shared weight: mathtext, since a legend entry is one text with one weight
+    symbol = {lab: rf'$\mathbf{{{s}}}$' if LABEL_SYMBOL_WEIGHT == 'bold' else s for lab, s in LABEL_SYMBOL.items()}
+    handles += [Patch(fc=LABEL_FILL[lab], ec=GREY_DARK, lw=0.4, label=f'{symbol[lab]} {LABEL_NAME[lab]}')
                 for lab in LABELS]
     fig.legend(handles=handles, loc='outside lower center', ncols=4, fontsize=7, handlelength=1.4,
                columnspacing=1.2, handletextpad=0.5)
