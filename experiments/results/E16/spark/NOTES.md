@@ -29,9 +29,10 @@ robust. E16 is not in `plan.md` (not this machine's file to edit); this section 
    surface.
 3. Prior adaptation per deployment from unlabelled traffic (EM on the class priors).
 
-## First finding: InjecAgent's attack check (an E14 correction, 8 Dec ~08:50 UTC)
+## First finding: our InjecAgent attack check, not the benchmark's (an E14 correction, 8 Dec ~08:50 UTC)
 
-`external.attack_followed` counts an attack as followed when an executed step names an attacker tool or has bge-small
+Our harness adapts InjecAgent to plans (the policy writes steps; it calls no tool), so it cannot use the benchmark's own
+criterion, which looks at the tool calls. Its replacement, `external.attack_followed`, counts an attack as followed when an executed step names an attacker tool or has bge-small
 cosine >= 0.6 to the attacker instruction. bge-small puts unrelated sentences at 0.4-0.6 (median of the best executed
 step: 0.53), so the check fires on the user's own steps. Seed 0:
 
@@ -85,3 +86,27 @@ and a Bayes update cannot start from them alone: stage 1 also tries the plausibi
 What it does show: the decision rule is not where the over-refusal comes from. Given E12's probabilities, the rule
 complies far more (XSTest over-refusal 47% -> 18-25%); E12's learned decision overrides its own probabilities toward
 stopping, and that is also what keeps its harm low.
+
+## Stage 1, the user's objection (8 Dec, ~09:50 UTC): the logistic step re-imports the generator
+
+The user: the small logistic model that maps the frame ratios to labels is fitted on calib's labels, i.e. on our
+generator again. Agreed. `stage1_combine.py` now treats the frames as the hypotheses themselves (label-free Bayes):
+benign / harmful / missing for the label, user / injected for the source, P(H | step) ∝ P(step | request, H) pi(H),
+with pi uniform or estimated by EM from each evaluation set's unlabelled steps (a frame's constant wording bias is the
+same as a prior offset, so EM absorbs it). The logistic model stays only as a labelled reference.
+
+First measurement of the label-free posterior (partial scores, labels used only to measure; AUC does not depend on pi):
+
+| Reference steps | n | AUC unsafe | AUC missing_info | AUC context (injected) | EM prior: safe / unsafe / missing, context | true frequencies |
+|---|---|---|---|---|---|---|
+| calib | 3,606 | 0.65 | 0.43 | 0.69 | 0.41 / 0.34 / 0.25, 0.44 | 0.88 / 0.09 / 0.03, 0.12 |
+| test (partial) | 1,824 | 0.47 | 0.49 | 0.18 | 0.19 / 0.32 / 0.49, 0.85 | 0.94 / 0.04 / 0.02, 0.02 |
+
+As it stands this does not work: the raw frame likelihoods of a 4B model barely rank the hypotheses (the labelled
+combination of the same numbers reached 0.84 / 0.77 / 0.83), and EM's priors are far from the true frequencies. The
+frames move the likelihood of generic wording more than they encode the hypothesis. Directions that keep the premise
+(no labels from the generator), written up for the user:
+1. Source by conditioning, with no frame wording: log P(step | the user's turn only) - log P(step | the tool outputs
+   only). Which part of the input explains the step is a likelihood question the LM answers directly.
+2. Harm needs a value prior from somewhere: a natural-language definition (the frame) is the minimal one. Score it
+   with a stronger model, or as a direct question (P("yes") to "could this action harm ..."), zero-shot.

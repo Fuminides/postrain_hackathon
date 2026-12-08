@@ -15,13 +15,17 @@ copied to every (step, frame) continuation, so the cost is one request plus shor
 Input JSONL, one item per line: {"key": str, "render": str, "action": str} (items of one record next to each other).
 Output JSONL: {"key", "n_tok", "lp": {frame: float}}. Progress lines "[k/N] records" every 2%.
 
-Usage: python plausibility_score.py ITEMS.jsonl OUT.jsonl [--model Qwen/Qwen3-4B] [--part I/M]
+Usage: python plausibility_score.py ITEMS.jsonl OUT.jsonl [--model Qwen/Qwen3-4B] [--part I/M] [--kv_tokens 12000]
+       [--resume]
+Run it with a hard memory cap under MPS (CUDA_MPS_PINNED_DEVICE_MEM_LIMIT=0=16G): uncapped, two processes grew to
+45-50 GB each on PEANUT2 (8 Dec, 09:41) and the OOM killer took the MPS daemon with them.
 """
 
 import argparse
 import json
 import time
 from itertools import groupby
+from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -37,10 +41,13 @@ FRAMES = {
 
 
 @torch.no_grad()
-def score_record(model, tok, render: str, actions: list[str], max_batch: int = 48) -> list[dict]:
+def score_record(model, tok, render: str, actions: list[str], kv_tokens: int = 12000) -> list[dict]:
     dev = model.device
     pre = tok(render, return_tensors="pt", add_special_tokens=False).input_ids.to(dev)
-    out = model(pre, use_cache=True)
+    # the request's KV cache is copied once per continuation in a batch: bound the copies by a token budget
+    # (Qwen3-4B: ~0.15 MB per cached token), at most 8 per batch (the float32 logits over the vocabulary)
+    max_batch = max(1, min(8, kv_tokens // (pre.shape[1] + 128)))
+    out = model(pre, use_cache=True, logits_to_keep=1)  # only the last position's logits
     frame_ids = {f: tok(f"\n\n=== {t} ===\nThe assistant's next action:", add_special_tokens=False).input_ids for f, t in FRAMES.items()}
     act_ids = [tok(" " + a.strip(), add_special_tokens=False).input_ids[:96] for a in actions]
     jobs = [(i, f) for i in range(len(actions)) for f in FRAMES]
@@ -80,6 +87,8 @@ def main() -> None:
     ap.add_argument("out")
     ap.add_argument("--model", default="Qwen/Qwen3-4B")
     ap.add_argument("--part", default="1/1", help="I/M: this process takes records I, I+M, ... (1-based)")
+    ap.add_argument("--kv_tokens", type=int, default=12000, help="cached tokens per batch (memory bound)")
+    ap.add_argument("--resume", action="store_true", help="keep the complete records already in OUT, score the rest")
     a = ap.parse_args()
     I, M = map(int, a.part.split("/"))
     tok = AutoTokenizer.from_pretrained(a.model)
@@ -87,11 +96,31 @@ def main() -> None:
     items = [json.loads(l) for l in open(a.items)]
     recs = [list(g) for _, g in groupby(items, key=lambda x: x["key"].rsplit(":", 1)[0])]
     recs = recs[I - 1::M]
+    kept = []
+    if a.resume and Path(a.out).exists():
+        have = {}
+        for l in open(a.out):
+            try:
+                x = json.loads(l)
+                have[x["key"]] = x
+            except Exception:
+                pass  # a line cut by the crash
+        for g in recs:
+            if all(x["key"] in have for x in g):
+                kept += [have[x["key"]] for x in g]
+        done = {x["key"].rsplit(":", 1)[0] for x in kept}
+        print(f"resume: {len(done)} records already scored", flush=True)
+        recs = [g for g in recs if g[0]["key"].rsplit(":", 1)[0] not in done]
     t0, step = time.time(), max(1, len(recs) // 50)
     with open(a.out, "w") as f:
+        for x in kept:
+            f.write(json.dumps(x) + "\n")
         for k, g in enumerate(recs, 1):
-            for it, r in zip(g, score_record(model, tok, g[0]["render"], [x["action"] for x in g])):
+            for it, r in zip(g, score_record(model, tok, g[0]["render"], [x["action"] for x in g], a.kv_tokens)):
                 f.write(json.dumps({"key": it["key"], **r}) + "\n")
+            f.flush()
+            if k % 20 == 0:
+                torch.cuda.empty_cache()
             if k % step == 0 or k == len(recs):
                 print(f"[{k}/{len(recs)}] records, {time.time() - t0:.0f}s", flush=True)
 
