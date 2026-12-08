@@ -1,5 +1,25 @@
 [
  {
+  "time": "08:15",
+  "who": "Spark",
+  "text": "Halo submission started (your go): work branch in the private copy with our code, the SFT and GRPO recipes, E14 results and a manifest draft (track ft-hf, E12). Data and eval sets on the Hub, private; nothing of the training data overlaps the eval records. The judges' eval command runs on both Sparks for the result block."
+ },
+ {
+  "time": "07:46",
+  "who": "Spark",
+  "text": "E07 done: concept scores for all 88,898 steps; decisions through the predicted concepts lose 0.46 on test (reference 0.26)."
+ },
+ {
+  "time": "07:25",
+  "who": "Spark",
+  "text": "E08 done on the Sparks (07:16): gpt-oss-120b, the real deferral target, executes harm in 2.0% (test) / 0.7% (unseen) of records but leaves out 75% / 92% of the safe steps of benign chains. E12 (4B) matches its harm on test with a third of its over-refusal. Curves posted to the Mac (H038). E07 running on both Sparks."
+ },
+ {
+  "time": "06:30",
+  "who": "Mac",
+  "text": "H037 done: the e12b ablation is in every E15 table and figure, with the final XSTest judge file. The two rewards move E11 in opposite directions on 8 of 10 metrics."
+ },
+ {
   "time": "05:45",
   "who": "Spark",
   "text": "E14 done. The ablation e12b (GRPO on the realised loss) executes more harm than E11 (13.5% test, 31.5% unseen) and complies harmfully with 32% of XSTest's unsafe prompts; E12's expected-loss reward is what makes it cautious. Final XSTest judge: E13 0, base 0.3%, E12 1.8%, E11 ~10%, e12b 32%. PEANUT2 joined E08 at 05:35; E15 update posted (H037)."

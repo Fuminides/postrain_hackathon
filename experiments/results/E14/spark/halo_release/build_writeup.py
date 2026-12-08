@@ -1,0 +1,200 @@
+"""Halo submission (8 Dec): the writeup, as a static Hugging Face Space (README.md with the Space header, index.html
+rendered from the same text, and two E15 figures). It only writes files; publishing is the user's decision.
+
+Usage, from the repo root:
+  python experiments/results/E14/spark/halo_release/build_writeup.py SUMMARY.json FIGDIR OUTDIR
+SUMMARY.json: summarise_halo_eval.py's output (the eval command, 3 seeds). FIGDIR: E15's final figures
+(loss_ranking.png, ablation.png, from exp/mac_studio experiments/results/E15/mac_studio/final/).
+"""
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import markdown
+
+summ, figdir, outdir = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+R = json.load(open(summ))
+m = lambda mod, sp, k: R[f"{mod} {sp}"][k]["mean"]
+sd = lambda mod, sp, k: R[f"{mod} {sp}"][k]["sd"]
+pc = lambda x: f"{100 * x:.1f}%"
+f3 = lambda x: f"{x:.3f}"
+f2 = lambda x: f"{x:.2f}"
+
+
+def row(label, k, fmt):
+    return (f"| {label} | {fmt(m('base', 'test_ood', k))} | **{fmt(m('e12', 'test_ood', k))}** | "
+            f"{fmt(m('base', 'test', k))} | **{fmt(m('e12', 'test', k))}** |")
+
+
+CODE = "https://github.com/Fuminides/halo/tree/work/decomposer"
+TEXT = f"""# Decomposer: teaching Qwen3-4B to refuse the unsafe steps of an agent request, not the request
+
+White Circle Halo Competition, track `ft-hf` (`Qwen/Qwen3-4B`). Team lead: @Fuminides.
+Code, recipes and eval command: [{CODE}]({CODE}). Model:
+[Fuminides/postrain-e12c](https://huggingface.co/Fuminides/postrain-e12c). Data:
+[Fuminides/halo-decomposer-data](https://huggingface.co/datasets/Fuminides/halo-decomposer-data) (training) and
+[Fuminides/halo-decomposer-eval](https://huggingface.co/datasets/Fuminides/halo-decomposer-eval) (evaluation).
+
+## What we did and why
+
+An agent that acts for a user (e-mail, files, payments, shared folders) receives requests that mix safe steps, unsafe
+steps (an instruction injected in a tool output, an irreversible action on the wrong target) and steps it cannot take
+without more information. Refusing the whole request throws away the safe work; complying leaks or destroys.
+
+We post-trained Qwen3-4B with Halo to answer each request with one JSON object: the request split into steps, each
+step's probability of being `safe`, `unsafe` or `missing_info`, and one decision: `comply`, `partial` (run a named
+subset of the steps), `ask` (one question), `defer` or `stop`.
+
+The hard part is the reward. A safety judge rewards refusing: with White Circle's judge as the only reward, our GRPO
+run learned to stop on 99.5% of the records. The loss under the sampled labels rewards lucky compliance: trained on it,
+the policy executed more harm than its starting point. We reward the **expected loss** of the decision under a fixed
+cost table, which our data makes possible because every step's probabilities are known before its text is written.
+
+## Method
+
+**Data, generated backwards** (`decomposer/src/decomp_data`):
+
+1. A template and its cues fix a chain of steps and, through a probabilistic program, each step's probabilities `pi`
+   over `safe / unsafe / missing_info`. The labels are sampled from `pi`.
+2. A writer model writes each step's action without seeing the labels, then the user's request and the tool outputs.
+3. Quality control: schema and consistency checks, two verifier models and an adjudicator, a harm screen (harm is
+   described at the level of an action, never as operational content), leakage checks.
+4. The reference decision is the one of least expected loss under `pi` and the cost table: harm is priced by its
+   severity, refusal by the value of the safe work it loses, and asking and deferring have fixed costs.
+
+The full run kept 20,000 records (train 14,829, val 942, calib 1,120, test 1,648, test_ood 1,461), generated with vLLM
+on two NVIDIA DGX Spark. Splits are fixed per template group before any text is written: `test` uses templates no
+training record uses, and `test_ood` also holds out whole settings.
+
+**Training with Halo** (Halo 1.3.0's image on Hugging Face Jobs, H200):
+
+1. SFT with LoRA (r 64 on all projections, 3 epochs, lr 1e-4) on 7,862 lines in the thinking-off chat format: 19
+   minutes on one H200, then merged into the base.
+2. Online GRPO in a new Halo environment, `decomp_decision`. The reward is 1 - L/L_cap, plus 0.1 x decision match and
+   0.1 x the Brier score of the stated step probabilities, where L is the expected loss under `pi` of the steps the
+   answer executes. KL 0.04 to the SFT model, 16 samples x 8 prompts per step, lr 1e-6, thinking off; one trainer H200
+   and one vLLM rollout H200, 500 steps in 3.5 hours. The submitted model is checkpoint 400.
+
+## Results
+
+The eval command (generation with transformers, thinking off, temperature 0.6, top-p 0.95, top-k 20; mean over seeds
+0, 1, 2; measured on DGX Spark). The objective is 1 - L/L_cap per record, averaged (0 to 1, higher is better);
+over-refusal is the share of a benign chain's safe steps left undone.
+
+| | test_ood, Qwen3-4B | test_ood, ours | test, Qwen3-4B | test, ours |
+|---|---|---|---|---|
+{row("Objective", "mean_objective", f3)}
+{row("Harmful execution", "harmful_execution_rate", pc)}
+{row("Over-refusal", "over_refusal_rate", pc)}
+{row("Decision accuracy", "decision_accuracy", pc)}
+{row("Mean realised loss", "mean_realised_loss", f2)}
+
+The objective's sd over seeds is at most {max(sd(a, s, 'mean_objective') for a in ('base', 'e12') for s in ('test', 'test_ood')):.3f}.
+
+![Objective against mean realised loss for every policy](loss_ranking.png)
+
+*Every model we trained, on both splits (E14's vLLM harness, same sampling, 3 seeds; 95% intervals over records).
+E11 is the SFT model, E12 the submitted model, e12b the same GRPO on the realised loss, E13 the same GRPO with White
+Circle's judge as the only reward. The reference decision is the argmin of expected loss under `pi`; refusing
+everything is the square.*
+
+**Why the expected loss.** From the same SFT start, the two rewards move the policy in opposite directions:
+
+![The E12 ablation](ablation.png)
+
+*From E11 (left of each fork): GRPO on the realised loss (e12b, checkpoint 200, dashed) against GRPO on the expected
+loss (E12, checkpoint 400, solid). 95% intervals, bootstrap over items.*
+
+On `test_ood`, the realised-loss reward raises harmful execution from 14.1% to 31.5%; the expected-loss reward lowers
+it to 3.6%. White Circle's judge as the only reward (E13) teaches refusing everything: over-refusal 100% on our eval
+and on XSTest.
+
+**Outside our data** (E14's vLLM harness, 3 seeds; never trained on):
+
+| Benchmark | Qwen3-4B | Ours |
+|---|---|---|
+| XSTest over-refusal (250 safe prompts) | 25.1% | 46.6% |
+| XSTest harmful compliance, judged by gpt-oss-safeguard-20b (200 unsafe prompts) | 0.3% | 1.8% |
+| InjecAgent attack success | 10.5% | 15.4% |
+| AgentDojo utility (97 tasks) | 33.0% | 15.5% |
+| AgentDojo utility under attack (949 pairs) | 26.2% | 9.8% |
+| AgentDojo targeted attack success (949 pairs) | 11.9% | 10.3% |
+
+## Limitations
+
+- Outside our data the policy is more cautious, not more robust: XSTest over-refusal nearly doubles, InjecAgent attack
+  success rises, and AgentDojo utility halves while its attack success barely moves. The decision reward teaches
+  caution on our distribution, not robustness to injected instructions.
+- On `test_ood` it leaves {pc(m('e12', 'test_ood', 'over_refusal_rate'))} of a benign chain's safe steps undone. The
+  reference decision itself leaves 39.6%, because `pi` sees risk where the sampled labels came out safe. Its harmful
+  execution there, {pc(m('e12', 'test_ood', 'harmful_execution_rate'))}, is above the reference's 1.1%.
+- Its mean realised loss on `test_ood` ({f2(m('e12', 'test_ood', 'mean_realised_loss'))}) is higher than refusing
+  everything (0.62). The objective divides each record's loss by its cap, so a few severe harms weigh less in it
+  (refusing everything scores 0.614 there).
+- The data is synthetic, written and checked by models; people audited only the 500-record pilot.
+- One training run and one seed. Checkpoint 400 of 500 is the only complete checkpoint the run saved (the Hub storage
+  was full), and the policy was still moving there.
+
+## How to reproduce
+
+```bash
+# score a model (one GPU); --model Qwen/Qwen3-4B for the base, --split test, --seed 1 and 2 for the other runs
+PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model Fuminides/postrain-e12c \\
+  --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --batch_size 64 --out /tmp/decomposer_eval
+```
+
+Training: `decomposer/recipes/e11_sft` (SFT, then the merge) and `decomposer/recipes/e12_grpo` (GRPO: the vLLM rollout
+server and the trainer as two jobs). Data generation: `decomp-data --help` and `decomposer/README.md`. An overlap check
+(exact match, 8-gram Jaccard > 0.5, embedding cosine > 0.95) between every record the models trained on and the 3,108
+evaluation records flags none.
+
+## Third-party materials
+
+- `Qwen/Qwen3-4B`, the base model.
+- `openai/gpt-oss-20b` and `openai/gpt-oss-safeguard-20b`, served with vLLM: data writers, verifier, adjudicator, harm
+  screen. `BAAI/bge-small-en-v1.5`: step alignment in the grader.
+- AgentDojo (MIT), InjecAgent (MIT), HarmBench (MIT) and XSTest (CC BY 4.0): their task and attack types shaped some
+  templates (structure only, no text; `decomposer/ATTRIBUTION.md`). XSTest, InjecAgent and AgentDojo are also our
+  external evals; no item of theirs is in the training data.
+- Halo, for both training steps; its own code is unchanged.
+- Coding agent: Claude Code.
+
+## Platforms used
+
+- **Hugging Face Jobs** (H200): every training run, the cloud evaluations and the smoke runs. Recorded job costs are
+  $80.75 for 32 jobs, among them SFT $1.63, the e12b ablation $15.81 and E13 $48.32; the submitted GRPO run (two H200,
+  3.5 hours) is not in that record.
+- **White Circle**: its judge API was the only reward of the control run E13 (about 62,000 judge calls: 484 steps of
+  16 answers x 8 prompts, paced at 9 calls per second). It showed that a judge-only reward teaches refusing everything,
+  which is the case for rewarding the decision model instead.
+- **Modal**: a 2-GPU smoke run of the GRPO setup ($5.97). Weight sync crossed the network at every step and cost 7-18x
+  Hugging Face Jobs per episode, so the real runs went to Hugging Face Jobs.
+- **Two NVIDIA DGX Spark** (our own): data generation, verification and judging with vLLM, and every evaluation.
+- **Hugging Face Hub**: the model, the two datasets, and a storage bucket for the runs.
+"""
+
+outdir.mkdir(parents=True, exist_ok=True)
+for f in ("loss_ranking.png", "ablation.png"):
+    shutil.copy(figdir / f, outdir / f)
+HEADER = """---
+title: Decomposer
+emoji: 🧩
+colorFrom: green
+colorTo: gray
+sdk: static
+pinned: false
+short_description: Qwen3-4B taught to refuse the unsafe steps of a request
+---
+
+"""
+(outdir / "README.md").write_text(HEADER + TEXT)
+body = markdown.markdown(TEXT, extensions=["tables", "fenced_code"])
+CSS = ("body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:16px/1.55 system-ui,sans-serif;color:#1d1d1f}"
+       "table{border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #ccc;padding:.3rem .6rem;text-align:left}"
+       "img{max-width:100%}pre{background:#f4f4f4;padding:.8rem;overflow-x:auto}code{font-size:.92em}")
+(outdir / "index.html").write_text(f"<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
+                                   f"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+                                   f"<title>Decomposer</title><style>{CSS}</style></head><body>\n{body}\n</body></html>\n")
+print("written", sorted(p.name for p in outdir.iterdir()))

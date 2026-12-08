@@ -1,5 +1,10 @@
 [
  {
+  "item": "Halo submission: what only you can do before Dec 10, 22:59 UTC",
+  "why": "(1) Go to make public, at the final submission: model Fuminides/postrain-e12c, datasets Fuminides/halo-decomposer-data and -eval (private now). (2) The writeup on a HuggingFace Space or Lovable, and the post on X (finetune.post). (3) The agents entry's model name, licences for code and data, builds_on and trajectories. (4) Say when the branch is final (final_review: true).",
+  "where": "A reply to the Spark session."
+ },
+ {
   "item": "Give the go for H031: delete e12b's checkpoint-100 (8 GB) from the Hub storage",
   "why": "Most of H031's redundant weights are already gone (bucket 81.6 to 49.4 GB). Less urgent now that no job is writing checkpoints; it matters again if e12j runs.",
   "where": "The Mac's Claude session."

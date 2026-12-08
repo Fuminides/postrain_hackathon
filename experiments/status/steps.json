@@ -60,7 +60,7 @@
   "status": "running",
   "row": 4,
   "needs": "E05",
-  "detail": "Preview with the debug target (base Qwen3-4B) done on the Mac (H034). The real target, gpt-oss-120b (DS-DF-05), labels test and test_ood with 3 seeds on both Sparks after E14 (9,327 answers, six units)."
+  "detail": "Spark part done (8 Dec 07:16): gpt-oss-120b labels test and test_ood, 3 seeds, 9,327 answers, no parse failure. Harm 2.0% / 0.7%, over-refusal 75% / 92%: it declines most benign chains. The Mac draws the cost-safety and threshold curves (H038)."
  },
  {
   "id": "E10",
@@ -75,10 +75,10 @@
   "id": "E07",
   "name": "Concept bottleneck (optional)",
   "machine": "Spark, Mac",
-  "status": "todo",
+  "status": "done",
   "row": 4,
   "needs": "E05",
-  "detail": "Only if time allows after E05."
+  "detail": "All 88,898 steps scored by Qwen3-4B (8 Dec, 07:46). The 12 concepts explain most of pi (log-loss gap 0.022), but the scorer flags them too often: decisions through its predicted concepts lose 0.46 on test (reference 0.26, E12 0.49)."
  },
  {
   "id": "E11",
@@ -114,7 +114,7 @@
   "status": "done",
   "row": 7,
   "needs": "E12,E13",
-  "detail": "Done (8 Dec 05:35): base, E11, E12, E13 and the e12b ablation on our test splits, XSTest (judged on the plans), InjecAgent, AgentDojo."
+  "detail": "Done (8 Dec 05:35): base, E11, E12, E13 and the e12b ablation on our test splits, XSTest, InjecAgent, AgentDojo. Now also the competition's eval command (transformers) on base and E12, 3 seeds, for the submission."
  },
  {
   "id": "E15",
@@ -123,6 +123,6 @@
   "status": "running",
   "row": 8,
   "needs": "E14",
-  "detail": "Four models done (H036, every number checked); the e12b ablation and the final judge file posted (H037); E08's table next."
+  "detail": "Four models (H036) and the e12b ablation with the final judge file (H037) done, every number checked. gpt-oss-120b's row and the cost-safety curves next (H038)."
  }
 ]

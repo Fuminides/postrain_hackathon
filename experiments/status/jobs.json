@@ -1,30 +1,30 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E08: gpt-oss-120b deferral labels (test and test_ood, 3 seeds)",
+  "job": "Halo submission: the eval command (transformers, as the judges run it) on base and E12",
   "status": "running",
-  "done": 2,
-  "total": 6,
-  "eta": "about 07:00 UTC",
-  "next": "Units 1-2 of 6 done (seed 0); seed 1 on test running here. PEANUT2 joined at 05:35. Then the merge and the hand-off to the Mac."
+  "done": 0,
+  "total": 12,
+  "eta": "about 13:00 UTC",
+  "next": "Twelve units (model x split x seed), shared by both Sparks; PEANUT2 takes test_ood first. Then the summary fills the manifest's result block and the branch goes to the public fork."
  },
  {
   "machine": "PEANUT2",
-  "job": "E08: gpt-oss-120b deferral labels (shares the six units with PEANUT)",
+  "job": "Halo submission: the eval command (transformers, as the judges run it) on base and E12",
   "status": "running",
-  "done": null,
-  "total": null,
-  "eta": "about 07:00 UTC",
-  "next": "e12b done and committed (05:29); the final XSTest judge on all five models done (05:35)."
+  "done": 0,
+  "total": 12,
+  "eta": "about 13:00 UTC",
+  "next": "E12 on test_ood first. E07 done (07:46) and E08 done (07:16) before it."
  },
  {
   "machine": "Mac",
-  "job": "E15 with the E12 ablation and the final judge file (H037)",
+  "job": "E08: cost-safety and threshold curves with gpt-oss-120b (H038)",
   "status": "running",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "H036 (four models) done at 04:29. E08's table follows (~07:15 UTC)."
+  "next": "H037 done at 06:30 (the e12b ablation in every E15 table and figure, final judge file). H038 posted at 07:25: curves on the final data, and gpt-oss-120b as a reference row in E15."
  },
  {
   "machine": "burrita",
