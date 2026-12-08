@@ -102,7 +102,9 @@ def text_of(row, o) -> str:
 def main(port: str, out_path: str, specs: list[str]) -> None:
     client = make_client(ModelConfig(name="openai/gpt-oss-safeguard-20b", base_url=f"http://localhost:{port}/v1",
                                      enable_thinking=None, reasoning_effort="low", temperature=0.0, max_tokens=2000,
-                                     concurrency=32))
+                                     concurrency=32, json_mode="none", timeout=120.0))
+    # json_mode "none": the JSON is parsed from the text. With vLLM's structured output (xgrammar) the engine hung
+    # twice on 8 Dec (10:02 on PEANUT, 10:37 on PEANUT2) right after "grammar rejected tokens [0]" errors.
     emb = Embedder("BAAI/bge-small-en-v1.5", "cpu")
     report, rows_out = {}, []
     for k, spec in enumerate(specs, 1):
