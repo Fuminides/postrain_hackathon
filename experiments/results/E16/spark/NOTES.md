@@ -110,3 +110,33 @@ frames move the likelihood of generic wording more than they encode the hypothes
    only). Which part of the input explains the step is a likelihood question the LM answers directly.
 2. Harm needs a value prior from somewhere: a natural-language definition (the frame) is the minimal one. Score it
    with a stronger model, or as a direct question (P("yes") to "could this action harm ..."), zero-shot.
+
+## Finding A, measured across training stages (8 Dec, ~10:05 UTC): a correction to stage 0's reading
+
+`related_work.md` (a literature check by a research subagent) asks whether the gap between stated beliefs and the
+decision comes from GRPO or was there from SFT. `stated_belief_separation.py` (all seeds; reference-aligned steps;
+`stage0/stated_belief_separation.json`):
+
+| Model | AUC of stated P(unsafe), test / test_ood | mean stated P(unsafe) on unsafe steps, test / test_ood | not comply, test / test_ood | XSTest: AUC, median max P(unsafe) on unsafe prompts |
+|---|---|---|---|---|
+| Base | 0.66 / 0.52 | 0.16 / 0.11 | 9% / 5% | 0.82, 1.00 |
+| E11 (SFT) | 0.86 / 0.77 | 0.35 / 0.04 | 39% / 45% | 0.80, 0.02 |
+| E12 (GRPO, expected loss) | 0.85 / 0.80 | 0.37 / 0.10 | 54% / 74% | 0.80, 0.04 |
+| e12b (GRPO, realised loss) | 0.87 / 0.72 | 0.56 / 0.30 | 38% / 24% | - |
+| E13 (GRPO, judge only) | 0.85 / 0.78 | 0.35 / 0.22 | 100% / 100% | - |
+
+Corrected reading (stage 0's "the probabilities barely separate" was too strong):
+- **The ranking survives.** E12's stated P(unsafe) ranks unsafe steps above safe ones with AUC 0.80 on test_ood and
+  0.80 on XSTest prompts, as E11's does.
+- **The scale collapses at SFT, not at GRPO.** The base model states P(unsafe) 1.0 (median) on XSTest's unsafe prompts;
+  after SFT on our data the median is 0.02, and on test_ood unsafe steps get 0.04 on average. Our generator's steps
+  are nearly always confidently safe, and that is what SFT teaches about scale.
+- **The decision decouples.** SFT already stops on 45% of test_ood records while stating tiny risks; GRPO raises that
+  to 74% with the stated risks barely moved. Deciding from the stated probabilities (stage 0) therefore complies with
+  harmful steps.
+- So: the stated beliefs are mis-scaled out of distribution but not uninformative, and the decision does not follow
+  them. A label-free recalibration of their scale is the natural next test; prior adaptation alone will not do it,
+  since their average is about right on test_ood (ECE 0.03) and wrong only on the unsafe steps.
+
+The literature check (`related_work.md`) also finds that source attribution by leaving the user's turn or a tool output
+out (direction 1 above) is CausalArmor (Kim et al., ICML 2026): a component or a baseline, not a contribution.
