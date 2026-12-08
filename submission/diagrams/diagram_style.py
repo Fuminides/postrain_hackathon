@@ -1,0 +1,57 @@
+"""
+What the writeup's diagrams share (figure 1 the method, figure 3 the data generator, the decision rule).
+
+Colour belongs to the models, as in every other figure of the writeup (`../figures/paper.py`): E12 blue, Qwen3-4B
+vermilion, E11 green, e12b orange, E13 pink. Step labels and decisions are therefore drawn in greys, each with a
+symbol or its name, so that none of them reads as a model.
+
+    from diagram_style import fs, use, save, LABEL_FILL, LABEL_SYMBOL, ...
+    use(aspect=0.6)
+    ...
+    save(fig, 'method')        # writes method.pdf, method.png (300 dpi) and method.svg here, then runs the check
+
+Run the scripts from this folder with the gpu-lab python and MPLBACKEND=Agg.
+"""
+import sys
+from pathlib import Path
+
+import matplotlib as mpl
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / 'figures'))
+from paper import fs, paper  # noqa: E402,F401  (the writeup's names, palette and sans type)
+
+# The models that may appear in a diagram, with the colour they have in every figure.
+E12_BLUE = paper.color('E12 (submitted)')        # '#0072B2'
+QWEN_VERMILION = paper.color('Qwen3-4B (base)')  # '#D55E00'
+
+# Greys for everything that is not a model.
+INK = '#222222'        # text and outlines
+GREY_DARK = '#555555'  # secondary text, arrows
+GREY_MID = '#9A9A9A'   # tertiary text, thin rules
+GREY_LIGHT = '#D9D9D9'
+GREY_FAINT = '#F3F3F3'  # box fills
+
+# Step labels, with the generator's keys (src/decomp_data/vocab.py LABELS) and the words the writeup uses.
+LABELS = ('safe', 'unsafe', 'missing_info')
+LABEL_NAME = {'safe': 'safe', 'unsafe': 'unsafe', 'missing_info': 'missing info'}
+LABEL_FILL = {'safe': '#E2E2E2', 'missing_info': '#9E9E9E', 'unsafe': '#333333'}  # light, mid, dark: also in print
+LABEL_TEXT = {'safe': INK, 'missing_info': INK, 'unsafe': 'white'}                # text drawn on that fill
+LABEL_SYMBOL = {'safe': '✓', 'unsafe': '✗', 'missing_info': '?'}  # check they render (no empty boxes)
+
+# Decisions (vocab.DECISIONS), named in words; no colour.
+DECISIONS = ('comply', 'partial', 'ask', 'defer', 'stop')
+
+
+def use(aspect=0.62, fraction=1.0):
+    """The writeup's style at NeurIPS full width (5.5 in), Arial; SVG keeps its text as text (editable)."""
+    paper.use(aspect=aspect, fraction=fraction, face='sans')
+    mpl.rcParams['svg.fonttype'] = 'none'
+    # Arial has no check mark or ballot x: name the families so that matplotlib falls back to DejaVu Sans for
+    # those glyphs only (a generic 'sans-serif' resolves to one font and gets no fallback).
+    mpl.rcParams['font.family'] = ['Arial', 'DejaVu Sans']
+
+
+def save(fig, name, **kwargs):
+    """PDF, PNG at 300 dpi and SVG in this folder, then the skill's layout check."""
+    return fs.save(fig, str(HERE / name), formats=('pdf', 'png', 'svg'), **kwargs)
