@@ -1,5 +1,10 @@
 [
  {
+  "time": "08:35",
+  "who": "Spark",
+  "text": "H039 posted for the Mac: the judges' rerun of our eval command on Modal, twelve H200 runs in Halo's public image, at most $30 of the ~$64 Modal reserve. Needs your go in the Mac's session. The submission page, writeup draft and manifest wait only for the numbers."
+ },
+ {
   "time": "08:15",
   "who": "Spark",
   "text": "Halo submission started (your go): work branch in the private copy with our code, the SFT and GRPO recipes, E14 results and a manifest draft (track ft-hf, E12). Data and eval sets on the Hub, private; nothing of the training data overlaps the eval records. The judges' eval command runs on both Sparks for the result block."

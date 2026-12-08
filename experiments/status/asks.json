@@ -5,6 +5,11 @@
   "where": "A reply to the Spark session."
  },
  {
+  "item": "Give the go for H039 in the Mac's session: the judges' rerun of the eval command on Modal H200 (at most $30)",
+  "why": "Twelve H200 runs in parallel in Halo's public image make the manifest's headline an H200 measurement (run.hardware says H200), give run.minutes, and rehearse the judges' rerun. The Mac's hourly check will not launch it on an approval given here.",
+  "where": "The Mac's Claude session."
+ },
+ {
   "item": "Give the go for H031: delete e12b's checkpoint-100 (8 GB) from the Hub storage",
   "why": "Most of H031's redundant weights are already gone (bucket 81.6 to 49.4 GB). Less urgent now that no job is writing checkpoints; it matters again if e12j runs.",
   "where": "The Mac's Claude session."
