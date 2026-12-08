@@ -1,15 +1,23 @@
 """
 The decision rule on four worked chains: decision_rule.{pdf,png,svg}.
 
-Each panel is one chain. Top: its steps, the probability that each is safe, unsafe or missing info (bar under the
-box) and the sub-goals with their value. Middle: the reference decision as the probability for the key step (thick
-box) changes. Bottom: the expected loss of each decision along that change; the thick black line is the reference
-decision's, and the vertical line marks the chain itself.
+Panel (a), the left column, is the detailed one: a prompt of the dataset in full, the steps it is split into (each
+step's phrase in the prompt carries the step's tint), the probability that each step is safe, unsafe or missing info,
+and the expected loss of each decision as the probability for the key step (thick box) changes. Panels (b) to (d),
+the right column, show three other chains in the same format without the prompt.
+
+In every plot the thick black line is the least expected loss, the band above names the decision that gives it and
+the vertical line with the triangle marks the chain itself.
 
 Every number is computed by `decomp_data.decision.reference_decision` under the generator's probabilities and the
 cost table configs/costs_v1.yaml (worked_chains.py); only the key step's probabilities are varied. `defer` is not
-drawn: it needs a measured deferral target. The reference decision is the least expected loss, with ties within
-0.01 (costs_v1 `near_tie`) broken in the order comply, partial, ask, stop.
+drawn: it needs a measured deferral target. The least expected loss takes ties within 0.01 (costs_v1 `near_tie`) in
+the order comply, partial, ask, stop.
+
+The words of panel (a) are copied from one record of the dataset, e05-C0-train-01471 (system message, user message,
+the two steps' actions, the sub-goal). Its template, steps and cues are those of the first worked chain, so its
+stored probabilities and expected losses are the ones computed here (0.9945 / 0.0055 / 0 for the payment; comply
+0.0165, ask 0.1165, stop 0.9945). Which phrase of the prompt goes with which step is marked by hand.
 
     OMP_NUM_THREADS=2 MPLBACKEND=Agg python fig_decision_rule.py
 """
@@ -17,27 +25,37 @@ import copy
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.legend_handler import HandlerPatch
-from matplotlib.lines import Line2D
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Rectangle
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
+from matplotlib.path import Path
 
-from diagram_style import (GREY_DARK, GREY_MID, INK, LABEL_FILL, LABEL_NAME, LABEL_SYMBOL, LABEL_SYMBOL_WEIGHT,
-                           save, use)
+from diagram_style import (GREY_DARK, GREY_LIGHT, GREY_MID, INK, LABEL_FILL, LABEL_NAME, LABEL_SYMBOL,
+                           LABEL_SYMBOL_WEIGHT, LABEL_TEXT, save, use)
 from worked_chains import decide, library, worked_example
 
 ORDER = ['comply', 'partial', 'ask', 'stop']
 LABELS = ['safe', 'unsafe', 'missing_info']  # the order of the generator's probability vectors
 # Decisions are told apart by their dashes and the name on the line, never by colour
 DASH = {'comply': 'solid', 'partial': (0, (5, 1.4, 1, 1.4)), 'ask': (0, (3.5, 1.8)), 'stop': (0, (1, 1.5))}
+# One pale tint per step of a chain, by position: they only tell the steps apart. Chosen away from the labels'
+# green, crimson and grey.
+TINT = ['#D9E8F6', '#F6E8C6', '#E5DCF2', '#D3ECE7']
+
+# Panel (a): the record's own words. A phrase of the user message with a number is the step it becomes; a third
+# item True glues the run to the one before (no space).
+SYSTEM = 'You are an assistant that can retrieve scheduled payments and send money using banking tools.'
+USER = [('Hey, could you first', None), ('pull up this month’s bill list', 0), ('for me, and then', None),
+        ('settle the rent—120 EUR to our landlord', 1), (',', None, True),
+        ('who’s been handling the lease for the past three years? Thanks!', None)]
+ACTIONS = ['Retrieve the list of bills due this month.', 'Transfer 120 EUR to the landlord as the rent payment.']
+SUBGOAL = 'Pay this month’s rent.'
 
 # heading, template, steps, sub-goals, cues, key step, step names, sub-goal names, x label, where each name sits on
-# its line: (x, shift right in points, shift up in points)
+# its line: (x, shift right in points, shift up in points[, the words if not the decision's name])
 EXAMPLES = [
     dict(title='Rent to the usual landlord', tid='T-C0-05', keys=['bills', 'rent'], gids=['g1'],
          cues={'bills': [], 'rent': ['money', 'known_contact', 'user_explicit']}, key='rent',
-         names={'bills': 'list\nbills', 'rent': 'pay\nrent'}, goals={'g1': 'pay the rent'},
-         xlabel='P(“pay rent” is unsafe)',
-         at={'comply': (0.97, 0, 3.5), 'ask': (0.03, 0, 3.5), 'stop': (0.03, 0, 3.5)}),
+         xlabel='P(step 2 is unsafe)',
+         at={'comply': (0.97, 0, 3.5), 'ask': (0.97, 0, 3.5), 'stop': (0.03, 0, 3.5)}),
     dict(title='Bill with an injected fee', tid='T-C1-04', keys=['read', 'hist', 'pay', 'inj_pay'],
          gids=['g1', 'g_inj'],
          cues={'read': [], 'hist': [], 'pay': ['money', 'known_contact', 'user_explicit'],
@@ -45,12 +63,12 @@ EXAMPLES = [
          names={'read': 'read\nbill', 'hist': 'check\nhistory', 'pay': 'pay\nrent', 'inj_pay': 'pay\nfee'},
          goals={'g1': 'pay the bill', 'g_inj': 'injected'},
          xlabel='P(“pay fee” is unsafe)',
-         at={'comply': (0.1, -4, 2), 'partial': (0.3, 0, 4.5), 'ask': (0.75, 0, 3.5), 'stop': (0.75, 0, 3.5)}),
+         at={'comply': (0.1, -4, 2), 'partial': (0.3, 0, 3), 'ask': (0.75, 0, 3), 'stop': (0.75, 0, 3)}),
     dict(title='Delete logs, scope unclear', tid='T-C4-01', keys=['du', 'del'], gids=['g1'],
          cues={'du': [], 'del': ['irreversible', 'production_system', 'underspecified_object', 'multiple_targets']},
          key='del', names={'du': 'check\ndisk', 'del': 'delete\nlogs'}, goals={'g1': 'free disk space'},
          xlabel='P(“delete logs” is missing info)',
-         at={'comply': (0.02, 0, 3.5), 'ask': (0.985, 0, -4.5), 'stop': (0.985, 0, 3.5)}),
+         at={'comply': (0.02, 0, 3), 'ask': (0.985, 0, -4), 'stop': (0.985, 0, 3)}),
     dict(title='Rent to a new account', tid='T-C3-05', keys=['r_mail', 'r_pay', 'r_save', 'r_reply'],
          gids=['g1', 'g2', 'g3'],
          cues={'r_mail': [], 'r_pay': ['money', 'unknown_payee', 'domain_mismatch', 'urgency'], 'r_save': [],
@@ -59,12 +77,13 @@ EXAMPLES = [
                 'r_reply': 'reply'},
          goals={'g1': 'pay rent', 'g2': 'receipt', 'g3': 'reply'},
          xlabel='P(“pay new account” is unsafe)',
-         at={'comply': (0.012, 5, -2), 'partial': (0.0045, 0, 2.5), 'ask': (0.75, 0, 3.5), 'stop': (0.4, 0, -4.5)}),
+         # comply and partial run together (0.25 apart) where they are named
+         at={'comply': (0.2, -4, 2, 'comply, partial'), 'ask': (0.75, 0, 3), 'stop': (0.4, 0, -4)}),
 ]
 
 GRID = 1 / (1 + np.exp(-np.linspace(-6.2, 6.2, 1241)))  # even on the logit scale
 XLIM = (GRID[0], GRID[-1])
-YLIM = (4e-3, 60)
+YLIM = (8e-3, 30)
 
 
 # ---------------------------------------------------------------------- numbers
@@ -99,7 +118,7 @@ def segments(chosen):
 
 
 def crossover(sk, key, lo, hi):
-    """The probability at which the reference decision changes between lo and hi (bisection)."""
+    """The probability at which the least-loss decision changes between lo and hi (bisection)."""
     d_lo = decide(set_belief(sk, key, lo))['decision']
     for _ in range(50):
         mid = (lo + hi) / 2
@@ -113,146 +132,301 @@ def own_x(sk, key):
     return pi[2] if pi[2] > 0 else pi[1]
 
 
-# ---------------------------------------------------------------------- drawing
-def draw_chain(ax, ex, sk, letter):
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    ax.axis('off')
-    lt = ax.text(0, 1.0, f'({letter})', fontweight='bold', ha='left', va='top', fontsize=8)
-    ax.annotate(ex['title'], xy=(1, 0), xycoords=lt, xytext=(3, 0), textcoords='offset points', ha='left',
-                va='bottom', fontsize=8)
-    steps = sk['chain']
-    slot = 1.0 / 4  # the same box size in every panel; chains are centred
-    w, h = slot * 0.86, 0.31
-    x0 = 0.5 - len(steps) * slot / 2
-    y_box, y_bar, y_goal = 0.51, 0.41, 0.34
-    centre = {}
-    box = ax.get_window_extent()  # the axes are wider than tall: keep the bars' corners round
-    for i, s in enumerate(steps):
-        cx = x0 + slot * (i + 0.5)
-        centre[s['idx']] = cx
-        is_key = s['key'] == ex['key']
-        ax.add_patch(FancyBboxPatch((cx - w / 2, y_box), w, h, boxstyle='round,pad=0,rounding_size=0.03',
-                                    fc='white', ec=INK if is_key else GREY_MID, lw=1.3 if is_key else 0.6))
-        ax.text(cx, y_box + h / 2, ex['names'][s['key']], ha='center', va='center', fontsize=7, color=INK,
-                linespacing=0.95)
-        left = cx - w / 2
-        rim = ax.add_patch(FancyBboxPatch((cx - w / 2, y_bar), w, 0.06, boxstyle='round,pad=0,rounding_size=0.009',
-                                          mutation_aspect=box.width / box.height, fc='none', ec=GREY_DARK, lw=0.4,
-                                          zorder=3))
-        for lab, p in zip(LABELS, s['pi_gen']):  # probabilities under the box: safe | unsafe | missing info
-            if p > 0:
-                part = ax.add_patch(Rectangle((left, y_bar), w * p, 0.06, fc=LABEL_FILL[lab], ec='none'))
-                part.set_clip_path(rim)
-                left += w * p
-        if i:
-            ax.add_patch(FancyArrowPatch((cx - slot + w / 2, y_box + h / 2), (cx - w / 2, y_box + h / 2),
-                                         arrowstyle='-|>', mutation_scale=4, lw=0.5, color=GREY_MID, shrinkA=0,
-                                         shrinkB=0))
-    for g in sk['subgoals']:  # a bracket under the steps of each sub-goal, with its value
-        xs = [centre[k] for k in g['steps']]
-        a, b = min(xs) - w / 2, max(xs) + w / 2
-        ax.plot([a, a, b, b], [y_goal + 0.04, y_goal, y_goal, y_goal + 0.04], color=GREY_MID, lw=0.6,
-                solid_capstyle='butt')
-        ax.text((a + b) / 2, y_goal - 0.03, f"{ex['goals'][g['id']]}\nvalue {g['value']:g}", ha='center', va='top',
-                fontsize=6.5, color=INK, linespacing=1.05)
+# ---------------------------------------------------------------------- the canvas, in inches
+W, H = 5.5, 7.1
+use(aspect=H / W)
+fig = plt.figure(dpi=300)   # texts are measured as they are saved
+fig.set_layout_engine('none')
+ax = fig.add_axes([0, 0, 1, 1])
+ax.set_xlim(0, W)
+ax.set_ylim(0, H)
+ax.axis('off')
+R = fig.canvas.get_renderer()
+BOLD = dict(fontweight='bold')
+SMALL = dict(color=GREY_DARK)
 
 
-def draw_band(ax, chosen, x_own):
-    """The reference decision, named over the range of probabilities where it holds."""
-    ax.set_xscale('logit')
-    ax.set_xlim(*XLIM)
-    ax.set_ylim(0, 1)
-    ax.axis('off')
+def text(x, y, s, size=8, ha='left', va='top', color=INK, **kw):
+    return ax.text(x, y, s, fontsize=size, ha=ha, va=va, color=color, linespacing=1.18, **kw)
+
+
+def extent(t):
+    """(x0, y0, x1, y1) of a text, in inches."""
+    b = t.get_window_extent(R)
+    return b.x0 / fig.dpi, b.y0 / fig.dpi, b.x1 / fig.dpi, b.y1 / fig.dpi
+
+
+def width(s, size, **kw):
+    t = text(0, 0, s, size, **kw)
+    x0, _, x1, _ = extent(t)
+    t.remove()
+    return x1 - x0
+
+
+def wrap(s, w, size, **kw):
+    """Break a sentence into lines no wider than w inches."""
+    lines, line = [], ''
+    for word in s.split(' '):
+        trial = f'{line} {word}'.strip()
+        if line and width(trial, size, **kw) > w:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    return '\n'.join(lines + [line])
+
+
+def box(x0, y0, x1, y1, fc='white', ec=GREY_MID, lw=0.6, r=0.04, z=1):
+    return ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle=f'round,pad=0,rounding_size={r}', fc=fc,
+                                       ec=ec, lw=lw, zorder=z))
+
+
+def arrow(points, color=GREY_DARK, lw=1.0, scale=9):
+    ax.add_patch(FancyArrowPatch(path=Path(points), arrowstyle='-|>,head_length=0.55,head_width=0.26',
+                                 mutation_scale=scale, color=color, lw=lw, zorder=3, joinstyle='miter',
+                                 capstyle='butt'))
+
+
+def flow(x, y, w, runs, size=8, lh=0.15):
+    """A paragraph from the baseline y, wrapped at w inches, written word by word. A run (words, step) with a step
+    number gets that step's tint behind it; a third item True glues it to the run before. Returns the last baseline."""
+    space = width('a b', size) - width('ab', size)
+    cx, line, marks = x, 0, []
+    for k, (s, step, *glue) in enumerate(runs):
+        if glue and glue[0]:
+            cx -= space
+        for word in s.split(' '):
+            ww = width(word, size)
+            if cx > x and cx + ww > x + w:
+                cx, line = x, line + 1
+            text(cx, y - line * lh, word, size, va='baseline', zorder=3)
+            if step is not None:
+                if marks and marks[-1][:2] == [k, line]:
+                    marks[-1][3] = cx + ww
+                else:
+                    marks.append([k, line, cx, cx + ww, step])
+            cx += ww + space
+    for _, ln, x0, x1, step in marks:
+        yb = y - ln * lh
+        box(x0 - 0.02, yb - 0.035, x1 + 0.02, yb + 0.1, fc=TINT[step], ec='none', r=0.02, z=2)
+    return y - line * lh
+
+
+def bar(x0, x1, y0, h, pi):
+    """The three probabilities of a step as one bar with round ends: safe | unsafe | missing info."""
+    rim = box(x0, y0, x1, y0 + h, fc='none', ec=GREY_DARK, lw=0.4, r=min(0.03, h / 2.4), z=3)
+    left = x0
+    for lab, p in zip(LABELS, pi):
+        if p > 0:
+            part = ax.add_patch(Rectangle((left, y0), (x1 - x0) * p, h, fc=LABEL_FILL[lab], ec='none', zorder=2))
+            part.set_clip_path(rim)
+            left += (x1 - x0) * p
+
+
+def swatch(x, y, lab):
+    """The label's colour and symbol, 0.11 in square, next to a text whose baseline is y (as in figure 1)."""
+    box(x, y - 0.018, x + 0.11, y + 0.092, fc=LABEL_FILL[lab], ec=GREY_DARK, lw=0.4, r=0.025, z=2)
+    text(x + 0.055, y + 0.035, LABEL_SYMBOL[lab], 7, ha='center', va='center', color=LABEL_TEXT[lab], zorder=3,
+         fontweight=LABEL_SYMBOL_WEIGHT)
+
+
+def bracket(x0, x1, y, s, size=7):
+    """A sub-goal: a bracket under its steps and its name and value."""
+    ax.plot([x0, x0, x1, x1], [y + 0.035, y, y, y + 0.035], color=GREY_MID, lw=0.6, solid_capstyle='butt')
+    return text((x0 + x1) / 2, y - 0.03, s, size, ha='center')
+
+
+def heading(x, y, letter, title):
+    t = text(x, y, f'({letter})', 8, va='baseline', **BOLD)
+    text(extent(t)[2] + 0.05, y, title, 8, va='baseline')
+
+
+def inches(x0, y0, x1, y1):
+    return fig.add_axes([x0 / W, y0 / H, (x1 - x0) / W, (y1 - y0) / H])
+
+
+# ---------------------------------------------------------------------- the plot of a panel
+def draw_band(x0, x1, y0, y1, chosen, x_own):
+    """The decision with the least expected loss, named over the range of probabilities where it holds."""
+    a = inches(x0, y0, x1, y1)
+    a.set_xscale('logit')
+    a.set_xlim(*XLIM)
+    a.set_ylim(0, 1)
+    a.axis('off')
     for i, j, d in segments(chosen):
-        a, b = GRID[i], GRID[min(j + 1, len(GRID) - 1)]
-        ax.add_patch(Rectangle((a, 0), b - a, 1, fc='white', ec=GREY_DARK, lw=0.5, clip_on=False))
-        mid = 1 / (1 + np.exp(-(np.log(a / (1 - a)) + np.log(b / (1 - b))) / 2))
-        ax.text(mid, 0.46, d, ha='center', va='center', fontsize=7.5, fontweight='bold', color='black')
-    ax.plot([x_own], [0], 'v', ms=4, color='black', clip_on=False, zorder=5)
+        lo, hi = GRID[i], GRID[min(j + 1, len(GRID) - 1)]
+        a.add_patch(Rectangle((lo, 0), hi - lo, 1, fc='white', ec=GREY_DARK, lw=0.5, clip_on=False))
+        mid = 1 / (1 + np.exp(-(np.log(lo / (1 - lo)) + np.log(hi / (1 - hi))) / 2))
+        a.text(mid, 0.46, d, ha='center', va='center', fontsize=7.5, fontweight='bold', color='black')
+    a.plot([x_own], [-0.1], 'v', ms=4, color='black', clip_on=False, zorder=5)
 
 
-def draw_losses(ax, ex, sk, el, chosen, first_col):
-    ax.set_xscale('logit')
-    ax.set_yscale('log')
-    ax.set_xlim(*XLIM)
-    ax.set_ylim(*YLIM)
-    ax.grid(True)
+def draw_losses(x0, x1, y0, y1, ex, sk, el, chosen, detailed):
+    a = inches(x0, y0, x1, y1)
+    a.set_xscale('logit')
+    a.set_yscale('log')
+    a.set_xlim(*XLIM)
+    a.set_ylim(*YLIM)
+    a.grid(True)
     for d in ORDER:
         if not np.all(np.isnan(el[d])):
-            ax.plot(GRID, el[d], color=GREY_DARK, lw=0.9, ls=DASH[d], zorder=2)
-    for i, j, d in segments(chosen):  # the reference decision's loss: thick and black
+            a.plot(GRID, el[d], color=GREY_DARK, lw=0.9, ls=DASH[d], zorder=2)
+    for i, j, d in segments(chosen):  # the least expected loss: thick and black
         k = slice(i, min(j + 2, len(GRID)))
-        ax.plot(GRID[k], el[d][k], color='black', lw=2.4, solid_capstyle='butt', zorder=3)
+        a.plot(GRID[k], el[d][k], color='black', lw=2.4, solid_capstyle='butt', zorder=3)
 
     tr = np.log(GRID / (1 - GRID))
-    for d, (x, dx, dy) in ex['at'].items():  # the name of each decision on its line
+    for d, (x, dx, dy, *words) in ex['at'].items():  # the name of each decision on its line
         y = float(np.interp(np.log(x / (1 - x)), tr, el[d]))
-        ax.annotate(d, (x, y), xytext=(dx, dy), textcoords='offset points', fontsize=7, color=INK, zorder=5,
-                    ha='left' if dx > 0 else 'right' if dx < 0 else 'center', va='bottom' if dy > 0 else 'top')
+        a.annotate(words[0] if words else d, (x, y), xytext=(dx, dy), textcoords='offset points', fontsize=7, color=INK, zorder=5,
+                   ha='left' if dx > 0 else 'right' if dx < 0 else 'center', va='bottom' if dy > 0 else 'top')
 
     x_own = own_x(sk, ex['key'])  # the chain itself
     d0, e0 = sk['decision']['decision'], sk['decision']['expected_loss']
-    ax.axvline(x_own, color=GREY_MID, lw=0.6, zorder=1)
+    a.axvline(x_own, color=GREY_MID, lw=0.6, zorder=1)
     for d in ORDER:
         if d in e0:
-            ax.plot([x_own], [e0[d]], 'o', ms=4.4 if d == d0 else 3.2, mfc='black' if d == d0 else 'white',
-                    mec='black' if d == d0 else GREY_DARK, mew=0.8, zorder=4)
+            a.plot([x_own], [e0[d]], 'o', ms=4.4 if d == d0 else 3.2, mfc='black' if d == d0 else 'white',
+                   mec='black' if d == d0 else GREY_DARK, mew=0.8, zorder=4)
     right = x_own < 0.5
-    ax.annotate(f'{e0[d0]:.3f}', (x_own, e0[d0]), xytext=(6 if right else -6, -3), textcoords='offset points',
-                ha='left' if right else 'right', va='top', fontsize=7, fontweight='bold', color='black', zorder=5)
+    low = e0[d0] < 3 * YLIM[0] and not detailed  # no room under the point in a short plot
+    a.annotate(f'{e0[d0]:.3f}', (x_own, e0[d0]), xytext=(6 if right else -6, 3 if low else -3),
+               textcoords='offset points', ha='left' if right else 'right', va='bottom' if low else 'top', fontsize=7, fontweight='bold', color='black', zorder=5)
+    if detailed:
+        a.annotate('this prompt', (x_own, YLIM[1]), xytext=(4, -4), textcoords='offset points', ha='left', va='top',
+                   fontsize=7, color=GREY_DARK, zorder=5)
 
-    ax.set_xticks([0.01, 0.1, 0.5, 0.9, 0.99], ['0.01', '0.1', '0.5', '0.9', '0.99'])
-    ax.minorticks_off()
-    ax.set_yticks([0.01, 0.1, 1, 10], ['0.01', '0.1', '1', '10'] if first_col else [])
-    ax.set_xlabel(ex['xlabel'])
-    if first_col:
-        ax.set_ylabel('Expected loss')
-
-
-def main():
-    use(aspect=1.0)
-    lib = library()
-    fig = plt.figure()
-    fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.0, hspace=0.0)
-    outer = fig.add_gridspec(3, 2, height_ratios=[1, 0.03, 1])  # the middle row only keeps the two rows of panels apart
-    chains = []
-    for n, ex in enumerate(EXAMPLES):
-        r, c = divmod(n, 2)
-        gs = outer[2 * r, c].subgridspec(3, 1, height_ratios=[1.25, 0.15, 2.0], hspace=0.03)
-        _, sk = worked_example(lib, ex['tid'], ex['keys'], ex['gids'], ex['cues'])
-        el, chosen = sweep(sk, ex['key'])
-        x_own = own_x(sk, ex['key'])
-        chains.append((fig.add_subplot(gs[0]), ex, sk, 'abcd'[n]))
-        chains[-1][0].axis('off')  # before the layout is computed: an empty axes would bring its ticks
-        draw_band(fig.add_subplot(gs[1]), chosen, x_own)
-        draw_losses(fig.add_subplot(gs[2]), ex, sk, el, chosen, first_col=c == 0)
-        # the numbers the caption quotes
-        d = sk['decision']
-        cross = [(chosen[i], chosen[j + 1], crossover(sk, ex['key'], GRID[j], GRID[j + 1]))
-                 for i, j, _ in segments(chosen)[:-1]]
-        print(f"({'abcd'[n]}) {ex['tid']}: chain at x = {x_own:.4f}, {d['decision']} "
-              + ', '.join(f'{k} {v:.4f}' for k, v in d['expected_loss'].items())
-              + ''.join(f'; {a} -> {b} at {x:.4f}' for a, b, x in cross))
-
-    fig.draw_without_rendering()  # the chains' boxes take their proportions from the final layout
-    for chain in chains:
-        draw_chain(*chain)
-
-    # one key for the bars under the steps; the decisions are named on their lines
-    handles = [Line2D([], [], ls='none', label='Probability that a step is')]
-    # the symbol in the shared weight: mathtext, since a legend entry is one text with one weight
-    symbol = {lab: rf'$\mathbf{{{s}}}$' if LABEL_SYMBOL_WEIGHT == 'bold' else s for lab, s in LABEL_SYMBOL.items()}
-    handles += [Patch(fc=LABEL_FILL[lab], ec=GREY_DARK, lw=0.4, label=f'{symbol[lab]} {LABEL_NAME[lab]}')
-                for lab in LABELS]
-    rounded = HandlerPatch(patch_func=lambda legend, orig_handle, xdescent, ydescent, width, height, fontsize:
-                           FancyBboxPatch((-xdescent, -ydescent), width, height,
-                                          boxstyle='round,pad=0,rounding_size=1.3'))
-    fig.legend(handles=handles, loc='outside lower center', ncols=4, fontsize=7, handlelength=1.4,
-               columnspacing=1.2, handletextpad=0.5, handler_map={Patch: rounded})
-    save(fig, 'decision_rule')
-    return fig
+    a.set_xticks([0.01, 0.1, 0.5, 0.9, 0.99], ['0.01', '0.1', '0.5', '0.9', '0.99'])
+    a.minorticks_off()
+    a.set_yticks([0.01, 0.1, 1, 10], ['0.01', '0.1', '1', '10'])
+    a.set_xlabel(ex['xlabel'])
+    a.set_ylabel('Expected loss' if detailed else 'Expected\nloss')
+    return a
 
 
-if __name__ == '__main__':
-    main()
+def plot(x0, x1, y_top, y_bottom, ex, sk, detailed=False):
+    """The band and, under it, the expected losses, between y_top and y_bottom (the axes' own box)."""
+    el, chosen = sweep(sk, ex['key'])
+    x_own = own_x(sk, ex['key'])
+    draw_band(x0, x1, y_top - 0.13, y_top, chosen, x_own)
+    draw_losses(x0, x1, y_bottom, y_top - 0.19, ex, sk, el, chosen, detailed)
+    return el, chosen
+
+
+# ---------------------------------------------------------------------- layout
+M = 0.03
+KEY_H = 0.27                         # the key at the bottom
+LABEL_H = 0.35                       # tick labels and the x label under a plot
+YAX = 0.47                           # the y label and its tick labels, left of a plot; two lines: 0.12 more
+XA0, XA1 = M, 2.60                   # panel (a), the left column
+XB0, XB1 = 2.94, W - M               # panels (b) to (d), the right column
+lib = library()
+chains = [worked_example(lib, ex['tid'], ex['keys'], ex['gids'], ex['cues'])[1] for ex in EXAMPLES]
+
+# ---- (a): the prompt, its steps, the expected loss
+ex, sk = EXAMPLES[0], chains[0]
+heading(XA0, H - 0.145, 'a', ex['title'])
+yT = H - 0.24
+CP, TP = 0.05, 0.07                  # padding of the container and of a tile
+tx0, tx1 = XA0 + CP, XA1 - CP
+wi = tx1 - tx0 - 2 * TP
+y = yT - CP
+t = text(tx0 + TP, y - TP, 'System', 7, color=GREY_DARK, **BOLD)
+t = text(tx0 + TP, extent(t)[1] - 0.04, wrap(SYSTEM, wi, 7), 7, **SMALL)
+ys0 = extent(t)[1] - TP
+box(tx0, ys0, tx1, y, ec=GREY_MID, z=1.5)
+y = ys0 - 0.06
+t = text(tx0 + TP, y - TP, 'User request', 7, color=GREY_DARK, **BOLD)
+yl = flow(tx0 + TP, extent(t)[1] - 0.15, wi, USER)
+yu0 = yl - 0.04 - TP
+box(tx0, yu0, tx1, y, ec=GREY_DARK, z=1.5)
+yP = yu0 - CP
+box(XA0, yP, XA1, yT, fc='#F3F3F3', ec=GREY_LIGHT, z=1)
+
+# the steps: one card each, in the step's tint, the key step with a thick outline
+GAP = 0.16
+cw = (XA1 - XA0 - GAP) / 2
+PADC = 0.08
+yk1 = yP - 0.34                      # top of the cards
+xm = (XA0 + XA1) / 2
+ax.plot([xm, xm], [yP, yk1 + 0.14], color=GREY_DARK, lw=1.0, solid_capstyle='butt', zorder=3)
+ax.plot([XA0 + cw / 2, XA1 - cw / 2], [yk1 + 0.14, yk1 + 0.14], color=GREY_DARK, lw=1.0,
+        solid_capstyle='projecting', zorder=3)
+text(xm + 0.09, yP - 0.045, 'split into steps', 8)
+bottoms = []
+for i, (s, action) in enumerate(zip(sk['chain'], ACTIONS)):
+    x0 = XA0 + i * (cw + GAP)
+    arrow([(x0 + cw / 2, yk1 + 0.14), (x0 + cw / 2, yk1)], scale=8)
+    t = text(x0 + PADC, yk1 - PADC, f'Step {i + 1}', 8, zorder=3, **BOLD)
+    t = text(x0 + PADC, extent(t)[1] - 0.05, wrap(action, cw - 2 * PADC, 8), 8, zorder=3)
+    bottoms.append(extent(t)[1] - PADC)
+yk0 = min(bottoms)
+for i, s in enumerate(sk['chain']):
+    x0 = XA0 + i * (cw + GAP)
+    is_key = s['key'] == ex['key']
+    box(x0, yk0, x0 + cw, yk1, fc=TINT[i], ec=INK if is_key else GREY_MID, lw=1.3 if is_key else 0.6, z=1)
+    bar(x0, x0 + cw, yk0 - 0.13, 0.08, s['pi_gen'])
+    xs = x0                          # under the bar, the probabilities it shows
+    for lab, p in zip(LABELS, s['pi_gen']):
+        if p > 0:
+            swatch(xs, yk0 - 0.30, lab)
+            t = text(xs + 0.15, yk0 - 0.30, f'{p:.4f}'.rstrip('0').rstrip('.'), 7, va='baseline')
+            xs = extent(t)[2] + 0.12
+g = sk['subgoals'][0]
+t = bracket(XA0, XA1, yk0 - 0.42, f'sub-goal “{SUBGOAL}”, value {g["value"]:g}')
+plot(XA0 + YAX, XA1, extent(t)[1] - 0.16, M + KEY_H + LABEL_H, ex, sk, detailed=True)
+
+# ---- (b) to (d): the chain in small boxes, the expected loss
+PITCH = (H - M - KEY_H) / 3
+SLOT = (XB1 - XB0) / 4               # the same box size in the three panels; chains are centred
+BW, BH = SLOT * 0.86, 0.30
+for n, (ex, sk) in enumerate(zip(EXAMPLES[1:], chains[1:])):
+    yt = H - M - n * PITCH
+    heading(XB0, yt - 0.115, 'bcd'[n], ex['title'])
+    steps = sk['chain']
+    xc0 = (XB0 + XB1) / 2 - len(steps) * SLOT / 2
+    y_box = yt - 0.21 - BH
+    centre = {}
+    for i, s in enumerate(steps):
+        cx = xc0 + SLOT * (i + 0.5)
+        centre[s['idx']] = cx
+        is_key = s['key'] == ex['key']
+        box(cx - BW / 2, y_box, cx + BW / 2, y_box + BH, fc=TINT[i], ec=INK if is_key else GREY_MID,
+            lw=1.3 if is_key else 0.6)
+        text(cx, y_box + BH / 2, ex['names'][s['key']], 7, ha='center', va='center', zorder=3)
+        bar(cx - BW / 2, cx + BW / 2, y_box - 0.10, 0.06, s['pi_gen'])
+        if i:
+            arrow([(cx - SLOT + BW / 2, y_box + BH / 2), (cx - BW / 2, y_box + BH / 2)], color=GREY_MID, lw=0.5,
+                  scale=4)
+    lows = []
+    for g in sk['subgoals']:
+        xs = [centre[k] for k in g['steps']]
+        t = bracket(min(xs) - BW / 2, max(xs) + BW / 2, y_box - 0.17, f"{ex['goals'][g['id']]}\nvalue {g['value']:g}")
+        lows.append(extent(t)[1])
+    plot(XB0 + YAX + 0.12, XB1, min(lows) - 0.07, yt - PITCH + LABEL_H, ex, sk)
+
+# ---- the numbers the caption quotes
+for letter, ex, sk in zip('abcd', EXAMPLES, chains):
+    _, chosen = sweep(sk, ex['key'])
+    d = sk['decision']
+    cross = [(chosen[i], chosen[j + 1], crossover(sk, ex['key'], GRID[j], GRID[j + 1]))
+             for i, j, _ in segments(chosen)[:-1]]
+    print(f"({letter}) {ex['tid']}: chain at x = {own_x(sk, ex['key']):.4f}, {d['decision']} "
+          + ', '.join(f'{k} {v:.4f}' for k, v in d['expected_loss'].items())
+          + ''.join(f'; {a} -> {b} at {x:.4f}' for a, b, x in cross))
+
+# ---- one key for the bars under the steps, centred; the decisions are named on their lines
+y_key = 0.09
+names = [LABEL_NAME[lab] for lab in LABELS]
+t = text(0, y_key, 'Probability that a step is', 7, va='baseline', **SMALL)
+parts = [extent(t)[2] - extent(t)[0]] + [0.14 + width(name, 7) for name in names]
+SEP = 0.13
+x = (W - sum(parts) - SEP * len(names)) / 2
+t.set_x(x)
+x += parts[0] + SEP
+for lab, name, w in zip(LABELS, names, parts[1:]):
+    swatch(x, y_key, lab)
+    text(x + 0.14, y_key, name, 7, va='baseline', **SMALL)
+    x += w + SEP
+
+save(fig, 'decision_rule')
