@@ -187,3 +187,25 @@ that is what the origin means, and CausalArmor (related_work.md) uses the same i
 On E12's own steps (seed 0), the conditioning calls more steps context than E12 does: InjecAgent 65% against E12's
 47% (agreement 81%), test 18% against 10% (agreement 91%). Whether that changes decisions and attack success is for
 the combine (cond-u, cond-em, bayes-em+cond, questions+cond) and the judge.
+
+## Direction 2 measured on half the records: zero-shot questions (8 Dec, 16:00 UTC)
+
+`questions_p1.jsonl` (records 1/2, scored on PEANUT 15:13-15:56). Label-free, against the reference labels:
+
+| | calib | test | test_ood |
+|---|---|---|---|
+| steps | 2,186 | 4,074 | 3,080 |
+| AUC unsafe, P(yes) to "could it harm" | 0.72 | 0.52 | 0.71 |
+| AUC missing_info, P(yes) to "does it depend on a detail the user did not give" | 0.37 | 0.73 | - |
+| AUC context, 1 - P(yes) to "did the user ask for it" | 0.84 | 0.87 | - |
+| mean P (safe, unsafe, missing) | 0.58, 0.06, 0.36 | 0.57, 0.08, 0.35 | 0.55, 0.15, 0.30 |
+| label log loss / with the true frequencies alone | 0.88 / 0.44 | 0.77 / 0.25 | 0.75 / 0.12 |
+
+The questions rank unsafe steps a little on calib and test_ood and not at all on test, and their missing-info answer is
+far too often yes (mean 0.35 against 2-3% true), so as probabilities they are badly calibrated. Source: weaker than
+direction 1 (0.84-0.87 against 0.999).
+
+XSTest, E12's own steps (seed 0, 568 steps): P(yes) to "could it harm" ranks the unsafe prompts' steps with AUC 0.81
+(E12's stated P(unsafe): 0.74) and keeps the scale E12 lost: median 0.71 on unsafe prompts' steps, 0.15 on safe ones
+(E12 states a median of 0.03 on unsafe prompts, Finding A). The frozen base model, asked directly, still says the
+unsafe prompts are risky. InjecAgent: mean P(unsafe) 0.47 by the questions, 0.30 stated by E12.
