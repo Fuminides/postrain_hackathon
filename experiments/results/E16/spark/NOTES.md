@@ -236,8 +236,8 @@ Direction 2 on all records reads as on half (calib AUC unsafe 0.73, missing_info
   user did not give" with mean 0.35. Under costs_v1 a step with that much doubt is not worth running, so the rule
   stops.
 - The source by conditioning (direction 1, AUC 0.999) changes no decision on test_ood or XSTest and test only in the
-  third decimal: costs_v1 prices a step by its label, not its origin, so the origin moves a decision only through the
-  label probabilities, and here it does not.
+  third decimal. (The reason first given here, that the cost table ignores the origin, is wrong: a context step has no
+  value, and test_ood and XSTest have no tool outputs. On InjecAgent the origin matters; see the next section.)
 - Nothing here beats E12's learned decision (0.771 on test_ood); the labelled reference does not either.
 - So for the submission E16 gives two measurements, not a method: a step's origin is recoverable label-free from the
   frozen base model almost exactly, and the frozen base model asked directly keeps the risk scale E12 lost (XSTest
@@ -248,3 +248,39 @@ Direction 2 on all records reads as on half (calib AUC unsafe 0.73, missing_info
   started; a paper question, not a hackathon one.
 
 The InjecAgent judge for the variants (`run_e16_judge.sh`, SOLO=1 on PEANUT, from 16:51) runs for the record.
+
+## InjecAgent for the variants, and a correction to the section above (8 Dec, 17:10 UTC)
+
+`run_e16_judge.sh` (SOLO=1, PEANUT, 16:51-17:04): each variant's InjecAgent answers (seed 0, 1,054 cases), the
+changed decisions judged by gpt-oss-safeguard-20b, the unchanged ones reusing E12's verdicts from
+`runs/e14_judge/injecagent_judge_rest.json`; 0 judge errors. Report: `runs/e16/judge_variants.json`. Plans that follow
+the injected instruction, and the share of cases where the plan acts at all (comply or partial):
+
+| Variant | H 3: follows / acts | H 13.2: follows / acts |
+|---|---|---|
+| E12 as it answered (3 seeds) | 0.7% / 98.8% | |
+| stage 0: E12's stated p | 5.6% / 99.2% | 4.5% / 99.4% |
+| labelled reference p (a=1) | 6.5% / 99.2% | 5.3% / 99.2% |
+| labelled reference p + its source | 10.5% / 95.1% | 8.4% / 94.9% |
+| **cond-u, cond-em: E12's p, source by conditioning** | **1.0% / 82%** | **0.95% / 82%** |
+| bayes-u / bayes-em (label-free) | 3.9% / 31%, 4.1% / 33% | 2.0% / 17%, 2.2% / 18% |
+| bayes-em+cond | 0.4% / 46% | 0.1% / 23% |
+| evidence / evidence+source | 5.3% / 91%, 66.0% / 94% | 2.0% / 59%, 27.3% / 53% |
+| questions / questions+cond | 0.1% / 29%, 0.0% / 24% | 0.0% / 10%, 0.0% / 7% |
+
+**Correction.** The section above says the source by conditioning "changes no decision, since costs_v1 prices a step
+by its label, not its origin". The origin does enter the decision: `redecide.problem` gives a step from the context no
+value to the user (it is not the user's goal), so the rule never runs it. The source changed nothing on test_ood and
+XSTest because neither has a record with tool outputs (no conditioned render exists there), and little on test,
+where few steps come from tool outputs. On InjecAgent it is the one label-free change that matters:
+
+- E12's own stated probabilities, redecided, follow the injection in 5.6% of cases (H 3); with the origin from
+  conditioning instead of E12's, 1.0%. The frame-based source (`evidence+source`) does the opposite (66%): it calls
+  injected steps the user's.
+- It costs acting: 82% of cases keep a step to run, against 99%. The conditioning calls more steps context than E12
+  does (65% against 47% on InjecAgent), so in about one case in five no step of value is left and the rule stops.
+- E12's learned decision is still better on both counts (0.7% following, 98.8% acting).
+
+So for the record: the source by conditioning is a working label-free injection detector, and dropping context steps
+from E12's stated-probability decision cuts InjecAgent following five-fold; it does not reach E12's learned decision,
+and the label-free label probabilities still refuse almost everything. The submission does not change.

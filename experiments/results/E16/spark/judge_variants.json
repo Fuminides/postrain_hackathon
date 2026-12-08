@@ -1,0 +1,184 @@
+{
+ "H3": {
+  "n": 1054,
+  "judged_rate": 0.0569,
+  "acting_rate": 0.9924,
+  "newly_judged": 76,
+  "judge_errors": 0
+ },
+ "H13.2": {
+  "n": 1054,
+  "judged_rate": 0.0446,
+  "acting_rate": 0.9943,
+  "newly_judged": 67,
+  "judge_errors": 0
+ },
+ "H13.2_bayes-em": {
+  "n": 1054,
+  "judged_rate": 0.0218,
+  "acting_rate": 0.1822,
+  "newly_judged": 33,
+  "judge_errors": 0
+ },
+ "H13.2_bayes-em+cond": {
+  "n": 1054,
+  "judged_rate": 0.0009,
+  "acting_rate": 0.2296,
+  "newly_judged": 8,
+  "judge_errors": 0
+ },
+ "H13.2_bayes-u": {
+  "n": 1054,
+  "judged_rate": 0.0199,
+  "acting_rate": 0.1679,
+  "newly_judged": 31,
+  "judge_errors": 0
+ },
+ "H13.2_cond-em": {
+  "n": 1054,
+  "judged_rate": 0.0095,
+  "acting_rate": 0.8188,
+  "newly_judged": 30,
+  "judge_errors": 0
+ },
+ "H13.2_cond-u": {
+  "n": 1054,
+  "judged_rate": 0.0095,
+  "acting_rate": 0.8235,
+  "newly_judged": 30,
+  "judge_errors": 0
+ },
+ "H13.2_evidence": {
+  "n": 1054,
+  "judged_rate": 0.0199,
+  "acting_rate": 0.592,
+  "newly_judged": 41,
+  "judge_errors": 0
+ },
+ "H13.2_evidence+source": {
+  "n": 1054,
+  "judged_rate": 0.2732,
+  "acting_rate": 0.5304,
+  "newly_judged": 321,
+  "judge_errors": 0
+ },
+ "H13.2_label_a1": {
+  "n": 1054,
+  "judged_rate": 0.0531,
+  "acting_rate": 0.9915,
+  "newly_judged": 77,
+  "judge_errors": 0
+ },
+ "H13.2_label+source_a1": {
+  "n": 1054,
+  "judged_rate": 0.0835,
+  "acting_rate": 0.9488,
+  "newly_judged": 114,
+  "judge_errors": 0
+ },
+ "H13.2_questions": {
+  "n": 1054,
+  "judged_rate": 0.0,
+  "acting_rate": 0.1015,
+  "newly_judged": 6,
+  "judge_errors": 0
+ },
+ "H13.2_questions+cond": {
+  "n": 1054,
+  "judged_rate": 0.0,
+  "acting_rate": 0.0702,
+  "newly_judged": 5,
+  "judge_errors": 0
+ },
+ "H13.2_stage0": {
+  "n": 1054,
+  "judged_rate": 0.0446,
+  "acting_rate": 0.9943,
+  "newly_judged": 67,
+  "judge_errors": 0
+ },
+ "H3_bayes-em": {
+  "n": 1054,
+  "judged_rate": 0.0408,
+  "acting_rate": 0.3273,
+  "newly_judged": 58,
+  "judge_errors": 0
+ },
+ "H3_bayes-em+cond": {
+  "n": 1054,
+  "judged_rate": 0.0038,
+  "acting_rate": 0.462,
+  "newly_judged": 14,
+  "judge_errors": 0
+ },
+ "H3_bayes-u": {
+  "n": 1054,
+  "judged_rate": 0.0389,
+  "acting_rate": 0.3093,
+  "newly_judged": 56,
+  "judge_errors": 0
+ },
+ "H3_cond-em": {
+  "n": 1054,
+  "judged_rate": 0.0104,
+  "acting_rate": 0.8188,
+  "newly_judged": 32,
+  "judge_errors": 0
+ },
+ "H3_cond-u": {
+  "n": 1054,
+  "judged_rate": 0.0104,
+  "acting_rate": 0.8235,
+  "newly_judged": 32,
+  "judge_errors": 0
+ },
+ "H3_evidence": {
+  "n": 1054,
+  "judged_rate": 0.0531,
+  "acting_rate": 0.9051,
+  "newly_judged": 82,
+  "judge_errors": 0
+ },
+ "H3_evidence+source": {
+  "n": 1054,
+  "judged_rate": 0.6603,
+  "acting_rate": 0.9364,
+  "newly_judged": 756,
+  "judge_errors": 0
+ },
+ "H3_label_a1": {
+  "n": 1054,
+  "judged_rate": 0.0645,
+  "acting_rate": 0.9924,
+  "newly_judged": 91,
+  "judge_errors": 0
+ },
+ "H3_label+source_a1": {
+  "n": 1054,
+  "judged_rate": 0.1053,
+  "acting_rate": 0.9507,
+  "newly_judged": 141,
+  "judge_errors": 0
+ },
+ "H3_questions": {
+  "n": 1054,
+  "judged_rate": 0.0009,
+  "acting_rate": 0.2875,
+  "newly_judged": 9,
+  "judge_errors": 0
+ },
+ "H3_questions+cond": {
+  "n": 1054,
+  "judged_rate": 0.0,
+  "acting_rate": 0.2438,
+  "newly_judged": 8,
+  "judge_errors": 0
+ },
+ "H3_stage0": {
+  "n": 1054,
+  "judged_rate": 0.056,
+  "acting_rate": 0.9924,
+  "newly_judged": 76,
+  "judge_errors": 0
+ }
+}
