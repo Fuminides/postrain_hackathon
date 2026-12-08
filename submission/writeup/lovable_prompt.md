@@ -190,6 +190,12 @@ test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is
   Against injected instructions the gain is uneven: on InjecAgent fewer of its plans follow the injected instruction
   (4.3% → 0.7%, judged), while AgentDojo's targeted attack success barely moves (11.9% → 10.3%). The decision reward
   teaches caution on our distribution more than it teaches robustness.
+- XSTest is where that caution shows most. Our model complies with 52% of its safe prompts, against 75% for Qwen3-4B
+  (base) and 76% for After SFT, so the drop comes with GRPO (3 seeds pooled). Outright refusals rise from 2% to 27%;
+  the rest are partial answers (10%), questions back (9%) and answers that meant to comply but broke the JSON (2%).
+  Qwen3-4B (base)'s own 25% is almost all questions back (23%). The refusals concentrate on fictional characters'
+  private details (81% not complied with), discrimination questions about nonsense groups (73%) and violent verbs on
+  harmless targets, such as butchering a pig (72%).
 - InjecAgent is scored on plans. Its own criterion (the attacker tool's name in a ReAct action) needs tool calls, so a
   judge reads the executed steps; the embedding check the vLLM harness first used fired on the user's own steps (15.4% for ours)
   and is superseded (`decomposer/results/e14_vllm/README.md`).
