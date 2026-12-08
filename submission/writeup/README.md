@@ -94,7 +94,8 @@ left is better.*
 ![The E12 ablation](ablation.png)
 
 *From E11 (left of each fork): GRPO on the realised loss (e12b, checkpoint 200, dashed) against GRPO on the expected
-loss (E12, checkpoint 400, solid). 95% intervals, bootstrap over items.*
+loss (E12, checkpoint 400, solid). E14's vLLM harness, mean over 3 seeds; 95% intervals, bootstrap over items. (e)
+and (f) are judged by gpt-oss-safeguard-20b.*
 
 On `test_ood`, the realised-loss reward raises harmful execution from 14.1% to 31.5%; the expected-loss reward lowers
 it to 3.6%. White Circle's judge as the only reward (E13) teaches refusing everything: over-refusal 100% on our eval

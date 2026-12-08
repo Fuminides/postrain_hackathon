@@ -59,8 +59,11 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
   from the job's log). E13 refuses everything from step ~20. E12's validation harm swings between 3% and 15% from one
   checkpoint to the next; checkpoint 400 is the one that survived the storage loss of 7 Dec, not a choice made on
   validation.*
-- [x] **9. Reward ablation** (core). Expected-loss reward (E12) vs realised-loss (e12b) vs judge-only (E13). Drawn
-  (Mac): [`figures/from_mac/ablation.png`](figures/from_mac/ablation.png).
+- [x] **9. Reward ablation** (core). Expected-loss reward (E12) vs realised-loss (e12b), from E11. Redrawn here
+  (8 Dec, 17:45) in the shared style: [`figures/ablation.png`](figures/ablation.png) (`fig09_ablation.py`, data
+  E15's `ablation.csv` copied as `ablation_data.csv`). Its InjecAgent panel is now the judged rate (E11 1.9%, e12b
+  11.7%, E12 0.7%, bootstrap over items); the Mac's [`figures/from_mac/ablation.png`](figures/from_mac/ablation.png)
+  showed the superseded embedding check (16.8%, 24.5%, 15.4%). The writeup uses the new one.
 
 ## 4. Outside our data
 

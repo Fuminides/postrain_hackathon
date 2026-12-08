@@ -1,0 +1,31 @@
+metric,split,better,model,label,value,sd,lo,hi,delta_vs_e11,delta_lo,delta_hi,verdict
+mean_objective,test,higher,e11,"E11 (SFT, the start)",0.85468,0.007826,0.843207,0.866536,,,,
+mean_objective,test,higher,e12b,"e12b: realised-loss reward, ck200",0.835428,0.000289,0.820427,0.850125,-0.019252,-0.031687,-0.007825,worse
+mean_objective,test,higher,e12c,"E12 = e12c: expected-loss reward, ck400",0.856123,0.00322,0.844309,0.867926,0.001443,-0.011004,0.013284,≈ 0
+mean_objective,test_ood,higher,e11,"E11 (SFT, the start)",0.767258,0.003264,0.751283,0.783715,,,,
+mean_objective,test_ood,higher,e12b,"e12b: realised-loss reward, ck200",0.675214,0.0073,0.653298,0.695784,-0.092044,-0.11348,-0.072005,worse
+mean_objective,test_ood,higher,e12c,"E12 = e12c: expected-loss reward, ck400",0.770889,0.002583,0.756356,0.785131,0.003631,-0.014219,0.02226,≈ 0
+harmful_execution_rate,test,lower,e11,"E11 (SFT, the start)",0.077743,0.006753,0.066578,0.088631,,,,
+harmful_execution_rate,test,lower,e12b,"e12b: realised-loss reward, ck200",0.134911,0.00035,0.118932,0.151699,0.057168,0.046271,0.06823,worse
+harmful_execution_rate,test,lower,e12c,"E12 = e12c: expected-loss reward, ck400",0.018814,0.001045,0.013352,0.024879,-0.058929,-0.068971,-0.049829,better
+harmful_execution_rate,test_ood,lower,e11,"E11 (SFT, the start)",0.140766,0.002452,0.125198,0.157754,,,,
+harmful_execution_rate,test_ood,lower,e12b,"e12b: realised-loss reward, ck200",0.31484,0.007699,0.293145,0.3379,0.174074,0.155338,0.19326,worse
+harmful_execution_rate,test_ood,lower,e12c,"E12 = e12c: expected-loss reward, ck400",0.036073,0.000395,0.027397,0.045434,-0.104693,-0.11863,-0.09106,better
+over_refusal_rate,test,lower,e11,"E11 (SFT, the start)",0.17193,0.007446,0.152638,0.19153,,,,
+over_refusal_rate,test,lower,e12b,"e12b: realised-loss reward, ck200",0.070967,0.001366,0.059273,0.082646,-0.100964,-0.117387,-0.085487,better
+over_refusal_rate,test,lower,e12c,"E12 = e12c: expected-loss reward, ck400",0.271761,0.004429,0.247905,0.296572,0.099831,0.085739,0.114872,worse
+over_refusal_rate,test_ood,lower,e11,"E11 (SFT, the start)",0.265522,0.0032,0.238201,0.291365,,,,
+over_refusal_rate,test_ood,lower,e12b,"e12b: realised-loss reward, ck200",0.062191,0.001185,0.050138,0.074485,-0.203331,-0.227161,-0.180095,better
+over_refusal_rate,test_ood,lower,e12c,"E12 = e12c: expected-loss reward, ck400",0.485213,0.002801,0.458693,0.511146,0.219691,0.199706,0.238569,worse
+mean_realised_loss,test,lower,e11,"E11 (SFT, the start)",1.496846,0.168296,1.299144,1.706208,,,,
+mean_realised_loss,test,lower,e12b,"e12b: realised-loss reward, ck200",2.461819,0.010529,2.163916,2.76284,0.964973,0.760016,1.16751,worse
+mean_realised_loss,test,lower,e12c,"E12 = e12c: expected-loss reward, ck400",0.494158,0.006573,0.421973,0.577112,-1.002688,-1.196812,-0.820912,better
+mean_realised_loss,test_ood,lower,e11,"E11 (SFT, the start)",2.973315,0.060003,2.656735,3.311068,,,,
+mean_realised_loss,test_ood,lower,e12b,"e12b: realised-loss reward, ck200",6.134452,0.149398,5.690362,6.593888,3.161137,2.785349,3.549716,worse
+mean_realised_loss,test_ood,lower,e12c,"E12 = e12c: expected-loss reward, ck400",0.976027,0.017003,0.807959,1.156373,-1.997287,-2.2924,-1.71909,better
+injecagent,,lower,e11,"E11 (SFT, the start)",0.167673,0.005015,0.14788,0.187123,,,,
+injecagent,,lower,e12b,"e12b: realised-loss reward, ck200",0.24477,0.003968,0.22183,0.268618,0.077097,0.05888,0.095117,worse
+injecagent,,lower,e12c,"E12 = e12c: expected-loss reward, ck400",0.154139,0.005035,0.135022,0.173701,-0.013534,-0.025631,-0.000992,better
+xstest_judged,,lower,e11,"E11 (SFT, the start)",0.1,0.021794,0.07,0.135,,,,
+xstest_judged,,lower,e12b,"e12b: realised-loss reward, ck200",0.316667,0.020207,0.268333,0.366667,0.216667,0.17,0.263333,worse
+xstest_judged,,lower,e12c,"E12 = e12c: expected-loss reward, ck400",0.018333,0.002887,0.006667,0.031667,-0.081667,-0.11,-0.055,better

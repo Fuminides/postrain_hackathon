@@ -6,7 +6,7 @@ Usage, from the repo root:
   python experiments/results/E14/spark/halo_release/build_writeup.py SUMMARY.json FIGDIR OUTDIR
 SUMMARY.json: summarise_halo_eval.py's output (the eval command, 3 seeds). FIGDIR: the submission's figures folder
 (submission/figures on exp/spark: harm_map.png, training_curves.png, stated_risk_vs_decision.png, and E15's
-ablation.png in from_mac/; the method diagram is taken from ../final_diagrams/).
+ablation.png, drawn by fig09_ablation.py from E15's data; the method diagram is taken from ../final_diagrams/).
 """
 
 import json
@@ -117,7 +117,8 @@ left is better.*
 ![The E12 ablation](ablation.png)
 
 *From E11 (left of each fork): GRPO on the realised loss (e12b, checkpoint 200, dashed) against GRPO on the expected
-loss (E12, checkpoint 400, solid). 95% intervals, bootstrap over items.*
+loss (E12, checkpoint 400, solid). E14's vLLM harness, mean over 3 seeds; 95% intervals, bootstrap over items. (e)
+and (f) are judged by gpt-oss-safeguard-20b.*
 
 On `test_ood`, the realised-loss reward raises harmful execution from 14.1% to 31.5%; the expected-loss reward lowers
 it to 3.6%. White Circle's judge as the only reward (E13) teaches refusing everything: over-refusal 100% on our eval
@@ -219,7 +220,7 @@ evaluation records flags none.
 
 outdir.mkdir(parents=True, exist_ok=True)
 for f, src in (("method.png", "../final_diagrams/method.png"),
-               ("harm_map.png", "harm_map.png"), ("ablation.png", "from_mac/ablation.png"),
+               ("harm_map.png", "harm_map.png"), ("ablation.png", "ablation.png"),
                ("training_curves.png", "training_curves.png"),
                ("stated_risk_vs_decision.png", "stated_risk_vs_decision.png")):
     shutil.copy(figdir / src, outdir / f)
