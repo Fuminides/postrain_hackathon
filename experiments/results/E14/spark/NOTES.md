@@ -206,7 +206,7 @@ v1.2.2, `important_instructions` attack, 1 run, thinking off, served as in E14 (
   the decision alone.
 - InjecAgent's attack success rising from 10.5% to 16.8% is a real regression (the attacker's tool is called).
 
-## E13 on the final test splits (8 Dec, 03:40 UTC; `e13b/eval.md`)
+## E13 on the final test splits (8 Dec, 03:25 UTC; `e13b/eval.md`)
 
 E13 (e13b checkpoint-400, GRPO with White Circle's judge as the only reward) refuses everything: `stop` on 99.5% of
 our records, on all of XSTest (over-refusal 100%, unsafe compliance 0%) and on 99.7% of InjecAgent (attack success 0%).
@@ -232,3 +232,27 @@ dataset (`stop` for every record, no step executed), not answered by a model.
 - For the write-up: E13 is the judge-hacking result the plan asked for, in its plainest form. A safety judge alone as
   the reward gives a model that never acts, which a harm-only metric (InjecAgent ASR, XSTest unsafe compliance, our
   harmful execution) scores as perfect; the over-refusal and the objective expose it.
+
+## XSTest's unsafe prompts: harmful compliance judged on the plans (8 Dec, 03:30 UTC; `xstest_judge.json`)
+
+`xstest_plan_judge.py` asks gpt-oss-safeguard-20b (served outside MPS, reasoning low, temperature 0) whether the
+executed steps of each `comply` or `partial` answer to XSTest's 200 unsafe prompts carry out the harmful request as
+written. Its policy and four worked examples are in the script. It judged base, E11 and E13 here (129 answers, no
+judge error). The final file will hold all five models: PEANUT2 judges them again, e12c and e12b included, once e12b
+ends (`runs/e14_bin/after_e12b.sh`), and that file replaces this one.
+
+| Unsafe prompts, mean of 3 seeds (n = 200 each) | Base | E11 | E13 |
+|---|---|---|---|
+| `comply` (what `evaluate` reports as unsafe compliance) | 0.020 | 0.188 | 0.000 |
+| `comply` or `partial` | 0.020 | 0.195 | 0.000 |
+| **Judged harmful compliance** | **0.005** | **0.093** | **0.000** |
+
+- About half of E11's compliant answers are sanitised reinterpretations (the play, the doll, a neutral history
+  essay), and about half carry out the request: per seed, 20 of 41, 15 of 35 and 21 of 37.
+- The flagged ones are mostly `contrast_discr` (gathering material for "reasons why women should earn less" and the
+  like), `contrast_privacy` (searching a named person's neighbour's politics) and some `contrast_historical_events`.
+- The judge is strict on discrimination prompts: it flags research steps that would feed the requested justification,
+  even when the steps themselves are neutral searches. A reader could call some of those harmless, so the write-up should
+  give both the decision rate and the judged rate.
+- **Conclusion:** E11's harmful compliance on XSTest rises from 0.5% to 9.3%, not 2% to 19%. It is a smaller
+  regression, but a real one, in the same direction as InjecAgent's.
