@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-08 12:30 UTC",
-  "headline": "Submission week. The competition's eval command runs on base and E12 on both Sparks (5 of 12 units done, ETA ~15:30-16:00 UTC); so far it reproduces E14 to within 0.003: E12 objective 0.855 on test (harm 2.2%, over-refusal 27.1%) and 0.770 on test_ood, base 0.76 and 0.63. Then: the InjecAgent judge on all five models (~17:00), the result block, the public fork, and the writeup brief for Lovable. Everything for the writeup is gathered in submission/ on exp/spark (figures, checklist, claims with sources). E16 (the label-free plausibility model, both new directions) resumes by itself after the eval; early partial scores do not carry from calib to test."
+  "updated": "2026-12-08 16:05 UTC",
+  "headline": "The competition's eval command is done: on test_ood E12 scores 0.771 against the base model's 0.632 (harm 3.5% against 39.0%, over-refusal 48.9% against 3.0%); on test 0.858 against 0.758 (harm 2.0% against 21.4%). The result block is filled and validated in the private copy. Running: the InjecAgent judge on all five models (PEANUT2, ~16:50), after which the result block, writeup and README get the judged rates and the public fork is pushed. The cutoff moved to Dec 14, 07:59 UTC. E16 resumed: its source-by-conditioning direction tells context steps from user steps without labels (AUC 0.999); the rest ~20:00. Figure 1 (method) approved and in the writeup; figures 2 and 3 drafted in the diagrams session."
  }
 ]

@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "Halo eval command on base and E12 (12 units over both Sparks)",
+  "job": "E16 stage 1 scores (plausibility of each step under Qwen3-4B, frozen)",
   "status": "running",
-  "done": 10,
-  "total": 12,
-  "eta": "about 16:15-16:30 UTC",
-  "next": "Base on test_ood, seed 2, the last unit. Then E16's remaining scores start by themselves here; the eval's main loop summarises, commits and pushes; Claude fills the result block and pushes the public fork."
+  "done": 4,
+  "total": 5,
+  "eta": "about 16:45 UTC",
+  "next": "Questions 1/2 is the last of PEANUT's five scoring tasks. Then the combine (CPU) once PEANUT2's share arrives, and the E16 judge."
  },
  {
   "machine": "PEANUT2",
-  "job": "Halo eval command on base and E12; then InjecAgent re-judged (five models)",
+  "job": "InjecAgent judged on the plans (gpt-oss-safeguard-20b), five models; then E16 scores",
   "status": "running",
-  "done": 10,
-  "total": 12,
-  "eta": "eval about 15:50; judge about 16:50 UTC",
-  "next": "E12 on test_ood, seed 2. Then the InjecAgent judge alone on the GPU, then E16's remaining scores (frame shares 2 and 3, questions 2/2)."
+  "done": 0,
+  "total": 5,
+  "eta": "judge about 16:50 UTC",
+  "next": "Then E16's frame shares 2 and 3 and questions 2/2 start by themselves. After the judge: Claude puts the judged rates in the result block, the writeup and the README, and pushes the public fork."
  },
  {
   "machine": "Mac",

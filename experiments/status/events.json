@@ -1,5 +1,15 @@
 [
  {
+  "time": "15:51",
+  "who": "PEANUT",
+  "text": "Halo eval done (12 units, summary pushed). test_ood: objective 0.632 (base) to 0.771 (E12), harm 39.0% to 3.5%, over-refusal 3.0% to 48.9%. test: 0.758 to 0.858, harm 21.4% to 2.0%. The result block is filled in the private copy; it is committed with the judged InjecAgent rates (~17:00)."
+ },
+ {
+  "time": "15:40",
+  "who": "PEANUT",
+  "text": "The competition's cutoff moved to Dec 14, 07:59 UTC (Dec 13, 11:59 PM PT), announced on Halo's competition branch on Dec 6. E16 direction 1 (source by conditioning) separates context steps label-free: AUC 0.999 on calib and test."
+ },
+ {
   "time": "14:35",
   "who": "PEANUT",
   "text": "Halo eval: 10 of 12 units. Test complete (3 seeds): E12 objective 0.858 (harm 2.0%, over-refusal 26.9%) against base 0.758 (harm 21.4%). test_ood so far: E12 0.771 (harm 3.5%), base 0.633 (harm 38.8%). The last two test_ood units end ~16:15-16:30; the judge ~16:50."
