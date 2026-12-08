@@ -21,8 +21,8 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 ## 2. Headline results
 
 - [ ] **4. Headline numbers** (core). Objective, harm and over-refusal, base vs E12, on test and test_ood, from the
-  competition's own eval command. Pending: the Halo eval (ETA ~16:30-16:45). A draft from the units done so far
-  (one or two seeds each, 7 of 12 units at 13:00): [`figures/headline.png`](figures/headline.png); `fig04_headline.py` redraws it from the
+  competition's own eval command. Pending: the Halo eval (ETA ~16:15-16:30). A draft from the units done so far
+  (10 of 12 units at 14:35: test complete, test_ood two seeds): [`figures/headline.png`](figures/headline.png); `fig04_headline.py` redraws it from the
   units as they land. Caption (once complete): *The competition's eval command on our two held-out splits, base
   model against E12; dots are the three evaluation seeds and the bar their mean (test: 1,648 records with templates
   no training record uses; test_ood: 1,460 records from settings held out whole). Higher objective is better; lower

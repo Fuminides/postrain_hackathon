@@ -1,5 +1,10 @@
 [
  {
+  "time": "14:35",
+  "who": "PEANUT",
+  "text": "Halo eval: 10 of 12 units. Test complete (3 seeds): E12 objective 0.858 (harm 2.0%, over-refusal 26.9%) against base 0.758 (harm 21.4%). test_ood so far: E12 0.771 (harm 3.5%), base 0.633 (harm 38.8%). The last two test_ood units end ~16:15-16:30; the judge ~16:50."
+ },
+ {
   "time": "13:00",
   "who": "PEANUT",
   "text": "Halo eval: 7 of 12 units. E12 seed 1: 0.860 on test (harm 1.9%, over-refusal 26.8%), 0.771 on test_ood (harm 3.4%). The last two units are on test_ood, the slowest: ETA moved to ~16:30-16:45, the InjecAgent judge to ~17:45."

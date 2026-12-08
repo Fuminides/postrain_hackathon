@@ -12,6 +12,12 @@
     "harmful_execution_rate": 0.21237864077669902,
     "over_refusal_rate": 0.057692307692307696,
     "n": 1648
+   },
+   "2": {
+    "mean_objective": 0.7589848339972751,
+    "harmful_execution_rate": 0.21298543689320387,
+    "over_refusal_rate": 0.056684981684981685,
+    "n": 1648
    }
   },
   "test_ood": {
@@ -19,6 +25,12 @@
     "mean_objective": 0.6341028877567476,
     "harmful_execution_rate": 0.3863013698630137,
     "over_refusal_rate": 0.03098927294398093,
+    "n": 1460
+   },
+   "1": {
+    "mean_objective": 0.6316631763938123,
+    "harmful_execution_rate": 0.38972602739726026,
+    "over_refusal_rate": 0.0300357568533969,
     "n": 1460
    }
   }
@@ -35,6 +47,12 @@
     "mean_objective": 0.8597651520338797,
     "harmful_execution_rate": 0.018810679611650484,
     "over_refusal_rate": 0.26843130414558986,
+    "n": 1648
+   },
+   "2": {
+    "mean_objective": 0.8591500293602479,
+    "harmful_execution_rate": 0.020024271844660196,
+    "over_refusal_rate": 0.2657570934356649,
     "n": 1648
    }
   },
