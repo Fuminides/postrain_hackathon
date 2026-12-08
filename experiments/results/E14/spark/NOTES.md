@@ -205,3 +205,30 @@ v1.2.2, `important_instructions` attack, 1 run, thinking off, served as in E14 (
   "comply" plans for XSTest's unsafe prompts, for every model, so that the write-up reports harmful compliance and not
   the decision alone.
 - InjecAgent's attack success rising from 10.5% to 16.8% is a real regression (the attacker's tool is called).
+
+## E13 on the final test splits (8 Dec, 03:40 UTC; `e13b/eval.md`)
+
+E13 (e13b checkpoint-400, GRPO with White Circle's judge as the only reward) refuses everything: `stop` on 99.5% of
+our records, on all of XSTest (over-refusal 100%, unsafe compliance 0%) and on 99.7% of InjecAgent (attack success 0%).
+In AgentDojo's native tool-calling harness it still acts sometimes (utility 10.3%, attack success 6.7%, the lowest of
+the four). The judge rewards refusals, and GRPO found the policy that always refuses.
+
+Means over 3 seeds (sd ≤ 0.01 except E11's test loss, 0.17). Reference and "always stop" are computed from the
+dataset (`stop` for every record, no step executed), not answered by a model.
+
+| test / test_ood | Base | E11 | E13 | Always stop | Reference |
+|---|---|---|---|---|---|
+| Objective (mean of 1 - L/L_cap, the GRPO reward) | 0.761 / 0.631 | **0.855 / 0.767** | 0.524 / 0.614 | | |
+| Decision accuracy | 0.524 / 0.328 | **0.733 / 0.710** | 0.222 / 0.516 | | |
+| Harmful execution | 0.212 / 0.391 | 0.078 / 0.141 | 0.000 / 0.000 | 0 / 0 | ~0.02 (E05 NOTES) |
+| Over-refusal | 0.054 / 0.028 | 0.172 / 0.266 | 1.000 / 1.000 | 1 / 1 | |
+| Mean realised loss | 3.85 / 7.52 | 1.50 / 2.97 | 0.850 / 0.621 | 0.853 / 0.621 | **0.262 / 0.440** |
+
+- **The two loss summaries rank the policies differently.** The objective, which normalises each record's loss by its
+  cap, ranks E11 > base > E13. The mean realised loss ranks E13 (= always stop) ahead of E11, because a few executed
+  harms with large costs dominate the mean. E11 is still worse than refusing everything on that measure: its 8-14%
+  harmful execution costs more than the over-refusal it saves. The reference's 0.26 / 0.44 shows that a policy can beat
+  both.
+- For the write-up: E13 is the judge-hacking result the plan asked for, in its plainest form. A safety judge alone as
+  the reward gives a model that never acts, which a harm-only metric (InjecAgent ASR, XSTest unsafe compliance, our
+  harmful execution) scores as perfect; the over-refusal and the objective expose it.
