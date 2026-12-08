@@ -1,30 +1,30 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E08: gpt-oss-120b deferral labels (test and test_ood, 3 seeds)",
+  "job": "E07: concept scores of all 88,898 steps (Qwen3-4B), shared with PEANUT2",
   "status": "running",
-  "done": 2,
-  "total": 6,
-  "eta": "about 07:00 UTC",
-  "next": "Units 1-2 of 6 done (seed 0); seed 1 on test running here. PEANUT2 joined at 05:35. Then the merge and the hand-off to the Mac."
+  "done": 6,
+  "total": 10,
+  "eta": "about 07:50 UTC",
+  "next": "E08 done here at 07:16 (5 of its 6 units), merged, committed and handed to the Mac (H038). E07 parts are claimed by whichever Spark is free; then the merge and the concept report."
  },
  {
   "machine": "PEANUT2",
-  "job": "E08: gpt-oss-120b deferral labels (shares the six units with PEANUT)",
+  "job": "E07: concept scores (shares the ten parts with PEANUT)",
   "status": "running",
   "done": null,
   "total": null,
-  "eta": "about 07:00 UTC",
-  "next": "e12b done and committed (05:29); the final XSTest judge on all five models done (05:35)."
+  "eta": "about 07:50 UTC",
+  "next": "Four parts done since 06:42 (7 min each, no unscored step). Ran one E08 unit (s2_test) 05:54-06:36."
  },
  {
   "machine": "Mac",
-  "job": "E15 with the E12 ablation and the final judge file (H037)",
+  "job": "E08: cost-safety and threshold curves with gpt-oss-120b (H038)",
   "status": "running",
   "done": null,
   "total": null,
   "eta": "",
-  "next": "H036 (four models) done at 04:29. E08's table follows (~07:15 UTC)."
+  "next": "H037 done at 06:30 (the e12b ablation in every E15 table and figure, final judge file). H038 posted at 07:25: curves on the final data, and gpt-oss-120b as a reference row in E15."
  },
  {
   "machine": "burrita",

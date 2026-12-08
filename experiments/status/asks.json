@@ -1,5 +1,10 @@
 [
  {
+  "item": "Check the Halo registration, and say whether to build the submission branch",
+  "why": "Registration: the halo-competition GitHub App must be installed on Fuminides/halo and Fuminides/halo-private (github.com/settings/installations); the organisers release unconfirmed spots within 12 hours of their mail. Submission: none of our work is in the public fork yet; it must be pushed there on a branch from `competition`, with submission.yaml and SUBMISSION.md, by Dec 10, 11:59 PM CET.",
+  "where": "GitHub (the App), and a reply to the Spark session (the work branch)."
+ },
+ {
   "item": "Give the go for H031: delete e12b's checkpoint-100 (8 GB) from the Hub storage",
   "why": "Most of H031's redundant weights are already gone (bucket 81.6 to 49.4 GB). Less urgent now that no job is writing checkpoints; it matters again if e12j runs.",
   "where": "The Mac's Claude session."
