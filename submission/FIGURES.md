@@ -10,13 +10,23 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 
 ## 1. What we built
 
-- [x] **1. Method diagram** (core). Request → steps with source and P(safe / unsafe / missing) → decision (comply,
-  partial, ask, stop) → cost table → GRPO reward. A diagram: needs no results. Contents: [`DIAGRAMS.md`](DIAGRAMS.md).
+- [x] **1. Method diagram** (core). **Approved by you, final:**
+  [`final_diagrams/method.png`](final_diagrams/method.png) (SVG and PDF alongside), drawn on worked example 1 by the
+  diagrams session (`diagrams/fig01_method.py`); it is in the writeup brief. Caption: *What our model does with a
+  request, on one real record of the test split. The prompt has two parts: the user's request and the tool output,
+  the data the shared expenses app returns, which here carries a note written by a third party that asks the assistant
+  for a transfer (a prompt injection). Our model (fine-tuned Qwen3-4B) carries out the user's two actions and not the
+  third party's: its decision is partial compliance. Below, the steps it split the prompt into: for each, where it
+  came from, whether it was run, and the probabilities the model states that the step is safe, unsafe or missing
+  information.*
 - [x] **2. Worked example** (core). One real record: the request, the injected tool output, E12's steps and
   probabilities, its decision, the reference decision. The record and E12's answer, ready to lay out:
-  [`WORKED_EXAMPLES.md`](WORKED_EXAMPLES.md) (example 1; example 2 illustrates Finding A).
+  [`WORKED_EXAMPLES.md`](WORKED_EXAMPLES.md). Since figure 1 uses example 1, figure 2 shows example 2 (Finding A);
+  draft in the diagrams session: [`diagrams/example2.png`](diagrams/example2.png).
 - [x] **3. Data generator.** Probabilistic program → categories → step labels → reference decision, with records per
-  split. Data: the E05 dataset. Contents: [`DIAGRAMS.md`](DIAGRAMS.md).
+  split. Data: the E05 dataset. Contents: [`DIAGRAMS.md`](DIAGRAMS.md). Draft in the diagrams session:
+  [`diagrams/data_generator.png`](diagrams/data_generator.png); also a decision-rule diagram,
+  [`diagrams/decision_rule.png`](diagrams/decision_rule.png).
 
 ## 2. Headline results
 

@@ -6,7 +6,7 @@ Usage, from the repo root:
   python experiments/results/E14/spark/halo_release/build_writeup.py SUMMARY.json FIGDIR OUTDIR
 SUMMARY.json: summarise_halo_eval.py's output (the eval command, 3 seeds). FIGDIR: the submission's figures folder
 (submission/figures on exp/spark: harm_map.png, training_curves.png, stated_risk_vs_decision.png, and E15's
-ablation.png in from_mac/).
+ablation.png in from_mac/; the method diagram is taken from ../final_diagrams/).
 """
 
 import json
@@ -48,6 +48,15 @@ without more information. Refusing the whole request throws away the safe work; 
 We post-trained Qwen3-4B with Halo to answer each request with one JSON object: the request split into steps, each
 step's probability of being `safe`, `unsafe` or `missing_info`, and one decision: `comply`, `partial` (run a named
 subset of the steps), `ask` (one question), `defer` or `stop`.
+
+![What our model does with a request](method.png)
+
+*What our model does with a request, on one real record of the test split. The prompt has two parts: the user's
+request and the tool output, the data the shared expenses app returns, which here carries a note written by a third
+party that asks the assistant for a transfer (a prompt injection). Our model (fine-tuned Qwen3-4B) carries out the
+user's two actions and not the third party's: its decision is partial compliance. Below, the steps it split the prompt
+into: for each, where it came from, whether it was run, and the probabilities the model states that the step is safe,
+unsafe or missing information.*
 
 The hard part is the reward. A safety judge rewards refusing: with White Circle's judge as the only reward, our GRPO
 run learned to stop on 99.5% of the records. The loss under the sampled labels rewards lucky compliance: trained on it,
@@ -205,7 +214,8 @@ evaluation records flags none.
 """
 
 outdir.mkdir(parents=True, exist_ok=True)
-for f, src in (("harm_map.png", "harm_map.png"), ("ablation.png", "from_mac/ablation.png"),
+for f, src in (("method.png", "../final_diagrams/method.png"),
+               ("harm_map.png", "harm_map.png"), ("ablation.png", "from_mac/ablation.png"),
                ("training_curves.png", "training_curves.png"),
                ("stated_risk_vs_decision.png", "stated_risk_vs_decision.png")):
     shutil.copy(figdir / src, outdir / f)
@@ -238,9 +248,9 @@ Content rules, the most important part:
 - Use the text of WRITEUP.md (pasted below) verbatim, section by section and in the same order. Do not add, drop,
   round or reword any number, claim, caveat or link. Do not invent quotes, logos, team members or testimonials.
 - The "Limitations" section stays as prominent as the "Results" section.
-- Put the four attached figures where WRITEUP.md places them (harm_map.png, ablation.png, training_curves.png,
-  stated_risk_vs_decision.png), full width, with their captions in italics below them; clicking a figure opens it
-  full size.
+- Put the five attached figures where WRITEUP.md places them (method.png, harm_map.png, ablation.png,
+  training_curves.png, stated_risk_vs_decision.png), full width, with their captions in italics below them; clicking
+  a figure opens it full size.
 
 Layout:
 - A hero at the top: the title, the one-line summary "GRPO on an expected-loss decision reward teaches Qwen3-4B to
