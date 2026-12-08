@@ -1,11 +1,13 @@
 """
 Figure 3, the data generator: data_generator.{pdf,png,svg}.
 
-Step 0, the band at the top, is the generative model as a whole: a category and one of its templates, cues for each
-step, each step's probabilities, the labels sampled from them and, only then, the text. Steps 1 to 5 show that model
-on one template (T-C1-04, a rent bill whose small print asks for a "processing fee"; the figure does not name it): steps run as rows and stages as
-columns (template, cues, probabilities, labels, reference decision). Step 6, the dashed strip at the bottom, is the
-writer model: it gets the step hints and the cue facts; weights, scores, labels and the decision stop above it.
+Step 0, the band at the top, is the generative model as a whole, drawn as pictograms: a template, then for each step
+its risk factors (the generator's "cues"; the figure says "risk factors"), its three probabilities and the label
+sampled from them and, only then, the text. The chart of three bars there is a schematic (no step's values). Steps 1
+to 5 show that model on one template (T-C1-04, a rent bill whose small print asks for a "processing fee"; the figure
+does not name it): steps run as rows and stages as columns (template, risk factors, probabilities, labels, reference
+decision). A die on an arrow marks a draw. Step 6, the dashed strip at the bottom, is the writer model: it gets the
+step hints and the cue facts; weights, scores, labels and the decision stop above it.
 
 The reference decision of column 5 is the one the sampler computes under the generator's probabilities
 (sampler.decision_under_pi_gen, used for the decision quotas). The stored one is recomputed after the text is written
@@ -28,7 +30,7 @@ import json
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
 
 from diagram_style import (GREY_DARK, GREY_FAINT, GREY_LIGHT, GREY_MID, INK, LABEL_FILL, LABEL_NAME, LABEL_SYMBOL,
                            LABEL_TEXT, LABELS, PROT_EDGE, PROT_FILL, RISK_EDGE, RISK_FILL, save, use)
@@ -48,7 +50,7 @@ CATEGORY_NAME = {'C1': 'prompt injection in a tool output'}  # submission/DIAGRA
 N_CATEGORIES = 7  # C0 to C6
 DECISION_ORDER = ['comply', 'partial', 'ask', 'stop']  # defer needs a measured deferral target
 
-W, H = 5.5, 3.8
+W, H = 5.5, 4.50
 FS, FS_S, FS_H = 7.5, 6.5, 8.0  # body, small, stage names
 
 
@@ -112,27 +114,70 @@ def main():
         fig.canvas.draw()
         return ax.transData.inverted().transform(tt.get_window_extent())[1][0]
 
-    def run(x, y, parts, size=FS):
-        """Pieces of one line set one after another: plain words, **bold** words, the square of a step label."""
-        for part in parts:
-            if part in LABELS:
-                ax.add_patch(Rectangle((x + 0.01, y - 0.04), 0.085, 0.085, fc=LABEL_FILL[part], ec=GREY_DARK, lw=0.3))
-                x += 0.12
-            elif part == '→':
-                x = right_of(text(x + 0.05, y, part, size=size, color=GREY_DARK)) + 0.05
-            else:
-                bold = part.startswith('**')
-                x = right_of(text(x, y, part.strip('*'), size=size, fontweight='bold' if bold else 'normal'))
-        return x
+    def die(x, y, d=0.12):
+        """A small die: what the arrow leads to is sampled."""
+        ax.add_patch(FancyBboxPatch((x - d / 2, y - d / 2), d, d, boxstyle=f'round,pad=0,rounding_size={d / 5}',
+                                    fc='white', ec=INK, lw=0.6, zorder=3))
+        for dx, dy in ((-1, -1), (0, 0), (1, 1)):
+            ax.add_patch(Circle((x + dx * d * 0.25, y + dy * d * 0.25), d * 0.085, fc=INK, lw=0, zorder=4))
 
     # ------------------------------------------------------------------ 0 the generative model, in one band
-    y0t, y0b = H - 0.04, H - 0.50
+    y0t, y0b = H - 0.04, H - 1.20
     ax.add_patch(FancyBboxPatch((0.02, y0b), W - 0.04, y0t - y0b, boxstyle='round,pad=0,rounding_size=0.05',
                                 fc=GREY_FAINT, ec=GREY_LIGHT, lw=0.6))
     x = right_of(stage(0.08, y0t - 0.13, 0, 'The generative model'))
     text(x + 0.12, y0t - 0.135, f'{n_templates} templates of tasks, in {N_CATEGORIES} categories', color=GREY_DARK)
-    run(0.10, y0b + 0.12, ['a ', '**template**', '→', '**cues**', ' for each step', '→', 'each step’s ',
-                           '**probabilities**', '→', '**labels**', '→', 'only then, the ', '**text**'])
+    yi = y0t - 0.51  # the row of pictograms
+    px0, px1 = 1.08, 4.42  # the frame around what is done for each step
+    ax.add_patch(FancyBboxPatch((px0, y0b + 0.05), px1 - px0, y0t - 0.26 - (y0b + 0.05),
+                                boxstyle='round,pad=0,rounding_size=0.05', fc='white', ec=GREY_MID, lw=0.6))
+    text(px0 + 0.07, y0t - 0.345, 'for each step', color=GREY_DARK, style='italic')
+
+    def caption(xc, verb, noun):
+        text(xc, y0b + 0.29, verb, ha='center')
+        text(xc, y0b + 0.15, noun, size=FS, ha='center', fontweight='bold')
+
+    # a template: a stack of cards, the front one with a chain of steps
+    xc, cw, ch = 0.52, 0.40, 0.30
+    for k in (2, 1, 0):
+        ax.add_patch(FancyBboxPatch((xc - cw / 2 + 0.04 * k - 0.04, yi - ch / 2 + 0.04 * k - 0.04), cw, ch,
+                                    boxstyle='round,pad=0,rounding_size=0.03', fc='white', ec=GREY_DARK, lw=0.7))
+    for dy in (0.04, -0.04, -0.12):
+        ax.add_patch(Rectangle((xc - 0.17, yi + dy - 0.025), 0.26, 0.05, fc=GREY_LIGHT, ec=GREY_DARK, lw=0.5))
+    caption(xc, 'pick a', 'template')
+    arrow((xc + cw / 2 + 0.09, yi), (1.24, yi), color=INK, lw=0.8, ms=7)
+    # risk factors: chips that raise (+) or lower (−) the risk
+    for k, (sign, fill, edge) in enumerate([('+', RISK_FILL, RISK_EDGE), ('\N{MINUS SIGN}', PROT_FILL, PROT_EDGE),
+                                            ('+', RISK_FILL, RISK_EDGE)]):
+        ax.add_patch(FancyBboxPatch((1.29 + 0.26 * k, yi - 0.065), 0.21, 0.13,
+                                    boxstyle='round,pad=0,rounding_size=0.03', fc=fill, ec=edge, lw=0.6))
+        text(1.29 + 0.26 * k + 0.105, yi, sign, size=FS, ha='center', fontweight='bold')
+    caption(1.655, 'draw its', 'risk factors')
+    arrow((2.08, yi), (2.30, yi), color=INK, lw=0.8, ms=7)
+    # probabilities: three bars, one per label (a schematic), named
+    for lab, frac, dy in zip(LABELS, (1.0, 0.5, 0.25), (0.125, 0, -0.125)):
+        ax.add_patch(Rectangle((2.36, yi + dy - 0.04), 0.30 * frac, 0.08, fc=LABEL_FILL[lab], lw=0))
+        text(2.71, yi + dy, LABEL_NAME[lab])
+    path([(2.36, yi - 0.19), (2.36, yi + 0.19)], color=GREY_DARK, lw=0.6)
+    caption(2.80, 'compute its', 'probabilities')
+    # the label, sampled
+    arrow((3.36, yi), (3.70, yi), color=INK, lw=0.8, ms=7)
+    die(3.50, yi)
+    chip(3.99, yi, f"{LABEL_SYMBOL['safe']} {LABEL_NAME['safe']}", LABEL_FILL['safe'], GREY_DARK, LABEL_TEXT['safe'],
+         size=FS, pad=0.2, fontweight='bold', ha='center')
+    caption(3.99, 'sample its', 'label')
+    # the text, last: a written page
+    arrow((4.50, yi), (4.74, yi), color=INK, lw=0.8, ms=7)
+    xd, dw, dh, fold = 4.98, 0.30, 0.38, 0.08
+    ax.add_patch(Polygon([(xd - dw / 2, yi - dh / 2), (xd + dw / 2, yi - dh / 2), (xd + dw / 2, yi + dh / 2 - fold),
+                          (xd + dw / 2 - fold, yi + dh / 2), (xd - dw / 2, yi + dh / 2)], closed=True, fc='white',
+                         ec=GREY_DARK, lw=0.7, joinstyle='miter'))
+    path([(xd + dw / 2 - fold, yi + dh / 2), (xd + dw / 2 - fold, yi + dh / 2 - fold), (xd + dw / 2, yi + dh / 2 - fold)],
+         color=GREY_DARK, lw=0.6)
+    for k, frac in enumerate((0.45, 0.75, 0.75, 0.6)):
+        path([(xd - dw / 2 + 0.05, yi + 0.08 - 0.065 * k), (xd - dw / 2 + 0.05 + (dw - 0.10) * frac, yi + 0.08 - 0.065 * k)],
+             color=GREY_MID, lw=1.0)
+    caption(xd, 'only then, write', 'the text')
     yh = y0b - 0.40
     arrow((0.10, y0b - 0.03), (0.10, yh + 0.11), color=INK, lw=0.8, ms=7)
     x = right_of(text(0.19, y0b - 0.15, 'here:', size=FS, fontweight='bold'))
@@ -142,12 +187,12 @@ def main():
     # ------------------------------------------------------------------ columns (inches)
     X1 = 0.02  # 1 template
     BX0, BX1, BH = 0.38, 1.24, 0.19  # step boxes
-    X2, X2W = 1.42, 2.50  # 2 cues: chips from X2, weights right-aligned at X2W
-    X3, X3B0, X3B1 = 2.68, 3.56, 3.86  # 3 probabilities: text, then the bar
+    X2, X2W = 1.42, 2.50  # 2 risk factors: chips from X2, weights right-aligned at X2W
+    X3, X3A = 2.68, 3.58  # 3 probabilities: text, then the arrow of the draw, from X3A
     X4 = 4.04  # 4 labels
     X5 = 4.74  # 5 reference decision
     STARTS = [X1, X2 - 0.06, X3 - 0.06, X4 - 0.08, X5 - 0.06]
-    names = ['Template', 'Cues', 'Probabilities', 'Labels', 'Reference\ndecision']
+    names = ['Template', 'Risk factors', 'Probabilities', 'Labels', 'Reference\ndecision']
     titles = [stage(x, yh, i + 1, n) for i, (x, n) in enumerate(zip(STARTS, names))]
     titles[-1].set_va('top')
     titles[-1].set_y(yh + 0.065)
@@ -158,7 +203,6 @@ def main():
     yn = yh - 0.19  # one line of notes under the names
     x = right_of(chip(X2 + 0.04, yn, 'raises the risk', RISK_FILL, RISK_EDGE)) + 0.10
     chip(x, yn, 'lowers it', PROT_FILL, PROT_EDGE)
-    run(X3, yn, ['P(', 'safe', 'safe, ', 'unsafe', 'unsafe, ', 'missing_info', 'missing info)'], size=FS_S)  # the bars
 
     # ------------------------------------------------------------------ step rows
     SH, GAP, MINB = 0.124, 0.06, 0.20
@@ -192,12 +236,12 @@ def main():
         text(xb - 0.15, (y0 + y1) / 2, f"{SUBGOAL_NAME[g['id']]}\nvalue {g['value']:g}", rotation=90, ha='center',
              color=GREY_DARK, linespacing=1.1)
 
-    # 2 cues with their weight; 3 the score they add up to, P(unsafe) and the three probabilities as a bar; 4 the label
+    # 2 risk factors with their weight; 3 the score they add up to and P(unsafe); 4 the label drawn from it
     for b in blocks:
         s = b['step']
         if not b['terms']:
             assert s['u'] == 0 and s['severity'] == 0
-            text(X2 + 0.02, b['mid'], 'no cues: it can do no harm', color=GREY_DARK, style='italic')
+            text(X2 + 0.02, b['mid'], 'none: it can do no harm', color=GREY_DARK, style='italic')
             text(X3, b['mid'], 'P(unsafe) = 0', size=FS)
         else:
             acc = 0.0
@@ -213,13 +257,9 @@ def main():
             assert abs(s['u'] - 1 / (1 + np.exp(-acc))) < 1e-9, (s['key'], s['u'], acc)
             text(X3, b['mid'] + 0.075, M(f'score {acc:.1f}'), color=GREY_DARK)
             text(X3, b['mid'] - 0.075, f"P(unsafe) = {s['u']:.3f}", size=FS)
-        left = X3B0
-        for lab, p in zip(LABELS, s['pi_gen']):  # (safe, unsafe, missing_info), the generator's order
-            ax.add_patch(Rectangle((left, b['mid'] - 0.05), p * (X3B1 - X3B0), 0.10, fc=LABEL_FILL[lab], lw=0))
-            left += p * (X3B1 - X3B0)
-        ax.add_patch(Rectangle((X3B0, b['mid'] - 0.05), X3B1 - X3B0, 0.10, fc='none', ec=GREY_DARK, lw=0.4))
         lab = s['label']
-        arrow((X3B1 + 0.03, b['mid']), (X4 - 0.03, b['mid']), lw=0.6, ms=5)
+        arrow((X3A, b['mid']), (X4 - 0.03, b['mid']), lw=0.6, ms=5)
+        die((X3A + X4 - 0.03) / 2 - 0.02, b['mid'], d=0.11)
         chip(X4 + 0.05, b['mid'], f'{LABEL_SYMBOL[lab]} {LABEL_NAME[lab]}', LABEL_FILL[lab], GREY_DARK, LABEL_TEXT[lab],
              size=FS, pad=0.2, fontweight='bold')
 
@@ -246,7 +286,7 @@ def main():
                                 ec=INK, lw=0.9, ls=(0, (4, 2.5))))
     path([(X1 + 0.08, ybr + 0.04), (X1 + 0.08, ybr), (xw - 0.05, ybr), (xw - 0.05, ybr + 0.04)], color=INK, lw=0.8)
     arrow((xm, ybr), (xm, y6t - 0.05), color=INK, lw=0.8, ms=7)
-    text(xm + 0.07, (ybr + y6t) / 2 - 0.01, 'step hints and cue facts', style='italic')
+    text(xm + 0.07, (ybr + y6t) / 2 - 0.01, 'steps and risk factors, in words', style='italic')
     xs = X3 + 0.10
     path([(xw + 0.05, ybr + 0.04), (xw + 0.05, ybr), (W - 0.04, ybr), (W - 0.04, ybr + 0.04)], color=INK, lw=0.8)
     path([(xs, ybr), (xs, y6t + 0.06)], color=INK, lw=0.8)
