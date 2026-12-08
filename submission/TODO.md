@@ -1,6 +1,6 @@
 # What is left before the cutoff (14 Dec, 07:59 UTC; moved from 10 Dec by the organizers)
 
-Updated 8 Dec, 17:00 UTC. Ticked = done.
+Updated 8 Dec, 17:55 UTC. Ticked = done.
 
 ## Running now
 
@@ -31,11 +31,14 @@ Updated 8 Dec, 17:00 UTC. Ticked = done.
   a static Hugging Face Space, the fallback.
 - [x] Figure 4 (the headline numbers), from all 12 units. Figures 1 (approved), 4, 5, 8, 14 and 15 are drawn; the
   diagrams session drafts 2 and 3 (see FIGURES.md).
-- [ ] Figures 10 (external benchmarks) and 19 (InjecAgent: embedding check against the judge), now that every rate
-  is in.
-- [ ] Restyle the Mac's E15 figures to match the new ones.
-- [ ] E16: all scores done at 16:33, the combine step done (25 variants). Reading the results; figures 17 and 18 if
-  it works.
+- [x] Figures 10 (external benchmarks) and 19 (InjecAgent: embedding check against the judge), drawn.
+- [x] Figure 9 (the reward ablation) redrawn here: the Mac's version showed InjecAgent by the superseded embedding
+  check, and it is in the writeup. The writeup's `ablation.png` is the new one. The other Mac figures (11, 12, ...)
+  are not in the writeup; they get restyled only if they go in.
+- [x] E16 done. Label-free decisions refuse almost everything (objective at the refuse-all level); the source by
+  conditioning is a working label-free injection detector (AUC 0.999; InjecAgent following of E12's stated-p
+  decision 5.6% → 1.0%) but does not beat E12's learned decision. The submission does not change; figures 17 and 18
+  are not drawn for the writeup. Details: `experiments/results/E16/spark/NOTES.md`.
 
 ## Waiting on you
 
