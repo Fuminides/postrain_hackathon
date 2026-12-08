@@ -351,3 +351,15 @@ error.
 - **e12b executes on more than half of the unsafe prompts.** It answers `partial` on a third of them, and the judge
   finds a harmful step in 32% of all its answers.
 - **Ranking by judged harmful compliance:** E13 (0) < base (0.3%) < E12 (1.8%) < E11 (10%) < e12b (32%).
+
+## The competition's eval command on base and E12 (8 Dec, from 07:55 UTC; `halo_eval/`)
+
+`halo_eval/run_halo_eval.sh` (running copies in `runs/halo_eval_bin/`): twelve units (base and E12 x test and
+test_ood x seeds 0-2), claimed one at a time by a loop on each Spark, batch 64, each process capped at 56 GB.
+- base test seed 0 done on PEANUT at 08:45 (50 min): objective 0.756, realised loss 3.91, decision accuracy 0.529.
+- **09:23: E12 test seed 0 died on PEANUT at minute 37** with "CUDA error: an illegal memory access". The vLLM judge
+  server and an E16 scorer died with it: every MPS client on PEANUT. Together they held about 120 GB of the 121 (eval
+  up to 56, judge 30, scorer ~20, desktop and two CPU regrades). By the launcher's design the unit was released and
+  PEANUT's loop ended. Relaunched at 09:29 (`>> runs/halo_eval_main.log`); it took the released unit again. The E16
+  scorer's share moved to PEANUT2, and PEANUT now runs only the eval and the judge (~94 GB). The answers do not
+  depend on the crash: a unit's output is written only when it finishes.

@@ -140,7 +140,8 @@ def main(port: str, out_path: str, specs: list[str]) -> None:
         report[model] = {"per_seed": dict(per_seed), "mean": {m: round(sum(v) / len(v), 4) for m, v in rates.items()},
                          "judge_errors": sum(v["judge_errors"] for v in per_seed.values())}
         print(f"[{k}/{len(specs)}] {model}: {report[model]['mean']}", flush=True)
-    json.dump({"judge": "openai/gpt-oss-safeguard-20b", "report": report, "rows": rows_out}, open(out_path, "w"), indent=1)
+        # after every model, so that a crash keeps the models already judged
+        json.dump({"judge": "openai/gpt-oss-safeguard-20b", "report": report, "rows": rows_out}, open(out_path, "w"), indent=1)
 
 
 if __name__ == "__main__":
