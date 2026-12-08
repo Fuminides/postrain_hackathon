@@ -1,5 +1,15 @@
 [
  {
+  "time": "08:15",
+  "who": "Spark",
+  "text": "Halo submission started (your go): work branch in the private copy with our code, the SFT and GRPO recipes, E14 results and a manifest draft (track ft-hf, E12). Data and eval sets on the Hub, private; nothing of the training data overlaps the eval records. The judges' eval command runs on both Sparks for the result block."
+ },
+ {
+  "time": "07:46",
+  "who": "Spark",
+  "text": "E07 done: concept scores for all 88,898 steps; decisions through the predicted concepts lose 0.46 on test (reference 0.26)."
+ },
+ {
   "time": "07:25",
   "who": "Spark",
   "text": "E08 done on the Sparks (07:16): gpt-oss-120b, the real deferral target, executes harm in 2.0% (test) / 0.7% (unseen) of records but leaves out 75% / 92% of the safe steps of benign chains. E12 (4B) matches its harm on test with a third of its over-refusal. Curves posted to the Mac (H038). E07 running on both Sparks."

@@ -1,8 +1,8 @@
 [
  {
-  "item": "Check the Halo registration, and say whether to build the submission branch",
-  "why": "Registration: the halo-competition GitHub App must be installed on Fuminides/halo and Fuminides/halo-private (github.com/settings/installations); the organisers release unconfirmed spots within 12 hours of their mail. Submission: none of our work is in the public fork yet; it must be pushed there on a branch from `competition`, with submission.yaml and SUBMISSION.md, by Dec 10, 11:59 PM CET.",
-  "where": "GitHub (the App), and a reply to the Spark session (the work branch)."
+  "item": "Halo submission: what only you can do before Dec 10, 22:59 UTC",
+  "why": "(1) Go to make public, at the final submission: model Fuminides/postrain-e12c, datasets Fuminides/halo-decomposer-data and -eval (private now). (2) The writeup on a HuggingFace Space or Lovable, and the post on X (finetune.post). (3) The agents entry's model name, licences for code and data, builds_on and trajectories. (4) Say when the branch is final (final_review: true).",
+  "where": "A reply to the Spark session."
  },
  {
   "item": "Give the go for H031: delete e12b's checkpoint-100 (8 GB) from the Hub storage",

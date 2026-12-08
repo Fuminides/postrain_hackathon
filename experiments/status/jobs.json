@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "E07: concept scores of all 88,898 steps (Qwen3-4B), shared with PEANUT2",
+  "job": "Halo submission: the eval command (transformers, as the judges run it) on base and E12",
   "status": "running",
-  "done": 6,
-  "total": 10,
-  "eta": "about 07:50 UTC",
-  "next": "E08 done here at 07:16 (5 of its 6 units), merged, committed and handed to the Mac (H038). E07 parts are claimed by whichever Spark is free; then the merge and the concept report."
+  "done": 0,
+  "total": 12,
+  "eta": "about 13:00 UTC",
+  "next": "Twelve units (model x split x seed), shared by both Sparks; PEANUT2 takes test_ood first. Then the summary fills the manifest's result block and the branch goes to the public fork."
  },
  {
   "machine": "PEANUT2",
-  "job": "E07: concept scores (shares the ten parts with PEANUT)",
+  "job": "Halo submission: the eval command (transformers, as the judges run it) on base and E12",
   "status": "running",
-  "done": null,
-  "total": null,
-  "eta": "about 07:50 UTC",
-  "next": "Four parts done since 06:42 (7 min each, no unscored step). Ran one E08 unit (s2_test) 05:54-06:36."
+  "done": 0,
+  "total": 12,
+  "eta": "about 13:00 UTC",
+  "next": "E12 on test_ood first. E07 done (07:46) and E08 done (07:16) before it."
  },
  {
   "machine": "Mac",
