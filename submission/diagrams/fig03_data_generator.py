@@ -215,7 +215,7 @@ def main():
     arrow((2.40, yi), (2.74, yi), color=INK, lw=0.8, ms=7)
     # probabilities: three bars, one per label (a schematic), named
     for lab, frac, dy in zip(LABELS, (1.0, 0.5, 0.25), (0.125, 0, -0.125)):
-        ax.add_patch(Rectangle((2.86, yi + dy - 0.04), 0.30 * frac, 0.08, fc=LABEL_FILL[lab], lw=0))
+        box(2.86, yi + dy - 0.04, 2.86 + 0.30 * frac, yi + dy + 0.04, LABEL_FILL[lab], 'none', lw=0, r=0.025)
         text(3.21, yi + dy, LABEL_NAME[lab])
     path([(2.86, yi - 0.19), (2.86, yi + 0.19)], color=GREY_DARK, lw=0.6)
     caption(3.30, 'compute its', 'probabilities')
@@ -333,7 +333,7 @@ def main():
         best = d == dec['decision']
         kw = dict(size=FS, color='black' if best else INK, fontweight='bold' if best else 'normal')
         text(XN, yb, d, **kw)
-        ax.add_patch(Rectangle((XB0, yb - 0.045), xv(el[d]) - XB0, 0.09, fc=INK if best else GREY_MID, lw=0))
+        box(XB0, yb - 0.045, xv(el[d]), yb + 0.045, INK if best else GREY_MID, 'none', lw=0, r=0.025)
         tt = text(xv(el[d]) + 0.05, yb, f'{el[d]:.3f}' if el[d] < 1 else f'{el[d]:.1f}', **kw)
         if best:  # what the decision does, at the end of its row
             x = right_of(tt)
