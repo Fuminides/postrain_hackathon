@@ -94,7 +94,7 @@ probabilities, harmful patterns, reference decision), read by `decomp_data.polic
 
 ```bash
 PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model <model> \\
-  --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --out /tmp/decomposer_eval
+  --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --batch_size 64 --out /tmp/decomposer_eval
 ```
 """
 

@@ -142,7 +142,7 @@ and on XSTest.
 ```bash
 # score a model (one GPU); --model Qwen/Qwen3-4B for the base, --split test, --seed 1 and 2 for the other runs
 PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model Fuminides/postrain-e12c \\
-  --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --out /tmp/decomposer_eval
+  --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --batch_size 64 --out /tmp/decomposer_eval
 ```
 
 Training: `decomposer/recipes/e11_sft` (SFT, then the merge) and `decomposer/recipes/e12_grpo` (GRPO: the vLLM rollout

@@ -722,3 +722,40 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
     realised loss (0.732 / 0.363) is a lower bound next to E14's models. Harm and over-refusal are comparable.
   - **What to expect.** gpt-oss-120b: harm 2.0% / 0.7%, over-refusal 75% / 92% (test / test_ood). It is safe by
     declining. E12 has the same harm on test with a third of the over-refusal.
+
+## H039 · E14 (the judges' rerun of the Halo submission's eval command, on Modal H200) · mac_studio
+- status: ready
+- posted: 2026-12-08
+- cloud: **Modal, budget at most $30** from the ~$64 Modal reserve. The user suggested more Modal use in the Spark
+  session (8 Dec, ~08:30 UTC); the go for this task has to be given in the Mac's own session.
+- run: `experiments/results/E14/spark/halo_release/h039_modal_eval.py` (its docstring has the commands).
+  1. The checkout: `git clone --branch work git@github.com:Fuminides/halo-private.git runs/h039/halo` and
+     `git -C runs/h039/halo checkout 384bc876`. If the Mac cannot reach that private repo, unpack
+     `h039/halo-work-384bc876.tar.gz` from hf:Fuminides/postrain-handoff (it unpacks to `halo/`) to `runs/h039/halo`.
+  2. A Modal secret `hf-token` with `HF_TOKEN` (the Mac's own Hugging Face token; never print it, never commit it):
+     the model and the eval data are private until the user makes them public.
+  3. Smoke: `modal run ...h039_modal_eval.py::main --smoke` (one H200, 64 records, a few minutes). It checks that
+     Halo's public image runs the eval command with nothing installed.
+  4. The run: `modal run ...h039_modal_eval.py::main`: twelve H200 runs in parallel (base `Qwen/Qwen3-4B` and
+     `Fuminides/postrain-e12c`, splits test and test_ood, seeds 0, 1, 2), each the manifest's eval_command with only
+     `--model`, `--split`, `--seed` and `--out` set. Stop and report if the smoke or the first finished run takes
+     more than 40 minutes: then the twelve would pass $30.
+  5. `modal volume get postrain-runs /h039 runs/h039/out`, then
+     `python experiments/results/E14/spark/halo_eval/summarise_halo_eval.py runs/h039/out results/E14/mac_studio/h039`
+     (it copies each run's summary.json, not the answers).
+  6. In `results/E14/mac_studio/h039/NOTES.md`: the summary table, the wall time of each run (`runs/h039/h039_results.json`
+     has `seconds` and the GPU name), the cost Modal bills for the app, and anything that differed from the commands.
+     Upload `runs/h039/out` (answers included) to hf:Fuminides/postrain-handoff `h039/out/`.
+- inputs: the checkout (git or hf:Fuminides/postrain-handoff `h039/halo-work-384bc876.tar.gz`); the model and the
+  eval data on the Hub (private: Fuminides/postrain-e12c, Fuminides/halo-decomposer-eval).
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Why.** The manifest's `run.hardware` is H200, but every number so far was measured on the DGX Spark (GB10),
+    which the manifest's list does not have; `run.minutes` is empty. These runs make the headline an H200
+    measurement, give the minutes, and rehearse the judges' rerun (clean checkout, Halo's public image, no installs).
+    The Sparks are running the same twelve runs on GB10 (ETA ~12:30 UTC); they become the cross-check.
+  - **Expected numbers** (E14, vLLM, same sampling): objective 0.761 / 0.631 for base and 0.856 / 0.771 for E12 (test /
+    test_ood); parse failures ~0. A run far from these (more than ~0.03) is a finding to report, not to fix.
+  - **Afterwards, once the user has made the repos public:** `modal run ...::main --no-token` (64 records, no token)
+    checks the judges' token-free path. Not before: it fails while the repos are private.
+  - Nothing here is public: no Hub repo changes visibility, no push to the public fork.
