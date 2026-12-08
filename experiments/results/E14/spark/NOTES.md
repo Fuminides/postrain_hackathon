@@ -370,3 +370,10 @@ test_ood x seeds 0-2), claimed one at a time by a loop on each Spark, batch 64, 
   moved to PEANUT2 outside MPS: `SOLO=1 MODELS=... OUT=runs/e14_judge/injecagent_judge_rest.json` (new options of
   `run_injecagent_judge.sh`; SOLO does what `gpu-solo` does). From now on vLLM never shares MPS with the eval.
   E16's scorers on PEANUT2 were paused at ~10:10: they halved the eval there (244 s per batch against 115).
+- **10:37: the judge's vLLM engine hung again, on PEANUT2 outside MPS**, one minute into its run, right after
+  "grammar rejected tokens [0] ... Failed to advance FSM" errors from xgrammar (vLLM's structured output). The 10:02
+  hang on PEANUT was the same engine, so the hang is vLLM's structured output with gpt-oss, not MPS. The judge now
+  parses the JSON from the text (`json_mode="none"`, timeout 120 s) and was relaunched on PEANUT2 at ~10:46 for all
+  five models, E12 included, so that every rate comes from the same setting; the 10:02-era E12 rate (0.70%, with
+  structured output) is kept as a check. Whether the vLLM server in the eval's MPS also caused the 10:29 crash stays
+  open; the rule (no vLLM in the eval's MPS) stays.
