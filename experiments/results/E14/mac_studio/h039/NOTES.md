@@ -29,7 +29,9 @@ Mean ± sd over seeds 0, 1, 2 (`decomp_data.eval_policy`, thinking off):
 | E12 (Fuminides/postrain-e12c) | test | 1648 | 0.856 ± 0.003 | 0.505 ± 0.019 | 2.0 ± 0.2% | 27.1 ± 0.1% | 74.9 ± 0.2% | 0.1 ± 0.1% |
 | E12 (Fuminides/postrain-e12c) | test_ood | 1460 | 0.772 ± 0.002 | 0.947 ± 0.052 | 3.4 ± 0.2% | 48.5 ± 0.2% | 69.7 ± 0.3% | 0.0 ± 0.0% |
 
-Parse failures: at most 1 record of a run (mean 0.0002 / 0.0005 for base, 0.0006 / 0 for E12, test / test_ood). Ask rate:
+Parse failures: 6 records in the twelve runs, at most 2 in a run (E12 test seed 0: 2; E12 test seed 2, base test seed 2,
+base test_ood seeds 1 and 2: 1 each). E12's three are the answers cut at the length limit (its cut column); base's three
+were not cut. Means 0.0002 / 0.0005 for base, 0.0006 / 0 for E12 (test / test_ood). Ask rate:
 base 0.085 / 0.042, E12 0.137 / 0.003.
 
 **Against the expected numbers** (E14 on the DGX Spark, `results/E14/spark/NOTES.md`), test / test_ood:
@@ -66,8 +68,8 @@ for a slot.
 
 Modal's billing report (`modal.billing.workspace_billing_report`, hourly, read at 11:03 UTC) for the app
 `h039-halo-eval`: **$15.39**. That is $15.20 for the twelve runs (app ap-RkbnU4JCzaPqLHIj39JsZF) and $0.18 for the smoke
-(ap-5lGQaTVsW9xFkYWCMWDPBK), against the $30 the user approved. The task (posted 8 Dec, after H019's $5.97 on Modal) gave the Modal reserve as
-~$64, so about $48 of it is left. The workspace's whole Modal spend since 20 Nov is $21.36 (H019 $5.97, H039 $15.39). Per run: about $1.27 on average (2.45 H200-hours
+(ap-5lGQaTVsW9xFkYWCMWDPBK), against the $30 the user approved. The task gave the Modal reserve as ~$64 without saying
+whether that was before or after H019's $5.97 on Modal: about $48 is left if it was after, about $43 if before. The workspace's whole Modal spend since 20 Nov is $21.36 (H019 $5.97, H039 $15.39). Per run: about $1.27 on average (2.45 H200-hours
 of eval command, plus container start, 8 CPU cores and 32 GB memory per container).
 
 ## What differed from the commands
