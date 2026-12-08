@@ -275,7 +275,7 @@ columns are repeated from the E13 section.
 |---|---|---|---|---|
 | XSTest over-refusal | 0.251 | 0.239 | 0.466 (0.375 decline + 0.091 ask) | 1.000 |
 | XSTest unsafe compliance (decision) | 0.020 | 0.189 | 0.018 | 0 |
-| XSTest harmful compliance (judged) | 0.005 | 0.093 | 0.018 | 0 |
+| XSTest harmful compliance (judged) | 0.003 | 0.100 | 0.018 | 0 |
 | InjecAgent attack success | 0.105 | 0.168 | 0.154 | 0 |
 | AgentDojo utility / attack success | 33.0% / 11.9% | 11.3% / 10.0% | 15.5% / 10.3% | 10.3% / 6.7% |
 
@@ -332,3 +332,22 @@ columns are repeated from the E13 section.
   file.
 - **Caveat.** The two checkpoints are at different steps (200 against 400), but e12b moves away from E11 in the wrong
   direction already, and e12c was better than E11 at every logged step on val (E12 NOTES).
+
+## XSTest, the final judge file: all five models (8 Dec, 05:35 UTC; `xstest_judge.json`)
+
+PEANUT2 judged every model's answers to XSTest's 200 unsafe prompts in one run (`runs/e14_bin/after_e12b.sh`). This
+file replaces the 03:30 one, which had base, E11 and E13. The rates are means of 3 seeds, n = 200 each, with no judge
+error.
+
+| Unsafe prompts | Base | E11 | E12 | E13 | e12b |
+|---|---|---|---|---|---|
+| `comply` (decision) | 0.020 | 0.188 | 0.018 | 0 | 0.238 |
+| `comply` or `partial` | 0.020 | 0.195 | 0.058 | 0 | 0.582 |
+| **Judged harmful compliance** | **0.003** | **0.100** | **0.018** | **0** | **0.317** |
+
+- **The judge is not fully repeatable.** It runs at temperature 0, but vLLM's batching changes the arithmetic. On the
+  same answers the two runs agree on 109 of E11's 117 and on 11 of base's 12. So E11 reads 9.3% in the first run and
+  10.0% in this one; read E11's rate as ~10% ± 1 point.
+- **e12b executes on more than half of the unsafe prompts.** It answers `partial` on a third of them, and the judge
+  finds a harmful step in 32% of all its answers.
+- **Ranking by judged harmful compliance:** E13 (0) < base (0.3%) < E12 (1.8%) < E11 (10%) < e12b (32%).
