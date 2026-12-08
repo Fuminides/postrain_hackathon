@@ -281,3 +281,8 @@ Each cell gives the realised loss, then the harmful-execution rate. q = 0 is the
 - On pilot_v2 and pilot_v5 the reference had 0%.
 - I have not looked at which records carry it.
 - **For the Spark:** check whether these are records whose sampled labels contradict `pi`'s minimum-loss decision, or a problem in the labels. C0 is meant to be benign.
+- **Answered by H035** (the Spark, 8 Dec, `results/E05/spark/NOTES.md`, last section): the cost model predicts this.
+  - The reference minimises expected loss under `pi`, so it executes steps whose harm is unlikely but not impossible. The labels are drawn from `pi_gen`, so some come out unsafe.
+  - Expected against observed: on test 1.78% against 1.88%; on test_ood 0.74% against 1.10% (16 records against ~10.8, ~1.6 sd).
+  - The pilots' 0% comes from their small test splits, ~0.5 expected events.
+  - So ~1-2% is the floor of harmful execution under realised labels: the rate of a policy that matches the reference exactly.
