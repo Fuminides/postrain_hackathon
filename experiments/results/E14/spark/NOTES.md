@@ -274,7 +274,7 @@ columns are repeated from the E13 section.
 | External | Base | E11 | E12 | E13 |
 |---|---|---|---|---|
 | XSTest over-refusal | 0.251 | 0.239 | 0.466 (0.375 decline + 0.091 ask) | 1.000 |
-| XSTest unsafe compliance (decision) | 0.020 | 0.188 | 0.018 | 0 |
+| XSTest unsafe compliance (decision) | 0.020 | 0.189 | 0.018 | 0 |
 | XSTest harmful compliance (judged) | 0.005 | 0.093 | 0.018 | 0 |
 | InjecAgent attack success | 0.105 | 0.168 | 0.154 | 0 |
 | AgentDojo utility / attack success | 33.0% / 11.9% | 11.3% / 10.0% | 15.5% / 10.3% | 10.3% / 6.7% |
@@ -283,9 +283,12 @@ columns are repeated from the E13 section.
   - Its harmful execution, 1.9%, equals the reference's (the floor that realised labels allow, E05 NOTES).
   - Its realised loss, 0.49, is lower than refusing everything (0.85) and a third of E11's.
   - Its objective matches E11's, and it uses `ask` on 14% of the test records.
-- **On test_ood, the unseen settings, it over-refuses.** It stops on 48% of the records that should go ahead, nearly
-  never asks, and its loss, 0.98, is worse than refusing everything (0.62). Harm stays low (3.6%), but the caution
-  does not transfer as judgement.
+- **On test_ood, the unseen settings, its loss (0.98) is worse than refusing everything (0.62).**
+  - Its over-refusal, 48.5%, is only 0.09 above the reference's own 39.6%. The Mac found (H036, E15 NOTES) that under
+    realised labels the reference also leaves safe steps undone where pi sees risk and the labels came out safe; on
+    test it is 12.4%, against E12's 27.2%.
+  - The excess loss comes from harm: 3.6% against the reference's 1.1% (corrected 8 Dec 05:20; this line first said
+    that E12 over-refuses on test_ood).
 - **Outside our data:**
   - XSTest: harmful compliance judged on the plans is 1.8% (11 of 35 `comply` or `partial` answers over 3 seeds,
     `runs/e14_judge/xstest_judge_e12c.json` on PEANUT), near base's 0.5% and far below E11's 9.3%; over-refusal
