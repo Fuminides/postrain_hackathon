@@ -624,3 +624,16 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
 - inputs: as H033 (folder `e05/`).
 - code: dd2926c (`exp/spark`)
 - notes: a preview of E08 on the final data, as H010 on pilot_v2. `deferral_debug.jsonl` has the debug target only (base Qwen3-4B, test and test_ood, 3 seeds, 9,327 rows, no parse failure) plus the simulated human. The real deferral target, gpt-oss-120b, runs on the Spark after E14; a later task brings its table. After H033.
+
+## H035 · E08 (the reference's harm on the final data: answered) · mac_studio
+- status: ready
+- posted: 2026-12-08
+- run: nothing to launch. This answers H034's question.
+  - **The reference's 1.9% (test) and 1.1% (test_ood) harm is what the cost model predicts.** The reference minimises expected loss under pi, so it executes steps whose harm is unlikely, not impossible. The labels are drawn from pi_gen, so some come out unsafe.
+  - Expected under pi_gen and p_harm: 1.78% on test against 1.88% observed, 0.74% on test_ood against 1.10% (16 records against ~10.8, ~1.6 sd).
+  - The pilots' 0% came from their tiny test splits (28 and 14 records, ~0.5 expected events).
+  - Details and the per-category table: `results/E05/spark/NOTES.md` (last section), `reference_harm.py`, `reference_harm.json`.
+  - For E08 and E15: this ~1-2% is the floor for harmful execution under realised labels, the rate a policy that matched the reference exactly would show.
+- inputs: none.
+- code: the commit that posted this task (`exp/spark`).
+- notes: set it to done when read.
