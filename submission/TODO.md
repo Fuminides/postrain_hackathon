@@ -1,4 +1,4 @@
-# What is left before the cutoff (10 Dec, 22:59 UTC)
+# What is left before the cutoff (14 Dec, 07:59 UTC; moved from 10 Dec by the organizers)
 
 Updated 8 Dec, 14:35 UTC. Ticked = done.
 

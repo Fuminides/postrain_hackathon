@@ -1,7 +1,9 @@
 # Halo Competition submission: working folder
 
 Everything for the submission in one place, for reading on GitHub. Claude on PEANUT keeps it current. Cutoff:
-**10 Dec 2026, 22:59 UTC** (11:59 PM CET); only what is on the public fork's `work` branch by then counts.
+**14 Dec 2026, 07:59 UTC** (Dec 13, 11:59 PM PT); only what is on the public fork's `work` branch by then counts.
+The organizers moved it from 10 Dec on 6 Dec (Halo's competition branch, README "Changes since Dec 1"); judging runs
+Dec 14-20 and the winners are announced on Dec 21.
 
 | File | What it is |
 |---|---|
