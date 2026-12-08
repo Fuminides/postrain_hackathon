@@ -64,8 +64,11 @@ for a slot.
 
 ## Cost
 
-Pending: Modal reports cost by full hour, so the 10:00-11:00 UTC hour (smoke and twelve runs) shows after 11:00.
-Estimate from the GPU time: 2.5 H200-hours at about $4.5 an hour, plus 8 CPU cores and 32 GB per container: about $13.
+Modal's billing report (`modal.billing.workspace_billing_report`, hourly, read at 11:03 UTC) for the app
+`h039-halo-eval`: **$15.39**. That is $15.20 for the twelve runs (app ap-RkbnU4JCzaPqLHIj39JsZF) and $0.18 for the smoke
+(ap-5lGQaTVsW9xFkYWCMWDPBK), against the $30 the user approved. The task (posted 8 Dec, after H019's $5.97 on Modal) gave the Modal reserve as
+~$64, so about $48 of it is left. The workspace's whole Modal spend since 20 Nov is $21.36 (H019 $5.97, H039 $15.39). Per run: about $1.27 on average (2.45 H200-hours
+of eval command, plus container start, 8 CPU cores and 32 GB memory per container).
 
 ## What differed from the commands
 
