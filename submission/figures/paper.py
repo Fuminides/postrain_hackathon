@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 # The names the writeup uses (experiments/results/E14/spark/halo_release/build_writeup.py). Append at the end only:
 # a colour depends on the position.
 NAMES = ['E12 (submitted)', 'Qwen3-4B (base)', 'E11 (SFT)', 'e12b (realised-loss reward)',
-         'E13 (judge-only reward)', 'gpt-oss-120b']
+         'gpt-oss-120b', 'E13 (judge-only reward)']  # E13 sixth (pink), not fifth (sky blue, too close to E12's blue)
 # The two policies computed from the dataset, not answered by a model: drawn in black with their own markers.
 REFERENCE, REFUSE_ALL = 'Reference decision', 'Refusing everything'
 

@@ -142,3 +142,11 @@ figure's recomputation over all three seeds 0.03); figure 14 (`figures/stated_ri
 - The cost table is ours. Other costs give other reference decisions (the E08 cost-safety curves show how much).
 - InjecAgent and AgentDojo were adapted to a plan-writing policy; the judged InjecAgent rate depends on the judge.
 - One base model (Qwen3-4B), one GRPO run per reward, 3 evaluation seeds.
+- **The result depends on the checkpoint.** E12's validation harm swings between checkpoints: 9.4%, 11.8% and 14.9%
+  at steps 100-300, 3.1% at 400 and 6.6% at 500 (456 validation answers each; over-refusal moves the other way,
+  40% at 400 and 22% at 500). Checkpoint 400 is the one that survived the storage loss of 7 Dec, not a pick on
+  validation, so its test numbers are not inflated by selection. But a different checkpoint would have shown 2-5x
+  the harm. Say so, and do not claim the reward converges. Source: figure 8 (`figures/training_curves.png`);
+  H027 in the Mac's hand-off table.
+- On the training prompts the rollouts' harm stays at 1-5% throughout, so the swings are in how the policy
+  generalises to unseen templates.

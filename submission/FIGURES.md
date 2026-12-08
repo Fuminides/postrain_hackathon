@@ -35,8 +35,14 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 
 ## 3. Training
 
-- [x] **8. Training curves.** GRPO reward vs step, E12 with E13 alongside. Data: each checkpoint's
-  `trainer_state.json` on PEANUT (e12b's log would come from the HF bucket).
+- [x] **8. Training curves.** Harm and over-refusal along GRPO, E12 with E13 alongside. Drawn:
+  [`figures/training_curves.png`](figures/training_curves.png) (data: each checkpoint's `trainer_state.json` on PEANUT;
+  e12b's log was lost with the bucket's storage on 7 Dec). Caption: *GRPO from E11 with the expected-loss reward (E12)
+  and with White Circle's judge as the only reward (E13). Lines: the training rollouts (16 answers to each of 8
+  training prompts per step), mean over 20 steps. Markers: the validation set every 100 steps (E12's step-500 point
+  from the job's log). E13 refuses everything from step ~20. E12's validation harm swings between 3% and 15% from one
+  checkpoint to the next; checkpoint 400 is the one that survived the storage loss of 7 Dec, not a choice made on
+  validation.*
 - [x] **9. Reward ablation** (core). Expected-loss reward (E12) vs realised-loss (e12b) vs judge-only (E13). Drawn
   (Mac): [`figures/from_mac/ablation.png`](figures/from_mac/ablation.png).
 
