@@ -1,21 +1,21 @@
 [
  {
   "machine": "PEANUT",
-  "job": "Halo eval command on base and E12; InjecAgent re-judged by gpt-oss-safeguard-20b",
+  "job": "Halo eval command on base and E12 (12 units over both Sparks)",
   "status": "running",
-  "done": 1,
+  "done": 5,
   "total": 12,
-  "eta": "about 13:30-14:00 UTC",
-  "next": "At 09:23 an illegal memory access (about 120 of 121 GB in use) killed every GPU job here; relaunched at 09:29, the E12 test unit runs again. The judge restarted with it (~11:15); E16's share moved to PEANUT2."
+  "eta": "about 15:30-16:00 UTC",
+  "next": "E12 on test, seed 1. Once the eval is done with PEANUT, E16's remaining scores start by themselves (frames of share 1, questions 1/2, both conditioned renders). The eval's main loop then summarises, commits and pushes; Claude fills the result block and pushes the public fork."
  },
  {
   "machine": "PEANUT2",
-  "job": "Halo eval command on base and E12; E16 stage 1 scores (shares 2 and 3 of 3)",
+  "job": "Halo eval command on base and E12; then InjecAgent re-judged (five models)",
   "status": "running",
-  "done": 1,
+  "done": 5,
   "total": 12,
-  "eta": "about 13:30-14:00 UTC",
-  "next": "E12 on test_ood (unit 3 of 12). Next to it: E16's plausibility scores (Qwen3-4B, frozen, six hypotheses per step), all three shares, to ~11:00."
+  "eta": "eval about 15:30-16:00 UTC; judge about 16:30-17:00",
+  "next": "E12 on test_ood, seed 1. When its eval loop ends: the InjecAgent judge alone on the GPU (it hung three times next to the eval), then E16's remaining scores (frame shares 2 and 3, questions 2/2)."
  },
  {
   "machine": "Mac",

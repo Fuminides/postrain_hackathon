@@ -1,8 +1,8 @@
 [
  {
   "item": "Halo submission: what only you can do before Dec 10, 22:59 UTC",
-  "why": "(1) Go to make public, at the final submission: model Fuminides/postrain-e12c, datasets Fuminides/halo-decomposer-data and -eval (private now). (2) The writeup on a HuggingFace Space or Lovable, and the post on X (finetune.post). (3) The agents entry's model name, licences for code and data, builds_on and trajectories. (4) Say when the branch is final (final_review: true).",
-  "where": "A reply to the Spark session."
+  "why": "(1) The writeup on Lovable, from the brief Claude writes once the eval ends. (2) The post on X. (3) The agents entry's model name (empty until you say). (4) Say when the branch is final (final_review: true). Trajectories stay on hold.",
+  "where": "A reply to the Spark session; the submission folder is submission/ on exp/spark."
  },
  {
   "item": "Give the go for H039 in the Mac's session: the judges' rerun of the eval command on Modal H200 (at most $30)",
