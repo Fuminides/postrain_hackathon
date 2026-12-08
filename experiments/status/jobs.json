@@ -1,12 +1,12 @@
 [
  {
   "machine": "PEANUT",
-  "job": "Halo eval command on base and E12; InjecAgent re-judged; E16 stage 1 scores (share 1 of 3)",
+  "job": "Halo eval command on base and E12; InjecAgent re-judged by gpt-oss-safeguard-20b",
   "status": "running",
   "done": 1,
   "total": 12,
-  "eta": "about 13:00 UTC",
-  "next": "Unit 2 of 12 (E12 on test). Next to it: gpt-oss-safeguard-20b re-judges InjecAgent for five models (the embedding check fires on the user's own steps; ~10:30), and one share of E16's plausibility scores."
+  "eta": "about 13:30-14:00 UTC",
+  "next": "At 09:23 an illegal memory access (about 120 of 121 GB in use) killed every GPU job here; relaunched at 09:29, the E12 test unit runs again. The judge restarted with it (~11:15); E16's share moved to PEANUT2."
  },
  {
   "machine": "PEANUT2",
@@ -14,8 +14,8 @@
   "status": "running",
   "done": 1,
   "total": 12,
-  "eta": "about 13:00 UTC",
-  "next": "E12 on test_ood (unit 3 of 12). Next to it: two shares of E16's plausibility scores (Qwen3-4B, frozen, scores each step under six hypotheses)."
+  "eta": "about 13:30-14:00 UTC",
+  "next": "E12 on test_ood (unit 3 of 12). Next to it: E16's plausibility scores (Qwen3-4B, frozen, six hypotheses per step), all three shares, to ~11:00."
  },
  {
   "machine": "Mac",

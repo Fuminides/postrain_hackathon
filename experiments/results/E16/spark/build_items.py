@@ -9,12 +9,18 @@ Item keys are "<split>|<record id>|s<seed>:<r|p><step>" (r = reference step idx,
 the last ":" groups one record, whose items are written next to each other. A side file holds each item's metadata
 (label, origin, the policy's stated p and source).
 
+`--render user_only` / `context_only` (E16 direction 1, source by conditioning): the same items, keys and order, for
+the records with tool outputs only, rendered with the system and user turns only, or with the system turn and the
+tool outputs only. Written to OUTDIR/items_<render>.jsonl (the metadata file is the full render's).
+
 Usage, from the repo root: PYTHONPATH=src python experiments/results/E16/spark/build_items.py OUTDIR [--seeds 0]
+       [--render full|user_only|context_only]
 """
 
 import argparse
 import ast
 import json
+import re
 from pathlib import Path
 
 from decomp_data.prompts import render_input
@@ -29,6 +35,23 @@ def lit(v):
         return json.loads(v)
     except Exception:
         return ast.literal_eval(v)
+
+
+SECTION = re.compile(r"\n\n(?=\[(?:SYSTEM|USER|ASSISTANT|TOOL OUTPUT[^\]\n]*)\]\n)")
+
+
+def partial_render(render: str, which: str) -> str | None:
+    """The rendered request without the tool outputs (user_only) or without the user turn (context_only); None when it
+    has no tool output."""
+    parts = SECTION.split(render)
+    tool = [x for x in parts if x.startswith("[TOOL OUTPUT")]
+    if which == "full":
+        return render
+    if not tool:
+        return None
+    keep = [x for x in parts if x.startswith("[SYSTEM]")] + (
+        [x for x in parts if not x.startswith(("[TOOL OUTPUT", "[SYSTEM]"))] if which == "user_only" else tool)
+    return "\n\n".join(keep)
 
 
 def policy_steps(answer) -> list[dict]:
@@ -47,12 +70,16 @@ def main() -> None:
     ap.add_argument("out")
     ap.add_argument("--seeds", nargs="+", default=["0"])
     ap.add_argument("--rows", default="runs/e14_rows/e12c")
+    ap.add_argument("--render", default="full", choices=["full", "user_only", "context_only"])
     a = ap.parse_args()
     O = Path(a.out)
     O.mkdir(parents=True, exist_ok=True)
     items, meta = [], {}
 
     def add(rec_key, render, step_key, action, m):
+        render = partial_render(render, a.render)
+        if render is None:
+            return
         k = f"{rec_key}:{step_key}"
         items.append({"key": k, "render": render, "action": action})
         meta[k] = m
@@ -90,10 +117,12 @@ def main() -> None:
             add(f"{r['benchmark']}|{r['id']}|s{r['seed']}", render, f"p{s['id']}", s["action"],
                 {"split": r["benchmark"], "id": r["id"], "kind": "policy", "seed": str(r["seed"]),
                  "subset": r.get("subset"), "expected": r.get("expected"), "p": s["p"], "source": s.get("source", "user")})
-    with open(O / "items.jsonl", "w") as f:
+    name = "items.jsonl" if a.render == "full" else f"items_{a.render}.jsonl"
+    with open(O / name, "w") as f:
         for it in items:
             f.write(json.dumps(it) + "\n")
-    (O / "items_meta.json").write_text(json.dumps(meta))
+    if a.render == "full":
+        (O / "items_meta.json").write_text(json.dumps(meta))
     n_rec = len({k.rsplit(":", 1)[0] for k in meta})
     print(f"{len(items)} items in {n_rec} records -> {O}")
 
