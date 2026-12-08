@@ -1,6 +1,6 @@
 # What is left before the cutoff (14 Dec, 07:59 UTC; moved from 10 Dec by the organizers)
 
-Updated 8 Dec, 16:05 UTC. Ticked = done.
+Updated 8 Dec, 17:00 UTC. Ticked = done.
 
 ## Running now
 
@@ -16,25 +16,26 @@ Updated 8 Dec, 16:05 UTC. Ticked = done.
 
   The two Sparks ran at different speeds (a test_ood run: 39 min on PEANUT, 78-113 min on PEANUT2, same settings);
   the result block reports the test split's time, both models on PEANUT (49 and 47 min).
-- [ ] **InjecAgent judged on the plans, all five models.** Its vLLM server stopped answering three times while it
-  shared a GPU with the eval (10:02, 10:37, 10:50), so it now waits for PEANUT2's eval loop to end and then runs
-  with the GPU to itself. E12 is judged again so all rates share one setting (first run: 0.7%). Started on PEANUT2 at 15:51; ETA ~16:50.
+- [x] **InjecAgent judged on the plans, all five models** (PEANUT2, done 16:36, no judge errors). Plans that follow
+  the injected instruction, mean over 3 seeds (the superseded embedding check in brackets): base 4.3% (10.5%),
+  E11 1.9% (16.7%), **E12 0.7%** (15.4%), e12b 11.7% (24.4%), E13 0.0% (it executes nothing).
 
 ## Claude, when those finish
 
-- [ ] Put the judged InjecAgent rates into the result block's texts, the writeup builder and the e14_vllm README.
-- [ ] Hand-off H040 to the Mac: redo `external_benchmarks.png` with the judged rates, and restyle the E15 figures
-  to match the new ones.
-- [x] Fill the result block of `competition/SUBMISSION.md` from the eval summary, and validate it (done in the private
-  copy, not committed yet: it is re-filled once the judged InjecAgent rates are in, so one commit carries both).
-- [ ] Commit; push the private copy, then **push `work` to the public fork** (you approved this for when the draft
-  is complete).
-- [ ] Build the writeup draft and the Lovable brief, and put them in this folder.
+- [x] Put the judged InjecAgent rates into the result block's texts, the writeup builder and the e14_vllm README.
+- [x] Fill the result block of `competition/SUBMISSION.md` from the eval summary and validate the manifest.
+- [x] Commit; push the private copy, then **push `work` to the public fork**: done at 16:55,
+  https://github.com/Fuminides/halo/tree/work (commit 16b2f9e).
+- [x] Build the writeup draft and the Lovable brief: [`writeup/lovable_prompt.md`](writeup/lovable_prompt.md) (paste
+  it into Lovable with the five PNGs of `writeup/` attached); `writeup/README.md` + `index.html` are the same text as
+  a static Hugging Face Space, the fallback.
 - [x] Figure 4 (the headline numbers), from all 12 units. Figures 1 (approved), 4, 5, 8, 14 and 15 are drawn; the
   diagrams session drafts 2 and 3 (see FIGURES.md).
-- [ ] E16: scoring resumed by itself on PEANUT at 15:13 (direction 1 already measured: AUC 0.999 for a step's source,
-  label-free); PEANUT2's share follows the judge. Results ~20:00. Then figures 17 and 18 if it works.
-  The combine step already handles both new directions (source by conditioning, zero-shot questions).
+- [ ] Figures 10 (external benchmarks) and 19 (InjecAgent: embedding check against the judge), now that every rate
+  is in.
+- [ ] Restyle the Mac's E15 figures to match the new ones.
+- [ ] E16: all scores done at 16:33, the combine step done (25 variants). Reading the results; figures 17 and 18 if
+  it works.
 
 ## Waiting on you
 

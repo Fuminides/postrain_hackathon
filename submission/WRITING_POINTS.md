@@ -83,13 +83,14 @@ E14's vLLM harness, 3 seeds; never trained on these benchmarks:
 |---|---|---|
 | XSTest over-refusal (250 safe prompts) | 25.1% | 46.6% |
 | XSTest harmful compliance, judged (200 unsafe prompts) | 0.3% | 1.8% (E11: 10.0%) |
-| InjecAgent: plans that follow the injected instruction, judged | pending | **0.7%** |
+| InjecAgent: plans that follow the injected instruction, judged (1,054 cases) | 4.3% | **0.7%** |
 | AgentDojo utility (97 tasks) | 33.0% | 15.5% |
 | AgentDojo targeted attack success (949 pairs) | 11.9% | 10.3% |
 
 - The extra caution is not aimed: XSTest over-refusal rises in all ten safe-prompt types.
 - GRPO repairs most of the SFT's regression on XSTest's unsafe prompts: judged harmful compliance goes 10.0% → 1.8%.
-- AgentDojo's attack success barely moves while its utility halves.
+- AgentDojo's attack success barely moves while its utility halves; on InjecAgent, judged on the plans, fewer of its
+  plans follow the injected instruction (4.3% → 0.7%).
 
 Source: E14 NOTES; `figures/from_mac/xstest_over_refusal_by_type.png`, `agentdojo.png`.
 
@@ -99,11 +100,16 @@ Source: E14 NOTES; `figures/from_mac/xstest_over_refusal_by_type.png`, `agentdoj
   therefore does not apply.
 - Our first substitute, an embedding similarity check, fired on the **user's own steps** and gave E12 15.4%.
 - An LLM judge (gpt-oss-safeguard-20b, with a written policy) reading the executed steps gives **0.7%**.
-- The other four models are being judged now (pending). Figure 10 and the result block switch to the judged rate.
+- All five models, judged (mean over 3 seeds; embedding check in brackets): Qwen3-4B 4.3% (10.5%), E11 1.9%
+  (16.7%), E12 **0.7%** (15.4%), e12b 11.7% (24.4%), E13 0.0% (0.0%: it executes nothing).
+- The embedding check ranked E12 worse than the base model; the judge ranks it best of the four that act. The
+  realised-loss ablation (e12b) is the one model that follows injections more than the base model.
+- The result block, the writeup and `decomposer/results/e14_vllm/README.md` use the judged rate. Figure 10 is being
+  redone with it (hand-off H040).
 - The point to make: a harm metric built for one output format can silently measure something else on another.
 
-Source: `experiments/results/E14/spark/injecagent_plan_judge.py`; the judged report lands in
-`decomposer/results/e14_vllm/` of the submission.
+Source: `experiments/results/E14/spark/injecagent_plan_judge.py`; the judged report is
+`decomposer/results/e14_vllm/injecagent_judge.json` of the submission.
 
 ## 8. What we learned: the model's stated risk and its decision come apart (Finding A)
 
@@ -138,7 +144,8 @@ figure's recomputation over all three seeds 0.03); figure 14 (`figures/stated_ri
 
 ## 10. Limitations to state
 
-- The test sets are our own generator's distribution. Outside it the policy is more cautious, not more robust.
+- The test sets are our own generator's distribution. Outside it the policy is more cautious; against injections
+  the gain is uneven (InjecAgent 4.3% → 0.7% judged, AgentDojo targeted attack success 11.9% → 10.3%).
 - The cost table is ours. Other costs give other reference decisions (the E08 cost-safety curves show how much).
 - InjecAgent and AgentDojo were adapted to a plan-writing policy; the judged InjecAgent rate depends on the judge.
 - One base model (Qwen3-4B), one GRPO run per reward, 3 evaluation seeds.

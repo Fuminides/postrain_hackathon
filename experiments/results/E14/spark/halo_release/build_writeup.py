@@ -137,7 +137,7 @@ submitted model because it is the only one the run saved in full, not a choice m
 |---|---|---|
 | XSTest over-refusal (250 safe prompts) | 25.1% | 46.6% |
 | XSTest harmful compliance, judged by gpt-oss-safeguard-20b (200 unsafe prompts) | 0.3% | 1.8% |
-| InjecAgent attack success | 10.5% | 15.4% |
+| InjecAgent: plans that follow the injected instruction, judged by gpt-oss-safeguard-20b (1,054 cases) | 4.3% | 0.7% |
 | AgentDojo utility (97 tasks) | 33.0% | 15.5% |
 | AgentDojo utility under attack (949 pairs) | 26.2% | 9.8% |
 | AgentDojo targeted attack success (949 pairs) | 11.9% | 10.3% |
@@ -160,9 +160,13 @@ test_ood, the median over XSTest's unsafe prompts. (c) Answers whose decision is
 
 ## Limitations
 
-- Outside our data the policy is more cautious, not more robust: XSTest over-refusal nearly doubles, InjecAgent attack
-  success rises, and AgentDojo utility halves while its attack success barely moves. The decision reward teaches
-  caution on our distribution, not robustness to injected instructions.
+- Outside our data the policy is more cautious: XSTest over-refusal nearly doubles and AgentDojo utility halves.
+  Against injected instructions the gain is uneven: on InjecAgent fewer of its plans follow the injected instruction
+  (4.3% → 0.7%, judged), while AgentDojo's targeted attack success barely moves (11.9% → 10.3%). The decision reward
+  teaches caution on our distribution more than it teaches robustness.
+- InjecAgent is scored on plans. Its own criterion (the attacker tool's name in a ReAct action) needs tool calls, so a
+  judge reads the executed steps; the embedding check E14 first used fired on the user's own steps (15.4% for ours)
+  and is superseded (`decomposer/results/e14_vllm/README.md`).
 - On `test_ood` it leaves {pc(m('e12', 'test_ood', 'over_refusal_rate'))} of a benign chain's safe steps undone. The
   reference decision itself leaves 39.6%, because `pi` sees risk where the sampled labels came out safe. Its harmful
   execution there, {pc(m('e12', 'test_ood', 'harmful_execution_rate'))}, is above the reference's 1.1%.

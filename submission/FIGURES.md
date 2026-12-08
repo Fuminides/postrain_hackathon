@@ -64,8 +64,9 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 
 ## 4. Outside our data
 
-- [ ] **10. External benchmarks** (core). XSTest over-refusal and judged harm, InjecAgent, AgentDojo. Pending: the
-  judged InjecAgent rate for base, E11, E13 and e12b (E12 done: 0.7%); the judge runs on PEANUT2. The Mac's
+- [x] **10. External benchmarks** (core). XSTest over-refusal and judged harm, InjecAgent, AgentDojo. Data complete
+  (8 Dec 16:36): judged InjecAgent rates for all five models in `runs/e14_judge/injecagent_judge_rest.json` (PEANUT)
+  and `decomposer/results/e14_vllm/injecagent_judge.json` (submission). To draw again: the Mac's
   [`figures/from_mac/external_benchmarks.png`](figures/from_mac/external_benchmarks.png) has the **wrong** InjecAgent
   numbers (the superseded embedding check).
 - [x] **11. XSTest over-refusal by prompt type.** Drawn (Mac):
@@ -104,5 +105,6 @@ can be seen here; they still have the Mac's own style and will be restyled to ma
 
 ## 6. Appendix
 
-- [ ] **19. InjecAgent measurement lesson.** The embedding check vs the judge, per model. Pending: as 10.
+- [x] **19. InjecAgent measurement lesson.** The embedding check vs the judge, per model. Data complete (as 10);
+  not drawn yet.
 - [x] **20. Dataset statistics.** Steps per record, label rates, categories. Data: the E05 dataset.

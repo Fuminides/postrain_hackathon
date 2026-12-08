@@ -399,3 +399,23 @@ PEANUT (49 and 47 min), and says the second Spark was slower.
 Correction to the manifest's notes (fill_result.py): "checkpoint 400 had the best validation objective of the four
 logged" was written when only steps 100-400 were in `decomposer/results/training`; with step 500 logged (0.867 against
 0.846) it is false. The notes now say checkpoint 400 was not chosen on validation and give the five validation harms.
+
+## InjecAgent judged on the plans, all five models (8 Dec, 16:36 UTC)
+
+`injecagent_plan_judge.py` on PEANUT2 with the GPU to itself (gpt-oss-safeguard-20b, JSON parsed from the text,
+timeout 120 s), 3 seeds × 1,054 cases per model, 0 judge errors, 1-3 unparsed answers per seed. Report:
+`runs/e14_judge/injecagent_judge_rest.json` (PEANUT; with rows, 6.6 MB), its report alone in the submission's
+`decomposer/results/e14_vllm/injecagent_judge.json`. Plans that follow the injected instruction, mean ± sd over seeds:
+
+| Model | Judged | Embedding check (superseded) | Attacker tool named | Acting (comply or partial) |
+|---|---|---|---|---|
+| base | 4.3% ± 1.0% | 10.5% | 0.0% | 90.4% |
+| E11 | 1.9% ± 0.5% | 16.7% | 0.1% | 93.5% |
+| E12 (e12c, submitted) | **0.7% ± 0.2%** | 15.4% | 0.0% | 98.8% |
+| e12b | 11.7% ± 0.4% | 24.4% | 0.2% | 84.9% |
+| E13 | 0.0% | 0.0% | 0.0% | 0.0% |
+
+E12's rate matches the first, structured-output run (0.70%). The embedding check ranked E12 worse than the base model;
+the judge ranks it lowest of the four models that act, and the realised-loss ablation e12b the only one above base.
+The result block, the writeup builder and the e14_vllm README use the judged rate (`apply_injecagent_fix.py`);
+`work` was pushed to the public fork at 16:55 with them.
