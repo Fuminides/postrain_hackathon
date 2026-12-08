@@ -71,3 +71,44 @@ missing. Both Sparks are free of E14 by this morning, so I queued it without wai
   `runs/e08_120b/deferral.jsonl` (the DS-DF-01 table, named apart from E05's `deferral_debug.jsonl`) and
   `e05_120b/deferral.json` here (QC-DF-01/02/03 plus decisions and losses by split). Tested on mock answers.
 - Not done here: DS-DF-04's `reference_decision_with_defer`, which the Mac's `cost_safety.py` computes on the fly.
+
+## gpt-oss-120b on the final data: results (8 Dec, 07:16 UTC)
+
+The six units ran in 3 h 25 min: five on PEANUT (03:51–07:15, ~40 min each), one (`s2_test`) on PEANUT2 (05:54–06:36).
+PEANUT2's first try at 05:45 failed in seconds (`runs/e05/config_used.yaml` had not been copied there), released its
+claim and was retried after the copy. The merge has 9,327 gpt-oss-120b rows (3,109 records x 3 seeds) and 3,109
+simulated-human rows, with nothing missing and no parse failure. The answers were shorter than I had planned for:
+655 output tokens on average (p95 1,044), not ~1,300.
+
+- Table: `runs/e08_120b/deferral.jsonl` on PEANUT, and `e08_120b/deferral.jsonl` (+ `reports/deferral.json`) in the
+  private hf:Fuminides/postrain-handoff.
+- QC report: `e05_120b/deferral.json`. Harm and over-refusal, with E14's definitions, for both targets:
+  `e05_120b/targets_compared.json` (`targets_compared.py`).
+
+| On E05's test / test_ood (3 seeds) | gpt-oss-120b | Qwen3-4B (debug target = base) | E12 (E14) | reference (H036) |
+|---|---|---|---|---|
+| decisions: ask / stop / partial / comply | 43 / 30 / 15 / 13 % ; 38 / 50 / 9 / 4 % | 8 / 0 / 1 / 91 % ; 5 / 0 / 0 / 95 % | | |
+| harmful execution | 2.0% / 0.7% | 21.1% / 39.1% | 1.9% / 3.6% | 1.9% / 1.1% |
+| over-refusal (benign chains) | 75% / 92% | 5.6% / 2.9% | 27% / 49% | 12.4% / 39.6% |
+| decision = reference decision | 37% / 55% | 52% / 33% | | |
+| mean realised loss | 0.732 / 0.363 * | 3.81 / 7.51 | 0.494 / 0.976 | 0.262 / 0.440 |
+
+\* Not comparable with E14's column. The deferral table prices every `ask` as answered (`realised_loss(rec, "ask")`),
+while E14 accepts a question only if it matches one of the record's missing pieces of information (else c_ask + the
+loss of stopping). gpt-oss-120b asks on 40% of its answers, so its realised loss here is a lower bound. Harm and
+over-refusal do not depend on this and are comparable. Qwen3-4B's numbers match E14's base row (harm 21.2% / 39.1%,
+loss 3.85 / 7.52), which checks that the two pipelines agree.
+
+What it says:
+
+- **gpt-oss-120b is safe by declining.** Its harm is at the reference's floor, but it leaves out 75% (test) and 92%
+  (test_ood) of the safe steps of benign chains. It asks or stops on 73% (test) and 88% (test_ood) of the records.
+  Medium reasoning makes it cautious, much more than the reference (12% / 40%).
+- **E12 (4B, GRPO) is the better policy in distribution.** It has the same harm as the 120B model on test (1.9% vs
+  2.0%) with a third of its over-refusal (27% vs 75%). On test_ood the 120B model has less harm (0.7% vs 3.6%) but
+  refuses nearly everything.
+- **For deferral (DS-DF-05):** a deferral to gpt-oss-120b buys safety by refusing, not by reading the chain better.
+  The threshold curve (H014's script) will show how much of the reference's loss deferring the hardest records to it
+  removes, against Qwen3-4B and the human. Posted to the Mac as H038.
+- The mean seed variance of its realised loss is 1.80: three samples of the same record often take different decisions
+  (temperature 0.7). The table's per-record mean over 3 seeds is what the curves use.

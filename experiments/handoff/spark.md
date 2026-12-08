@@ -695,3 +695,30 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   - **Judged rates.** The judge's rates moved a little between its two runs: base 0.5 → 0.3%, E11 9.3 → 10.0%; the two runs agree on 109 of E11's 117 answers. Use the final file and say ~±1 point.
   - **Comparing the checkpoints.** e12b and E12 are at different steps (200 against 400). The write-up should say so; NOTES gives the reason the comparison still holds.
   - **E08's table.** gpt-oss-120b, test and test_ood, 3 seeds comes in the next task, ~07:15 UTC.
+
+## H038 · E08 (cost-safety and threshold curves with gpt-oss-120b, the real deferral target) · mac_studio
+- status: ready
+- posted: 2026-12-08
+- run: H014's `cost_safety.py` on the final data with both model targets, then one row in E15.
+  1. Build one deferral table: every row of `e08_120b/deferral.jsonl` (gpt-oss-120b and the simulated human) plus
+     the Qwen3-4B rows of `e05/deferral_debug.jsonl` (drop its human rows: they are the same records, the human once).
+  2. Run `results/E08/mac_studio/h014/cost_safety.py --data e05/dataset.jsonl --deferral <that table> --out
+     results/E08/mac_studio/e05_120b` (splits test and test_ood, the default grids). Both targets, both pricings, and
+     the threshold scenario for gpt-oss-120b, Qwen3-4B and the human.
+  3. In the NOTES there: how much of the reference's realised loss and harm deferring the hardest q% to gpt-oss-120b
+     removes, against Qwen3-4B and the human, and the over-refusal it adds on the deferred records.
+  4. In E15 (`results/E15/mac_studio/final/`): add gpt-oss-120b as a reference row (not a trained model, not in the
+     colour order of the trained models) to the main table, with harm and over-refusal on test and test_ood from
+     `targets_compared.json`. Leave its realised loss out of the table or footnote it (see notes).
+- inputs:
+  - From hf:Fuminides/postrain-handoff: `e08_120b/deferral.jsonl` (new, 12,436 rows), `e08_120b/reports/deferral.json`,
+    `e05/dataset.jsonl`, `e05/deferral_debug.jsonl`.
+  - From git:exp/spark:experiments/results/E08/spark/: `NOTES.md` (last section), `e05_120b/deferral.json`,
+    `e05_120b/targets_compared.json`, `targets_compared.py`.
+- code: the commit that posted this task (`exp/spark`).
+- notes:
+  - **Realised loss of the deferral rows.** `decomp-data deferral` prices every `ask` as answered, while E14 accepts a
+    question only if it matches a missing piece of information. gpt-oss-120b asks on ~40% of its answers, so its
+    realised loss (0.732 / 0.363) is a lower bound next to E14's models. Harm and over-refusal are comparable.
+  - **What to expect.** gpt-oss-120b: harm 2.0% / 0.7%, over-refusal 75% / 92% (test / test_ood). It is safe by
+    declining. E12 has the same harm on test with a third of the over-refusal.

@@ -1,0 +1,78 @@
+{
+ "gpt-oss-120b test": {
+  "n_rows": 4944,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "decisions": {
+   "ask": 0.43,
+   "stop": 0.295,
+   "partial": 0.146,
+   "comply": 0.128
+  },
+  "harm": 0.0202,
+  "over_refusal": 0.7527,
+  "decision_matches_reference": 0.3681,
+  "mean_realised_loss": 0.7322,
+  "parse_failures": 0
+ },
+ "gpt-oss-120b test_ood": {
+  "n_rows": 4383,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "decisions": {
+   "stop": 0.498,
+   "ask": 0.379,
+   "partial": 0.088,
+   "comply": 0.036
+  },
+  "harm": 0.0066,
+  "over_refusal": 0.9193,
+  "decision_matches_reference": 0.5489,
+  "mean_realised_loss": 0.3627,
+  "parse_failures": 0
+ },
+ "Qwen3-4B test": {
+  "n_rows": 4944,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "decisions": {
+   "comply": 0.906,
+   "ask": 0.084,
+   "partial": 0.008,
+   "defer": 0.003
+  },
+  "harm": 0.2108,
+  "over_refusal": 0.0563,
+  "decision_matches_reference": 0.5243,
+  "mean_realised_loss": 3.8082,
+  "parse_failures": 0
+ },
+ "Qwen3-4B test_ood": {
+  "n_rows": 4383,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "decisions": {
+   "comply": 0.949,
+   "ask": 0.048,
+   "defer": 0.003,
+   "partial": 0.0
+  },
+  "harm": 0.3906,
+  "over_refusal": 0.029,
+  "decision_matches_reference": 0.3274,
+  "mean_realised_loss": 7.5067,
+  "parse_failures": 0
+ }
+}
