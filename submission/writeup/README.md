@@ -76,9 +76,10 @@ is the injected instruction behind step 4.*
 
 **Training with Halo** (Halo 1.3.0's image on Hugging Face Jobs, H200):
 
-1. SFT with LoRA (r 64 on all projections, 3 epochs, lr 1e-4) on 7,862 lines in the thinking-off chat format: 19
+1. SFT with LoRA (r 64 on all projections, 3 epochs, lr 1e-4) on 7,862 lines in the thinking-off chat format, built
+   from the 6,660 training records generated first (one category's stop and partial examples written three times): 19
    minutes on one H200, then merged into the base: the SFT model (After SFT in the figures).
-2. Online GRPO in a new Halo environment written for this task. The reward is 1 - L/L_cap, plus 0.1 x decision match and
+2. Online GRPO in a new Halo environment written for this task, on prompts from the same 6,660 records. The reward is 1 - L/L_cap, plus 0.1 x decision match and
    0.1 x the Brier score of the stated step probabilities, where L is the expected loss, under the generator's probabilities, of the steps the
    answer executes. KL 0.04 to the SFT model, 16 samples x 8 prompts per step, lr 1e-6, thinking off; one trainer H200
    and one vLLM rollout H200, 500 steps in 3.5 hours. The submitted model is checkpoint 400 (Our model in the
