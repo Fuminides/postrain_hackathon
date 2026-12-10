@@ -1,4 +1,4 @@
-# H041, phase A: the Mac's part of the trajectories (dry run, nothing uploaded)
+# H041: the Mac's part of the trajectories (phase A, then uploaded on 10 Dec)
 
 Hand-off task H041 (`experiments/handoff/spark.md` on exp/spark, posted 10 Dec). Run on 10 Dec, 13:25-14:10 UTC, and again at 16:05-16:35 UTC after the user's answer (below), with
 the kit `submission/trajectories/` from exp/spark at 33ffe43 (merged into exp/mac_studio). Everything private stays in
@@ -130,7 +130,22 @@ A gap with no effect on the Mac's part: `PRIVATE_TOOL` finds mail, calendar and 
 them (they appear only in tool lists), so no `!` marker was needed. On PEANUT, check the connector names if any session
 used them.
 
-## Phase B (13 Dec)
+## Upload (10 Dec, 17:05 UTC)
+
+The user asked at 17:00 UTC to wrap up the trajectories and push them ("You just need to wrap up the trajectories and
+push that"). PEANUT had posted no part, so the Mac uploaded its own:
+
+1. Final build into `~/halo_trajectories/final/mac` (`tools/rebuild.sh final/mac`): 6 sessions, 74 MB, 29,816 term
+   replacements, the kit's scan exit 0 (0 of 92 terms), `check_instructions.py` 0 + 0, `residue.py` 0 username and
+   0 words. The public notes gained the extra removals and that the last session is cut at the build.
+2. `package_trajectories.py --part final/mac --out final/pkg --notes notes_pkg.md`, where the notes say that this
+   version holds the Mac's part only. The kit's scan, the instruction check and the residue sweep, run again on the
+   package: all clean. The README was read in full before the upload: nothing private.
+3. A new **private** dataset, `Fuminides/halo-decomposer-trajectories` (commit be5c932738): `trajectories.tar.gz`
+   (27,984,784 bytes, sha256 equal to the local file's) and `README.md` as the dataset card, with the header
+   `license: cc-by-4.0` and `tags: [halo-competition]`.
+
+## Phase B (13 Dec), if PEANUT posts its part
 
 The user acknowledged the phase B plan on 10 Dec ("2. Good"). The go for the upload is asked in the Mac's session on
 13 Dec, once PEANUT's part is in and has passed the checks below. Steps on the Mac:
@@ -140,7 +155,8 @@ The user acknowledged the phase B plan on 10 Dec ("2. Good"). The go for the upl
    session's log.
 2. Cross-check PEANUT's part with the Mac's terms and secrets (`scan_trajectories.py ... --report scan_mac_check.json`,
    exit 0), and also run `check_instructions.py` and `residue.py final/peanut private_words.txt` on it.
-3. Package, read the README once, and, with the user's go, upload to the new private dataset.
+3. Package both parts (`--part final/peanut --part final/mac`), read the README once, and, with the user's go,
+   upload the new archive and card over this version.
 
 **For the Spark, before PEANUT's final build:** apply `kit_fixes.diff`, and add to PEANUT's terms what the user asked
 here: the username, the department acronym (in a list kept apart from the scan, as above, or the scan fails by

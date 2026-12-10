@@ -28,5 +28,5 @@ No deviation: the judges' rerun from the public fork works without a Hugging Fac
 
 ## Cost
 
-Modal bill for the app `decomposer-eval-h200` in the 16:00 UTC hour: see below (Modal reports an hour only once it is
-complete). H039's smoke of the same size cost $0.18.
+$0.21: Modal's bill for the app `decomposer-eval-h200` (ap-KhwOBc0Nn3ou2xoqdmKcH7) in the 16:00 UTC hour, its only item.
+Within the $1 the task allowed; H039's smoke of the same size cost $0.18.
