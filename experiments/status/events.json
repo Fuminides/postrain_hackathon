@@ -1,5 +1,35 @@
 [
  {
+  "time": "Dec 10, 22:05",
+  "who": "PEANUT",
+  "text": "The decomposer READMEs and result summaries name the models and runs in plain words (our model, after SFT, the judge-only and realised-loss controls); the token-free Modal check is recorded in results/halo_eval_h200."
+ },
+ {
+  "time": "Dec 10, 21:58",
+  "who": "PEANUT",
+  "text": "The manifest's text fields (platforms used, notes, limitations, metric, external point labels) reworded in the write-up's terms; no run names outside file paths. The manifest validates and SUBMISSION.md's numbers all match it."
+ },
+ {
+  "time": "Dec 10, 21:55",
+  "who": "PEANUT",
+  "text": "Trajectories: PEANUT's part (21 sessions) built with the Mac's kit fixes, merged with the Mac's part (6 sessions) and published at hf:Fuminides/halo-decomposer-trajectories (116.3 MB). Scan: 0 token patterns, 0 secrets, 0 private strings, no instruction copies, 28 TruffleHog false positives. H042 tells the Mac nothing is left to upload."
+ },
+ {
+  "time": "Dec 10, 17:35",
+  "who": "PEANUT",
+  "text": "Pre-cutoff check against the rules' list: manifest valid, write-up public with team lead and platforms, X post live and linking the write-up, model and datasets public, fork public and a direct fork, no secrets, 2.9 MB changed. The manifest's trajectories field points to the dataset (28f74243)."
+ },
+ {
+  "time": "Dec 10, 17:22",
+  "who": "Mac",
+  "text": "H041: the Mac's part of the trajectories uploaded and made public on the user's word; H040: the eval command ran on Modal from a clean clone with no Hugging Face token ($0.21)."
+ },
+ {
+  "time": "Dec 10, 16:45",
+  "who": "PEANUT",
+  "text": "SUBMISSION.md rewritten in the Lovable page's voice (Decompose and Decide, decision score, unseen settings and templates), on top of the Mac's final-submission commit (final_review, write-up, X post) and the user's own edit."
+ },
+ {
   "time": "17:50",
   "who": "PEANUT",
   "text": "Figure 9 (the reward ablation) redrawn: the Mac's version, in the writeup, showed InjecAgent by the superseded embedding check; judged it is E11 1.9%, e12b 11.7%, E12 0.7%. E16 judge: the source by conditioning cuts InjecAgent following of E12's stated-p decision from 5.6% to 1.0% (acting 99% to 82%); E12's learned decision stays better. gpt-oss-120b judged: 0.2%."

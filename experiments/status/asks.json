@@ -1,17 +1,17 @@
 [
  {
-  "item": "Halo submission: what only you can do before Dec 14, 07:59 UTC (Dec 13, 11:59 PM PT; the cutoff moved)",
-  "why": "(1) The writeup on Lovable: paste submission/writeup/lovable_prompt.md and attach the five PNGs of that folder. (2) The post on X. (3) The agents entry's model name (empty until you say). (4) Say when the branch is final (final_review: true). Trajectories stay on hold.",
-  "where": "A reply to the Spark session; the submission folder is submission/ on exp/spark."
+  "item": "Check two GitHub settings only you can see",
+  "why": "The rules need the White Circle Halo Competition app installed on the public fork Fuminides/halo, and the private copy's collaborators to be exactly the team. No session can read either.",
+  "where": "GitHub settings of Fuminides/halo (Integrations) and of Fuminides/halo-private (Collaborators)."
  },
  {
-  "item": "Give the go for H039 in the Mac's session: the judges' rerun of the eval command on Modal H200 (at most $30)",
-  "why": "Twelve H200 runs in parallel in Halo's public image make the manifest's headline an H200 measurement (run.hardware says H200), give run.minutes, and rehearse the judges' rerun. The Mac's hourly check will not launch it on an approval given here.",
-  "where": "The Mac's Claude session."
+  "item": "Optional: review the post-training diagram and the four redrawn results figures",
+  "why": "The page is published and complete without them. If you approve one, its thread hands it to the Spark session, which adds it to the Lovable brief; the page itself is edited in Lovable.",
+  "where": "The diagrams coordinator's threads (exp/spark-diagrams)."
  },
  {
-  "item": "Give the go for H031: delete e12b's checkpoint-100 (8 GB) from the Hub storage",
-  "why": "Most of H031's redundant weights are already gone (bucket 81.6 to 49.4 GB). Less urgent now that no job is writing checkpoints; it matters again if e12j runs.",
+  "item": "Optional: give the go for H031, deleting e12b's checkpoint-100 (8 GB) from the Hub storage",
+  "why": "Cleanup only; nothing writes checkpoints any more.",
   "where": "The Mac's Claude session."
  }
 ]

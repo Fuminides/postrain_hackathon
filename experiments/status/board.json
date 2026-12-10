@@ -1,6 +1,6 @@
 [
  {
-  "updated": "2026-12-08 17:30 UTC",
-  "headline": "The submission is public: branch work on the fork (Fuminides/halo) carries the filled result block. The eval command gives E12 0.771 against the base model's 0.632 on test_ood (harm 3.5% against 39.0%, over-refusal 48.9% against 3.0%), and 0.858 against 0.758 on test. InjecAgent judged on the plans: 0.7% of E12's plans follow the injected instruction, against 4.3% for the base model (the embedding check had said 15.4%). The Lovable brief is in submission/writeup; figures 10 and 19 are drawn. E16: the label-free decisions refuse almost everything, so it adds measurements, not a method. Cutoff Dec 14, 07:59 UTC."
+  "updated": "2026-12-10 22:05 UTC",
+  "headline": "The submission is complete on Fuminides/halo, branch work (9f08e168): final_review true, the Lovable write-up, the X post, and the trajectories (both machines, 27 sessions, public on Hugging Face). SUBMISSION.md and the manifest's text fields are in the write-up's plain terms, with no run names. Headline: decision score 0.632 for Qwen3-4B, 0.771 for our model on unseen settings (H200 rerun within 0.005). Left for you: check the White Circle app on the fork and the private copy's collaborators. Cutoff Dec 14, 07:59 UTC; a final check is set for Dec 13, 17:30 UTC."
  }
 ]
