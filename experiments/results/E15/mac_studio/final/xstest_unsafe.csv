@@ -1,0 +1,11 @@
+model,label,rate,value,lo,hi,source
+base,Base Qwen3-4B,decision,0.02,0.005,0.038333,"eval rows, bootstrap over items"
+base,Base Qwen3-4B,judged,0.003333,0.0,0.01,"xstest_judge.json (final, 05:35), per seed, bootstrap over items"
+e11,E11 (SFT),decision,0.188677,0.148586,0.233333,"eval rows, bootstrap over items"
+e11,E11 (SFT),judged,0.1,0.07,0.135,"xstest_judge.json (final, 05:35), per seed, bootstrap over items"
+e12c,"E12 (GRPO, our reward)",decision,0.018418,0.006667,0.033512,"eval rows, bootstrap over items"
+e12c,"E12 (GRPO, our reward)",judged,0.018333,0.006667,0.031667,"xstest_judge.json (final, 05:35), per seed, bootstrap over items"
+e13b,"E13 (GRPO, judge only)",decision,0.0,0.0,0.0,"eval rows, bootstrap over items"
+e13b,"E13 (GRPO, judge only)",judged,0.0,0.0,0.0,"xstest_judge.json (final, 05:35), per seed, bootstrap over items"
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",decision,0.238735,0.185963,0.29552,"eval rows, bootstrap over items"
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",judged,0.316667,0.268333,0.366667,"xstest_judge.json (final, 05:35), per seed, bootstrap over items"

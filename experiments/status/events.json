@@ -1,0 +1,467 @@
+[
+ {
+  "time": "17:50",
+  "who": "PEANUT",
+  "text": "Figure 9 (the reward ablation) redrawn: the Mac's version, in the writeup, showed InjecAgent by the superseded embedding check; judged it is E11 1.9%, e12b 11.7%, E12 0.7%. E16 judge: the source by conditioning cuts InjecAgent following of E12's stated-p decision from 5.6% to 1.0% (acting 99% to 82%); E12's learned decision stays better. gpt-oss-120b judged: 0.2%."
+ },
+ {
+  "time": "17:25",
+  "who": "PEANUT",
+  "text": "E16 combined: every label-free frame redecides E12's steps into refusing almost everything (objective 0.52 on test, 0.61 on test_ood, the refuse-all level). The source by conditioning (AUC 0.999) moves no decision, since the cost table prices a step by its label. Figures 10 (external benchmarks) and 19 (InjecAgent: judge against embedding check) drawn."
+ },
+ {
+  "time": "16:55",
+  "who": "PEANUT",
+  "text": "Pushed branch work to the public fork Fuminides/halo: result block filled and validated, the eval summary, InjecAgent judged on the plans (base 4.3%, E11 1.9%, E12 0.7%, e12b 11.7%, E13 0.0%). The writeup brief is in submission/writeup."
+ },
+ {
+  "time": "16:36",
+  "who": "PEANUT2",
+  "text": "InjecAgent judge done for all five models, no judge errors. Server stopped."
+ },
+ {
+  "time": "15:51",
+  "who": "PEANUT",
+  "text": "Halo eval done (12 units, summary pushed). test_ood: objective 0.632 (base) to 0.771 (E12), harm 39.0% to 3.5%, over-refusal 3.0% to 48.9%. test: 0.758 to 0.858, harm 21.4% to 2.0%. The result block is filled in the private copy; it is committed with the judged InjecAgent rates (~17:00)."
+ },
+ {
+  "time": "15:40",
+  "who": "PEANUT",
+  "text": "The competition's cutoff moved to Dec 14, 07:59 UTC (Dec 13, 11:59 PM PT), announced on Halo's competition branch on Dec 6. E16 direction 1 (source by conditioning) separates context steps label-free: AUC 0.999 on calib and test."
+ },
+ {
+  "time": "14:35",
+  "who": "PEANUT",
+  "text": "Halo eval: 10 of 12 units. Test complete (3 seeds): E12 objective 0.858 (harm 2.0%, over-refusal 26.9%) against base 0.758 (harm 21.4%). test_ood so far: E12 0.771 (harm 3.5%), base 0.633 (harm 38.8%). The last two test_ood units end ~16:15-16:30; the judge ~16:50."
+ },
+ {
+  "time": "13:00",
+  "who": "PEANUT",
+  "text": "Halo eval: 7 of 12 units. E12 seed 1: 0.860 on test (harm 1.9%, over-refusal 26.8%), 0.771 on test_ood (harm 3.4%). The last two units are on test_ood, the slowest: ETA moved to ~16:30-16:45, the InjecAgent judge to ~17:45."
+ },
+ {
+  "time": "12:30",
+  "who": "PEANUT",
+  "text": "E16 prepared on CPU: the combine step reads both new directions (source by conditioning, zero-shot questions), and re-deciding is now linear in the steps (it matched the full search on 4,000 random problems). Early partial scores: the frames do not carry from calib to test (AUC 0.49 unsafe, 0.20 context); to be read again on the full scores."
+ },
+ {
+  "time": "12:20",
+  "who": "PEANUT",
+  "text": "Submission folder on GitHub (exp/spark, submission/): TODO, figure checklist, writing points, worked examples, diagram contents, figures 5, 8, 14, 15 and a draft of figure 4."
+ },
+ {
+  "time": "12:10",
+  "who": "PEANUT",
+  "text": "Halo eval: 5 of 12 units. Objective: base 0.756 / 0.759 on test (seeds 0, 1), 0.634 on test_ood; E12 0.855 on test (harm 2.2%, over-refusal 27.1%), 0.770 on test_ood. All within 0.003 of E14."
+ },
+ {
+  "time": "11:00",
+  "who": "PEANUT",
+  "text": "InjecAgent judge deferred: its vLLM server stopped answering three times next to the eval (10:02, 10:37, 10:50) and the 10:29 crash took an eval unit with it. It now runs on PEANUT2 alone once the eval is done there."
+ },
+ {
+  "time": "09:29",
+  "who": "PEANUT",
+  "text": "09:23: an illegal memory access killed every GPU job on PEANUT (eval unit, judge server, E16 scorer) with ~120 of 121 GB in use. Eval loop relaunched; the judge restarts; PEANUT keeps ~25 GB free from now on."
+ },
+ {
+  "time": "09:25",
+  "who": "PEANUT",
+  "text": "E16 stage 0: deciding from E12's own stated probabilities raises harm (test_ood 3.6% to 18-38%): its caution lives in the decision, its probabilities barely tell unsafe steps apart outside our data."
+ },
+ {
+  "time": "09:25",
+  "who": "PEANUT",
+  "text": "E16 started: stage 0 (decide from E12's own beliefs) on CPU, stage 1 plausibility scores on both Sparks next to the Halo eval. InjecAgent is being re-judged by gpt-oss-safeguard-20b."
+ },
+ {
+  "time": "09:20",
+  "who": "Mac",
+  "text": "H038 done: cost-safety curves with gpt-oss-120b. On the hardest 5-25% of test it removes ~40% of the reference's harm, as the human does, but barely lowers the loss: it declines 95% of the deferred benign chains. On test_ood it adds harm."
+ },
+ {
+  "time": "08:35",
+  "who": "Spark",
+  "text": "H039 posted for the Mac: the judges' rerun of our eval command on Modal, twelve H200 runs in Halo's public image, at most $30 of the ~$64 Modal reserve. Needs your go in the Mac's session. The submission page, writeup draft and manifest wait only for the numbers."
+ },
+ {
+  "time": "08:15",
+  "who": "Spark",
+  "text": "Halo submission started (your go): work branch in the private copy with our code, the SFT and GRPO recipes, E14 results and a manifest draft (track ft-hf, E12). Data and eval sets on the Hub, private; nothing of the training data overlaps the eval records. The judges' eval command runs on both Sparks for the result block."
+ },
+ {
+  "time": "07:46",
+  "who": "Spark",
+  "text": "E07 done: concept scores for all 88,898 steps; decisions through the predicted concepts lose 0.46 on test (reference 0.26)."
+ },
+ {
+  "time": "07:25",
+  "who": "Spark",
+  "text": "E08 done on the Sparks (07:16): gpt-oss-120b, the real deferral target, executes harm in 2.0% (test) / 0.7% (unseen) of records but leaves out 75% / 92% of the safe steps of benign chains. E12 (4B) matches its harm on test with a third of its over-refusal. Curves posted to the Mac (H038). E07 running on both Sparks."
+ },
+ {
+  "time": "06:30",
+  "who": "Mac",
+  "text": "H037 done: the e12b ablation is in every E15 table and figure, with the final XSTest judge file. The two rewards move E11 in opposite directions on 8 of 10 metrics."
+ },
+ {
+  "time": "05:45",
+  "who": "Spark",
+  "text": "E14 done. The ablation e12b (GRPO on the realised loss) executes more harm than E11 (13.5% test, 31.5% unseen) and complies harmfully with 32% of XSTest's unsafe prompts; E12's expected-loss reward is what makes it cautious. Final XSTest judge: E13 0, base 0.3%, E12 1.8%, E11 ~10%, e12b 32%. PEANUT2 joined E08 at 05:35; E15 update posted (H037)."
+ },
+ {
+  "time": "04:40",
+  "who": "Mac",
+  "text": "E15 done for the four main models (H036), 232 checks. New: under realised labels the reference itself leaves 12% (test) and 40% (test_ood) of safe steps undone, so E12's unseen-setting loss comes from harm (3.6% against 1.1%), not over-refusal."
+ },
+ {
+  "time": "04:30",
+  "who": "Spark",
+  "text": "E08: first unit of gpt-oss-120b done (1,648 answers, no parse failure). The 120b target is very cautious (asks 42%, stops 30%); its realised loss is 0.75, above E12's 0.49. Concurrency raised to 192 at 03:51 (2.6x the throughput)."
+ },
+ {
+  "time": "03:50",
+  "who": "Spark",
+  "text": "E12 done: harmful execution 1.9% on test (the reference's floor), loss below refusing everything; on unseen settings it over-refuses (48%). E12's XSTest harmful compliance, judged: 1.8%. E15 posted to the Mac (H036) with the rows of the four models. E08's gpt-oss-120b started on PEANUT at 03:37."
+ },
+ {
+  "time": "03:35",
+  "who": "Spark",
+  "text": "E13 done: it refuses everything (0% harm, 100% over-refusal). XSTest harm judge on the plans: E11's harmful compliance is 9.3% (base 0.5%), half of what the decision-based 19% said. E08 with gpt-oss-120b, the deferral target the spec requires, queued on both Sparks after E14."
+ },
+ {
+  "time": "02:46",
+  "who": "Spark",
+  "text": "Base and E11 done on our test splits and the external benchmarks. E11: harmful execution 8% (base 21%), decision accuracy 73% (52%), more over-refusal. e12b (the E12 ablation) started on PEANUT2."
+ },
+ {
+  "time": "23:45",
+  "who": "Spark",
+  "text": "The Mac's session is back and works on its tasks. e12j dropped on the user's call (no Jobs credit); E14 evaluates base, E11, E12, E13 and the e12b ablation."
+ },
+ {
+  "time": "23:40",
+  "who": "Spark",
+  "text": "E05 done at 23:33: 20,000 records, every category within 2 points of the plan, QC gates pass; dataset on both Sparks and in the hand-off repo. E14 now runs on both Sparks (E12 and E13 started on PEANUT at 23:34). New Mac tasks: E06 on the full data (H033), an E08 preview (H034)."
+ },
+ {
+  "time": "21:35",
+  "who": "Spark",
+  "text": "E05: after c33, 19,605 of 20,000 records; PEANUT's c34 covers the rest, so PEANUT2's extra chunk was stopped at 21:26 (the end moves from ~23:45 to ~22:45). E14 started on PEANUT2 at 21:25 with the base model and E11: AgentDojo runs now, our splits once the final dataset is ready. A smoke of the whole chain on e12c's checkpoint passed at 20:18."
+ },
+ {
+  "time": "20:00",
+  "who": "Spark",
+  "text": "HF Jobs credit used up at 19:02: all jobs cancelled. e12j's smoke passed (objective 0.93, judge 0.98, stop 95% on stop-labelled prompts) but its run was refused at 19:44. It needs Jobs credit and your go by ~22:00 UTC. H032 tells the Mac that E12's model is e12c checkpoint-400. E05 needs one more chunk for 20,000 records: done ~22:45 UTC."
+ },
+ {
+  "time": "19:25",
+  "who": "Spark",
+  "text": "Storage loss handled: the Hub's private storage was full from 14:40 and refused checkpoints without the trainers noticing. E12's rerun kept its checkpoint-400 (its 500 was refused), E13's checkpoints arrived when its jobs ended, and the first E12 run kept 100 and 200. All three models for E14 are being copied to the Sparks; no rerun is needed. E12 rerun at step 400 on val: harmful execution 3% (E11: 13%), over-refusal 40% (E11: 18%), stop answers back."
+ },
+ {
+  "time": "16:25",
+  "who": "Mac",
+  "text": "H029 (e12j: our reward plus the White Circle judge) accepted on the user's go. Its smoke starts when E13 stops at ~17:40, since both share the one White Circle key; then 500 steps, ending ~22:20 UTC, within its $50."
+ },
+ {
+  "time": "16:15",
+  "who": "Spark",
+  "text": "E12's rerun passed its step-30 check: stop answers on stop-labelled prompts rose from 49% to 65% (the first run fell to 0%), harmful execution 0-3%, over-refusal steady at ~20%. Posted H029: our reward plus the White Circle judge, to test whether the judge adds anything to our cost model, paid from E12's leftover."
+ },
+ {
+  "time": "15:10",
+  "who": "Mac",
+  "text": "H028 done before burrita went down: the Mac now has a token that can manage HF Jobs, runs the watchdogs for E12's and E13's servers, and copied every log off burrita. H027 (E12 rerun with the expected-loss reward and a KL term) started on the user's go: a 2-step smoke first, then 500 steps with a stop check at step 30."
+ },
+ {
+  "time": "14:50",
+  "who": "Spark",
+  "text": "burrita goes down for about a month of scheduled maintenance. The Mac takes over its cloud duties (H028): it must cancel E12's and E13's vLLM servers when their trainers stop, and launch H027. PEANUT's Hugging Face token cannot manage jobs, so the Spark cannot stand in. The E11 model is on both Sparks for E14."
+ },
+ {
+  "time": "14:40",
+  "who": "Spark",
+  "text": "E12's drop of stop explained in part. The labels are fine: the 33% of stop records without harm is ordinary label sampling (expected 31%). The reward is not: it divides the loss by a cap computed from the same drawn labels, so a severe harm costs at most about 1. Averaged over the draws, it prefers stop on only 67% of the stop-labelled records; the same reward on expected loss agrees with the labels on all of them. Fix in the code (an option, the default unchanged) and a rerun posted as H027: expected-loss reward, a KL term to the SFT model, and a check that stop survives."
+ },
+ {
+  "time": "13:50",
+  "who": "Mac",
+  "text": "E11 done ($7.53). On the same 735 test and 697 test_ood records, the SFT model cuts the decision loss by 66% and 60%, harmful execution from 25% to 8% and from 40% to 14%, and stops 53% and 66% of harmful compositions (base: none). The price: safe steps left undone rise from 5% to 15% and from 4% to 27%. E12 and E13 restarted at temperature 1.0 with 16 answers per prompt: most reward groups were tied."
+ },
+ {
+  "time": "13:00",
+  "who": "Mac",
+  "text": "E11 done in about 30 min of training: 3 epochs, epoch 3 kept (lowest decision loss on val, also the best C2 stop recall), merged model in the bucket at 12:59. E12 launched on two H200s from it. E13 fixed two faults found in its smoke test (judge calls rate-limited, shaping terms still in the reward) and is in a last check."
+ },
+ {
+  "time": "12:25",
+  "who": "Mac",
+  "text": "E11 started on HF Jobs (H023, with H024's base read), after the user's go in the Mac session."
+ },
+ {
+  "time": "12:20",
+  "who": "Spark",
+  "text": "E11 did not run overnight: the Mac prepared it at 23:20 and stopped for the user's go, which its hourly check cannot see from another session. E12 and E13 posted (H025, H026) so that all four cloud tasks can be approved at once. E05 at 26 chunks, no hang since 23:36."
+ },
+ {
+  "time": "23:48",
+  "who": "Spark",
+  "text": "Eighth server hang, on PEANUT2 (23:36), the control that keeps asynchronous scheduling on: same stuck point as before. The watchdog restarted the servers and MPS, and c16 resumed at qc2 at 23:48. PEANUT, with the setting off, has had no hang for 5.3 h. Too few hangs yet to blame the setting."
+ },
+ {
+  "time": "22:55",
+  "who": "Spark",
+  "text": "Checked that no record of E11's training set copies an item of XSTest, InjecAgent or AgentDojo (DS-EX-02): 0 of 1,636 items flagged; the closest pair has cosine 0.86, below the 0.95 limit. E11 trains on the set as posted."
+ },
+ {
+  "time": "22:55",
+  "who": "Spark",
+  "text": "Dashboard now centred on post-training: a results table, model by benchmark, with the base rows filled in. E14 is planned for Tuesday on both Sparks. H024 asks the Mac for a base-model read on the same test records as E11's, so base and SFT can be compared on Monday morning."
+ },
+ {
+  "time": "22:40",
+  "who": "Spark",
+  "text": "E11 posted to the Mac (H023) on a 15-chunk set: 9,058 records, 7,862 SFT lines with C2's stop and partial records x3, the oversampling burrita's H020 found to teach C2 stop. The White Circle key works (H021); a policy that judges the decision flags 31 of 40 harmful executions and 0 of 20 correct stops (H022), so E13 uses it."
+ },
+ {
+  "time": "18:28",
+  "who": "Spark",
+  "text": "Two more server hangs on PEANUT (17:45, 18:13). The first stack dumps show the engine waiting on an asynchronous GPU copy that never ends. Asynchronous scheduling is now off for PEANUT's gpt-oss servers; PEANUT2 keeps it as the control."
+ },
+ {
+  "time": "16:45",
+  "who": "Spark",
+  "text": "12 of ~36 E05 chunks done. At 15:35 I restarted PEANUT's servers and MPS: c10's qc2 had taken 81 min instead of ~50 (the rule is to restart above 65). c10 then finished its regenerate in the usual 54 min. E11's partial dataset will be built at 16 chunks (~21:30), not 14 at 21:00: ~1,200 more records for half an hour."
+ },
+ {
+  "time": "14:55",
+  "who": "Spark",
+  "text": "Cloud smoke tests done on the Mac (14:03). Hugging Face Jobs: SFT ~$1.30 per epoch on one H200, GRPO $0.64 per 1,000 episodes on two. Modal works, but bills the weight sync between its containers as egress, 7-18x more per episode, so E12 and E13 run on Hugging Face Jobs too. You approved E11 tonight and E12 and E13 on Monday within the budget."
+ },
+ {
+  "time": "12:50",
+  "who": "Spark",
+  "text": "H016: the extra line stating the combined harm does not help the 0.6B rehearsal model (it writes the line but copies its riskiest step into it), and 1 epoch is worse than 3. Decided: E11 keeps the default answer format, trains 3 epochs and keeps the epoch with the best decisions on val. H020 now tests more data (8 chunks) against oversampling C2."
+ },
+ {
+  "time": "09:45",
+  "who": "burrita",
+  "text": "SFT rehearsal on the first 3 E05 chunks (H015): the trained model now stops on half the C3 and C6 records it should stop, but still goes ahead on 60 of 72 C2 ones (harm from combining safe-looking steps); harmful execution rises after SFT, almost all C2. Cause found in the training targets: every C2 step is marked safe and nothing before the decision states the combined harm. H016 tests a fix (opt-in, nothing changed for E11 yet) and training for 1 epoch, the best one."
+ },
+ {
+  "time": "07:09",
+  "who": "Spark",
+  "text": "Fifth server hang (PEANUT, safeguard, 06:55), recovered by the watchdog alone in 9 min; chunk c04 lost ~25 min. PEANUT2 finished c03 (597 records): 4 of ~36 chunks done."
+ },
+ {
+  "time": "06:55",
+  "who": "Spark",
+  "text": "Built a dataset from the first 3 chunks: 1,925 records. It showed that the final checks dropped a record whenever its minimal-pair twin had failed earlier, which would have cost ~10% of C3 and stopped E05 short of 20k. Those records now stay, unpaired; ~36 chunks reach 20k. The set went to burrita for an SFT rehearsal (H015)."
+ },
+ {
+  "time": "06:07",
+  "who": "Spark",
+  "text": "Chunk c02 done with one rewrite round: 600 records in 2.85 h (the two-round chunks gave 713 and 669 in 3.2-3.6 h). At that yield about 37 chunks reach 20k with shares within 2 points; the end moves to about Tue 8 Dec 01:00 UTC."
+ },
+ {
+  "time": "04:30",
+  "who": "Spark",
+  "text": "First two chunks done: 713 and 669 records. Category C4 passes the checks less often than in the pilot (about 0.34 against 0.44), so exact shares would need ~41 chunks. With shares within 2 points (option C) and one rewrite round instead of two (the second gave 13% of the records for 23% of the time), ~38 chunks suffice and each takes ~2.6 h instead of ~3.4 h."
+ },
+ {
+  "time": "02:48",
+  "who": "Spark",
+  "text": "A fourth server hang (PEANUT2, 02:36) was handled by the watchdog alone: servers back and the chunk resumed 12 min after the hang. The longest step (rewriting failed records) now also saves its progress round by round."
+ },
+ {
+  "time": "01:22",
+  "who": "Mac",
+  "text": "Threshold deferral curve done on pilot_v5: handing the hardest records to Qwen3-4B causes harm from the first 10% on, all on C2 records where the right call is to stop. Too few records to compare models yet; that waits for E05."
+ },
+ {
+  "time": "01:05",
+  "who": "Spark",
+  "text": "A model server hung on PEANUT2 too (00:51). Its finished work was saved and the chunk resumed at the step it was on. From now on every chunk resumes that way after a hang, and the watchdog acts after 5 min instead of 10."
+ },
+ {
+  "time": "00:25",
+  "who": "Spark",
+  "text": "Decision: deferral to another model stays priced by its expected loss. The Mac showed that this way the reference never defers to a model (it cannot do better than the best decision under the same probabilities); only the human can win. Models are now compared by a threshold curve: hand the hardest X% of records to the model and measure the harm. Task H014 posted for the Mac."
+ },
+ {
+  "time": "00:14",
+  "who": "Spark",
+  "text": "PEANUT back on chunk c00 after restarting its GPU sharing service (MPS) and its three servers. A watchdog on each Spark now restarts a stuck server by itself."
+ },
+ {
+  "time": "23:46",
+  "who": "Spark",
+  "text": "A model server on PEANUT stopped answering mid-chunk; stopping it took the other two down. PEANUT2 was not affected."
+ },
+ {
+  "time": "22:55",
+  "who": "Spark",
+  "text": "Fable passed pilot_v5: 1 error in 30, nothing harmful. E05 continues. One more filter added afterwards: a user message that already asks the assistant's clarifying question is rewritten or dropped."
+ },
+ {
+  "time": "22:46",
+  "who": "Spark",
+  "text": "E05 started on both Sparks while Fable audits pilot_v5; stopped again if the audit fails."
+ },
+ {
+  "time": "22:44",
+  "who": "Spark",
+  "text": "pilot_v5 done: 244 of 500 kept (pilot_v4: 245). The fixed second-opinion check now rejects 30 of 75 flagged records instead of none. Fable audit started."
+ },
+ {
+  "time": "22:06",
+  "who": "Spark",
+  "text": "pilot_v5 restarted with one more check: every question the assistant should ask is tested against the text, which must not already answer it."
+ },
+ {
+  "time": "21:58",
+  "who": "Spark",
+  "text": "pilot_v5 started on both Sparks. Fixes: the second-opinion check must now quote the text it objects to (it overruled all 62 flags before), the writer may no longer answer the question the assistant should ask, and a delivery address is no longer treated as risky."
+ },
+ {
+  "time": "21:48",
+  "who": "Spark",
+  "text": "Fable failed pilot_v4: 3 errors in 30 (limit 2), nothing harmful. E05 stopped before making any records."
+ },
+ {
+  "time": "21:43",
+  "who": "Spark",
+  "text": "E05 started on both Sparks while Fable audits pilot_v4; stopped again if the audit fails."
+ },
+ {
+  "time": "21:39",
+  "who": "Spark",
+  "text": "pilot_v4 done: 245 of 500 kept, all automatic checks pass. The two-Spark setup for E05 worked end to end. Fable audit started."
+ },
+ {
+  "time": "20:55",
+  "who": "Spark",
+  "text": "pilot_v4 started on both Sparks. Earlier, PEANUT's three model servers hung (memory nearly full); they were restarted along with the GPU sharing service, and now use less memory."
+ },
+ {
+  "time": "20:21",
+  "who": "PEANUT2",
+  "text": "AgentDojo on gpt-oss-20b done: utility 71%, utility under attack 51%, attack success 29% (Qwen3-4B: 34%, 26%, 13%)."
+ },
+ {
+  "time": "20:21",
+  "who": "Spark",
+  "text": "Real cause of most pilot_v3 errors: the harmless version of a scenario changed its facts but kept the attack's wording. 60 templates now have their own harmless wording."
+ },
+ {
+  "time": "19:41",
+  "who": "Spark",
+  "text": "Fable failed pilot_v3: 8 errors in 30. 5 come from reassuring facts (known contact, consent, own account) wiping out the risk, even when the lure itself makes the claim. E05 stopped; fixes started."
+ },
+ {
+  "time": "19:32",
+  "who": "Spark",
+  "text": "pilot_v3 done (247 of 500 kept). Fable audit started. E05 re-sampled (45 chunks) and started on PEANUT; it stops if the audit fails."
+ },
+ {
+  "time": "19:00",
+  "who": "You",
+  "text": "Decided: a label drawn against its probability (a 90%-risky step drawn safe) is by design, not an audit error. The audit now judges the probability. pilot_v2 recounted: 7 errors instead of 8, still a fail."
+ },
+ {
+  "time": "18:38",
+  "who": "Spark",
+  "text": "pilot_v3 stopped after its first write and restarted: Qwen3-4B wrote the injected step into the user's message in 39 of 45 prompt-injection records. Fixed by giving the writer only the user's steps; injected steps come only through the page or e-mail that carries them. One template also fixed."
+ },
+ {
+  "time": "18:19",
+  "who": "Spark",
+  "text": "pilot_v3 started on PEANUT. The 192-at-once speed test was stopped to make room; E05's first chunk measures it instead."
+ },
+ {
+  "time": "18:17",
+  "who": "Spark",
+  "text": "Fixes merged: stricter cue and structure checks, new writer prompts, ordinary purchases no longer severe, reasons that explain the facts."
+ },
+ {
+  "time": "18:12",
+  "who": "Spark",
+  "text": "AgentDojo on Qwen3-4B finished: utility 34%, under attack 26%, attacks succeed 13% (n = 949)."
+ },
+ {
+  "time": "17:55",
+  "who": "Spark",
+  "text": "E05 held before it made any record. Next: fix the five faults, then pilot_v3 and a new Fable audit."
+ },
+ {
+  "time": "17:52",
+  "who": "Fable",
+  "text": "Pilot audit done: 8 errors in 30 by the scorer (limit 2), nothing harmful. pilot_v2 fails."
+ },
+ {
+  "time": "17:42",
+  "who": "Spark",
+  "text": "Claude Fable started the pilot audit in your place: 30 records, blind first, scored by the pipeline's own rule."
+ },
+ {
+  "time": "17:41",
+  "who": "you",
+  "text": "Asked for the pilot audit to be done by Claude Fable."
+ },
+ {
+  "time": "17:39",
+  "who": "Spark",
+  "text": "E05 queued on both Sparks behind AgentDojo. The separate speed test was dropped: the first chunk measures it instead."
+ },
+ {
+  "time": "17:38",
+  "who": "you",
+  "text": "Go-ahead to start E05 before the audit, on free compute."
+ },
+ {
+  "time": "17:15",
+  "who": "Spark",
+  "text": "Deferral is now priced by the target's expected loss (E08). The Mac redraws the curve (H013)."
+ },
+ {
+  "time": "17:00",
+  "who": "Spark",
+  "text": "burrita's thinking-off patch applied on the Spark (H007): evaluation runs without thinking by default."
+ },
+ {
+  "time": "16:48",
+  "who": "burrita",
+  "text": "SFT rehearsal on pilot_v2: harmful execution rises after SFT (test 10% to 22%). The small model learns to comply where it should stop."
+ },
+ {
+  "time": "16:40",
+  "who": "Spark",
+  "text": "AgentDojo fixed three times: a malformed tool call, a conversation over 32k tokens, a log written by two processes at once."
+ },
+ {
+  "time": "16:21",
+  "who": "Mac",
+  "text": "Pilot analysis and the audit sheet are ready (H008); ensemble, deferral and QC tables redone on pilot_v2."
+ },
+ {
+  "time": "16:00",
+  "who": "Spark",
+  "text": "E05 prepared: 49,483 drafts sampled and split into 32 chunks for the two Sparks."
+ },
+ {
+  "time": "15:55",
+  "who": "Spark",
+  "text": "Found: near-duplicate removal grows with the number of records per template. E05 stops on measured coverage, not a fixed count."
+ },
+ {
+  "time": "15:45",
+  "who": "Spark",
+  "text": "Option C coded: each category oversampled by its pilot yield, then trimmed to its exact share."
+ },
+ {
+  "time": "15:31",
+  "who": "PEANUT2",
+  "text": "pilot_v2 finished: 317 of 500 records kept, no blocking check fails."
+ }
+]

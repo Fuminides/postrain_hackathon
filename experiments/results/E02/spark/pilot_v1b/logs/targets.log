@@ -1,0 +1,2 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 12924.54it/s]
+[targets] alpha=1.0 pool=log val log loss {'pi_gen': 0.09743886630363557, 'pi_clf': 0.2489746649402907}

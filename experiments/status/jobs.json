@@ -1,0 +1,47 @@
+[
+ {
+  "machine": "PEANUT",
+  "job": "Free",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "E16 judge done at 17:13 (variants and gpt-oss-120b); servers stopped. Nothing left for the submission on the GPUs."
+ },
+ {
+  "machine": "PEANUT2",
+  "job": "Free",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "The InjecAgent judge ended at 16:36 (all five models, no errors); its server is stopped."
+ },
+ {
+  "machine": "Mac",
+  "job": "H039 waits for your go (Modal H200 rerun of the Halo eval, at most $30)",
+  "status": "waiting",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "H038 done at 09:20: cost-safety curves with gpt-oss-120b next to Qwen3-4B and the human, and its reference row in E15's table."
+ },
+ {
+  "machine": "burrita",
+  "job": "Down for scheduled maintenance",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "back in about a month",
+  "next": "Down from ~14:55 UTC 7 Dec for about a month. The Mac takes over its cloud duties (H028): launches, merges and the watchdog that cancels the vLLM servers."
+ },
+ {
+  "machine": "Cloud",
+  "job": "Nothing running: Jobs credit used up at 19:02",
+  "status": "idle",
+  "done": null,
+  "total": null,
+  "eta": "",
+  "next": "E11 $7.53. E12 ~$82 of $150 (e12j at most $50 more, if credit is added). E13 ~$48 of $60. Hub storage ~49 of 100 GB after the cleanup."
+ }
+]

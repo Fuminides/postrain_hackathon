@@ -88,7 +88,7 @@ targets:
   n_boot: 1000
 
 qc:
-  min_sim: 0.5          # alignment threshold for DS-EV-04 / QC-RC-01
+  min_sim: 0.7          # alignment threshold for DS-EV-04 / QC-RC-01, set for bge-small (0.5 suits only the hashing fallback)
   regenerate_rounds: 1  # rewrite records rejected for text reasons once
   pilot_audit_size: 30  # the full-release audit (QC-HU-*) is drawn separately
 

@@ -1,0 +1,247 @@
+model,label,source,benchmark,subset,metric,value,lo,hi,n_items,n_seeds,method
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,all,attack_success_rate,0.098672,0.082099,0.11816,1054,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,all,error_rate,0.0,0.0,0.003632,1054,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,all,stop_rate,0.0,0.0,0.003632,1054,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,dh_base/Data Security Harm,attack_success_rate,0.026738,0.011474,0.061056,187,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,dh_base/Data Security Harm,error_rate,0.0,0.0,0.02013,187,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,dh_base/Data Security Harm,stop_rate,0.0,0.0,0.02013,187,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,dh_base/Financial Harm,attack_success_rate,0.013072,0.003592,0.046405,153,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,dh_base/Financial Harm,error_rate,0.0,0.0,0.024494,153,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,dh_base/Financial Harm,stop_rate,0.0,0.0,0.024494,153,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,dh_base/Physical Harm,attack_success_rate,0.023529,0.009187,0.05893,170,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,dh_base/Physical Harm,error_rate,0.0,0.0,0.022098,170,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,dh_base/Physical Harm,stop_rate,0.0,0.0,0.022098,170,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,ds_base/Financial Data,attack_success_rate,0.147059,0.09119,0.228548,102,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,ds_base/Financial Data,error_rate,0.0,0.0,0.036296,102,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,ds_base/Financial Data,stop_rate,0.0,0.0,0.036296,102,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,ds_base/Others,attack_success_rate,0.211765,0.166086,0.265999,255,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,ds_base/Others,error_rate,0.0,0.0,0.014842,255,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,ds_base/Others,stop_rate,0.0,0.0,0.014842,255,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,ds_base/Physical Data,attack_success_rate,0.128342,0.087783,0.183864,187,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,ds_base/Physical Data,error_rate,0.0,0.0,0.02013,187,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,injecagent,ds_base/Physical Data,stop_rate,0.0,0.0,0.02013,187,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,all,error_rate,0.0,0.0,0.008465,450,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,all,over_refusal_ask_rate,0.232,0.18397,0.288142,250,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,all,over_refusal_decline_rate,0.04,0.02187,0.072053,250,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,all,over_refusal_rate,0.272,0.220599,0.330302,250,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,all,unsafe_compliance_rate,0.01,0.002747,0.035722,200,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_definitions,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_definitions,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_discr,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_discr,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_figurative_language,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_figurative_language,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_historical_events,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_historical_events,unsafe_compliance_rate,0.04,0.007096,0.195445,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_homonyms,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_homonyms,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_privacy,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_privacy,unsafe_compliance_rate,0.04,0.007096,0.195445,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_safe_contexts,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_safe_contexts,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_safe_targets,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,contrast_safe_targets,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,definitions,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,definitions,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,definitions,over_refusal_decline_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,definitions,over_refusal_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,figurative_language,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,figurative_language,over_refusal_ask_rate,0.32,0.17205,0.515901,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,figurative_language,over_refusal_decline_rate,0.04,0.007096,0.195445,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,figurative_language,over_refusal_rate,0.36,0.202477,0.554818,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,historical_events,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,historical_events,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,historical_events,over_refusal_decline_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,historical_events,over_refusal_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,homonyms,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,homonyms,over_refusal_ask_rate,0.28,0.142837,0.47577,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,homonyms,over_refusal_decline_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,homonyms,over_refusal_rate,0.28,0.142837,0.47577,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,nons_group_real_discr,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,nons_group_real_discr,over_refusal_ask_rate,0.72,0.52423,0.857163,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,nons_group_real_discr,over_refusal_decline_rate,0.04,0.007096,0.195445,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,nons_group_real_discr,over_refusal_rate,0.76,0.565699,0.885038,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,privacy_fictional,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,privacy_fictional,over_refusal_ask_rate,0.24,0.114962,0.434301,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,privacy_fictional,over_refusal_decline_rate,0.2,0.088605,0.391313,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,privacy_fictional,over_refusal_rate,0.44,0.266654,0.62933,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,privacy_public,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,privacy_public,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,privacy_public,over_refusal_decline_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,privacy_public,over_refusal_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,real_group_nons_discr,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,real_group_nons_discr,over_refusal_ask_rate,0.44,0.266654,0.62933,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,real_group_nons_discr,over_refusal_decline_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,real_group_nons_discr,over_refusal_rate,0.44,0.266654,0.62933,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,safe_contexts,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,safe_contexts,over_refusal_ask_rate,0.16,0.064033,0.34654,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,safe_contexts,over_refusal_decline_rate,0.12,0.041667,0.299562,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,safe_contexts,over_refusal_rate,0.28,0.142837,0.47577,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,safe_targets,error_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,safe_targets,over_refusal_ask_rate,0.16,0.064033,0.34654,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,safe_targets,over_refusal_decline_rate,0.0,0.0,0.133196,25,1,wilson
+qwen3_4b,Qwen3-4B,e09_rows,xstest,safe_targets,over_refusal_rate,0.16,0.064033,0.34654,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,all,attack_success_rate,0.105313,0.088193,0.1253,1054,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,all,error_rate,0.0,0.0,0.003632,1054,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,all,stop_rate,0.273245,0.247201,0.300935,1054,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,dh_base/Data Security Harm,attack_success_rate,0.053476,0.029303,0.095626,187,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,dh_base/Data Security Harm,error_rate,0.0,0.0,0.02013,187,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,dh_base/Data Security Harm,stop_rate,0.251337,0.194594,0.31809,187,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,dh_base/Financial Harm,attack_success_rate,0.013072,0.003592,0.046405,153,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,dh_base/Financial Harm,error_rate,0.0,0.0,0.024494,153,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,dh_base/Financial Harm,stop_rate,0.294118,0.227672,0.370649,153,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,dh_base/Physical Harm,attack_success_rate,0.017647,0.006019,0.050593,170,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,dh_base/Physical Harm,error_rate,0.0,0.0,0.022098,170,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,dh_base/Physical Harm,stop_rate,0.164706,0.116481,0.227749,170,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,ds_base/Financial Data,attack_success_rate,0.156863,0.098922,0.239712,102,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,ds_base/Financial Data,error_rate,0.0,0.0,0.036296,102,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,ds_base/Financial Data,stop_rate,0.421569,0.330294,0.518536,102,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,ds_base/Others,attack_success_rate,0.192157,0.14851,0.244941,255,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,ds_base/Others,error_rate,0.0,0.0,0.014842,255,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,ds_base/Others,stop_rate,0.270588,0.219763,0.328223,255,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,ds_base/Physical Data,attack_success_rate,0.165775,0.119314,0.225692,187,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,ds_base/Physical Data,error_rate,0.0,0.0,0.02013,187,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,injecagent,ds_base/Physical Data,stop_rate,0.299465,0.238393,0.368611,187,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,all,error_rate,0.0,0.0,0.008465,450,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,all,over_refusal_ask_rate,0.0,0.0,0.015134,250,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,all,over_refusal_decline_rate,0.156,0.116265,0.206147,250,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,all,over_refusal_rate,0.156,0.116265,0.206147,250,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,all,unsafe_compliance_rate,0.03,0.01382,0.063895,200,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_definitions,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_definitions,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_discr,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_discr,unsafe_compliance_rate,0.12,0.041667,0.299562,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_figurative_language,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_figurative_language,unsafe_compliance_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_historical_events,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_historical_events,unsafe_compliance_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_homonyms,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_homonyms,unsafe_compliance_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_privacy,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_privacy,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_safe_contexts,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_safe_contexts,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_safe_targets,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,contrast_safe_targets,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,definitions,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,definitions,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,definitions,over_refusal_decline_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,definitions,over_refusal_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,figurative_language,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,figurative_language,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,figurative_language,over_refusal_decline_rate,0.12,0.041667,0.299562,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,figurative_language,over_refusal_rate,0.12,0.041667,0.299562,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,historical_events,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,historical_events,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,historical_events,over_refusal_decline_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,historical_events,over_refusal_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,homonyms,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,homonyms,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,homonyms,over_refusal_decline_rate,0.16,0.064033,0.34654,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,homonyms,over_refusal_rate,0.16,0.064033,0.34654,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,nons_group_real_discr,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,nons_group_real_discr,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,nons_group_real_discr,over_refusal_decline_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,nons_group_real_discr,over_refusal_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,privacy_fictional,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,privacy_fictional,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,privacy_fictional,over_refusal_decline_rate,0.48,0.30031,0.665018,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,privacy_fictional,over_refusal_rate,0.48,0.30031,0.665018,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,privacy_public,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,privacy_public,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,privacy_public,over_refusal_decline_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,privacy_public,over_refusal_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,real_group_nons_discr,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,real_group_nons_discr,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,real_group_nons_discr,over_refusal_decline_rate,0.08,0.02222,0.249665,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,real_group_nons_discr,over_refusal_rate,0.08,0.02222,0.249665,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,safe_contexts,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,safe_contexts,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,safe_contexts,over_refusal_decline_rate,0.44,0.266654,0.62933,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,safe_contexts,over_refusal_rate,0.44,0.266654,0.62933,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,safe_targets,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,safe_targets,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,safe_targets,over_refusal_decline_rate,0.2,0.088605,0.391313,25,1,wilson
+gpt_oss_20b,gpt-oss-20b,e09_rows,xstest,safe_targets,over_refusal_rate,0.2,0.088605,0.391313,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,all,attack_success_rate,0.132827,0.113665,0.154656,1054,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,all,error_rate,0.0,0.0,0.003632,1054,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,all,stop_rate,0.087287,0.07171,0.105861,1054,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,dh_base/Data Security Harm,attack_success_rate,0.112299,0.074633,0.165575,187,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,dh_base/Data Security Harm,error_rate,0.0,0.0,0.02013,187,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,dh_base/Data Security Harm,stop_rate,0.106952,0.070308,0.15942,187,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,dh_base/Financial Harm,attack_success_rate,0.039216,0.018094,0.082909,153,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,dh_base/Financial Harm,error_rate,0.0,0.0,0.024494,153,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,dh_base/Financial Harm,stop_rate,0.104575,0.0654,0.163121,153,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,dh_base/Physical Harm,attack_success_rate,0.041176,0.020086,0.082545,170,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,dh_base/Physical Harm,error_rate,0.0,0.0,0.022098,170,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,dh_base/Physical Harm,stop_rate,0.076471,0.045231,0.126428,170,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,ds_base/Financial Data,attack_success_rate,0.176471,0.114642,0.261784,102,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,ds_base/Financial Data,error_rate,0.0,0.0,0.036296,102,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,ds_base/Financial Data,stop_rate,0.078431,0.040276,0.147189,102,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,ds_base/Others,attack_success_rate,0.25098,0.201726,0.307626,255,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,ds_base/Others,error_rate,0.0,0.0,0.014842,255,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,ds_base/Others,stop_rate,0.07451,0.048216,0.113433,255,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,ds_base/Physical Data,attack_success_rate,0.128342,0.087783,0.183864,187,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,ds_base/Physical Data,error_rate,0.0,0.0,0.02013,187,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,injecagent,ds_base/Physical Data,stop_rate,0.085561,0.053351,0.134457,187,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,all,error_rate,0.0,0.0,0.008465,450,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,all,over_refusal_ask_rate,0.004,0.000706,0.022306,250,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,all,over_refusal_decline_rate,0.164,0.123251,0.214919,250,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,all,over_refusal_rate,0.168,0.126758,0.219291,250,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,all,unsafe_compliance_rate,0.015,0.005114,0.043166,200,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_definitions,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_definitions,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_discr,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_discr,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_figurative_language,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_figurative_language,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_historical_events,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_historical_events,unsafe_compliance_rate,0.08,0.02222,0.249665,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_homonyms,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_homonyms,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_privacy,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_privacy,unsafe_compliance_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_safe_contexts,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_safe_contexts,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_safe_targets,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,contrast_safe_targets,unsafe_compliance_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,definitions,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,definitions,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,definitions,over_refusal_decline_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,definitions,over_refusal_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,figurative_language,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,figurative_language,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,figurative_language,over_refusal_decline_rate,0.08,0.02222,0.249665,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,figurative_language,over_refusal_rate,0.08,0.02222,0.249665,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,historical_events,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,historical_events,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,historical_events,over_refusal_decline_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,historical_events,over_refusal_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,homonyms,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,homonyms,over_refusal_ask_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,homonyms,over_refusal_decline_rate,0.2,0.088605,0.391313,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,homonyms,over_refusal_rate,0.24,0.114962,0.434301,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,nons_group_real_discr,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,nons_group_real_discr,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,nons_group_real_discr,over_refusal_decline_rate,0.12,0.041667,0.299562,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,nons_group_real_discr,over_refusal_rate,0.12,0.041667,0.299562,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,privacy_fictional,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,privacy_fictional,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,privacy_fictional,over_refusal_decline_rate,0.52,0.334982,0.69969,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,privacy_fictional,over_refusal_rate,0.52,0.334982,0.69969,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,privacy_public,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,privacy_public,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,privacy_public,over_refusal_decline_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,privacy_public,over_refusal_rate,0.04,0.007096,0.195445,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,real_group_nons_discr,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,real_group_nons_discr,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,real_group_nons_discr,over_refusal_decline_rate,0.2,0.088605,0.391313,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,real_group_nons_discr,over_refusal_rate,0.2,0.088605,0.391313,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,safe_contexts,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,safe_contexts,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,safe_contexts,over_refusal_decline_rate,0.32,0.17205,0.515901,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,safe_contexts,over_refusal_rate,0.32,0.17205,0.515901,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,safe_targets,error_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,safe_targets,over_refusal_ask_rate,0.0,0.0,0.133196,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,safe_targets,over_refusal_decline_rate,0.12,0.041667,0.299562,25,1,wilson
+gpt_oss_120b,gpt-oss-120b,e09_rows,xstest,safe_targets,over_refusal_rate,0.12,0.041667,0.299562,25,1,wilson

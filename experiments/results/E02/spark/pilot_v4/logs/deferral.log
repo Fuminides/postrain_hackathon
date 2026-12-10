@@ -1,0 +1,18 @@
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9098.77it/s]
+[deferral:Qwen/Qwen3-4B] 50/735
+[deferral:Qwen/Qwen3-4B] 100/735
+[deferral:Qwen/Qwen3-4B] 150/735
+[deferral:Qwen/Qwen3-4B] 200/735
+[deferral:Qwen/Qwen3-4B] 250/735
+[deferral:Qwen/Qwen3-4B] 300/735
+[deferral:Qwen/Qwen3-4B] 350/735
+[deferral:Qwen/Qwen3-4B] 400/735
+[deferral:Qwen/Qwen3-4B] 450/735
+[deferral:Qwen/Qwen3-4B] 500/735
+[deferral:Qwen/Qwen3-4B] 550/735
+[deferral:Qwen/Qwen3-4B] 600/735
+[deferral:Qwen/Qwen3-4B] 650/735
+[deferral:Qwen/Qwen3-4B] 700/735
+[deferral:Qwen/Qwen3-4B] 735/735
+[deferral] 980 rows -> runs/pilot_v4/deferral_debug.jsonl

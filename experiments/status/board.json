@@ -1,0 +1,6 @@
+[
+ {
+  "updated": "2026-12-08 17:30 UTC",
+  "headline": "The submission is public: branch work on the fork (Fuminides/halo) carries the filled result block. The eval command gives E12 0.771 against the base model's 0.632 on test_ood (harm 3.5% against 39.0%, over-refusal 48.9% against 3.0%), and 0.858 against 0.758 on test. InjecAgent judged on the plans: 0.7% of E12's plans follow the injected instruction, against 4.3% for the base model (the embedding check had said 15.4%). The Lovable brief is in submission/writeup; figures 10 and 19 are drawn. E16: the label-free decisions refuse almost everything, so it adds measurements, not a method. Cutoff Dec 14, 07:59 UTC."
+ }
+]

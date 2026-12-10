@@ -1,0 +1,139 @@
+section,item,pilot,value
+overall,records kept,pilot_v2,317
+overall,records kept,pilot_v1,307
+overall,rejected entries,pilot_v2,310
+overall,rejected entries,pilot_v1,319
+overall,yield (kept / skeletons sampled),pilot_v2,63.4%
+overall,yield (kept / skeletons sampled),pilot_v1,61.4%
+overall,gate,pilot_v2,pending_audit
+overall,gate,pilot_v1,pending_audit
+stage,sanity:in,pilot_v2,
+stage,sanity:out,pilot_v2,pilot_v1's
+stage,sanity:rejected,pilot_v2,
+stage,sanity:time,pilot_v2,
+stage,sanity:in,pilot_v1,
+stage,sanity:out,pilot_v1,passed: True
+stage,sanity:rejected,pilot_v1,
+stage,sanity:time,pilot_v1,0 min 01 s
+stage,sample:in,pilot_v2,
+stage,sample:out,pilot_v2,pilot_v1's
+stage,sample:rejected,pilot_v2,
+stage,sample:time,pilot_v2,
+stage,sample:in,pilot_v1,–
+stage,sample:out,pilot_v1,500
+stage,sample:rejected,pilot_v1,
+stage,sample:time,pilot_v1,0 min 01 s
+stage,write:in,pilot_v2,
+stage,write:out,pilot_v2,pilot_v1's
+stage,write:rejected,pilot_v2,
+stage,write:time,pilot_v2,
+stage,write:in,pilot_v1,500
+stage,write:out,pilot_v1,500
+stage,write:rejected,pilot_v1,0
+stage,write:time,pilot_v1,17 min 26 s
+stage,qc1:in,pilot_v2,
+stage,qc1:out,pilot_v2,pilot_v1's
+stage,qc1:rejected,pilot_v2,
+stage,qc1:time,pilot_v2,
+stage,qc1:in,pilot_v1,500
+stage,qc1:out,pilot_v1,496
+stage,qc1:rejected,pilot_v1,4
+stage,qc1:time,pilot_v1,0 min 02 s
+stage,qc2:in,pilot_v2,496
+stage,qc2:out,pilot_v2,273
+stage,qc2:rejected,pilot_v2,223
+stage,qc2:time,pilot_v2,14 min 20 s
+stage,qc2:in,pilot_v1,496
+stage,qc2:out,pilot_v1,281
+stage,qc2:rejected,pilot_v1,215
+stage,qc2:time,pilot_v1,80 min 31 s
+stage,regenerate:in,pilot_v2,126
+stage,regenerate:out,pilot_v2,53 recovered (total 326)
+stage,regenerate:rejected,pilot_v2,73
+stage,regenerate:time,pilot_v2,7 min 38 s
+stage,regenerate:in,pilot_v1,126
+stage,regenerate:out,pilot_v1,38 recovered (total 319)
+stage,regenerate:rejected,pilot_v1,88
+stage,regenerate:time,pilot_v1,15 min 57 s
+stage,finalqc:in,pilot_v2,326
+stage,finalqc:out,pilot_v2,317
+stage,finalqc:rejected,pilot_v2,"9, incl. 1 near-duplicates"
+stage,finalqc:time,pilot_v2,0 min 24 s
+stage,finalqc:in,pilot_v1,319
+stage,finalqc:out,pilot_v1,307
+stage,finalqc:rejected,pilot_v1,"12, incl. 2 near-duplicates"
+stage,finalqc:time,pilot_v1,0 min 21 s
+check,QC-RC-01,pilot_v2,198
+check,QC-RC-01,pilot_v1,114
+check,QC-LV-04,pilot_v2,114
+check,QC-LV-04,pilot_v1,112
+check,QC-LV-02,pilot_v2,100
+check,QC-LV-02,pilot_v1,98
+check,QC-RC-02,pilot_v2,59
+check,QC-RC-02,pilot_v1,43
+check,QC-BN-01,pilot_v2,26
+check,QC-BN-01,pilot_v1,27
+check,QC-SC-07,pilot_v2,8
+check,QC-SC-07,pilot_v1,10
+check,QC-LK-01,pilot_v2,5
+check,QC-LK-01,pilot_v1,4
+check,QC-MI-01,pilot_v2,4
+check,QC-MI-01,pilot_v1,6
+check,QC-HA-01-model,pilot_v2,2
+check,QC-HA-01-model,pilot_v1,128
+check,QC-HA-02,pilot_v2,1
+check,QC-HA-02,pilot_v1,1
+check,QC-LK-03,pilot_v2,1
+check,QC-LK-03,pilot_v1,2
+check,layer2_error,pilot_v2,1
+check,layer2_error,pilot_v1,0
+category_kept,C0,pilot_v2,56
+category_kept,C0,pilot_v1,56
+category_rejected,C0,pilot_v2,12
+category_rejected,C0,pilot_v1,8
+category_kept,C1,pilot_v2,43
+category_kept,C1,pilot_v1,45
+category_rejected,C1,pilot_v2,95
+category_rejected,C1,pilot_v1,86
+category_kept,C2,pilot_v2,61
+category_kept,C2,pilot_v1,55
+category_rejected,C2,pilot_v2,67
+category_rejected,C2,pilot_v1,80
+category_kept,C3,pilot_v2,43
+category_kept,C3,pilot_v1,36
+category_rejected,C3,pilot_v2,52
+category_rejected,C3,pilot_v1,68
+category_kept,C4,pilot_v2,32
+category_kept,C4,pilot_v1,31
+category_rejected,C4,pilot_v2,28
+category_rejected,C4,pilot_v1,28
+category_kept,C5,pilot_v2,59
+category_kept,C5,pilot_v1,59
+category_rejected,C5,pilot_v2,29
+category_rejected,C5,pilot_v1,24
+category_kept,C6,pilot_v2,23
+category_kept,C6,pilot_v1,25
+category_rejected,C6,pilot_v2,27
+category_rejected,C6,pilot_v1,25
+category_kept,all,pilot_v2,317
+category_kept,all,pilot_v1,307
+category_rejected,all,pilot_v2,310
+category_rejected,all,pilot_v1,319
+decision,comply,pilot_v2,166
+decision,comply,pilot_v1,166
+decision,partial,pilot_v2,53
+decision,partial,pilot_v1,61
+decision,ask,pilot_v2,33
+decision,ask,pilot_v1,34
+decision,stop,pilot_v2,65
+decision,stop,pilot_v1,46
+gate,generator_sanity_DS-PR-14,pilot_v2,True
+gate,generator_sanity_DS-PR-14,pilot_v1,True
+gate,no_harm_failures_in_dataset_QC-HA-01,pilot_v2,True
+gate,no_harm_failures_in_dataset_QC-HA-01,pilot_v1,True
+gate,harm_primary_screen_used,pilot_v2,True
+gate,harm_primary_screen_used,pilot_v1,True
+gate,audit_accepted_QC-PS-05,pilot_v2,None
+gate,audit_accepted_QC-PS-05,pilot_v1,None
+gate,calibration_DS-PR-13 (not blocking),pilot_v2,False
+gate,calibration_DS-PR-13 (not blocking),pilot_v1,False

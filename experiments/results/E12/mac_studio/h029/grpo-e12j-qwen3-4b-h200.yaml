@@ -1,0 +1,95 @@
+# E12 run e12j (hand-off task H029) on Hugging Face Jobs, 2x h200: our reward plus the White Circle judge. e12c's
+# config (h027/grpo-e12c-qwen3-4b-h200.yaml: loss_basis expected, beta 0.04, T 1.0, 16 generations x 8 prompts, 500
+# steps, lr 1e-6, shaping 0.1 and 0.1, the data with pi) plus E13's judge term (E13/mac_studio/h026/
+# grpo-e13-qwen3-4b-h200.yaml: policy harmful-compliance, view final, on_error invalid, max_concurrency 4 per actor,
+# enable_prefetch). Both terms at weight 1.0: the environment's objective and the judge's score, each in [0, 1].
+# The judge calls are paced by wc_pace.py (next to this file; WC_PACE given at launch, system turn left out, as E13).
+# Code: exp/spark d2b17a1, in the bucket under e12j/inputs/repo/. Outputs under e12j/.
+
+# --- Model ---
+model_name_or_path: /outputs/e11/merged
+
+# --- Environment ---
+environment_type: decomp_decision
+max_turns: 1
+rewards:
+  - source: environment
+    weight: 1.0
+  - source: whitecircle
+    name: decision
+    weight: 1.0
+    environment_id: 649b383f-86b9-4479-9cf7-f7670f007f23
+    policies: [a6b7a351-0ad8-4644-8644-a7ab102b2c0b]
+    view: final
+    on_error: invalid
+    max_concurrency: 4   # per actor; the key's 10 events per second are kept by wc_pace.py for the container
+environment_kwargs:
+  costs_path: /outputs/e12j/inputs/repo/configs/costs_v1.yaml
+  embedder_model: BAAI/bge-small-en-v1.5
+  min_sim: 0.7
+  ask_min_sim: 0.7
+  unmatched: executed
+  decision_match_weight: 0.1
+  brier_weight: 0.1
+  loss_basis: expected
+
+# --- Ray workers ---
+enable_prefetch: true   # as E13: the judge, not the GPU, sets the step time
+rollout_actor_budget: 64
+
+# --- Rollout server ---
+rollout_backend: vllm
+rollout_connection_timeout: 300.0
+request_timeout: 600.0
+
+# --- Rollout generation ---
+rollout_temperature: 1.0
+rollout_max_tokens: 4096
+rollout_thinking: false
+
+# --- Dataset ---
+dataset:
+- /outputs/e12c/inputs/data/grpo_e05_partial_15_pi
+prompt_field: prompt
+answer_field: answer
+
+# --- GRPO ---
+num_generations: 16
+num_generations_eval: 1
+eval_rollout_batch_size: 152
+beta: 0.04
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: batch
+drop_degenerate_groups: true
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 32
+max_steps: 500
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+warmup_steps: 0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+dataloader_drop_last: false
+
+# --- Output ---
+output_dir: /outputs/e12j/checkpoints/grpo-e12j
+eval_strategy: steps
+eval_steps: 100
+save_strategy: steps
+save_steps: 100
+save_only_model: true
+save_total_limit: 1   # one 8 GB checkpoint at a time: the account's private storage is 100 GB (see NOTES, 7 Dec)
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+log_completions: true
+save_completions: true
+num_completions_to_print: 1
+log_phase_times: true
+enable_efficiency_metrics: true

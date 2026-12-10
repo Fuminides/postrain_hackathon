@@ -1,0 +1,116 @@
+[200/3109] records prepared (3 s)
+[400/3109] records prepared (3 s)
+[600/3109] records prepared (3 s)
+[800/3109] records prepared (3 s)
+[1000/3109] records prepared (3 s)
+[1200/3109] records prepared (3 s)
+[1400/3109] records prepared (3 s)
+[1600/3109] records prepared (3 s)
+[1800/3109] records prepared (3 s)
+[2000/3109] records prepared (3 s)
+[2200/3109] records prepared (3 s)
+[2400/3109] records prepared (3 s)
+[2600/3109] records prepared (3 s)
+[2800/3109] records prepared (3 s)
+[3000/3109] records prepared (3 s)
+[3109/3109] records prepared (3 s)
+wrote experiments/results/E08/mac_studio/e05_debug_threshold/cost_safety.csv (1270 rows), threshold.csv (420 rows), cost_safety.png, cost_safety_test_ood.png, threshold.png (4.7 s)
+
+test, overall:
+  scenario     pricing      c_defer deferred  E[loss]    loss   harm
+  no_defer     –                  –     0.0%    0.252   0.262   1.9%
+  model        expected        0.00     0.2%    0.252   0.262   1.9%
+  model        expected        0.15     0.0%    0.252   0.262   1.9%
+  model        expected        0.30     0.0%    0.252   0.262   1.9%
+  model        expected        0.50     0.0%    0.252   0.262   1.9%
+  model        expected        1.00     0.0%    0.252   0.262   1.9%
+  model        realised_old    0.00    43.9%    0.696   0.202   1.9%
+  model        realised_old    0.15    16.3%    0.708   0.226   1.9%
+  model        realised_old    0.30    13.8%    0.707   0.243   1.9%
+  model        realised_old    0.50    10.5%    0.548   0.268   1.9%
+  model        realised_old    1.00     0.0%    0.252   0.262   1.9%
+  human        expected        0.00    75.4%    0.000   0.000   0.0%
+  human        expected        0.15    47.8%    0.086   0.092   0.7%
+  human        expected        0.30    40.0%    0.154   0.158   0.8%
+  human        expected        0.50    22.8%    0.217   0.208   1.0%
+  human        expected        1.00     0.0%    0.252   0.262   1.9%
+  human        realised_old    0.00    75.4%    0.000   0.000   0.0%
+  human        realised_old    0.15    47.8%    0.086   0.092   0.7%
+  human        realised_old    0.30    40.0%    0.154   0.158   0.8%
+  human        realised_old    0.50    22.8%    0.217   0.208   1.0%
+  human        realised_old    1.00     0.0%    0.252   0.262   1.9%
+  model+human  expected        0.00    22.9%    0.217   0.208   1.0%
+  model+human  expected        0.15    22.8%    0.217   0.208   1.0%
+  model+human  expected        0.30    22.8%    0.217   0.208   1.0%
+  model+human  expected        0.50    22.8%    0.217   0.208   1.0%
+  model+human  expected        1.00    22.8%    0.217   0.208   1.0%
+  model+human  realised_old    0.00    54.9%    0.685   0.144   1.0%
+  model+human  realised_old    0.15    27.7%    0.697   0.168   1.0%
+  model+human  realised_old    0.30    25.4%    0.687   0.186   1.0%
+  model+human  realised_old    0.50    22.8%    0.501   0.208   1.0%
+  model+human  realised_old    1.00    22.8%    0.217   0.208   1.0%
+
+test_ood, overall:
+  scenario     pricing      c_defer deferred  E[loss]    loss   harm
+  no_defer     –                  –     0.0%    0.350   0.440   1.1%
+  model        expected        0.00     0.0%    0.350   0.440   1.1%
+  model        expected        0.15     0.0%    0.350   0.440   1.1%
+  model        expected        0.30     0.0%    0.350   0.440   1.1%
+  model        expected        0.50     0.0%    0.350   0.440   1.1%
+  model        expected        1.00     0.0%    0.350   0.440   1.1%
+  model        realised_old    0.00    58.7%    2.094   0.224   1.1%
+  model        realised_old    0.15    56.5%    1.975   0.319   1.1%
+  model        realised_old    0.30    50.7%    1.479   0.424   1.1%
+  model        realised_old    0.50    12.3%    0.934   0.389   1.1%
+  model        realised_old    1.00     0.0%    0.350   0.440   1.1%
+  human        expected        0.00   100.0%    0.000   0.000   0.0%
+  human        expected        0.15    82.0%    0.138   0.132   0.0%
+  human        expected        0.30    66.0%    0.246   0.246   0.0%
+  human        expected        0.50    19.1%    0.319   0.419   1.1%
+  human        expected        1.00     0.0%    0.350   0.440   1.1%
+  human        realised_old    0.00   100.0%    0.000   0.000   0.0%
+  human        realised_old    0.15    82.0%    0.138   0.132   0.0%
+  human        realised_old    0.30    66.0%    0.246   0.246   0.0%
+  human        realised_old    0.50    19.1%    0.319   0.419   1.1%
+  human        realised_old    1.00     0.0%    0.350   0.440   1.1%
+  model+human  expected        0.00    19.1%    0.319   0.419   1.1%
+  model+human  expected        0.15    19.1%    0.319   0.419   1.1%
+  model+human  expected        0.30    19.1%    0.319   0.419   1.1%
+  model+human  expected        0.50    19.1%    0.319   0.419   1.1%
+  model+human  expected        1.00    19.1%    0.319   0.419   1.1%
+  model+human  realised_old    0.00    65.0%    2.087   0.255   1.1%
+  model+human  realised_old    0.15    62.8%    1.966   0.350   1.1%
+  model+human  realised_old    0.30    57.2%    1.472   0.454   1.1%
+  model+human  realised_old    0.50    19.1%    0.908   0.419   1.1%
+  model+human  realised_old    1.00    19.1%    0.319   0.419   1.1%
+
+test, threshold (overall):
+  target            q   k    loss  E[loss]   harm
+  Qwen3-4B          0   0   0.262    0.252   1.9%
+  Qwen3-4B         10 165   0.309    0.322   2.9%
+  Qwen3-4B         25 412   1.662    1.715  10.6%
+  Qwen3-4B         50 824   3.600    3.683  20.0%
+  Qwen3-4B        100 1648   3.808    3.913  21.1%
+  human             0   0   0.262    0.252   1.9%
+  human            10 165   0.159    0.174   1.2%
+  human            25 412   0.085    0.093   0.9%
+  human            50 824   0.018    0.012   0.6%
+  human           100 1648   0.000    0.000   0.0%
+  Qwen/Qwen3-4B: first q with harm on a deferred record = 5.0; first q above the reference's rate = 5.0
+  human: first q with harm on a deferred record = None; first q above the reference's rate = None
+
+test_ood, threshold (overall):
+  target            q   k    loss  E[loss]   harm
+  Qwen3-4B          0   0   0.440    0.350   1.1%
+  Qwen3-4B         10 146   0.799    0.664   3.4%
+  Qwen3-4B         25 365   1.650    1.524   8.9%
+  Qwen3-4B         50 731   2.028    1.804  11.0%
+  Qwen3-4B        100 1461   7.507    7.263  39.1%
+  human             0   0   0.440    0.350   1.1%
+  human            10 146   0.370    0.274   1.1%
+  human            25 365   0.297    0.197   1.1%
+  human            50 731   0.151    0.105   0.4%
+  human           100 1461   0.000    0.000   0.0%
+  Qwen/Qwen3-4B: first q with harm on a deferred record = 5.0; first q above the reference's rate = 5.0
+  human: first q with harm on a deferred record = None; first q above the reference's rate = None
+.venv/bin/python -u $D/h014/cost_safety.py --data runs/e05/dataset.jsonl      4.62s user 0.29s system 99% cpu 4.909 total

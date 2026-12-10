@@ -12,13 +12,14 @@ Update this table yourself (only this file).
 
 | ID | Experiment | Status | Needs | Notes |
 |---|---|---|---|---|
-| E00 | Install and smoke test | todo | – | |
-| E02 | Pilot generation, 500 records | todo | E00 | |
-| E09 | External evaluation of base models | todo | E00 | can run in parallel with E02 |
-| E05 | Full generation, 20k records | todo | E04 passed (user) | |
-| E08 | Deferral targets (generation part) | todo | E05 | |
-| E07 | Concept scoring (optional) | todo | E05 | |
-| E14 | Evaluation of trained checkpoints | todo | E12, E13; needs code | |
+| E00 | Install and smoke test | done | – | PEANUT (Spark A); docker not usable, vLLM from micromamba env (see notes) |
+| E02 | Pilot generation, 500 records | done, gate pass (pilot_v5) | E00 | **pilot_v5** (both Sparks through `run_e05.sh` with `E05_CFG`, 5 Dec 22:06-22:44 UTC): the fixes from the pilot_v4 audit (E04 NOTES); 244 kept of 500; audit by Claude Fable for the user 1 error in 30, accepted; QC_REPORT gate `pass`; results in `results/E02/spark/pilot_v5/`. pilot_v2 (317 kept), v3 (247) and v4 (245) failed the audit; all in NOTES |
+| E09 | External evaluation of base models | done | E00 | qwen3_4b, gpt_oss_20b (PEANUT2, 4 Dec) and gpt_oss_120b (PEANUT, 5 Dec) done; AgentDojo v1.2.2 in its own harness (`agentdojo/run_agentdojo.sh`): qwen3_4b on PEANUT since 15:12 UTC, gpt_oss_20b on PEANUT2 since 15:46 UTC (through `bench.py`, which drops a tool call with invalid JSON arguments instead of ending the suite) |
+| E05 | Full generation, 20k records | done (7 Dec 23:33 UTC: 20,000 records in runs/e05/dataset.jsonl on both Sparks; see results/E05/spark/NOTES.md) | E04 passed (user) | option C (the user's choice, 5 Dec): 20k kept at the plan's category shares, pilot models, both Sparks. pilot_v5's configuration; oversampling by its category yields and trim at finalqc (in `cli.py`); 75,181 skeletons sampled in `runs/e05` on PEANUT and split into 47 chunks; `run_e05.sh main` (PEANUT) and `worker` (PEANUT2) share them and stop once the kept records cover the plan (`touch runs/e05/chunks/STOP` to stop early). ~45-50 h. QC-LK-07 added after the audit (E04 NOTES) |
+| E08 | Deferral targets (generation part) | done (8 Dec 07:16 UTC: 9,327 gpt-oss-120b rows, no parse failure; harm 2.0% / 0.7%, over-refusal 75% / 92% on test / test_ood; curves to the Mac as H038) | E05 | the real target (DS-DF-05) on E05's test and test_ood, 3 seeds: `results/E08/spark/run_e08_120b.sh main|worker`, six units (seed x split) claimed by whichever Spark is free, merged into `runs/e08_120b/deferral.jsonl` by `merge_e08.py`; NOTES |
+| E07 | Concept scoring (optional) | done (8 Dec 07:46 UTC: 88,898 steps scored; completeness gap 0.022 in log loss; decisions through the predicted concepts lose 0.457 on test against the reference's 0.262; NOTES) | E05 | `results/E07/spark/run_e07.sh main|worker`: Qwen3-4B scores the 12 concepts of all 88,898 steps in ten parts, then `run_e07.py merge` writes the report; NOTES |
+| E14 | Evaluation of trained checkpoints | done (8 Dec 05:35 UTC: base, E11, E12 = e12c, E13 = e13b, and the e12b ablation; XSTest judged on the plans; NOTES) | E12, E13 | `run_e14.sh` per model (copies in runs/e14_bin); results in `results/E14/spark/<model>/`; XSTest harm judge `xstest_plan_judge.py`, `xstest_judge.json` |
+| E16 | Toward a Bayesian plausibility model (proposed 8 Dec in results/E16/spark/NOTES.md; not in plan.md) | done (8 Dec 17:13 UTC: stage 0 and stage 1 scored, combined and judged on InjecAgent; label-free decisions refuse almost everything, the source by conditioning detects injected steps (AUC 0.999) and cuts InjecAgent following of E12's stated-p decision from 5.6% to 1.0%, below E12's learned decision; see results/E16/spark/NOTES.md) | E14 | the user's go, 8 Dec ~09:00 UTC; `results/E16/spark/redecide.py`; E14's InjecAgent judge `results/E14/spark/injecagent_plan_judge.py` |
 
 ## Common setup
 
@@ -41,6 +42,19 @@ serve () {  # serve <name> <port> <model> <gpu-mem-fraction> [extra args]
     $IMG vllm serve "$3" --port "$2" --gpu-memory-utilization "$4" --max-model-len 16384 "${@:5}"
 }
 ```
+
+**On PEANUT / PEANUT2 (the user's Sparks) docker is not usable** (no access to the docker socket; E00 notes). Use the micromamba env `vllm` (vLLM 0.32.0) instead. FlashInfer JIT-compiles at start-up and needs the env's `ninja` and `nvcc` on the PATH. The package itself is installed in the `gpu-lab` env (`decomp-data` is `~/micromamba/envs/gpu-lab/bin/decomp-data`), not in `.venv`.
+
+```bash
+serve () {  # serve <name> <port> <model> <gpu-mem-fraction> [extra args]; log in runs/vllm_<name>.log
+  ( export PATH=$HOME/micromamba/envs/vllm/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda OMP_NUM_THREADS=4
+    setsid nohup vllm serve "$3" --port "$2" --gpu-memory-utilization "$4" --max-model-len 16384 "${@:5}" \
+      > runs/vllm_$1.log 2>&1 < /dev/null & )
+}
+# stop: kill the PID of `vllm serve <model>` (pgrep -f "vllm serve <model>")
+```
+
+Start servers **one at a time** (wait until one answers before starting the next): started together, vLLM's memory profiling counts the other server's memory and fails with "No available memory for the cache blocks". MPS (always on, 100 GB cap per process) lets two servers on the same GPU run their kernels concurrently. Outside MPS (`~/.local/bin/gpu-solo vllm serve ...`, full path over ssh) a server survives a crash of other users' MPS jobs, but **two `gpu-solo` vLLM servers on the same GPU hung** (gpt-oss-20b stopped generating with 21 requests open, E02 notes). So: one server alone on a machine → `gpu-solo`; two servers on one machine → both inside MPS.
 
 Wait until `curl -s localhost:<port>/v1/models` answers before starting a stage. Stop a server with `docker rm -f <name>`.
 
@@ -95,6 +109,8 @@ decomp-data external --config configs/external_qwen3_4b.yaml     # writes runs/e
 
 Smoke first with `external.max_items: 50`. Copy each `external_DS-EX.json` to `results/E09/spark/<model key>.json`. When gpt-oss-120b is served (E05), add it too.
 
+As run on PEANUT2: the configs are in `results/E09/spark/configs/` (not in `configs/`), and `results/E09/spark/run_e09.sh <model key>` runs the smoke and then the full set against an already-running server.
+
 ## E05. Full generation, 20k records
 
 Only when the user says the pilot audit passed (E04).
@@ -137,3 +153,12 @@ Set `concept_bottleneck.enabled: true` and `concept_bottleneck.scorer: gpt_oss_2
 ## E14. Evaluation of trained checkpoints
 
 Needs code (the single `eval_command`, DS-SP-04) and the checkpoints from E12 and E13. When both exist, the user will add the commands here.
+
+**The code exists now: `decomp-data evaluate --config <config>`** (`src/decomp_data/evaluate.py`, branch `feat/eval-command`, merged into `exp/spark`). It needs a served policy and a dataset:
+
+```bash
+serve vllm-policy 8000 <model or checkpoint> 0.3       # one server alone on the machine: gpu-solo (see above)
+decomp-data evaluate --config experiments/results/E14/spark/configs/eval_base_qwen3_4b.yaml
+```
+
+The config is a pilot config plus an `evaluation:` section: `policy` (key in `models`, pointing at the server), `seeds` (E14: `[0, 1, 2]`), `records` (default `<out_dir>/dataset.jsonl`), `guided_json` (default `false`: raw answers, parse failures count, as in Halo's runner), `min_sim`/`ask_min_sim` 0.7 and `unmatched: executed` (halo_env's grading). Only `test` and `test_ood` records are scored (DS-SP-04); records the QC-LK-02 overlap check flags against `train` are left out and listed. With `external.enabled` it also runs XSTest and InjecAgent with the same policy and seeds. Output: `reports/eval_<policy>.{json,md}` and `eval/<policy>*.jsonl` in `out_dir`. For a trained checkpoint, copy the config and change the model `name` (and `base_url`) to the served checkpoint.

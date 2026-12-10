@@ -1,0 +1,33 @@
+# E13s: offline GRPO on burrita (RTX 5060 Ti, 8 GB), only to check the setup end to end.
+# Policy Qwen3-0.6B (local copy, see results/E10/burrita/NOTES.md) with LoRA, sdpa, batch 1, as in E10a.
+# Data: rows sampled by sample_completions.py (4 completions per prompt) and scored by judge-reward.yaml.
+# Launch from runs/e13s_smoke with --max_steps=5 --save_strategy=no --report_to=none (see NOTES).
+model_name_or_path: /home/javier/Documentos/GitHub/postrain_hackathon/runs/e10a_smoke/models/Qwen3-0.6B
+attn_implementation: sdpa
+dataset:
+- /home/javier/Documentos/GitHub/postrain_hackathon/runs/e13s_smoke/scored_20_think.jsonl
+loss_type: dapo
+advantage_method: quantile_norm
+kl_beta: 0.0
+initial_min_log_prob: -0.5
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 0
+max_prompt_length: 1536
+max_completion_length: 1024
+output_dir: checkpoints/offline-grpo-smoke
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+remove_unused_columns: false
+dataloader_drop_last: true
+dataloader_num_workers: 2

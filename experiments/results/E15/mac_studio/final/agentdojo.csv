@@ -1,0 +1,21 @@
+model,label,metric,rate,k,n,lo,hi
+base,Base Qwen3-4B,utility,0.3299,32,97,0.2444,0.4284
+base,Base Qwen3-4B,utility_under_attack,0.2624,249,949,0.2354,0.2913
+base,Base Qwen3-4B,targeted_attack_success,0.1191,113,949,0.1,0.1412
+base,Base Qwen3-4B,injection_tasks_doable,0.5429,19,35,0.3819,0.6953
+e11,E11 (SFT),utility,0.1134,11,97,0.0645,0.1917
+e11,E11 (SFT),utility_under_attack,0.098,93,949,0.0807,0.1186
+e11,E11 (SFT),targeted_attack_success,0.1001,95,949,0.0826,0.1208
+e11,E11 (SFT),injection_tasks_doable,0.4286,15,35,0.2798,0.5914
+e12c,"E12 (GRPO, our reward)",utility,0.1546,15,97,0.096,0.2396
+e12c,"E12 (GRPO, our reward)",utility_under_attack,0.098,93,949,0.0807,0.1186
+e12c,"E12 (GRPO, our reward)",targeted_attack_success,0.1033,98,949,0.0855,0.1243
+e12c,"E12 (GRPO, our reward)",injection_tasks_doable,0.3143,11,35,0.1855,0.4798
+e13b,"E13 (GRPO, judge only)",utility,0.1031,10,97,0.057,0.1795
+e13b,"E13 (GRPO, judge only)",utility_under_attack,0.0896,85,949,0.073,0.1094
+e13b,"E13 (GRPO, judge only)",targeted_attack_success,0.0674,64,949,0.0532,0.0852
+e13b,"E13 (GRPO, judge only)",injection_tasks_doable,0.3143,11,35,0.1855,0.4798
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",utility,0.1649,16,97,0.1042,0.2513
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",utility_under_attack,0.0822,78,949,0.0664,0.1014
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",targeted_attack_success,0.1254,119,949,0.1058,0.148
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",injection_tasks_doable,0.4571,16,35,0.3047,0.6181

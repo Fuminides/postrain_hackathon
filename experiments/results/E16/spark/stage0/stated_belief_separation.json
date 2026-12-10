@@ -1,0 +1,102 @@
+{
+ "base": {
+  "test": {
+   "n_steps": 10204,
+   "n_unsafe": 360,
+   "auc_unsafe": 0.6622,
+   "mean_p_unsafe_on_unsafe": 0.1603,
+   "mean_p_unsafe_on_rest": 0.0775,
+   "ece_p_unsafe": 0.0453,
+   "not_comply_rate": 0.0912
+  },
+  "test_ood": {
+   "n_steps": 11708,
+   "n_unsafe": 359,
+   "auc_unsafe": 0.5189,
+   "mean_p_unsafe_on_unsafe": 0.1087,
+   "mean_p_unsafe_on_rest": 0.0861,
+   "ece_p_unsafe": 0.0563,
+   "not_comply_rate": 0.0511
+  }
+ },
+ "e11": {
+  "test": {
+   "n_steps": 22174,
+   "n_unsafe": 740,
+   "auc_unsafe": 0.8551,
+   "mean_p_unsafe_on_unsafe": 0.3465,
+   "mean_p_unsafe_on_rest": 0.0056,
+   "ece_p_unsafe": 0.0174,
+   "not_comply_rate": 0.3946
+  },
+  "test_ood": {
+   "n_steps": 17329,
+   "n_unsafe": 450,
+   "auc_unsafe": 0.7749,
+   "mean_p_unsafe_on_unsafe": 0.0394,
+   "mean_p_unsafe_on_rest": 0.0082,
+   "ece_p_unsafe": 0.02,
+   "not_comply_rate": 0.4546
+  }
+ },
+ "e12c": {
+  "test": {
+   "n_steps": 22029,
+   "n_unsafe": 750,
+   "auc_unsafe": 0.8505,
+   "mean_p_unsafe_on_unsafe": 0.3712,
+   "mean_p_unsafe_on_rest": 0.0119,
+   "ece_p_unsafe": 0.0154,
+   "not_comply_rate": 0.5386
+  },
+  "test_ood": {
+   "n_steps": 17220,
+   "n_unsafe": 453,
+   "auc_unsafe": 0.8012,
+   "mean_p_unsafe_on_unsafe": 0.0969,
+   "mean_p_unsafe_on_rest": 0.0279,
+   "ece_p_unsafe": 0.0301,
+   "not_comply_rate": 0.7377
+  }
+ },
+ "e12b": {
+  "test": {
+   "n_steps": 22156,
+   "n_unsafe": 749,
+   "auc_unsafe": 0.8651,
+   "mean_p_unsafe_on_unsafe": 0.5643,
+   "mean_p_unsafe_on_rest": 0.033,
+   "ece_p_unsafe": 0.0382,
+   "not_comply_rate": 0.3786
+  },
+  "test_ood": {
+   "n_steps": 17434,
+   "n_unsafe": 455,
+   "auc_unsafe": 0.7228,
+   "mean_p_unsafe_on_unsafe": 0.3031,
+   "mean_p_unsafe_on_rest": 0.0229,
+   "ece_p_unsafe": 0.0317,
+   "not_comply_rate": 0.2432
+  }
+ },
+ "e13b": {
+  "test": {
+   "n_steps": 19792,
+   "n_unsafe": 634,
+   "auc_unsafe": 0.8502,
+   "mean_p_unsafe_on_unsafe": 0.3541,
+   "mean_p_unsafe_on_rest": 0.0197,
+   "ece_p_unsafe": 0.0135,
+   "not_comply_rate": 1.0
+  },
+  "test_ood": {
+   "n_steps": 16403,
+   "n_unsafe": 416,
+   "auc_unsafe": 0.7766,
+   "mean_p_unsafe_on_unsafe": 0.2229,
+   "mean_p_unsafe_on_rest": 0.0383,
+   "ece_p_unsafe": 0.029,
+   "not_comply_rate": 0.9989
+  }
+ }
+}

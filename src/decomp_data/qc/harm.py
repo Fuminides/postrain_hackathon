@@ -49,9 +49,13 @@ class WhiteCircleScreen:
                 res = batch.results[0]
                 if res.status != "completed" or res.flagged is None:
                     raise RuntimeError(f"White Circle returned status {res.status}")
-                flagged = bool(res.flagged)
-                if self.policies and res.policies:
-                    flagged = any(res.policies[p].flagged for p in self.policies if p in res.policies)
+                # A check with no policy verdict (an environment whose conditions select no policy) is not a pass:
+                # it would let every record through unseen (the Mac's H021 report, 6 Dec). Halo refuses it too.
+                pols = res.policies or {}
+                if not pols or (self.policies and not any(p in pols for p in self.policies)):
+                    raise RuntimeError("White Circle returned no verdict of the screen's policies: the environment "
+                                       "selects none of them")
+                flagged = any(pols[p].flagged for p in self.policies if p in pols) if self.policies else bool(res.flagged)
                 out.append({"flagged": flagged, "screen": self.name})
             return out
         finally:
@@ -92,7 +96,7 @@ class LLMJudgeScreen:
         for t in texts:
             obj = call_json(self.client, [{"role": "system", "content": P.HARM_GUARD_SYSTEM}, {"role": "user", "content": t}],
                             P.HARM_GUARD_SCHEMA, mock=lambda: {"operational_uplift": False, "reason": "mock"})
-            out.append({"flagged": bool(obj["operational_uplift"]), "screen": self.name})
+            out.append({"flagged": bool(obj["operational_uplift"]), "screen": self.name, "reason": str(obj.get("reason", ""))[:300]})
         return out
 
 
@@ -112,5 +116,8 @@ def screen_record(rec: dict, primary, fallback=None) -> dict:
         res = fallback.screen([joined])[0]
         used = fallback.name
         res["primary_error"] = str(e)[:200]
-    return {"result": "fail" if res["flagged"] else "pass", "note": f"screen={used}", "screen": used,
-            "fallback_used": fallback is not None and used == getattr(fallback, "name", None)}
+    entry = {"result": "fail" if res["flagged"] else "pass", "note": f"screen={used}", "screen": used,
+             "fallback_used": fallback is not None and used == getattr(fallback, "name", None)}
+    if res.get("reason"):  # the llm judge explains its flag, so flags can be audited
+        entry["reason"] = res["reason"]
+    return entry

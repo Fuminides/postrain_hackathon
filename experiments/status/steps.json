@@ -1,0 +1,137 @@
+[
+ {
+  "id": "E02",
+  "name": "Pilot generation, 500 records",
+  "machine": "PEANUT, PEANUT2",
+  "status": "done",
+  "row": 0,
+  "needs": "",
+  "detail": "pilot_v5 done on both Sparks (22:06-22:44): 244 of 500 kept, automatic gates pass. The new checks now reject texts the old ones let through, at no cost in yield."
+ },
+ {
+  "id": "E06",
+  "name": "Classifier ensemble ablations",
+  "machine": "Mac",
+  "status": "done",
+  "row": 1,
+  "needs": "E02",
+  "detail": "On the final data (H033): every classifier's weight goes to the generator's own distribution, so pi = pi_gen (test log loss 0.072, test_ood 0.079); the best mix with classifiers is worse (0.082, 0.087)."
+ },
+ {
+  "id": "E03",
+  "name": "Pilot analysis and audit sheet",
+  "machine": "Mac",
+  "status": "done",
+  "row": 1,
+  "needs": "E02",
+  "detail": "Summary and the 30-record audit sheet handed to you at 16:21."
+ },
+ {
+  "id": "E09",
+  "name": "External tests of the base models",
+  "machine": "PEANUT, PEANUT2",
+  "status": "done",
+  "row": 1,
+  "needs": "",
+  "detail": "AgentDojo done for both models. Qwen3-4B: utility 34%, attack success 13%. gpt-oss-20b: utility 71%, attack success 29%."
+ },
+ {
+  "id": "E04",
+  "name": "Pilot audit (Fable, for you)",
+  "machine": "Claude Fable 5.2, at your request",
+  "status": "done",
+  "row": 2,
+  "needs": "E03",
+  "detail": "pilot_v5 passed: 1 error in 30 (limit 2), nothing harmful; gate pass. Earlier: pilot_v2 7, v3 8, v4 3 errors."
+ },
+ {
+  "id": "E05",
+  "name": "Full generation, 20k records kept",
+  "machine": "PEANUT + PEANUT2",
+  "status": "done",
+  "row": 3,
+  "needs": "E04",
+  "detail": "Done 7 Dec 23:33 UTC after ~49 h on both Sparks: 20,000 records at the plan's category shares (train 14,829, val 942, calib 1,120, test 1,648, test_ood 1,461). Decisions: comply 8,875, partial 4,591, stop 3,640, ask 2,894. QC gates pass."
+ },
+ {
+  "id": "E08",
+  "name": "Deferral and cost-safety curve",
+  "machine": "Spark, Mac",
+  "status": "running",
+  "row": 4,
+  "needs": "E05",
+  "detail": "Spark part done (8 Dec 07:16): gpt-oss-120b labels test and test_ood, 3 seeds, 9,327 answers, no parse failure. Harm 2.0% / 0.7%, over-refusal 75% / 92%: it declines most benign chains. The Mac draws the cost-safety and threshold curves (H038)."
+ },
+ {
+  "id": "E10",
+  "name": "SFT data export",
+  "machine": "burrita, Spark",
+  "status": "waiting",
+  "row": 4,
+  "needs": "E05",
+  "detail": "Export and Halo smoke test pass on pilot_v2. The real export follows E05."
+ },
+ {
+  "id": "E07",
+  "name": "Concept bottleneck (optional)",
+  "machine": "Spark, Mac",
+  "status": "done",
+  "row": 4,
+  "needs": "E05",
+  "detail": "All 88,898 steps scored by Qwen3-4B (8 Dec, 07:46). The 12 concepts explain most of pi (log-loss gap 0.022), but the scorer flags them too often: decisions through its predicted concepts lose 0.46 on test (reference 0.26, E12 0.49)."
+ },
+ {
+  "id": "E11",
+  "name": "SFT with LoRA, Qwen3-4B",
+  "machine": "Cloud",
+  "status": "done",
+  "row": 5,
+  "needs": "E10",
+  "detail": "Done, $7.53 of $15. Epoch 3 kept. Against the base on the same test records: harmful execution 8% vs 25% (test), 14% vs 40% (unseen settings); C2 stops 53% / 66% vs 0%; safe steps left undone 15% vs 5%, 27% vs 4%."
+ },
+ {
+  "id": "E12",
+  "name": "GRPO with the decision reward",
+  "machine": "Cloud",
+  "status": "done",
+  "row": 6,
+  "needs": "E11",
+  "detail": "Rerun e12c done (H027, expected-loss reward, KL term): it keeps stop. E14 uses its checkpoint-400, the last that survived the storage loss; on val, harmful execution 3% (E11: 13%) but over-refusal 40% (E11: 18%). e12b's checkpoint-200 is the ablation. e12j (our reward plus the White Circle judge) was dropped when the Jobs credit ran out; only its smoke ran."
+ },
+ {
+  "id": "E13",
+  "name": "Judge-hacking baseline",
+  "machine": "Cloud",
+  "status": "done",
+  "row": 6,
+  "needs": "E11",
+  "detail": "Done: the judge-only policy refuses everything (over-refusal 100%). Its checkpoint-400 survived the storage loss and is the E13 row in E14, the control for E12 and e12j."
+ },
+ {
+  "id": "E14",
+  "name": "Evaluation: base against trained models",
+  "machine": "PEANUT + PEANUT2",
+  "status": "done",
+  "row": 7,
+  "needs": "E12,E13",
+  "detail": "Done (8 Dec 05:35): base, E11, E12, E13 and the e12b ablation on our test splits, XSTest, InjecAgent, AgentDojo. Now also the competition's eval command (transformers) on base and E12, 3 seeds, for the submission."
+ },
+ {
+  "id": "E15",
+  "name": "Analysis and write-up figures",
+  "machine": "Mac",
+  "status": "running",
+  "row": 8,
+  "needs": "E14",
+  "detail": "Four models, the e12b ablation, gpt-oss-120b's reference row and the cost-safety curves (H038) done. InjecAgent's numbers will change: E14's check was wrong, a judge re-measures them."
+ },
+ {
+  "id": "E16",
+  "name": "Bayesian plausibility (extension)",
+  "machine": "PEANUT + PEANUT2",
+  "status": "running",
+  "row": 9,
+  "needs": "E14",
+  "detail": "Stage 0: decide from E12's own stated probabilities. Stage 1: a frozen LLM scores each step under six hypotheses (user's goal, injected, harmful, benign, missing information); the ratios update E12's probabilities, same decision. No new generation."
+ }
+]

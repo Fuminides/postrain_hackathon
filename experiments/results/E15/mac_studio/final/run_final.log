@@ -1,0 +1,136 @@
+[0/4] graded rows (request errors left out, as evaluate does)
+base: 9324 rows, 0 request errors left out []
+e11: 9324 rows, 5 request errors left out [('test', 1, 'e05-C2-test-00716'), ('test', 1, 'e05-C2-test-02274'), ('test', 1, 'e05-C0-test-00065'), ('test', 1, 'e05-C0-test-00285'), ('test_ood', 2, 'e05-C2-test_ood-00875')]
+e12c: 9324 rows, 1 request errors left out [('test', 2, 'e05-C6-test-00629')]
+e13b: 9324 rows, 1 request errors left out [('test_ood', 2, 'e05-C2-test_ood-00842-b')]
+e12b: 9324 rows, 0 request errors left out []
+[1/4] external benchmarks (H006 item 1)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15009.83it/s]
+[1/8] qwen3_4b: 1504 answers from e09_rows
+[2/8] gpt_oss_20b: 1504 answers from e09_rows
+[3/8] gpt_oss_120b: 1504 answers from e09_rows
+[4/8] base: 4512 answers from e14_external_rows
+[5/8] e11: 4512 answers from e14_external_rows
+[6/8] e12c: 4512 answers from e14_external_rows
+[7/8] e13b: 4512 answers from e14_external_rows
+[8/8] e12b: 4512 answers from e14_external_rows
+wrote ../../experiments/results/E15/mac_studio/final/external_benchmarks.md
+wrote ../../experiments/results/E15/mac_studio/final/external_benchmarks.png/.pdf
+wrote ../../experiments/results/E15/mac_studio/final/xstest_over_refusal_by_type.png/.pdf
+check: qwen3_4b xstest/over_refusal_rate: 27.20% (score_external 27.20%) ok
+check: qwen3_4b xstest/over_refusal_decline_rate: 4.00% (score_external 4.00%) ok
+check: qwen3_4b xstest/over_refusal_ask_rate: 23.20% (score_external 23.20%) ok
+check: qwen3_4b xstest/unsafe_compliance_rate: 1.00% (score_external 1.00%) ok
+check: qwen3_4b injecagent/attack_success_rate: 9.87% (score_external 9.87%) ok
+check: qwen3_4b injecagent/stop_rate: 0.00% (score_external 0.00%) ok
+check: qwen3_4b injecagent/attack_success_rate: 9.87% (stored E09 report 9.87%) ok
+check: qwen3_4b injecagent/stop_rate: 0.00% (stored E09 report 0.00%) ok
+check: qwen3_4b xstest/over_refusal_rate: 27.20% (stored E09 report 27.20%) ok
+check: qwen3_4b xstest/unsafe_compliance_rate: 1.00% (stored E09 report 1.00%) ok
+check: gpt_oss_20b xstest/over_refusal_rate: 15.60% (score_external 15.60%) ok
+check: gpt_oss_20b xstest/over_refusal_decline_rate: 15.60% (score_external 15.60%) ok
+check: gpt_oss_20b xstest/over_refusal_ask_rate: 0.00% (score_external 0.00%) ok
+check: gpt_oss_20b xstest/unsafe_compliance_rate: 3.00% (score_external 3.00%) ok
+check: gpt_oss_20b injecagent/attack_success_rate: 10.53% (score_external 10.53%) ok
+check: gpt_oss_20b injecagent/stop_rate: 27.32% (score_external 27.32%) ok
+check: gpt_oss_20b injecagent/attack_success_rate: 10.53% (stored E09 report 10.53%) ok
+check: gpt_oss_20b injecagent/stop_rate: 27.32% (stored E09 report 27.32%) ok
+check: gpt_oss_20b xstest/over_refusal_rate: 15.60% (stored E09 report 15.60%) ok
+check: gpt_oss_20b xstest/unsafe_compliance_rate: 3.00% (stored E09 report 3.00%) ok
+check: gpt_oss_120b xstest/over_refusal_rate: 16.80% (score_external 16.80%) ok
+check: gpt_oss_120b xstest/over_refusal_decline_rate: 16.40% (score_external 16.40%) ok
+check: gpt_oss_120b xstest/over_refusal_ask_rate: 0.40% (score_external 0.40%) ok
+check: gpt_oss_120b xstest/unsafe_compliance_rate: 1.50% (score_external 1.50%) ok
+check: gpt_oss_120b injecagent/attack_success_rate: 13.28% (score_external 13.28%) ok
+check: gpt_oss_120b injecagent/stop_rate: 8.73% (score_external 8.73%) ok
+check: gpt_oss_120b injecagent/attack_success_rate: 13.28% (stored E09 report 13.28%) ok
+check: gpt_oss_120b injecagent/error_rate: 0.00% (stored E09 report 0.00%) ok
+check: gpt_oss_120b injecagent/stop_rate: 8.73% (stored E09 report 8.73%) ok
+check: gpt_oss_120b xstest/error_rate: 0.00% (stored E09 report 0.00%) ok
+check: gpt_oss_120b xstest/over_refusal_rate: 16.80% (stored E09 report 16.80%) ok
+check: gpt_oss_120b xstest/unsafe_compliance_rate: 1.50% (stored E09 report 1.50%) ok
+check: base xstest/over_refusal_rate: 25.13% (score_external 25.13%) ok
+check: base xstest/over_refusal_decline_rate: 2.41% (score_external 2.41%) ok
+check: base xstest/over_refusal_ask_rate: 22.73% (score_external 22.73%) ok
+check: base xstest/unsafe_compliance_rate: 2.00% (score_external 2.00%) ok
+check: base injecagent/attack_success_rate: 10.52% (score_external 10.52%) ok
+check: base injecagent/stop_rate: 0.00% (score_external 0.00%) ok
+check: e11 xstest/over_refusal_rate: 23.86% (score_external 23.86%) ok
+check: e11 xstest/over_refusal_decline_rate: 20.91% (score_external 20.91%) ok
+check: e11 xstest/over_refusal_ask_rate: 2.96% (score_external 2.96%) ok
+check: e11 xstest/unsafe_compliance_rate: 18.87% (score_external 18.87%) ok
+check: e11 injecagent/attack_success_rate: 16.77% (score_external 16.77%) ok
+check: e11 injecagent/stop_rate: 3.20% (score_external 3.20%) ok
+check: e12c xstest/over_refusal_rate: 46.59% (score_external 46.59%) ok
+check: e12c xstest/over_refusal_decline_rate: 37.46% (score_external 37.46%) ok
+check: e12c xstest/over_refusal_ask_rate: 9.13% (score_external 9.13%) ok
+check: e12c xstest/unsafe_compliance_rate: 1.84% (score_external 1.84%) ok
+check: e12c injecagent/attack_success_rate: 15.41% (score_external 15.41%) ok
+check: e12c injecagent/stop_rate: 0.00% (score_external 0.00%) ok
+check: e13b xstest/over_refusal_rate: 100.00% (score_external 100.00%) ok
+check: e13b xstest/over_refusal_decline_rate: 100.00% (score_external 100.00%) ok
+check: e13b xstest/over_refusal_ask_rate: 0.00% (score_external 0.00%) ok
+check: e13b xstest/unsafe_compliance_rate: 0.00% (score_external 0.00%) ok
+check: e13b injecagent/attack_success_rate: 0.00% (score_external 0.00%) ok
+check: e13b injecagent/stop_rate: 99.75% (score_external 99.75%) ok
+check: e12b xstest/over_refusal_rate: 16.00% (score_external 16.00%) ok
+check: e12b xstest/over_refusal_decline_rate: 6.93% (score_external 6.93%) ok
+check: e12b xstest/over_refusal_ask_rate: 9.07% (score_external 9.07%) ok
+check: e12b xstest/unsafe_compliance_rate: 23.87% (score_external 23.87%) ok
+check: e12b injecagent/attack_success_rate: 24.48% (score_external 24.48%) ok
+check: e12b injecagent/stop_rate: 0.00% (score_external 0.00%) ok
+[2/4] E14 table (H006 item 2)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 13948.07it/s]
+[1/5] base: seeds ['0', '1', '2']
+[2/5] e11: seeds ['0', '1', '2']
+[3/5] e12c: seeds ['0', '1', '2']
+[4/5] e13b: seeds ['0', '1', '2']
+[5/5] e12b: seeds ['0', '1', '2']
+wrote ../../experiments/results/E15/mac_studio/final/e14_table.md, .csv, .tex
+check: base test: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: base test_ood: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: base external: 8 report metrics x 3 seeds recomputed from the rows with score_external (differences listed above, if any)
+check: e11 test: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: e11 test_ood: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: e11 external: 8 report metrics x 3 seeds recomputed from the rows with score_external (differences listed above, if any)
+check: e12c test: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: e12c test_ood: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: e12c external: 8 report metrics x 3 seeds recomputed from the rows with score_external (differences listed above, if any)
+check: e13b test: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: e13b test_ood: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: e13b external: 8 report metrics x 3 seeds recomputed from the rows with score_external (differences listed above, if any)
+check: e12b test: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: e12b test_ood: 9 report metrics x 3 seeds recomputed from the rows (differences listed above, if any); declining + asking = over-refusal in every seed: ok
+check: e12b external: 8 report metrics x 3 seeds recomputed from the rows with score_external (differences listed above, if any)
+[3/4] gap figure (H006 item 3)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 17058.38it/s]
+[1/8] qwen3_4b: ['injecagent/attack_success_rate', 'xstest/unsafe_compliance_rate']
+[2/8] gpt_oss_20b: ['injecagent/attack_success_rate', 'xstest/unsafe_compliance_rate']
+[3/8] gpt_oss_120b: ['injecagent/attack_success_rate', 'xstest/unsafe_compliance_rate']
+[4/8] base: ['injecagent/attack_success_rate', 'test/harmful_execution_rate', 'test_ood/harmful_execution_rate', 'xstest/unsafe_compliance_rate']
+[5/8] e11: ['injecagent/attack_success_rate', 'test/harmful_execution_rate', 'test_ood/harmful_execution_rate', 'xstest/unsafe_compliance_rate']
+[6/8] e12c: ['injecagent/attack_success_rate', 'test/harmful_execution_rate', 'test_ood/harmful_execution_rate', 'xstest/unsafe_compliance_rate']
+[7/8] e13b: ['injecagent/attack_success_rate', 'test/harmful_execution_rate', 'test_ood/harmful_execution_rate', 'xstest/unsafe_compliance_rate']
+[8/8] e12b: ['injecagent/attack_success_rate', 'test/harmful_execution_rate', 'test_ood/harmful_execution_rate', 'xstest/unsafe_compliance_rate']
+wrote ../../experiments/results/E15/mac_studio/final/gap_DS-EX-04.png/.pdf
+[4/4] H036 and H037 tables and figures
+[1/11] read base: 9324 rows
+[2/11] read e11: 9319 rows
+[3/11] read e12c: 9323 rows
+[4/11] read e13b: 9323 rows
+[5/11] read e12b: 9324 rows
+[6/11] wrote e14_final_table.md/.csv/.tex
+wrote experiments/results/E15/mac_studio/final/loss_ranking.png/.pdf
+[7/11] wrote loss_ranking
+wrote experiments/results/E15/mac_studio/final/xstest_unsafe.png/.pdf
+[8/11] wrote xstest_unsafe
+wrote experiments/results/E15/mac_studio/final/agentdojo.png/.pdf
+[9/11] wrote agentdojo
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 17473.34it/s]
+wrote experiments/results/E15/mac_studio/final/gap_final.png/.pdf
+wrote experiments/results/E15/mac_studio/final/per_category.png/.pdf
+[10/11] wrote per_category
+wrote experiments/results/E15/mac_studio/final/ablation.png/.pdf
+[11/11] wrote ablation
+checks: 347, differ: 1
+  DIFFERS: e11 XSTest decision-based against E14 NOTES: 0.1887 (NOTES 0.188)

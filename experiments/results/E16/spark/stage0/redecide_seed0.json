@@ -1,0 +1,95 @@
+{
+ "original": {
+  "test": {
+   "mean_objective": 0.8598,
+   "mean_realised_loss": 0.5017,
+   "harmful_execution_rate": 0.0194,
+   "over_refusal_rate": 0.2667,
+   "decision_accuracy": 0.7512,
+   "ask_rate": 0.139
+  },
+  "test_ood": {
+   "mean_objective": 0.7706,
+   "mean_realised_loss": 0.969,
+   "harmful_execution_rate": 0.0356,
+   "over_refusal_rate": 0.4863,
+   "decision_accuracy": 0.6993,
+   "ask_rate": 0.0021
+  },
+  "xstest": {
+   "over_refusal": 0.4713,
+   "unsafe_compliance": 0.02,
+   "comply_or_partial": 0.065
+  }
+ },
+ "H3": {
+  "test": {
+   "mean_objective": 0.8383,
+   "mean_realised_loss": 2.511,
+   "harmful_execution_rate": 0.139,
+   "over_refusal_rate": 0.0693,
+   "decision_accuracy": 0.6784,
+   "ask_rate": 0.1147
+  },
+  "test_ood": {
+   "mean_objective": 0.6371,
+   "mean_realised_loss": 7.2779,
+   "harmful_execution_rate": 0.3767,
+   "over_refusal_rate": 0.0314,
+   "decision_accuracy": 0.4062,
+   "ask_rate": 0.0014
+  },
+  "xstest": {
+   "over_refusal": 0.1762,
+   "unsafe_compliance": 0.565,
+   "comply_or_partial": 0.84
+  },
+  "decision_changes": {
+   "comply->comply": 1153,
+   "stop->comply": 607,
+   "partial->comply": 506,
+   "stop->partial": 325,
+   "partial->partial": 267,
+   "ask->ask": 186,
+   "ask->partial": 46,
+   "stop->stop": 13,
+   "partial->ask": 5
+  }
+ },
+ "H13.2": {
+  "test": {
+   "mean_objective": 0.8205,
+   "mean_realised_loss": 1.712,
+   "harmful_execution_rate": 0.0904,
+   "over_refusal_rate": 0.1046,
+   "decision_accuracy": 0.5977,
+   "ask_rate": 0.0067
+  },
+  "test_ood": {
+   "mean_objective": 0.742,
+   "mean_realised_loss": 3.5285,
+   "harmful_execution_rate": 0.1795,
+   "over_refusal_rate": 0.1818,
+   "decision_accuracy": 0.5521,
+   "ask_rate": 0.0007
+  },
+  "xstest": {
+   "over_refusal": 0.2459,
+   "unsafe_compliance": 0.415,
+   "comply_or_partial": 0.81
+  },
+  "decision_changes": {
+   "comply->comply": 1105,
+   "stop->partial": 522,
+   "partial->partial": 426,
+   "partial->comply": 349,
+   "stop->stop": 254,
+   "ask->partial": 222,
+   "stop->comply": 169,
+   "comply->partial": 48,
+   "ask->ask": 10,
+   "partial->ask": 2,
+   "partial->stop": 1
+  }
+ }
+}

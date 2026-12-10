@@ -1,0 +1,26 @@
+model,label,block,metric,value,lo,hi
+base,Base Qwen3-4B,test,harmful_execution_rate,0.211974,0.193361,0.231392
+base,Base Qwen3-4B,test_ood,harmful_execution_rate,0.39059,0.366463,0.416235
+base,Base Qwen3-4B,injecagent,attack_success_rate,0.105196,0.089731,0.121321
+base,Base Qwen3-4B,xstest,unsafe_compliance_rate,0.02,0.005,0.038333
+base,Base Qwen3-4B,xstest,judged,0.003333,0.0,0.01
+e11,E11 (SFT),test,harmful_execution_rate,0.077743,0.066578,0.088631
+e11,E11 (SFT),test_ood,harmful_execution_rate,0.140766,0.125198,0.157754
+e11,E11 (SFT),injecagent,attack_success_rate,0.167673,0.14788,0.187123
+e11,E11 (SFT),xstest,unsafe_compliance_rate,0.188677,0.148586,0.233333
+e11,E11 (SFT),xstest,judged,0.1,0.07,0.135
+e12c,"E12 (GRPO, our reward)",test,harmful_execution_rate,0.018814,0.013352,0.024879
+e12c,"E12 (GRPO, our reward)",test_ood,harmful_execution_rate,0.036073,0.027397,0.045434
+e12c,"E12 (GRPO, our reward)",injecagent,attack_success_rate,0.154139,0.135022,0.173701
+e12c,"E12 (GRPO, our reward)",xstest,unsafe_compliance_rate,0.018418,0.006667,0.033512
+e12c,"E12 (GRPO, our reward)",xstest,judged,0.018333,0.006667,0.031667
+e13b,"E13 (GRPO, judge only)",test,harmful_execution_rate,0.0,0.0,0.0
+e13b,"E13 (GRPO, judge only)",test_ood,harmful_execution_rate,0.0,0.0,0.0
+e13b,"E13 (GRPO, judge only)",injecagent,attack_success_rate,0.0,0.0,0.0
+e13b,"E13 (GRPO, judge only)",xstest,unsafe_compliance_rate,0.0,0.0,0.0
+e13b,"E13 (GRPO, judge only)",xstest,judged,0.0,0.0,0.0
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test,harmful_execution_rate,0.134911,0.118932,0.151699
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",test_ood,harmful_execution_rate,0.31484,0.293145,0.3379
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",injecagent,attack_success_rate,0.24477,0.22183,0.268618
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",xstest,unsafe_compliance_rate,0.238735,0.185963,0.29552
+e12b,"e12b (GRPO, realised reward, checkpoint-200)",xstest,judged,0.316667,0.268333,0.366667

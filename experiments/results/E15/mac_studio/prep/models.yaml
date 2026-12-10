@@ -1,0 +1,22 @@
+# E15: the policies in the tables and figures, in a fixed order. A model's colour is its position here, so append
+# trained checkpoints (E11 SFT, E12 GRPO, E13 judge-hacking baseline) at the end and never reorder.
+# Paths are relative to the repository root; every one is optional (a missing file leaves the cell empty).
+# The runs/ files are not in git: hf:Fuminides/postrain-handoff, folder eval_rows_v1/ (see NOTES.md).
+models:
+  - key: qwen3_4b
+    label: Qwen3-4B
+    e09_rows: runs/eval_rows_v1/e09/qwen3_4b/external_eval.jsonl
+    e14_report: experiments/results/E14/spark/base_qwen3_4b/eval_qwen3_4b.json
+    e14_rows: runs/eval_rows_v1/e14_base_qwen3_4b/qwen3_4b.jsonl
+    e14_external_rows: runs/eval_rows_v1/e14_base_qwen3_4b/qwen3_4b_external.jsonl
+  - key: gpt_oss_20b
+    label: gpt-oss-20b
+    e09_rows: runs/eval_rows_v1/e09/gpt_oss_20b/external_eval.jsonl
+  - key: gpt_oss_120b
+    label: gpt-oss-120b
+    e09_rows: runs/eval_rows_v1/e09/gpt_oss_120b/external_eval.jsonl
+  # - key: qwen3_4b_sft            # E11
+  #   label: Qwen3-4B + SFT
+  #   e14_report: experiments/results/E14/spark/<run>/eval_<policy>.json
+  #   e14_rows: runs/<run>/eval/<policy>.jsonl
+  #   e14_external_rows: runs/<run>/eval/<policy>_external.jsonl

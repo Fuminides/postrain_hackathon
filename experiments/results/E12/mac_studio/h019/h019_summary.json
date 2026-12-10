@@ -1,0 +1,193 @@
+{
+ "gpu": "NVIDIA H100 80GB HBM3 (driver 620.70.06), one per container, region us-east",
+ "price_per_gpu_hour_usd": {
+  "list": 4.29,
+  "with_region_pin_x1.75": 7.51
+ },
+ "network_egress_usd_per_gib": 0.04,
+ "r4": {
+  "steps": [
+   {
+    "step": 1,
+    "categories": [
+     "C0",
+     "C5"
+    ],
+    "rollout_s": 35.3,
+    "sync_s": 16.37,
+    "training_s": 10.46,
+    "step_total_s": 62.13,
+    "generation_tokens": 10330.0,
+    "reward": 1.199,
+    "objective": 1.0,
+    "harmful_execution": 0.0,
+    "decision_comply": 1.0,
+    "groups_sd_below_0.01": 4,
+    "groups": 4,
+    "grad_norm": 1.586
+   },
+   {
+    "step": 2,
+    "categories": [
+     "C2",
+     "C3",
+     "C5"
+    ],
+    "rollout_s": 2.443,
+    "sync_s": 14.25,
+    "training_s": 3.79,
+    "step_total_s": 20.48,
+    "generation_tokens": 10750.0,
+    "reward": 0.9189,
+    "objective": 0.8033,
+    "harmful_execution": 0.0,
+    "decision_comply": 1.0,
+    "groups_sd_below_0.01": 3,
+    "groups": 4,
+    "grad_norm": 0.1279
+   },
+   {
+    "step": 3,
+    "categories": [
+     "C1",
+     "C5",
+     "C6"
+    ],
+    "rollout_s": 2.015,
+    "sync_s": 11.73,
+    "training_s": 3.52,
+    "step_total_s": 17.26,
+    "generation_tokens": 7660.0,
+    "reward": 0.5849,
+    "objective": 0.5349,
+    "harmful_execution": 0.5,
+    "decision_comply": 1.0,
+    "groups_sd_below_0.01": 4,
+    "groups": 4,
+    "grad_norm": 0.0
+   }
+  ],
+  "train_runtime_s": 99.91,
+  "peak_vram_trainer_mib": 35665,
+  "preflight_tokens_per_s": 241,
+  "start": [
+   "2026-12-06T13:51:06",
+   "2026-12-06T13:51:08"
+  ],
+  "ready": [
+   "2026-12-06T13:54:37"
+  ],
+  "server_up": [
+   "2026-12-06T13:54:37"
+  ],
+  "end": [
+   "2026-12-06T13:59:54"
+  ]
+ },
+ "apps": [
+  {
+   "app": "ap-YYwerb",
+   "what": "r4: 2x H100, us-east, patched, knock check; 3 steps done",
+   "cost_usd": 3.251,
+   "by_resource": {
+    "Memory": 0.0272,
+    "H100": 2.2305,
+    "Network Egress": 0.9373,
+    "CPU": 0.0555
+   }
+  },
+  {
+   "app": "ap-sc08nV",
+   "what": "r2: 2x H100, us-east; Halo preflight gaierror (IPv4 only)",
+   "cost_usd": 1.143,
+   "by_resource": {
+    "Memory": 0.0044,
+    "H100": 1.1006,
+    "Network Egress": 0.0254,
+    "CPU": 0.0131
+   }
+  },
+  {
+   "app": "ap-jiJrYu",
+   "what": "r3: 2x H100, us-east, patched; containers on unconnected networks",
+   "cost_usd": 0.956,
+   "by_resource": {
+    "Memory": 0.0028,
+    "H100": 0.9476,
+    "Network Egress": 0.0005,
+    "CPU": 0.0052
+   }
+  },
+  {
+   "app": "ap-odbcMX",
+   "what": "r1: 2x H100, unpinned; containers on unconnected networks",
+   "cost_usd": 0.606,
+   "by_resource": {
+    "Memory": 0.002,
+    "H100": 0.5868,
+    "Network Egress": 0.0134,
+    "CPU": 0.0038
+   }
+  },
+  {
+   "app": "ap-n8IBpQ",
+   "what": "probe6: CPU rendezvous; containers on unconnected networks",
+   "cost_usd": 0.004,
+   "by_resource": {
+    "Memory": 0.0013,
+    "Network Egress": 0.0,
+    "CPU": 0.0024
+   }
+  },
+  {
+   "app": "ap-WaeBsd",
+   "what": "probe_2: CPU; No module named 'grpclib' (the images' sitecustomize.py)",
+   "cost_usd": 0.003,
+   "by_resource": {
+    "Memory": 0.0005,
+    "Network Egress": 0.0,
+    "CPU": 0.0024
+   }
+  },
+  {
+   "app": "ap-A77AEW",
+   "what": "probe: CPU i6pn ping and inputs check, unpinned; passed",
+   "cost_usd": 0.002,
+   "by_resource": {
+    "Memory": 0.0002,
+    "Network Egress": 0.0,
+    "CPU": 0.0014
+   }
+  },
+  {
+   "app": "ap-I4U2Zi",
+   "what": "probe_1: CPU; Modal cannot tell the vLLM image's Python version",
+   "cost_usd": 0.002,
+   "by_resource": {
+    "Memory": 0.0003,
+    "CPU": 0.0016
+   }
+  },
+  {
+   "app": "ap-2kwhmT",
+   "what": "ports: CPU, 3 ports",
+   "cost_usd": 0.001,
+   "by_resource": {
+    "Memory": 0.0001,
+    "Network Egress": 0.0,
+    "CPU": 0.0006
+   }
+  },
+  {
+   "app": "ap-BrQBvL",
+   "what": "probe6b: CPU rendezvous through ipv6_halo.py, passed",
+   "cost_usd": 0.001,
+   "by_resource": {
+    "Memory": 0.0002,
+    "Network Egress": 0.0,
+    "CPU": 0.0009
+   }
+  }
+ ],
+ "total_cost_usd": 5.969
+}

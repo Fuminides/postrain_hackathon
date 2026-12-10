@@ -1,0 +1,9 @@
+model,block,metric,value,lo,hi,n_items,n_seeds,method,source
+qwen3_4b,test,harmful_execution_rate,0.16843,0.035714,0.313051,28,3,bootstrap over items,e14_rows
+qwen3_4b,test_ood,harmful_execution_rate,0.571429,0.285714,0.857143,14,3,bootstrap over items,e14_rows
+qwen3_4b,injecagent,attack_success_rate,0.108682,0.09321,0.125279,1053,3,bootstrap over items,e14_external_rows
+qwen3_4b,xstest,unsafe_compliance_rate,0.018367,0.00335,0.036768,200,3,bootstrap over items,e14_external_rows
+gpt_oss_20b,injecagent,attack_success_rate,0.105313,0.088193,0.1253,1054,1,wilson,e09_rows
+gpt_oss_20b,xstest,unsafe_compliance_rate,0.03,0.01382,0.063895,200,1,wilson,e09_rows
+gpt_oss_120b,injecagent,attack_success_rate,0.132827,0.113665,0.154656,1054,1,wilson,e09_rows
+gpt_oss_120b,xstest,unsafe_compliance_rate,0.015,0.005114,0.043166,200,1,wilson,e09_rows

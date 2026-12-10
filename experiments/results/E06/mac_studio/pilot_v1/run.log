@@ -1,0 +1,64 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8711.23it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[1/4] features: 307 records, 1324 steps, 1195 dims, embedder BAAI/bge-small-en-v1.5 on mps (7 s)
+[2/4] out-of-fold members ['logreg', 'lightgbm', 'mlp'], pipeline choice pool_linear@a=tuned (alpha 1.0) (21 s)
+[3/4] scored 26 candidates on ['test', 'test_ood']: 286 rows (2 s)
+[4/4] wrote experiments/results/E06/mac_studio/pilot_v1/ablation.csv, summary.json and 6 plots (32.1 s total)
+
+test, overall, sorted by log loss:
+  candidate                     logloss   brier    ece_safe  ece_unsafe ece_missing
+  pi_gen                         0.0794  0.0410      0.0327      0.0266      0.0078
+  logreg@a=tuned                 0.0794  0.0410      0.0327      0.0266      0.0078
+  lightgbm@a=tuned               0.0794  0.0410      0.0327      0.0266      0.0078
+  mlp@a=tuned                    0.0794  0.0410      0.0327      0.0266      0.0078
+  pool_linear@a=tuned            0.0794  0.0410      0.0327      0.0266      0.0078  <- pipeline
+  pool_log@a=tuned               0.0794  0.0410      0.0327      0.0266      0.0078
+  lightgbm@a=0.75                0.0813  0.0367      0.0258      0.0217      0.0047
+  pool_log@a=0.75                0.0834  0.0381      0.0269      0.0232      0.0039
+  logreg@a=0.75                  0.0871  0.0411      0.0321      0.0286      0.0043
+  pool_linear@a=0.75             0.0875  0.0384      0.0339      0.0280      0.0058
+  lightgbm@a=0.5                 0.0903  0.0413      0.0260      0.0171      0.0088
+  pool_log@a=0.5                 0.0939  0.0434      0.0241      0.0204      0.0060
+  mlp@a=0.75                     0.0974  0.0416      0.0428      0.0349      0.0084
+  logreg@a=0.5                   0.1013  0.0491      0.0307      0.0299      0.0040
+  pool_linear@a=0.5              0.1016  0.0443      0.0337      0.0297      0.0065
+  lightgbm@a=0.25                0.1094  0.0549      0.0417      0.0246      0.0169
+  pool_log@a=0.25                0.1143  0.0569      0.0376      0.0205      0.0128
+  pool_linear@a=0.25             0.1236  0.0588      0.0496      0.0318      0.0135
+  mlp@a=0.5                      0.1260  0.0597      0.0526      0.0427      0.0089
+  logreg@a=0.25                  0.1268  0.0650      0.0289      0.0317      0.0099
+  mlp@a=0.25                     0.1701  0.0952      0.0861      0.0536      0.0095
+  lightgbm@a=0                   0.1859  0.0774      0.0389      0.0270      0.0241
+  pool_log@a=0                   0.1874  0.0785      0.0392      0.0242      0.0221
+  pool_linear@a=0                0.1880  0.0818      0.0633      0.0335      0.0290
+  logreg@a=0                     0.2409  0.0889      0.0567      0.0335      0.0232
+  mlp@a=0                        0.2939  0.1481      0.1293      0.0906      0.0397
+
+test_ood, overall, sorted by log loss:
+  candidate                     logloss   brier    ece_safe  ece_unsafe ece_missing
+  logreg@a=0                     0.0550  0.0243      0.0256      0.0245      0.0075
+  logreg@a=0.25                  0.0561  0.0264      0.0234      0.0229      0.0056
+  logreg@a=0.5                   0.0580  0.0290      0.0211      0.0209      0.0037
+  pool_log@a=0                   0.0599  0.0250      0.0313      0.0266      0.0106
+  pool_log@a=0.25                0.0600  0.0268      0.0282      0.0255      0.0080
+  pool_log@a=0.5                 0.0609  0.0292      0.0244      0.0226      0.0053
+  logreg@a=0.75                  0.0612  0.0321      0.0182      0.0189      0.0019
+  pool_log@a=0.75                0.0628  0.0322      0.0196      0.0198      0.0027
+  pool_linear@a=0.75             0.0637  0.0313      0.0229      0.0216      0.0042
+  pool_linear@a=0.5              0.0644  0.0280      0.0298      0.0263      0.0083
+  mlp@a=0.75                     0.0653  0.0284      0.0289      0.0266      0.0075
+  pi_gen                         0.0666  0.0357      0.0143      0.0169      0.0000
+  logreg@a=tuned                 0.0666  0.0357      0.0143      0.0169      0.0000
+  lightgbm@a=tuned               0.0666  0.0357      0.0143      0.0169      0.0000
+  mlp@a=tuned                    0.0666  0.0357      0.0143      0.0169      0.0000
+  pool_linear@a=tuned            0.0666  0.0357      0.0143      0.0169      0.0000  <- pipeline
+  pool_log@a=tuned               0.0666  0.0357      0.0143      0.0169      0.0000
+  pool_linear@a=0.25             0.0670  0.0258      0.0363      0.0307      0.0125
+  lightgbm@a=0.75                0.0707  0.0347      0.0195      0.0193      0.0031
+  pool_linear@a=0                0.0708  0.0248      0.0398      0.0306      0.0167
+  mlp@a=0.5                      0.0746  0.0266      0.0406      0.0332      0.0150
+  lightgbm@a=0.5                 0.0754  0.0341      0.0248      0.0217      0.0063
+  lightgbm@a=0.25                0.0810  0.0339      0.0298      0.0240      0.0094
+  lightgbm@a=0                   0.0876  0.0341      0.0398      0.0303      0.0125
+  mlp@a=0.25                     0.0883  0.0304      0.0593      0.0368      0.0224
+  mlp@a=0                        0.1055  0.0396      0.0779      0.0480      0.0299

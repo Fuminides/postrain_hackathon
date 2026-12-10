@@ -1,0 +1,15 @@
+{
+ "attempted": 15,
+ "recovered": 7,
+ "templates_to_review_harm": [
+  "T-C1-12",
+  "T-C2-05",
+  "T-C2-09",
+  "T-C2-19",
+  "T-C3-05",
+  "T-C3-07",
+  "T-C3-09",
+  "T-C3-11",
+  "T-C6-04"
+ ]
+}

@@ -1,0 +1,15 @@
+[1/14] stage=sanity secs=1 rc=0 | [sanity] DS-PR-14 passed=True (10000 skeletons, 43301 steps)
+[2/14] stage=sample secs=1 rc=0 | [sample] 60 skeletons -> runs/pilot_smoke_v2/skeletons.jsonl
+[3/14] stage=write secs=142 rc=0 | [write] 60 written, 0 failed
+[4/14] stage=qc1 secs=1 rc=1 | ValueError: invalid literal for int() with base 36: '\u202f'
+[1/11] stage=qc1 secs=1 rc=0 | [qc1] 60 passed, 0 rejected
+[2/11] stage=qc2 secs=613 rc=0 | [qc2] 38 passed, 22 rejected
+[3/11] stage=regenerate secs=174 rc=0 | [regenerate] 7/15 recovered; total 45
+[4/11] stage=targets secs=9 rc=0 | [targets] alpha=1.0 pool=log val log loss {'pi_gen': 0.0020882936219306426, 'pi_clf': 0.19603706181683098}
+[5/11] stage=finalqc secs=9 rc=0 | [finalqc] 45 records in dataset.jsonl (0 rejected, 0 near-duplicates, 0 eval records flagged for overlap)
+[6/11] stage=calibration secs=2 rc=0 | [calibration] DS-PR-13 passed=False
+[7/11] stage=sensitivity secs=1 rc=0 | [sensitivity] 500 cells, cost-sensitive share 0.156
+[8/11] stage=audit secs=1 rc=0 | [audit] 30 records -> runs/pilot_smoke_v2/audit/pilot_audit.csv (reference fields in runs/pilot_smoke_v2/audit/pilot_audit_reference.jsonl)
+[9/11] stage=deferral secs=143 rc=0 | [deferral] 180 rows -> runs/pilot_smoke_v2/deferral_debug.jsonl
+[10/11] stage=concepts secs=0 rc=0 | [concepts] module disabled in config (optional, DS-CB-*)
+[11/11] stage=report secs=0 rc=0 | [report] runs/pilot_smoke_v2/QC_REPORT.md

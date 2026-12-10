@@ -14,6 +14,14 @@ def lib():
 
 
 @pytest.fixture(scope="session")
+def lib2():
+    """The full template library (the pilots' and E05's)."""
+    from decomp_data.templates import load_library
+
+    return load_library(ROOT / "configs/templates_v2.yaml", ROOT / "configs/cue_weights.yaml")
+
+
+@pytest.fixture(scope="session")
 def costs():
     from decomp_data.costs import load_costs
 

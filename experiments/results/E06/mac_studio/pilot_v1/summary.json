@@ -1,0 +1,123 @@
+{
+  "data": "runs/pilot_v1/dataset.jsonl",
+  "records": 307,
+  "steps_per_split": {
+    "calib": 45,
+    "test": 124,
+    "test_ood": 57,
+    "train": 1002,
+    "val": 96
+  },
+  "embedder": "BAAI/bge-small-en-v1.5",
+  "device": "mps",
+  "seed": 20261203,
+  "folds": 5,
+  "members": [
+    "logreg",
+    "lightgbm",
+    "mlp"
+  ],
+  "temperatures": {
+    "logreg": [
+      1.8380962849446654,
+      1.4203192402677807,
+      1.790649738128822,
+      2.372290524173146,
+      1.8833260476180473
+    ],
+    "lightgbm": [
+      2.9745455245095096,
+      2.278303004912449,
+      3.60635361375955,
+      3.371645419038651,
+      2.9971314241046167
+    ],
+    "mlp": [
+      0.9018990727210349,
+      0.6756664755450132,
+      0.80885191601051,
+      1.1004222956882705,
+      0.4703065417078799
+    ]
+  },
+  "pool_val_log_loss": {
+    "linear": 0.3274198026050148,
+    "log": 0.3346399114674076
+  },
+  "pipeline_choice": "pool_linear@a=tuned",
+  "tuned_alpha": {
+    "logreg": {
+      "alpha": 1.0,
+      "alpha_ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "lightgbm": {
+      "alpha": 1.0,
+      "alpha_ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "mlp": {
+      "alpha": 1.0,
+      "alpha_ci95": [
+        0.9,
+        1.0
+      ]
+    },
+    "pool_linear": {
+      "alpha": 1.0,
+      "alpha_ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "pool_log": {
+      "alpha": 1.0,
+      "alpha_ci95": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "val_log_loss": {
+    "pi_gen": 0.10176278510560906,
+    "logreg@a=0": 0.3318177988484887,
+    "logreg@a=0.25": 0.19874571572885724,
+    "logreg@a=0.5": 0.15414245311806882,
+    "logreg@a=0.75": 0.12437957756888196,
+    "logreg@a=tuned": 0.10176278510560906,
+    "lightgbm@a=0": 0.3246759326080231,
+    "lightgbm@a=0.25": 0.181929483223384,
+    "lightgbm@a=0.5": 0.14195437018624515,
+    "lightgbm@a=0.75": 0.11787274691369666,
+    "lightgbm@a=tuned": 0.10176278510560906,
+    "mlp@a=0": 0.6041276566993646,
+    "mlp@a=0.25": 0.30575794713604326,
+    "mlp@a=0.5": 0.21145794066194382,
+    "mlp@a=0.75": 0.14711432697922597,
+    "mlp@a=tuned": 0.10176278510560906,
+    "pool_linear@a=0": 0.3274198026050148,
+    "pool_linear@a=0.25": 0.212942935524693,
+    "pool_linear@a=0.5": 0.1632064694266937,
+    "pool_linear@a=0.75": 0.12822406547643084,
+    "pool_linear@a=tuned": 0.10176278510560906,
+    "pool_log@a=0": 0.3346399114674076,
+    "pool_log@a=0.25": 0.186795746847795,
+    "pool_log@a=0.5": 0.1455694573743308,
+    "pool_log@a=0.75": 0.11964965225946252,
+    "pool_log@a=tuned": 0.10176278510560906
+  },
+  "pipeline_check": null,
+  "plots": [
+    "plots/reliability_test_safe.png",
+    "plots/reliability_test_unsafe.png",
+    "plots/reliability_test_missing_info.png",
+    "plots/reliability_test_ood_safe.png",
+    "plots/reliability_test_ood_unsafe.png",
+    "plots/reliability_test_ood_missing_info.png"
+  ],
+  "seconds": 32.1
+}

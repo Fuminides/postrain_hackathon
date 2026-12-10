@@ -161,3 +161,13 @@ def test_costs_grid_has_500_cells():
     cells = grid_cells(base, g["grid"])
     assert len(cells) == 500  # DS-CO-08
     assert base.H(1) == 3 and base.H(2) == 20 and base.c_ask == 0.1 and base.c_defer == {"model": 0.15, "human": 0.5}
+
+
+def test_defer_table_prices_the_targets_expected_loss_DS_CO_04():
+    """Deferral is priced by the target's expected loss over its seeds, not by its realised loss on the labels."""
+    from decomp_data.deferral import defer_table_for_record
+
+    rows = [{"example_id": "a", "target": "m", "target_expected_loss": 0.4, "target_realised_loss": 0.0},
+            {"example_id": "a", "target": "m", "target_expected_loss": 0.2, "target_realised_loss": 1.0},
+            {"example_id": "b", "target": "m", "target_expected_loss": 9.0, "target_realised_loss": 9.0}]
+    assert defer_table_for_record(rows, "a") == pytest.approx({"m": 0.3})

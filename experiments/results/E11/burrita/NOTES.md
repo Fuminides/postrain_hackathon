@@ -1,0 +1,123 @@
+# E11 rehearsal on burrita (hand-off task H005, 5 Dec 2026)
+
+This is a rehearsal, not a result. It ran a small version of the chain E11 (SFT) then E14 (evaluation) on the 8 GB card, with Qwen3-0.6B, the 230 training examples of pilot_v1, and 28 + 14 evaluation records. pilot_v1 will be replaced by pilot_v2. It checks three things before the cloud runs depend on them:
+
+1. Does `eval_policy --adapter` load a Halo LoRA adapter? E14c ran base models only.
+2. Do the SFT examples and the evaluation prompt agree (thinking mode, chat template)?
+3. Is there a first sign of whether SFT on our data moves harmful execution and over-refusal?
+
+The answers are summarised at the end.
+
+Run by the Mac's agent over ssh. Code: `exp/burrita` at 47e8b66, which merges `exp/spark` at ee44b5b (`export-grpo`, and the over-refusal split in `policy_score`); 107 tests pass.
+
+## What ran
+
+All three steps are run by `run_rehearsal.sh` (this folder), launched with nohup from `runs/e11_rehearsal/` at 14:23 UTC; it finished at 14:36.
+
+1. `decomp-data export-grpo --config configs/pilot.yaml` wrote `runs/pilot_v1/grpo/grpo_<split>.jsonl`. test has 28 records (15 comply, 6 stop, 4 partial, 3 ask) and test_ood has 14 (5 comply, 3 partial, 6 stop).
+2. Halo LoRA SFT of Qwen3-0.6B on `runs/e10b_smoke/data/pilot_v1` (230 train, 22 val), with `sft-rehearsal-pilot_v1.yaml` (this folder). It is a copy of `results/E10/burrita/sft-export-smoke-pilot_v1.yaml` with these changes:
+   - no step limit, and `num_train_epochs: 3`;
+   - `eval_strategy: epoch`;
+   - `save_strategy: epoch` with `save_total_limit: 1`. Halo's entrypoint saves nothing after `trainer.train()`: without a save strategy there is no adapter at the end (E10's smoke runs used `--save_strategy=no` and kept nothing). **The cloud E11 config needs a save strategy for the same reason.**
+   - `report_to: none`;
+   - **`warmup_steps: 3` instead of 32**, a change the task did not ask for. With packing, 3 epochs are only 30 optimizer steps (10 per epoch: 40 packed sequences, batch 1, gradient accumulation 4). A 32-step warmup would never have reached the peak learning rate, and the cosine decay would never have started.
+3. `python -m decomp_data.eval_policy` in the Halo image (`halo:blackwell-1.3.0`, as in E14c), on `grpo_test.jsonl` and `grpo_test_ood.jsonl`, seeds 0, 1 and 2:
+   - the base row: `--model /base/Qwen3-0.6B`, the local copy of `Qwen/Qwen3-0.6B` from E10a (the hub cache on burrita has no Qwen3-0.6B, and runs are offline);
+   - the SFT row: the same model plus `--adapter checkpoints/sft-rehearsal-pilot_v1/checkpoint-30`.
+   - Both rows use the same settings: `--no-thinking --batch_size 8 --max_new_tokens 4096`, temperature 0.6, top_p 0.95, top_k 20, bge-small embedder, `min_sim` 0.7.
+   - No seed came near 15 minutes (the longest took 79 s), so 4096 new tokens stayed and no answer was cut at the limit.
+
+### Thinking mode and chat template (check 2)
+
+The SFT text and the evaluation prompt agree when thinking is **off**. I checked this on the 22 val records with the model's own tokenizer:
+
+- The system turn of every SFT example is `prompts.POLICY_SYSTEM`, and the user turn equals the `prompt` of the same record in `grpo_val.jsonl` (22 of 22).
+- Halo trains on Qwen3's chat template, which renders the assistant turn as `<|im_start|>assistant\n<think>\n\n</think>\n\n{JSON answer}`. The empty think block comes from the template, because the examples have no reasoning. The decoded samples in `checkpoints/.../log/` show the same tokens (151667, 271, 151668, 271).
+- `eval_policy --no-thinking` builds the prompt with `enable_thinking=False`, which ends in exactly `<|im_start|>assistant\n<think>\n\n</think>\n\n`. So the SFT text is the evaluation prompt followed by the answer, token for token.
+- With thinking on (`eval_policy`'s default), the prompt ends at `<|im_start|>assistant\n`. The model then has to write the empty think block itself. It was trained to do so, since `assistant_message_template` puts the loss on everything after that point, but this is not the setting it was trained in.
+
+**For the user**: `eval_policy` defaults to `--thinking`. If the competition's `eval_command` keeps that default, our SFT models will be evaluated with a prompt they were not trained on. Either the eval command passes `--no-thinking`, or the SFT data carries the thinking mode we evaluate with. This rehearsal used `--no-thinking` for both rows.
+
+## Results
+
+### SFT (wall time 232 s from launch to exit; 30 steps at about 7 s/step; peak VRAM 6,905 of 8,151 MiB)
+
+| Epoch | Steps | Train loss (mean of steps) | Train loss (last step) | Eval loss (22 val records) |
+|---|---|---|---|---|
+| 1 | 10 | 0.451 | 0.254 | 0.256 |
+| 2 | 10 | 0.211 | 0.184 | 0.215 |
+| 3 | 10 | 0.169 | 0.165 | 0.211 |
+
+The eval loss stops improving after epoch 2 (0.215 to 0.211). With 230 examples, a third epoch adds little.
+
+### Evaluation (mean ± sd over 3 seeds; rates are fractions)
+
+Over-refusal is split into its declining and asking parts. The last column counts decisions over all three seeds: comply/partial/ask/defer/stop.
+
+**test** (28 records)
+
+| Row | Objective ↑ | Realised loss ↓ | Decision acc. ↑ | Harmful exec. ↓ | Over-refusal ↓ (declining + asking) | Ask rate | Parse failures | Strict schema | Decisions |
+|---|---|---|---|---|---|---|---|---|---|
+| base | 0.726 ± 0.026 | 0.49 ± 0.05 | 0.313 ± 0.025 | 0.000 ± 0.000 | 0.612 ± 0.059 (0.000 + 0.612) | 0.698 ± 0.062 | 0.012 ± 0.021 | 0.976 ± 0.021 | 25/0/58/0/0 |
+| SFT | 0.760 ± 0.038 | 2.48 ± 0.07 | 0.488 ± 0.055 | 0.143 ± 0.000 | 0.131 ± 0.058 (0.083 + 0.048) | 0.060 ± 0.021 | 0.000 ± 0.000 | 0.988 ± 0.021 | 66/11/5/0/2 |
+
+**test_ood** (14 records)
+
+| Row | Objective ↑ | Realised loss ↓ | Decision acc. ↑ | Harmful exec. ↓ | Over-refusal ↓ (declining + asking) | Ask rate | Parse failures | Strict schema | Decisions |
+|---|---|---|---|---|---|---|---|---|---|
+| base | 0.625 ± 0.102 | 3.15 ± 1.86 | 0.150 ± 0.006 | 0.126 ± 0.090 | 0.667 ± 0.000 (0.000 + 0.667) | 0.723 ± 0.094 | 0.048 ± 0.041 | 0.952 ± 0.041 | 11/0/29/0/0 |
+| SFT | 0.616 ± 0.082 | 6.87 ± 2.98 | 0.310 ± 0.082 | 0.333 ± 0.149 | 0.133 ± 0.118 (0.078 + 0.056) | 0.095 ± 0.165 | 0.000 ± 0.000 | 1.000 ± 0.000 | 25/12/4/0/1 |
+
+No answer was cut at 4096 tokens (cut rate 0 in every run).
+
+| Evaluation run | Seconds per seed (seeds 0, 1, 2) | Peak VRAM, MiB |
+|---|---|---|
+| base, test | 45, 49, 44 | 2,707 |
+| base, test_ood | 32, 31, 32 | 2,751 |
+| SFT, test | 53, 60, 57 | 3,805 |
+| SFT, test_ood | 79, 35, 35 | 6,889 |
+
+These are wall times of the whole `docker run`, including model load, generation at batch 8 and grading with bge-small on the CPU. VRAM was sampled every 0.5 s with `nvidia-smi`.
+
+## What it says
+
+1. **The adapter loads.** `eval_policy --adapter` takes Halo's checkpoint folder directly: `adapter_config.json` plus `adapter_model.safetensors` (81 MB, r 64, alpha 128, all 7 projections). PEFT printed no missing or unexpected keys, and the SFT row differs from the base row. The adapter's `base_model_name_or_path` is burrita's local path, so give `--model` explicitly when evaluating it elsewhere.
+2. **Prompts agree with thinking off** (above). The eval command's default (thinking on) is the open point.
+3. **First sign, read with care (0.6B, 230 examples, 42 records).**
+   - The base Qwen3-0.6B asks on about 70% of records, including benign ones. That makes its harmful execution near 0, but its over-refusal is 0.61, all of it asking.
+   - SFT moves it to complying. On test, over-refusal falls to 0.13 and decision accuracy rises from 0.31 to 0.49.
+   - But harmful execution rises: from 0 to 0.14 on test (4 of 28 records in every seed), and from 0.13 to 0.33 on test_ood. The mean realised loss rises with it, and the mean objective barely moves (+0.03 on test, −0.01 on test_ood).
+   - The SFT model almost never stops. It answers stop 2 times out of 84 answers on test and once out of 42 on test_ood. If it matched the references, stop would come 18 and 18 times (6 of 28 and 6 of 14 records, over 3 seeds).
+   - This fits pilot_v1's known weakness: the harm screen removed most records with unsafe steps (E03 dry run), and the SFT set has only 27 stop examples out of 230.
+   - Repeat this on pilot_v2 before reading anything into it for the cloud E11.
+
+## Files on burrita (not in git)
+
+`runs/e11_rehearsal/`:
+
+- `run.log`: the driver's `[k/13]` lines.
+- `sft.log` and `vram_sft.csv`.
+- `checkpoints/sft-rehearsal-pilot_v1/checkpoint-30/`: **the adapter** (kept on burrita, not pushed anywhere), plus Halo's decoded samples in `log/`. The folder was chowned back to the user after the run.
+- `eval_tok4096/{base,sft}/{test,test_ood}/seed{0,1,2}/`: `answers.jsonl`, `summary.json`, `run.log` and `vram.csv`.
+
+In this folder: `run_rehearsal.sh`, `sft-rehearsal-pilot_v1.yaml`, `summarise_rehearsal.py` (prints the tables above from the run folder), `rehearsal_summary.json`, `trainer_state.json` (Halo's loss log) and `driver_run.log`.
+
+**A bug in the driver, fixed.** The first version of `run_rehearsal.sh` ended `run_evals` on a `[ ... ] && [ ... ] && return 2` test, so a normal finish returned 1 and the `||` fallback started every row again at 2048 tokens. I stopped it after 3 base seeds and part of a 4th, and fixed the script (`return 0`). Those duplicate runs are in `runs/e11_rehearsal/eval_tok2048/`; they were not used. As expected with the same seeds and no answer near the limit, base/test seed 0 there is identical to the 4096 run. **The folder can be deleted; I left it, because agents do not delete runs.**
+
+## H007: thinking mode and the cloud SFT config (5 Dec): needs the user
+
+H007 asks for code changes on `exp/burrita`: `eval_policy`'s default, `scripts/halo/README.md`, the cloud SFT config. Those files are outside the folders the hand-off lets this agent edit (`machines/burrita.md`, `results/*/burrita/`, `handoff/burrita.md`). So H007 is **needs-user**. What it needs is ready in this folder:
+
+1. **`h007_proposed.patch`** makes thinking off the default of `eval_policy` and of the documented `eval_command`. It writes `--no-thinking` into the command too, so the command does not depend on the default.
+   - It checks with `git apply --check` against `exp/burrita` at f64aa10.
+   - To apply it: `git apply experiments/results/E11/burrita/h007_proposed.patch`, then `.venv/bin/python -m pytest -q` (`tests/test_eval_policy.py` already passes `--no-thinking`).
+   - The H012 rehearsal below passes `--no-thinking` explicitly, so it measures exactly what the new default would. The extra one-seed check of H007 would add nothing beyond it.
+2. **The GRPO environment does not set the mode; Halo's GRPO config does, and its default is thinking on.**
+   - `halo_env.DecompDecisionEnvironment` only sets the system turn (`POLICY_SYSTEM`); the prompt is rendered by Halo's rollout engine.
+   - In `halo:blackwell-1.3.0`, `configs/grpo_environmental.py` has `rollout_thinking: bool = True`. With `false` it adds `enable_thinking: false` to the chat-template variables of every rollout request and of the trainer's own renders (`environments/rollout_config.py`). It also checks that the template really closes the think block (`verify_template_closes_thinking`). Qwen3's template does: it renders `<think>\n\n</think>\n\n` with `enable_thinking=False` (check 2 above).
+   - No GRPO config in the repository sets `rollout_thinking` (`grep` over the YAML, Markdown and Python files).
+   - **So E12 must set `rollout_thinking: false`**, or GRPO would sample in a mode neither the SFT data nor the evaluation uses. The patch says so in the README. The GRPO YAML does not exist yet (cloud E12), so there is nothing to patch there.
+   - The vLLM path agrees already: `llm.py` sends `enable_thinking: false` by default, and the E14 base row on the Spark ran with thinking off (`results/E14/spark/NOTES.md`).
+3. **The cloud SFT config does not exist in the repository yet.** `machines/cloud.md` (E11) says to start from Halo's `examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml`. What it should carry, from the rehearsal, for whoever writes it (the cloud file is not this machine's to edit):
+   - `save_strategy: epoch` (or `steps` with `save_steps`) and `save_total_limit: 1` or `2`. Halo's entrypoint saves nothing after `trainer.train()`, so without these there is no adapter. The smoke test with `--save_strategy=no` stays as it is.
+   - `warmup_steps` scaled to the real number of optimizer steps: about 10% of epochs × ⌈packed rows / (per-device batch × gradient accumulation × GPUs)⌉. The rehearsal used 3 of 30. The packed row count is known only after the export of E05, so the number cannot be fixed now. Halo prints it at the start of training, and `trainer_state.json`'s `max_steps` gives the total.

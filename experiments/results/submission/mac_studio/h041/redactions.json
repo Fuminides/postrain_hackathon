@@ -1,0 +1,18 @@
+{
+ "machine": "Mac Studio",
+ "built": "2026-12-10 16:30 UTC",
+ "sessions": 6,
+ "redactions": {
+  "distinct_ids": 2,
+  "global_claude_md": 98,
+  "url_param": 2,
+  "email": 151,
+  "term": 29669,
+  "accountUuid": 528,
+  "organizationUuid": 549,
+  "global_instructions_file": 44,
+  "base64_kept": 2272,
+  "id_in_text": 16,
+  "quoted_private_result": 21
+ }
+}

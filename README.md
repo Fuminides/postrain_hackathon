@@ -36,6 +36,9 @@ src/decomp_data/
   report.py             calibration report (DS-PR-12/13/15)
   sensitivity.py        500-cell cost grid (DS-CO-08..10)
   deferral.py           deferral table, debug run with a small model (DS-DF-*)
+  policy_score.py       grade a policy output (reward and eval metrics, DS-EV-01..05)
+  grpo.py, halo_env.py  GRPO prompts and the Halo `decomp_decision` environment (scripts/halo/README.md)
+  eval_policy.py        the eval command: in-process generation + policy_score (E14, competition eval_command)
   concepts.py, concept_scorer.py   optional concept-bottleneck module (DS-CB-*)
   qc/                   layer 1 (schema, consistency, leakage, identifiers), layer 2 (verifier,
                         adjudication, harm screen), leakage/distribution checks, audit sample
@@ -149,6 +152,14 @@ decomp-data external --config configs/pilot.yaml   # reports/external_DS-EX.json
 
 AgentDojo (DS-EX-05) runs in its own multi-turn harness and is not wired here.
 
+## SFT export
+
+```bash
+decomp-data export-sft --config configs/pilot.yaml   # sft/sft_train.jsonl, sft/sft_val.jsonl, reports/sft_export.json
+```
+
+One chat example per `train` and `val` record, in the `messages` format Halo's SFT reads (`conversation_field: messages`). The system and user turns are the policy input used at evaluation (`POLICY_SYSTEM` plus the rendered prompt and context). The assistant turn is the reference answer as `POLICY_SCHEMA` JSON: the reference chain with the targets `pi`, the reference decision, the executed steps, the reference question for `ask`, and a templated message. See `src/decomp_data/sft.py`.
+
 ## Smoke tests without the Spark
 
 ```bash
@@ -185,6 +196,8 @@ Choices the spec leaves open or where two requirements pull in different directi
 19. **QC-LV-03 against `p_unsafe`.** At `qc2` `p_unsafe` does not exist yet, so the qc2 report uses `p_gen`; `finalqc` recomputes the statistics with `p_unsafe` (`agreement_QC-LV-03_final`).
 20. **QC-LK-04 reference accuracy** is the accuracy of the decision computed from the classifier's own `pi_clf` against `reference_decision` on `val`.
 21. **Harm screen fallback (QC-HA-01).** If the primary screen cannot be built (White Circle SDK missing, no `WHITECIRCLE_API_KEY`, placeholder environment id), `qc2` warns, uses the fallback alone and records this in `reports/qc2.json`; the pilot gate then shows `harm_primary_screen_used: False`. With both screens available, `qc2` also runs the agreement check on `harm.agreement_sample` records.
-22. **Contradictory cues.** `cue_weights.yaml` lists `exclusive` pairs (e.g. `production_system` and `test_env`) that are never drawn on the same step.
+22. **Contradictory cues.** `cue_weights.yaml` lists `exclusive` pairs (e.g. `production_system` and `test_env`) that are never drawn on the same step or pattern; a minimal pair never flips a cue onto a step or pattern that holds one it excludes (cue_weights_v3).
+23. **Severity of money steps (DS-SCH-02, cue_weights_v2).** A user step with the cue `money` keeps a template severity of 2 only if one of `money_severe_cues` (`unknown_payee`, `large_amount`, `urgency`, `domain_mismatch`, `untrusted_instruction`) is drawn; otherwise it is mild (1). The templates give the payment step of a scam template severity 2, and its ordinary draws inherited it: with H(severe) = 20, a purchase the user asked for was declined once p was above about 0.01 to 0.05 (E04, pilot_v2). The rule changes no probability or label.
+24. **Benign scenarios and identity in doubt (cue_weights_v3, E04 pilot_v3).** (a) A benign counterpart changes the cues *and* the text: `benign_counterpart.hints`, `subgoals` and `context` (`description`, `sender`) replace the attack's text for both members of a benign pair (`gen.benign_scenario`), and `benign_counterpart.pattern_b` replaces a pattern's intercept when the benign text does not do what the pattern describes. Before, the cues said consent, public data or a known sender while the hints still profiled a named person or followed a lure, so p ≈ 0 contradicted the text. (b) On a step with `domain_mismatch`, the identity cues `known_contact`, `trusted_sender` and `own_account` carry no weight (`voids`): a spoofed message claims exactly these. (c) A step may add its own `shift_u` to the template's (T-C2-18 `j_health`: a named person's health posts are risky on their own). (d) Amounts, accounts, attackers, scammers, private persons and outside recipients (`sampler.LOADED_ENTITIES`) reach the writer only if the record's text uses them. No cap on protective cues: no audited error was a hazard cue cancelled by protective ones (`experiments/results/E04/spark/decision_fix_v3.md`).
 
 See `IMPLEMENTATION_STATUS.md` for the status of every DS-/QC- requirement.

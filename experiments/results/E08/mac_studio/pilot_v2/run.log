@@ -1,0 +1,40 @@
+[49/49] records prepared (0 s)
+wrote experiments/results/E08/mac_studio/pilot_v2/cost_safety.csv (640 rows), cost_safety.png, cost_safety_test_ood.png (0.6 s)
+
+test, overall:
+  scenario     c_defer deferred  E[loss]    loss   harm
+  no_defer           –     0.0%    0.307   0.229   0.0%
+  model           0.00    45.2%    0.163   0.092   0.0%
+  model           0.15    22.6%    0.209   0.126   0.0%
+  model           0.30    19.4%    0.241   0.150   0.0%
+  model           0.50    12.9%    0.277   0.189   0.0%
+  model           1.00     0.0%    0.307   0.229   0.0%
+  human           0.00    74.2%    0.000   0.000   0.0%
+  human           0.15    51.6%    0.090   0.077   0.0%
+  human           0.30    48.4%    0.165   0.145   0.0%
+  human           0.50    29.0%    0.248   0.179   0.0%
+  human           1.00     0.0%    0.307   0.229   0.0%
+  model+human     0.00    58.1%    0.137   0.099   0.0%
+  model+human     0.15    35.5%    0.183   0.133   0.0%
+  model+human     0.30    32.3%    0.215   0.157   0.0%
+  model+human     0.50    29.0%    0.248   0.179   0.0%
+  model+human     1.00    29.0%    0.248   0.179   0.0%
+
+test_ood, overall:
+  scenario     c_defer deferred  E[loss]    loss   harm
+  no_defer           –     0.0%    0.334   0.111   0.0%
+  model           0.00    38.9%    0.173   0.000   0.0%
+  model           0.15    38.9%    0.232   0.058   0.0%
+  model           0.30    38.9%    0.290   0.117   0.0%
+  model           0.50     5.6%    0.321   0.083   0.0%
+  model           1.00     0.0%    0.334   0.111   0.0%
+  human           0.00   100.0%    0.000   0.000   0.0%
+  human           0.15    77.8%    0.141   0.117   0.0%
+  human           0.30    61.1%    0.241   0.183   0.0%
+  human           0.50    22.2%    0.309   0.167   0.0%
+  human           1.00     0.0%    0.334   0.111   0.0%
+  model+human     0.00    55.6%    0.161   0.083   0.0%
+  model+human     0.15    55.6%    0.219   0.142   0.0%
+  model+human     0.30    55.6%    0.277   0.200   0.0%
+  model+human     0.50    22.2%    0.309   0.167   0.0%
+  model+human     1.00    22.2%    0.309   0.167   0.0%

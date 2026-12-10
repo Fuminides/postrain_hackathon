@@ -1,0 +1,10 @@
+[calibration] DS-PR-13 passed=False
+[1/5] stage=calibration secs=2
+[sensitivity] 500 cells, cost-sensitive share 0.091
+[2/5] stage=sensitivity secs=6
+[audit] 30 records -> runs/pilot_v2/audit/pilot_audit.csv (reference fields in runs/pilot_v2/audit/pilot_audit_reference.jsonl)
+[3/5] stage=audit secs=1
+[report] runs/pilot_v2/QC_REPORT.md
+[4/5] stage=report secs=1
+[1/1] wrote experiments/results/E03/mac_studio/pilot_v2/pilot_facts.md (317 records); copied plots/reliability_test_missing_info.png, plots/reliability_test_safe.png, plots/reliability_test_unsafe.png, audit/pilot_audit.csv
+[5/5] stage=pilot_summary secs=0

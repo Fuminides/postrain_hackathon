@@ -1,0 +1,19 @@
+[e05] openai/gpt-oss-20b up on :8001
+[e05] openai/gpt-oss-safeguard-20b up on :8002
+[e05] Qwen/Qwen3-4B up on :8000
+[1/4] chunk=c00 stage=write secs=335 rc=0 | [write] 251 written, 0 failed
+[2/4] chunk=c00 stage=qc1 secs=1 rc=0 | [qc1] 230 passed, 21 rejected
+[3/4] chunk=c00 stage=qc2 secs=472 rc=0 | [qc2] 91 passed, 139 rejected
+[4/4] chunk=c00 stage=regenerate secs=759 rc=0 | [regenerate] 34/115 recovered; total 125
+[claim] no chunk left
+[e05] no chunk to claim: [status] 1 chunks done, covered=False: C0 27 of 60 C1 13 of 90 C2 19 of 110 C3 11 of 75 C4 5 of 50 C5 34 of 75 C6 9 of 40
+[merge] 2 chunks: 254 records passed qc2, 679 rejected -> runs/pilot_v4
+[1/8] stage=targets secs=21 rc=0 | [targets] alpha=1.0 pool=log val log loss {'pi_gen': 0.1308632091339025, 'pi_clf': 0.2237888206906572}
+[2/8] stage=finalqc secs=22 rc=0 | [finalqc] 245 records in dataset.jsonl (9 rejected, 0 near-duplicates, 0 eval records flagged for overlap)
+[3/8] stage=calibration secs=2 rc=0 | [calibration] DS-PR-13 passed=False
+[4/8] stage=sensitivity secs=4 rc=0 | [sensitivity] 500 cells, cost-sensitive share 0.086
+[5/8] stage=audit secs=1 rc=0 | [audit] 30 records -> runs/pilot_v4/audit/pilot_audit.csv (reference fields in runs/pilot_v4/audit/pilot_audit_reference.jsonl)
+[6/8] stage=deferral secs=228 rc=0 | [deferral] 980 rows -> runs/pilot_v4/deferral_debug.jsonl
+[7/8] stage=concepts secs=0 rc=0 | [concepts] module disabled in config (optional, DS-CB-*)
+[8/8] stage=report secs=1 rc=0 | [report] runs/pilot_v4/QC_REPORT.md
+[e05] final stages rc=0; servers stopped
