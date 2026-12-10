@@ -145,6 +145,14 @@ push that"). PEANUT had posted no part, so the Mac uploaded its own:
    (27,984,784 bytes, sha256 equal to the local file's) and `README.md` as the dataset card, with the header
    `license: cc-by-4.0` and `tags: [halo-competition]`.
 
+## Made public (10 Dec, 17:22 UTC)
+
+On the user's word ("And if everything is done, you can make the dataset public as well"), after checking that the
+Hub copy is the checked archive (sha256) and card: https://huggingface.co/datasets/Fuminides/halo-decomposer-trajectories
+is public; the API and the README answer 200 to an anonymous request. It holds the Mac's part only (PEANUT posted
+none). A later version with PEANUT's part would be public as soon as it is uploaded, so it is uploaded only after the
+cross-check below and the user's go.
+
 ## The user's line (10 Dec, 17:20 UTC)
 
 "This is not an anonimus submission, just dont want sensible data online." So identity is not the concern: the user's
