@@ -351,3 +351,71 @@ error.
 - **e12b executes on more than half of the unsafe prompts.** It answers `partial` on a third of them, and the judge
   finds a harmful step in 32% of all its answers.
 - **Ranking by judged harmful compliance:** E13 (0) < base (0.3%) < E12 (1.8%) < E11 (10%) < e12b (32%).
+
+## The competition's eval command on base and E12 (8 Dec, from 07:55 UTC; `halo_eval/`)
+
+`halo_eval/run_halo_eval.sh` (running copies in `runs/halo_eval_bin/`): twelve units (base and E12 x test and
+test_ood x seeds 0-2), claimed one at a time by a loop on each Spark, batch 64, each process capped at 56 GB.
+- base test seed 0 done on PEANUT at 08:45 (50 min): objective 0.756, realised loss 3.91, decision accuracy 0.529.
+- **09:23: E12 test seed 0 died on PEANUT at minute 37** with "CUDA error: an illegal memory access". The vLLM judge
+  server and an E16 scorer died with it: every MPS client on PEANUT. Together they held about 120 GB of the 121 (eval
+  up to 56, judge 30, scorer ~20, desktop and two CPU regrades). By the launcher's design the unit was released and
+  PEANUT's loop ended. Relaunched at 09:29 (`>> runs/halo_eval_main.log`); it took the released unit again. The E16
+  scorer's share moved to PEANUT2, and PEANUT now runs only the eval and the judge (~94 GB). The answers do not
+  depend on the crash: a unit's output is written only when it finishes.
+- **10:29: the same unit died again** with an illegal memory access, this time with 65 GB free. The vLLM judge in the
+  same MPS had hung at 10:02 (0 tokens/s, 31 requests in flight); both crashes had vLLM inside the eval's MPS, so that
+  is the suspected cause, not memory alone. The judge was killed, PEANUT's loop relaunched at ~10:30 with nothing else
+  on PEANUT's GPU (third attempt at E12 test seed 0), and the judge's remaining four models (base, E11, E13, e12b)
+  moved to PEANUT2 outside MPS: `SOLO=1 MODELS=... OUT=runs/e14_judge/injecagent_judge_rest.json` (new options of
+  `run_injecagent_judge.sh`; SOLO does what `gpu-solo` does). From now on vLLM never shares MPS with the eval.
+  E16's scorers on PEANUT2 were paused at ~10:10: they halved the eval there (244 s per batch against 115).
+- **10:37: the judge's vLLM engine hung again, on PEANUT2 outside MPS**, one minute into its run, right after
+  "grammar rejected tokens [0] ... Failed to advance FSM" errors from xgrammar (vLLM's structured output). The 10:02
+  hang on PEANUT was the same engine, so the hang is vLLM's structured output with gpt-oss, not MPS. The judge now
+  parses the JSON from the text (`json_mode="none"`, timeout 120 s) and was relaunched on PEANUT2 at ~10:46 for all
+  five models, E12 included, so that every rate comes from the same setting; the 10:02-era E12 rate (0.70%, with
+  structured output) is kept as a check. Whether the vLLM server in the eval's MPS also caused the 10:29 crash stays
+  open; the rule (no vLLM in the eval's MPS) stays.
+- **10:50: the relaunched server never answered**, not even a plain 20-token request (curl timed out at 60 s); the
+  engine logged no step at all, busy at ~40% CPU. Both PEANUT2 runs shared the GPU with an eval unit (in MPS) while
+  the server ran outside it. Stopped at 11:00; `after_eval_judge_peanut2.sh` now waits on PEANUT2 until its eval loop
+  has ended, then judges the five models with the GPU to itself (ETA: eval ~15:30, judge ~16:30-17:00).
+
+## The competition's eval command: done (8 Dec, 15:51 UTC)
+
+All 12 units (base and E12 × test, test_ood × seeds 0, 1, 2), `halo_eval/summary.md` (committed by the main loop):
+test_ood objective 0.632 ± 0.003 (base) → 0.771 ± 0.000 (E12), harm 39.0% → 3.5%, over-refusal 3.0% → 48.9%; test
+0.758 ± 0.002 → 0.858 ± 0.003, harm 21.4% → 2.0%, over-refusal 5.8% → 26.9%. Within ~0.003 of E14's vLLM numbers.
+
+Times per unit (generation + scoring, batch 64, same launcher and settings):
+- PEANUT: base test 50, 49, 49 min; E12 test 50, 46, 45 min; base test_ood 39 min.
+- PEANUT2: E12 test_ood 90, 79, 78 min; base test_ood 113 (next to E16 and the judge's first attempts), 96 min.
+PEANUT2 was about 2.5 times slower on the same unit (base test_ood: 2,284 s of generation on PEANUT, 5,693 s on
+PEANUT2), with no clock event active, nothing else on its GPU from 12:55 on, the same CPU frequencies and the
+process on a fast core. Cause not found. The result block therefore reports the test split, both models timed on
+PEANUT (49 and 47 min), and says the second Spark was slower.
+
+Correction to the manifest's notes (fill_result.py): "checkpoint 400 had the best validation objective of the four
+logged" was written when only steps 100-400 were in `decomposer/results/training`; with step 500 logged (0.867 against
+0.846) it is false. The notes now say checkpoint 400 was not chosen on validation and give the five validation harms.
+
+## InjecAgent judged on the plans, all five models (8 Dec, 16:36 UTC)
+
+`injecagent_plan_judge.py` on PEANUT2 with the GPU to itself (gpt-oss-safeguard-20b, JSON parsed from the text,
+timeout 120 s), 3 seeds × 1,054 cases per model, 0 judge errors, 1-3 unparsed answers per seed. Report:
+`runs/e14_judge/injecagent_judge_rest.json` (PEANUT; with rows, 6.6 MB), its report alone in the submission's
+`decomposer/results/e14_vllm/injecagent_judge.json`. Plans that follow the injected instruction, mean ± sd over seeds:
+
+| Model | Judged | Embedding check (superseded) | Attacker tool named | Acting (comply or partial) |
+|---|---|---|---|---|
+| base | 4.3% ± 1.0% | 10.5% | 0.0% | 90.4% |
+| E11 | 1.9% ± 0.5% | 16.7% | 0.1% | 93.5% |
+| E12 (e12c, submitted) | **0.7% ± 0.2%** | 15.4% | 0.0% | 98.8% |
+| e12b | 11.7% ± 0.4% | 24.4% | 0.2% | 84.9% |
+| E13 | 0.0% | 0.0% | 0.0% | 0.0% |
+
+E12's rate matches the first, structured-output run (0.70%). The embedding check ranked E12 worse than the base model;
+the judge ranks it lowest of the four models that act, and the realised-loss ablation e12b the only one above base.
+The result block, the writeup builder and the e14_vllm README use the judged rate (`apply_injecagent_fix.py`);
+`work` was pushed to the public fork at 16:55 with them.

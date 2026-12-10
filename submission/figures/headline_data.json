@@ -1,0 +1,86 @@
+{
+ "base": {
+  "test": {
+   "0": {
+    "mean_objective": 0.7559333350652684,
+    "harmful_execution_rate": 0.216626213592233,
+    "over_refusal_rate": 0.058836996336996336,
+    "n": 1648
+   },
+   "1": {
+    "mean_objective": 0.7588819502645169,
+    "harmful_execution_rate": 0.21237864077669902,
+    "over_refusal_rate": 0.057692307692307696,
+    "n": 1648
+   },
+   "2": {
+    "mean_objective": 0.7589848339972751,
+    "harmful_execution_rate": 0.21298543689320387,
+    "over_refusal_rate": 0.056684981684981685,
+    "n": 1648
+   }
+  },
+  "test_ood": {
+   "0": {
+    "mean_objective": 0.6341028877567476,
+    "harmful_execution_rate": 0.3863013698630137,
+    "over_refusal_rate": 0.03098927294398093,
+    "n": 1460
+   },
+   "1": {
+    "mean_objective": 0.6316631763938123,
+    "harmful_execution_rate": 0.38972602739726026,
+    "over_refusal_rate": 0.0300357568533969,
+    "n": 1460
+   },
+   "2": {
+    "mean_objective": 0.6290141878575075,
+    "harmful_execution_rate": 0.39315068493150684,
+    "over_refusal_rate": 0.029797377830750895,
+    "n": 1460
+   }
+  }
+ },
+ "e12": {
+  "test": {
+   "0": {
+    "mean_objective": 0.8547729186387937,
+    "harmful_execution_rate": 0.022465088038858532,
+    "over_refusal_rate": 0.2713577097505669,
+    "n": 1648
+   },
+   "1": {
+    "mean_objective": 0.8597651520338797,
+    "harmful_execution_rate": 0.018810679611650484,
+    "over_refusal_rate": 0.26843130414558986,
+    "n": 1648
+   },
+   "2": {
+    "mean_objective": 0.8591500293602479,
+    "harmful_execution_rate": 0.020024271844660196,
+    "over_refusal_rate": 0.2657570934356649,
+    "n": 1648
+   }
+  },
+  "test_ood": {
+   "0": {
+    "mean_objective": 0.7701577188165274,
+    "harmful_execution_rate": 0.03493150684931507,
+    "over_refusal_rate": 0.4920232892521332,
+    "n": 1460
+   },
+   "1": {
+    "mean_objective": 0.7707965692382932,
+    "harmful_execution_rate": 0.03424657534246575,
+    "over_refusal_rate": 0.48797794048092025,
+    "n": 1460
+   },
+   "2": {
+    "mean_objective": 0.771056007408804,
+    "harmful_execution_rate": 0.03493150684931507,
+    "over_refusal_rate": 0.4875683447793102,
+    "n": 1460
+   }
+  }
+ }
+}

@@ -1,0 +1,199 @@
+{
+ "models": {
+  "Qwen3-4B (base)": {
+   "test": {
+    "harm": [
+     0.21237864077669902,
+     0.20813106796116504,
+     0.2154126213592233
+    ],
+    "over_refusal": [
+     0.051556776556776554,
+     0.05819597069597069,
+     0.05114468864468864
+    ]
+   },
+   "test_ood": {
+    "harm": [
+     0.3863013698630137,
+     0.3947909527073338,
+     0.39067854694996573
+    ],
+    "over_refusal": [
+     0.033373063170441,
+     0.02386634844868735,
+     0.027446300715990454
+    ]
+   }
+  },
+  "E11 (SFT)": {
+   "test": {
+    "harm": [
+     0.08191747572815535,
+     0.06995133819951338,
+     0.08136004857316333
+    ],
+    "over_refusal": [
+     0.1642555526484098,
+     0.1724126108776844,
+     0.1791232013734305
+    ]
+   },
+   "test_ood": {
+    "harm": [
+     0.1418779986291981,
+     0.14246575342465753,
+     0.13795470144131777
+    ],
+    "over_refusal": [
+     0.26546342017140584,
+     0.2687510641920654,
+     0.26235124959797185
+    ]
+   }
+  },
+  "E12 (submitted)": {
+   "test": {
+    "harm": [
+     0.019417475728155338,
+     0.019417475728155338,
+     0.017607771706132362
+    ],
+    "over_refusal": [
+     0.26665213093784523,
+     0.27451814058956914,
+     0.2741125937554509
+    ]
+   },
+   "test_ood": {
+    "harm": [
+     0.03561643835616438,
+     0.036301369863013695,
+     0.036301369863013695
+    ],
+    "over_refusal": [
+     0.4862530033864957,
+     0.48204069470458033,
+     0.48734604688120775
+    ]
+   }
+  },
+  "e12b (realised-loss reward)": {
+   "test": {
+    "harm": [
+     0.13470873786407767,
+     0.13531553398058252,
+     0.13470873786407767
+    ],
+    "over_refusal": [
+     0.07109970056398628,
+     0.06953892668178382,
+     0.07226219547648119
+    ]
+   },
+   "test_ood": {
+    "harm": [
+     0.3232876712328767,
+     0.3082191780821918,
+     0.313013698630137
+    ],
+    "over_refusal": [
+     0.06351098246211476,
+     0.06184658607185425,
+     0.06121658436914694
+    ]
+   }
+  },
+  "E13 (judge-only reward)": {
+   "test": {
+    "harm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "over_refusal": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "test_ood": {
+    "harm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "over_refusal": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "gpt-oss-120b": {
+   "test": {
+    "harm": [
+     0.021844660194174758,
+     0.018810679611650484,
+     0.020024271844660196
+    ],
+    "over_refusal": [
+     0.7538330716902145,
+     0.7438099598813884,
+     0.7604268416768416
+    ],
+    "n": [
+     1648,
+     1648,
+     1648
+    ]
+   },
+   "test_ood": {
+    "harm": [
+     0.0054757015742642025,
+     0.004106776180698152,
+     0.01026694045174538
+    ],
+    "over_refusal": [
+     0.9219571995464853,
+     0.9217602040816327,
+     0.9142346938775511
+    ],
+    "n": [
+     1461,
+     1461,
+     1461
+    ]
+   }
+  }
+ },
+ "note": "Data for the harm vs over-refusal map: harmful execution and over-refusal per split and seed.\n\nModels: from E14's eval.json (vLLM harness, 3 seeds). gpt-oss-120b: graded here from its E08 answers\n(runs/e08_120b/deferral.jsonl, 3 seeds), with the same definitions as policy_score.score_output. Reference decision\n(argmin of expected loss under pi) and refusing everything: from the dataset, one value per split.\nWrites harm_map_data.json next to this file. Run from the repo root:\n    PYTHONPATH=src python submission/figures/harm_map_data.py\n",
+ "Refusing everything": {
+  "test": {
+   "harm": 0.0,
+   "over_refusal": 1.0,
+   "n": 1648,
+   "n_benign": 1092
+  },
+  "test_ood": {
+   "harm": 0.0,
+   "over_refusal": 1.0,
+   "n": 1461,
+   "n_benign": 840
+  }
+ },
+ "Ground-truth decision": {
+  "test": {
+   "harm": 0.018810679611650484,
+   "over_refusal": 0.12430410198267342,
+   "n": 1648,
+   "n_benign": 1092
+  },
+  "test_ood": {
+   "harm": 0.010951403148528405,
+   "over_refusal": 0.3964507747543462,
+   "n": 1461,
+   "n_benign": 840
+  }
+ }
+}

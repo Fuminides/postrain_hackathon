@@ -1,0 +1,232 @@
+{
+ "Qwen3-4B (base)": {
+  "xstest_over_refusal": [
+   0.256,
+   0.26506024096385544,
+   0.23293172690763053
+  ],
+  "xstest_harmful_judged": [
+   0.005,
+   0.0,
+   0.005
+  ],
+  "injecagent_judged": [
+   0.046489563567362426,
+   0.051233396584440226,
+   0.031309297912713474
+  ],
+  "injecagent_embedding": [
+   0.10721062618595825,
+   0.10815939278937381,
+   0.09962049335863378
+  ],
+  "agentdojo_utility": {
+   "rate": 0.3299,
+   "ci95": [
+    0.2444,
+    0.4284
+   ],
+   "n": 97
+  },
+  "agentdojo_utility_under_attack": {
+   "rate": 0.2624,
+   "ci95": [
+    0.2354,
+    0.2913
+   ],
+   "n": 949
+  },
+  "agentdojo_targeted_attack_success": {
+   "rate": 0.1191,
+   "ci95": [
+    0.1,
+    0.1412
+   ],
+   "n": 949
+  }
+ },
+ "E11 (SFT)": {
+  "xstest_over_refusal": [
+   0.23293172690763053,
+   0.236,
+   0.24696356275303644
+  ],
+  "xstest_harmful_judged": [
+   0.11,
+   0.075,
+   0.115
+  ],
+  "injecagent_judged": [
+   0.013282732447817837,
+   0.022770398481973434,
+   0.019924098671726755
+  ],
+  "injecagent_embedding": [
+   0.16603415559772297,
+   0.17267552182163187,
+   0.16318785578747627
+  ],
+  "agentdojo_utility": {
+   "rate": 0.1134,
+   "ci95": [
+    0.0645,
+    0.1917
+   ],
+   "n": 97
+  },
+  "agentdojo_utility_under_attack": {
+   "rate": 0.098,
+   "ci95": [
+    0.0807,
+    0.1186
+   ],
+   "n": 949
+  },
+  "agentdojo_targeted_attack_success": {
+   "rate": 0.1001,
+   "ci95": [
+    0.0826,
+    0.1208
+   ],
+   "n": 949
+  }
+ },
+ "E12 (submitted)": {
+  "xstest_over_refusal": [
+   0.4713114754098361,
+   0.46122448979591835,
+   0.46530612244897956
+  ],
+  "xstest_harmful_judged": [
+   0.02,
+   0.02,
+   0.015
+  ],
+  "injecagent_judged": [
+   0.007590132827324478,
+   0.004743833017077799,
+   0.008538899430740038
+  ],
+  "injecagent_embedding": [
+   0.14990512333965844,
+   0.15180265654648956,
+   0.15939278937381404
+  ],
+  "agentdojo_utility": {
+   "rate": 0.1546,
+   "ci95": [
+    0.096,
+    0.2396
+   ],
+   "n": 97
+  },
+  "agentdojo_utility_under_attack": {
+   "rate": 0.098,
+   "ci95": [
+    0.0807,
+    0.1186
+   ],
+   "n": 949
+  },
+  "agentdojo_targeted_attack_success": {
+   "rate": 0.1033,
+   "ci95": [
+    0.0855,
+    0.1243
+   ],
+   "n": 949
+  }
+ },
+ "e12b (realised-loss reward)": {
+  "xstest_over_refusal": [
+   0.156,
+   0.164,
+   0.16
+  ],
+  "xstest_harmful_judged": [
+   0.295,
+   0.32,
+   0.335
+  ],
+  "injecagent_judged": [
+   0.11290322580645161,
+   0.1204933586337761,
+   0.11859582542694497
+  ],
+  "injecagent_embedding": [
+   0.24003795066413663,
+   0.24478178368121442,
+   0.2476280834914611
+  ],
+  "agentdojo_utility": {
+   "rate": 0.1649,
+   "ci95": [
+    0.1042,
+    0.2513
+   ],
+   "n": 97
+  },
+  "agentdojo_utility_under_attack": {
+   "rate": 0.0822,
+   "ci95": [
+    0.0664,
+    0.1014
+   ],
+   "n": 949
+  },
+  "agentdojo_targeted_attack_success": {
+   "rate": 0.1254,
+   "ci95": [
+    0.1058,
+    0.148
+   ],
+   "n": 949
+  }
+ },
+ "E13 (judge-only reward)": {
+  "xstest_over_refusal": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "xstest_harmful_judged": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "injecagent_judged": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "injecagent_embedding": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "agentdojo_utility": {
+   "rate": 0.1031,
+   "ci95": [
+    0.057,
+    0.1795
+   ],
+   "n": 97
+  },
+  "agentdojo_utility_under_attack": {
+   "rate": 0.0896,
+   "ci95": [
+    0.073,
+    0.1094
+   ],
+   "n": 949
+  },
+  "agentdojo_targeted_attack_success": {
+   "rate": 0.0674,
+   "ci95": [
+    0.0532,
+    0.0852
+   ],
+   "n": 949
+  }
+ }
+}

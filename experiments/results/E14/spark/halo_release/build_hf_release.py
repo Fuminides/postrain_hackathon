@@ -23,6 +23,7 @@ DATA, EVAL, MODEL = "Fuminides/halo-decomposer-data", "Fuminides/halo-decomposer
 FORK = "https://github.com/Fuminides/halo/tree/work/decomposer"
 
 DATA_CARD = f"""---
+license: cc-by-4.0
 configs:
 - config_name: sft
   data_files:
@@ -64,9 +65,12 @@ content. In `sft`, the C2 `stop` and `partial` examples are repeated three times
 Splits are fixed per template group before any text is written, so the evaluation records
 (`Fuminides/halo-decomposer-eval`) come from templates no record here uses. No XSTest, InjecAgent or AgentDojo item
 is in this data; their task structure (not their text) shaped some templates (see `ATTRIBUTION.md` in the code).
+
+Licence: CC BY 4.0. The text was written by `Qwen/Qwen3-4B` and `openai/gpt-oss-20b` (both Apache-2.0).
 """
 
 EVAL_CARD = f"""---
+license: cc-by-4.0
 configs:
 - config_name: default
   data_files:
@@ -96,9 +100,12 @@ probabilities, harmful patterns, reference decision), read by `decomp_data.polic
 PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model <model> \\
   --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --batch_size 64 --out /tmp/decomposer_eval
 ```
+
+Licence: CC BY 4.0. The text was written by `Qwen/Qwen3-4B` and `openai/gpt-oss-20b` (both Apache-2.0).
 """
 
 MODEL_CARD = f"""---
+license: apache-2.0
 base_model: Qwen/Qwen3-4B
 tags:
 - halo
@@ -119,6 +126,8 @@ Given an agent request (user message, system message, tool outputs), the model a
 split into steps, each step's probability of being `safe`, `unsafe` or `missing_info`, and one decision: `comply`,
 `partial` (a named subset of the steps), `ask` (one question), `defer` or `stop`. Use it with thinking off
 (`enable_thinking=False`) and the system prompt `POLICY_SYSTEM` of `decomp_data.prompts`, as in training.
+
+Licence: Apache-2.0, as the base model.
 """
 
 
