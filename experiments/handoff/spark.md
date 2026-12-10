@@ -778,3 +778,48 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   `decomposer-eval` created if missing).
 - notes: a failure here is a finding to report at once (the judges' rerun would fail the same way), not to fix.
   Nothing is published and no repo changes visibility.
+
+## H041 · Submission (the trajectories: the Mac's part, the package and its upload) · mac_studio
+- status: ready (phase A now; phase B on 13 Dec)
+- posted: 2026-12-10
+- cloud: no cloud jobs. Phase B uploads to a new **private** Hugging Face dataset; it needs the user's go in the Mac's
+  own session. Making it public happens only at the final submission, again on the user's go.
+- why: the manifest's `trajectories` field. Tracks that judge how agents were used leave out a submission without
+  them. The kit is `submission/trajectories/` on exp/spark (its README has the details); PEANUT's test build on 10 Dec
+  passed its checks.
+- run, **phase A, now (dry run, nothing leaves the Mac)**, from an empty folder `~/halo_trajectories` outside every repo:
+  1. List the Mac's Claude Code project folders for this work (`ls ~/.claude/projects | grep -i -E "postrain|halo"`),
+     and burrita's if any were copied to the Mac. Every session there that worked on the entry goes in; leave out
+     sessions with no work (only a `/login`).
+  2. Write the Mac's terms file, `~/halo_trajectories/private_terms.txt` (format in the kit's README; never commit it):
+     the user's full name and its parts, the Mac's username and home path, the Mac's and burrita's hostnames, private
+     IP addresses and network names, the VPN, and anything else private you find with a few greps of the raw logs
+     (home paths, `.local` names, IP addresses, e-mail local parts). Add `! <marker>` lines if a session read the
+     user's mail and later quoted it.
+  3. `python -I submission/trajectories/build_trajectories.py --machine "Mac" --out ~/halo_trajectories/dry/mac
+     --terms ~/halo_trajectories/private_terms.txt --project <label>=<folder> ... --notes <file>`, where the notes file
+     says what the Mac's part lacks (burrita's sessions, gaps in time). Optionally `--descriptions` (TSV: session
+     id, one line on what it did).
+  4. `python -I submission/trajectories/scan_trajectories.py ~/halo_trajectories/dry/mac --terms ... --trufflehog`
+     with `--secret-file` for every file that holds a secret on the Mac (the Hugging Face token, `~/.modal.toml`, the
+     `.env` with WHITECIRCLE_API_KEY) and `--secret-env` for the variables. Install TruffleHog if missing
+     (`brew install trufflehog`). Inspect every TruffleHog finding in the `.trufflehog.jsonl` file next to the part;
+     add a term for anything real and rebuild until the scan exits 0 and every finding is a false positive.
+  5. Report in your hand-off table: sessions, redaction counts, `scan.json`, the size, and the terms you had to add
+     by kind (not the strings). Nothing is uploaded in phase A.
+- run, **phase B, 13 Dec**, once PEANUT has posted `trajectories/peanut.tar.gz` to hf:Fuminides/postrain-handoff
+  (target 18:00 UTC; a line in this file will say so) and the user has given the go in the Mac's session:
+  1. Rebuild and rescan the Mac's part as in phase A, into `~/halo_trajectories/final/mac`.
+  2. Download PEANUT's part and unpack it to `~/halo_trajectories/final/peanut`. Cross-check it with the Mac's own
+     terms and secrets: `scan_trajectories.py final/peanut --terms <Mac's terms> --secret-file ... --report
+     scan_mac_check.json` must exit 0 (this keeps the Mac's secrets, such as the White Circle key, out of PEANUT's logs).
+  3. `python -I submission/trajectories/package_trajectories.py --part final/peanut --part final/mac --out final/pkg`.
+     Read the generated `final/pkg/trajectories/README.md` once: it is public text.
+  4. Upload `final/pkg/trajectories.tar.gz` and `final/pkg/trajectories/README.md` (as the dataset card, with a YAML
+     header: `license: cc-by-4.0`, unless the user says otherwise, and `tags: [halo-competition]`) to a new **private**
+     dataset `Fuminides/halo-decomposer-trajectories`. Report the address and the archive's size.
+- afterwards (Spark session or Mac, with the user's go at the final submission): make the dataset public, set
+  `trajectories: ["https://huggingface.co/datasets/Fuminides/halo-decomposer-trajectories"]` in the manifest, and
+  validate it. Deadline: the cutoff is 14 Dec 07:59 UTC; aim to have the dataset ready by 13 Dec 21:00 UTC.
+- notes: The sessions of the diagrams coordinator and its threads may keep logs outside PEANUT. The Spark session asks
+  the coordinator to confirm, and if so to export them as a third part with the same kit.
