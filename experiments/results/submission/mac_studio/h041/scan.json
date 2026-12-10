@@ -1,0 +1,29 @@
+{
+ "patterns": {
+  "huggingface": 0,
+  "github": 0,
+  "anthropic": 0,
+  "openai": 0,
+  "modal": 0,
+  "aws": 0,
+  "slack": 0,
+  "private_key": 0,
+  "bearer": 0,
+  "api_key_assignment": 0
+ },
+ "literal_secret_values_searched": 6,
+ "literal_secret_hits": 0,
+ "terms_searched": 25,
+ "terms_left": 0,
+ "trufflehog": {
+  "findings": 19,
+  "by_detector": {
+   "Box": 3,
+   "TLy": 6,
+   "NpmToken": 7,
+   "Qase": 2,
+   "Dockerhub": 1
+  },
+  "note": "inspect each finding in dry/mac.scan.trufflehog.jsonl (outside the package)"
+ }
+}
