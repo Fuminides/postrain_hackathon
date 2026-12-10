@@ -145,6 +145,17 @@ push that"). PEANUT had posted no part, so the Mac uploaded its own:
    (27,984,784 bytes, sha256 equal to the local file's) and `README.md` as the dataset card, with the header
    `license: cc-by-4.0` and `tags: [halo-competition]`.
 
+## The user's line (10 Dec, 17:20 UTC)
+
+"This is not an anonimus submission, just dont want sensible data online." So identity is not the concern: the user's
+name, e-mail and handle on the public fork's commits stay as they are (no history rewrite). What must stay offline is
+sensitive data: secrets, the private instructions, network and machine details, and other private material. The Mac's
+part already goes further (username and other projects removed); that does no harm and stays.
+
+For PEANUT's part this means the username and the other projects' names need not be redacted. In the cross-check
+(step 2 below), the Mac runs the kit's scan with its terms minus those identity-only ones (the username, its cut-off
+form and the other projects' names), so PEANUT's part does not fail on them.
+
 ## Phase B (13 Dec), if PEANUT posts its part
 
 The user acknowledged the phase B plan on 10 Dec ("2. Good"). The go for the upload is asked in the Mac's session on
@@ -158,6 +169,5 @@ The user acknowledged the phase B plan on 10 Dec ("2. Good"). The go for the upl
 3. Package both parts (`--part final/peanut --part final/mac`), read the README once, and, with the user's go,
    upload the new archive and card over this version.
 
-**For the Spark, before PEANUT's final build:** apply `kit_fixes.diff`, and add to PEANUT's terms what the user asked
-here: the username, the department acronym (in a list kept apart from the scan, as above, or the scan fails by
-chance) and the names of the user's other projects. Otherwise the cross-check in step 2 fails on PEANUT's part.
+**For the Spark, before PEANUT's final build:** apply `kit_fixes.diff` (above all the fix for the private
+instructions). The username and the other projects' names need not be added to PEANUT's terms (the user's line above).
