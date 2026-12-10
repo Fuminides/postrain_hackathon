@@ -42,8 +42,10 @@ tar -czf final/peanut.tar.gz -C final peanut
 # upload final/peanut.tar.gz to the private hand-off dataset (Fuminides/postrain-handoff, trajectories/peanut.tar.gz)
 ```
 
-The test build of 10 Dec: 21 sessions, 0 token patterns, 0 literal secrets, 0 private strings left, 25 TruffleHog
-findings, all false positives (record ids, base64 image data, commit hashes).
+The final build of 10 Dec (22:00 UTC), with the Mac's fixes (global instructions in attachment records and imported
+files; base64 image data left untouched): 21 sessions, 0 token patterns, 0 literal secrets, 0 private strings left,
+28 TruffleHog findings, all false positives (record ids, base64 image data, commit hashes). Merged with the Mac's
+part and published as hf:Fuminides/halo-decomposer-trajectories (27 sessions, 116.3 MB).
 
 ## The Mac's part, the package and the upload
 

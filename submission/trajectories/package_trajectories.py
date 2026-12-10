@@ -85,7 +85,7 @@ def main():
         scan = os.path.join(part, 'scan.json')
         scans[m] = json.load(open(scan)) if os.path.exists(scan) else 'not scanned'
         if os.path.exists(os.path.join(part, 'NOTES.md')):
-            notes.append(open(os.path.join(part, 'NOTES.md')).read().strip())
+            notes.append(re.sub(r'(?m)^# ', '### ', open(os.path.join(part, 'NOTES.md')).read().strip()))
         lines = open(os.path.join(part, 'sessions.tsv')).read().splitlines()
         header = lines[0]
         rows += [l.split('\t') for l in lines[1:]]
@@ -101,12 +101,12 @@ def main():
         if isinstance(s, dict):
             th = s.get('trufflehog', {})
             scan_lines.append(f'- {m}: token patterns {sum(s["patterns"].values())}, literal secrets '
-                              f'{s["literal_secret_hits"]} (of {s["literal_secret_values_searched"]} values searched), '
+                              f'{s["literal_secret_hits"]} (of {s["literal_secret_values_searched"]} stored secret values searched), '
                               f'private strings left {s["terms_left"]}, TruffleHog findings {th.get("findings", "not run")}'
                               f' (all inspected; any that was not a false positive was redacted before this build).')
         else:
             scan_lines.append(f'- {m}: {s}.')
-    notes = '\n'.join(notes + ([open(a.notes).read().strip()] if a.notes else [])) or '- Nothing known.'
+    notes = '\n\n'.join(notes + ([open(a.notes).read().strip()] if a.notes else [])) or '- Nothing known.'
     open(os.path.join(root, 'README.md'), 'w').write(README.format(
         machines=' and '.join(red), n=len(rows), start=rows[0][1] if rows else '', end=max((r[2] for r in rows), default=''),
         built=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'), table=table, notes=notes,

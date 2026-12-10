@@ -32,7 +32,7 @@ REDACTED = '[redacted]'
 PRIVATE_TOOL = re.compile(r'Gmail|Google_Calendar|Google_Drive')
 PRIVATE_RESULT = "[removed: the result of a tool call that read the user's mail, calendar or files]"
 QUOTED = '[removed: a tool output that quoted the user\'s mail]'
-GLOBAL_CLAUDE_MD = re.compile(r"(Contents of [^\n]*/\.claude/CLAUDE\.md \(user's private global instructions[^\n]*\n)"
+GLOBAL_CLAUDE_MD = re.compile(r"(Contents of [^\n]* \(user's private global instructions[^\n]*\n)"
                               r"(.*?)(?=\n\nContents of |</system-reminder>|\Z)", re.S)
 UUID = r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 ID_KEYS = re.compile(r'(accountUuid|organizationUuid|owner_account_id|preCompactOrganizations)\W{1,12}(' + UUID + ')')
@@ -95,8 +95,14 @@ def scrub(s, ids, terms):
     return s
 
 
+B64_DATA = re.compile(r'[A-Za-z0-9+/]{200,}={0,2}')  # an image's base64 payload: no term or id can be in it
+
+
 def walk(x, ids, terms):
     if isinstance(x, str):
+        if B64_DATA.fullmatch(x):
+            count['base64_kept'] += 1
+            return x
         return scrub(x, ids, terms)
     if isinstance(x, list):
         return [walk(v, ids, terms) for v in x]
@@ -133,6 +139,12 @@ def redact_file(src, dst, ids, terms, marker):
                 count['unparsed_line'] += 1
                 f.write(scrub(e, ids, terms) + '\n')
                 continue
+            att = e.get('attachment')
+            if isinstance(att, dict) and isinstance(att.get('files'), list):
+                for fl in att['files']:  # the instruction files Claude Code attached; type User = the user's global ones
+                    if isinstance(fl, dict) and fl.get('type') == 'User' and fl.get('content'):
+                        fl['content'] = "[removed: the user's global instructions]"
+                        count['global_instructions_file'] += 1
             hit = None
             for b in blocks(e):
                 if isinstance(b, dict) and b.get('type') == 'tool_result':

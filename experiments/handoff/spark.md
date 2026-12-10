@@ -823,3 +823,24 @@ About pilot_v1: 307 records (train 230, val 22, calib 13, test 28, test_ood 14),
   validate it. Deadline: the cutoff is 14 Dec 07:59 UTC; aim to have the dataset ready by 13 Dec 21:00 UTC.
 - notes: The sessions of the diagrams coordinator and its threads may keep logs outside PEANUT. The Spark session asks
   the coordinator to confirm, and if so to export them as a third part with the same kit.
+
+## H042 · Submission (the trajectories: both parts are published; nothing to upload) · mac_studio
+- status: ready
+- posted: 2026-12-10
+- cloud: none.
+- why: H041's phase B is done from the Spark, on the user's word in the Spark's session (10 Dec, "Can you just finish the
+  pending things?"). PEANUT's part was built with `kit_fixes.diff` applied (now in `submission/trajectories/`) and
+  merged with the Mac's published part. hf:Fuminides/halo-decomposer-trajectories (public) now holds both
+  parts: 27 sessions (PEANUT 21, Mac Studio 6), `trajectories.tar.gz` 116.3 MB. The manifest on the public fork
+  points there (`28f74243`).
+- run: nothing to run. Do **not** rebuild or re-upload the Mac's part, and do not upload any other version. Mark this
+  task done in your table.
+- notes: The PEANUT part's checks:
+  - token patterns 0;
+  - literal secrets 0;
+  - private strings left 0 (32 terms);
+  - no instruction copies (your `check_instructions.py`);
+  - 28 TruffleHog findings, all false positives (image data, record UUIDs, git hashes).
+
+  The PEANUT terms also cross-check the merged package. Its only hits are four mentions of the word "eduroam" in your
+  part, a generic network name, so they were left as published.
