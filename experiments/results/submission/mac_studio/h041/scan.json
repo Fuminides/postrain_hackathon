@@ -13,14 +13,14 @@
  },
  "literal_secret_values_searched": 6,
  "literal_secret_hits": 0,
- "terms_searched": 25,
+ "terms_searched": 49,
  "terms_left": 0,
  "trufflehog": {
-  "findings": 19,
+  "findings": 23,
   "by_detector": {
    "Box": 3,
-   "TLy": 6,
-   "NpmToken": 7,
+   "TLy": 8,
+   "NpmToken": 9,
    "Qase": 2,
    "Dockerhub": 1
   },
