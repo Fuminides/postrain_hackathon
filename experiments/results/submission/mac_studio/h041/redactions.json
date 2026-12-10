@@ -1,17 +1,18 @@
 {
  "machine": "Mac Studio",
- "built": "2026-12-10 14:05 UTC",
+ "built": "2026-12-10 16:23 UTC",
  "sessions": 6,
  "redactions": {
   "distinct_ids": 2,
-  "global_claude_md": 89,
+  "global_claude_md": 96,
   "url_param": 2,
-  "email": 146,
-  "term": 22007,
-  "accountUuid": 524,
-  "organizationUuid": 545,
-  "global_instructions_file": 42,
-  "id_in_text": 15,
-  "quoted_private_result": 9
+  "email": 151,
+  "term": 29256,
+  "accountUuid": 528,
+  "organizationUuid": 549,
+  "global_instructions_file": 44,
+  "base64_kept": 2253,
+  "id_in_text": 16,
+  "quoted_private_result": 17
  }
 }

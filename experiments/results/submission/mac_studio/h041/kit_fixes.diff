@@ -9,7 +9,22 @@
                                r"(.*?)(?=\n\nContents of |</system-reminder>|\Z)", re.S)
  UUID = r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
  ID_KEYS = re.compile(r'(accountUuid|organizationUuid|owner_account_id|preCompactOrganizations)\W{1,12}(' + UUID + ')')
-@@ -133,6 +133,12 @@
+@@ -95,8 +95,14 @@
+     return s
+ 
+ 
++B64_DATA = re.compile(r'[A-Za-z0-9+/]{200,}={0,2}')  # an image's base64 payload: no term or id can be in it
++
++
+ def walk(x, ids, terms):
+     if isinstance(x, str):
++        if B64_DATA.fullmatch(x):
++            count['base64_kept'] += 1
++            return x
+         return scrub(x, ids, terms)
+     if isinstance(x, list):
+         return [walk(v, ids, terms) for v in x]
+@@ -133,6 +139,12 @@
                  count['unparsed_line'] += 1
                  f.write(scrub(e, ids, terms) + '\n')
                  continue
