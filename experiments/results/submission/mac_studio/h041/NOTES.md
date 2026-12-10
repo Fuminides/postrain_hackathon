@@ -25,7 +25,8 @@ list these folders in a directory listing; they worked on other things and are l
 Asked whether to keep the username (the account name of the entry's public repos), the user answered: "Redact
 everything that compromises my personal data." So the second pass also removes:
 
-- **the username**, everywhere: `[user]` in its place (repo names read `[user]/postrain-runs`), 0 left;
+- **the username**, everywhere: `[user]` in its place (repo names read `[user]/postrain-runs`), 0 left, nor any
+  cut-off form of it;
 - **the department's acronym on its own**, not only in the phrasings this session used, 0 left outside image data;
 - **the names of the user's other projects**: other repositories and libraries, the CV folder, and the user's other
   Hugging Face repos, which two storage listings on 7 Dec printed. Terms give `[other project]`; markers replace the
@@ -41,14 +42,14 @@ session and channel ids, and the names of this entry's own repos.
 
 ## Result
 
-- Built part: 72 MB, 27.9 MB as a tar.gz. This session's own log grows until the final build.
-- Redactions (`redactions.json`): 29,256 term replacements; 151 e-mail addresses; 528 + 549 account and organisation
-  id fields, 16 ids in text; 2 URL parameters; 96 quoted global-instruction blocks and 44 attached global-instruction
-  files (the kit fixes below); 17 tool outputs replaced whole (the markers below). 2,253 base64 payloads (images)
+- Built part: 74 MB, 28.0 MB as a tar.gz. This session's own log grows until the final build.
+- Redactions (`redactions.json`): 29,669 term replacements; 151 e-mail addresses; 528 + 549 account and organisation
+  id fields, 16 ids in text; 2 URL parameters; 98 quoted global-instruction blocks and 44 attached global-instruction
+  files (the kit fixes below); 21 tool outputs replaced whole (the markers below). 2,272 base64 payloads (images)
   left untouched, so that no term can corrupt them.
 - Scan (`scan.json`), exit 0: no token pattern, 0 hits for the 6 literal secret values searched (the Hugging Face token
   file, `~/.modal.toml`, the White Circle key file, and the environment's messaging token and API base URL), 0 of the
-  51 terms left. The 10 short words that can occur by chance inside image data (below) are checked by `residue.py`
+  92 terms left. The 11 short words that can occur by chance inside image data (below) are checked by `residue.py`
   outside it: 0 left.
 - TruffleHog 3.100.1 (installed from Homebrew for this): 23 findings, each classified with its value masked, all false
   positives, checked again after the second pass. 13 are pieces of base64 image data (Box 3, TLy 8, Qase 2) and 10 are
@@ -67,7 +68,7 @@ session and channel ids, and the names of this entry's own repos.
 - `residue.py` prints the private strings it finds, so its output starts with a marker line that the terms file lists:
   the build replaces those outputs whole in the published logs.
 
-**The terms, by kind** (`private_terms.txt`, 51 lines, 9 of them markers; `private_words.txt`, 10 lines):
+**The terms, by kind** (`private_terms.txt`, 92 lines, 9 of them markers; `private_words.txt`, 11 lines):
 
 - the user's name, its parts and the e-mail's local part: 7;
 - the username, the home path and its project-folder form: 3;
@@ -79,10 +80,13 @@ session and channel ids, and the names of this entry's own repos.
   token's secret half never appeared in a log;
 - phrases of the user's private global instructions that this session quoted while checking the kit: 5, plus 1 marker
   that removes tool outputs which printed them;
-- the user's other projects: 6 terms and 7 markers for listings of them;
+- the user's other projects: 47 terms and 7 markers for listings of them. The terms are every folder in the Mac's
+  GitHub folder and Claude Code project folders and every other repository of the user's that the logs name, except
+  the entry's own, names the entry's repository itself uses, and two that only match common text;
 - this session's own words about the above: 5, plus 1 marker for the residue reports;
-- `private_words.txt`: the department's acronym and 9 phrasings of it. A 4-letter word occurs by chance inside image
-  data (36 times in this part), so the kit's scan, which counts terms in the raw text, would fail on it, and the
+- `private_words.txt`: the department's acronym and 9 phrasings of it, and the username's first 4 letters (some
+  outputs were cut mid-word). A 4-letter word occurs by chance inside image
+  data (45 times in this part), so the kit's scan, which counts terms in the raw text, would fail on it, and the
   kit's build would change the images. The build reads both files (`tools/rebuild.sh` joins them); the kit's scan
   reads the first; `residue.py` checks the second outside image data.
 
@@ -113,7 +117,7 @@ files).
 
 The build applies every term to every string, base64 image payloads included. A short term matches by chance inside
 them and the replacement corrupts the image; the scan then also counts those chance matches as terms left. The third
-change leaves any string that is one base64 run of 200 characters or more untouched (2,253 here). The diff applies
+change leaves any string that is one base64 run of 200 characters or more untouched (2,272 here). The diff applies
 cleanly to 33ffe43. It is not committed to the kit here, because the kit is the Spark's. **The Spark should
 apply it before PEANUT's final build on 13 Dec.** PEANUT's logs probably carry the same records if its global
 instructions import a file, or if its Claude Code version writes `attachment` records.
@@ -128,15 +132,15 @@ used them.
 
 ## Phase B (13 Dec)
 
-The user gave the go for phase B on 10 Dec ("2. Good", answering the question about phase B), so it runs once PEANUT
-has posted its part. Steps on the Mac:
+The user acknowledged the phase B plan on 10 Dec ("2. Good"). The go for the upload is asked in the Mac's session on
+13 Dec, once PEANUT's part is in and has passed the checks below. Steps on the Mac:
 
 1. `~/halo_trajectories/tools/rebuild.sh final/mac` (the build with both term files and the fixed kit, the kit's
    scan, `check_instructions.py` and `residue.py`); read the residue report and add terms for anything new in this
    session's log.
 2. Cross-check PEANUT's part with the Mac's terms and secrets (`scan_trajectories.py ... --report scan_mac_check.json`,
    exit 0), and also run `check_instructions.py` and `residue.py final/peanut private_words.txt` on it.
-3. Package, read the README once, upload to the new private dataset.
+3. Package, read the README once, and, with the user's go, upload to the new private dataset.
 
 **For the Spark, before PEANUT's final build:** apply `kit_fixes.diff`, and add to PEANUT's terms what the user asked
 here: the username, the department acronym (in a list kept apart from the scan, as above, or the scan fails by

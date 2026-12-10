@@ -13,7 +13,7 @@
  },
  "literal_secret_values_searched": 6,
  "literal_secret_hits": 0,
- "terms_searched": 51,
+ "terms_searched": 92,
  "terms_left": 0,
  "trufflehog": {
   "findings": 23,
